@@ -35,6 +35,8 @@ A single VPS, four Docker services, no database. See the [implementation plan](h
 | Frontend | React Router v7 (framework mode) · MapLibre GL · Tailwind · TypeScript |
 | Reverse proxy | Caddy (auto-TLS) |
 | Deploy | Docker Compose on a single VPS (Hetzner / DigitalOcean) |
+| iPhone and iPad | SwiftUI · MapLibre Native, see [ios/](./ios) |
+| Android | Kotlin · Jetpack Compose · MapLibre Native, see [android/](./android) |
 
 ## Quickstart
 
@@ -62,6 +64,10 @@ uv run ruff check .
 cd web
 npm ci
 npm run dev
+
+# Android app, against the live API
+cd android
+./gradlew installDebug
 ```
 
 ## Attribution
