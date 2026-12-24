@@ -1,0 +1,3253 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "icons/play-filled-alt.svg" as playSvg
+
+// The hero control. Each column is one 5-minute radar frame at your spot; it stacks one cell per rain class,
+// so height and colour say the same thing and the axis doubles as the legend.
+// Motion: scrubbing snaps to columns (haptic tick on phones), the map crossfades in 80ms; playback steps at 6 frames a second.
+export timelineWeb = frame {
+  title: "Timeline, web",
+  caption: "Play, scrub in 5-minute steps, choose how far ahead",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 178px,
+  fill: T.colors.bg,
+  children: [line, play, clock, kind, chart, aheadLabel, ahead, until],
+
+  line = frame : P.rule {
+    left: 0px,
+    top: 0px,
+    width: 100%
+  }
+
+  play = frame {
+    left: 48px,
+    top: 28px,
+    width: 64px,
+    height: 64px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.colors.ink,
+    children: glyph,
+
+    glyph = asset {
+      width: 26px,
+      height: 26px,
+      fill: T.colors.on-ink,
+      contents: playSvg
+    }
+  }
+
+  clock = text : P.answer {
+    left: 128px,
+    top: 26px,
+    contents: "14:20",
+    font-size: 44,
+    font-features: .tabular-figures
+  }
+
+  kind = text : P.labelMuted {
+    left: 128px,
+    top: 76px,
+    contents: "Radarmeting"
+  }
+
+  chart = frame {
+    left: 264px,
+    top: 18px,
+    width: 895px,
+    height: 140px,
+    children: [
+      g2,
+      g4,
+      thresholds,
+      unit,
+      columns,
+      tick50,
+      tick80,
+      tick110,
+      tick140,
+      tick170,
+      tick200,
+      measured,
+      expected,
+      nowLine,
+      nowTag
+    ],
+
+    g2 = frame {
+      left: 44px,
+      top: 84.5px,
+      width: 849px,
+      height: 1px,
+      fill: T.colors.line
+    }
+
+    g4 = frame {
+      left: 44px,
+      top: 54.5px,
+      width: 849px,
+      height: 1px,
+      fill: T.colors.line
+    }
+
+    thresholds = frame {
+      left: 0px,
+      top: 26px,
+      width: 34px,
+      height: 90px,
+      children: [a0, a1, a2, a3, a4, a5],
+
+      a0 = text : P.labelMuted {
+        left: 0px,
+        top: 73.4px,
+        width: 34px,
+        contents: "0,1",
+        font-size: 12,
+        align: .right
+      }
+
+      a1 = text : P.labelMuted {
+        left: 0px,
+        top: 58.4px,
+        width: 34px,
+        contents: "0,5",
+        font-size: 12,
+        align: .right
+      }
+
+      a2 = text : P.labelMuted {
+        left: 0px,
+        top: 43.4px,
+        width: 34px,
+        contents: "1",
+        font-size: 12,
+        align: .right
+      }
+
+      a3 = text : P.labelMuted {
+        left: 0px,
+        top: 28.4px,
+        width: 34px,
+        contents: "2",
+        font-size: 12,
+        align: .right
+      }
+
+      a4 = text : P.labelMuted {
+        left: 0px,
+        top: 13.4px,
+        width: 34px,
+        contents: "5",
+        font-size: 12,
+        align: .right
+      }
+
+      a5 = text : P.labelMuted {
+        left: 0px,
+        top: -1.6px,
+        width: 34px,
+        contents: "10",
+        font-size: 12,
+        align: .right
+      }
+    }
+
+    unit = text : P.labelMuted {
+      left: 0px,
+      top: 4px,
+      width: 34px,
+      contents: "mm/u",
+      font-size: 12,
+      align: .right
+    }
+
+    columns = frame {
+      left: 44px,
+      top: 26px,
+      width: 849px,
+      height: 88px,
+      children: [
+        d0,
+        d1,
+        d2,
+        d3,
+        d4,
+        d5,
+        d6,
+        d7,
+        d8,
+        d9,
+        d10,
+        d11,
+        d12,
+        d13,
+        d14,
+        d15,
+        d16,
+        c17r1,
+        c18r1,
+        c18r2,
+        c18r3,
+        c19r1,
+        c19r2,
+        c19r3,
+        c19r4,
+        c20r1,
+        c20r2,
+        c20r3,
+        c20r4,
+        c20r5,
+        c21r1,
+        c21r2,
+        c21r3,
+        c21r4,
+        c22r1,
+        c22r2,
+        c22r3,
+        c22r4,
+        c23r1,
+        c23r2,
+        c23r3,
+        c24r1,
+        c24r2,
+        c25r1,
+        d26,
+        d27,
+        d28,
+        d29,
+        d30,
+        d31,
+        d32,
+        d33,
+        d34,
+        d35,
+        d36
+      ],
+
+      d0 = frame {
+        left: 0px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d1 = frame {
+        left: 23px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d2 = frame {
+        left: 46px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d3 = frame {
+        left: 69px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d4 = frame {
+        left: 92px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d5 = frame {
+        left: 115px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d6 = frame {
+        left: 138px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d7 = frame {
+        left: 161px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d8 = frame {
+        left: 184px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d9 = frame {
+        left: 207px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d10 = frame {
+        left: 230px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d11 = frame {
+        left: 253px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d12 = frame {
+        left: 276px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d13 = frame {
+        left: 299px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d14 = frame {
+        left: 322px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d15 = frame {
+        left: 345px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d16 = frame {
+        left: 368px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      c17r1 = frame {
+        left: 391px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c18r1 = frame {
+        left: 414px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c18r2 = frame {
+        left: 414px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c18r3 = frame {
+        left: 414px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c19r1 = frame {
+        left: 437px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c19r2 = frame {
+        left: 437px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c19r3 = frame {
+        left: 437px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c19r4 = frame {
+        left: 437px,
+        top: 30px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-4
+      }
+
+      c20r1 = frame {
+        left: 460px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c20r2 = frame {
+        left: 460px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c20r3 = frame {
+        left: 460px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c20r4 = frame {
+        left: 460px,
+        top: 30px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-4
+      }
+
+      c20r5 = frame {
+        left: 460px,
+        top: 15px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-5
+      }
+
+      c21r1 = frame {
+        left: 483px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c21r2 = frame {
+        left: 483px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c21r3 = frame {
+        left: 483px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c21r4 = frame {
+        left: 483px,
+        top: 30px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-4
+      }
+
+      c22r1 = frame {
+        left: 506px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c22r2 = frame {
+        left: 506px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c22r3 = frame {
+        left: 506px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c22r4 = frame {
+        left: 506px,
+        top: 30px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-4
+      }
+
+      c23r1 = frame {
+        left: 529px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c23r2 = frame {
+        left: 529px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c23r3 = frame {
+        left: 529px,
+        top: 45px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-3
+      }
+
+      c24r1 = frame {
+        left: 552px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      c24r2 = frame {
+        left: 552px,
+        top: 60px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-2
+      }
+
+      c25r1 = frame {
+        left: 575px,
+        top: 75px,
+        width: 21px,
+        height: 13px,
+        fill: T.colors.rain-1
+      }
+
+      d26 = frame {
+        left: 598px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d27 = frame {
+        left: 621px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d28 = frame {
+        left: 644px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d29 = frame {
+        left: 667px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d30 = frame {
+        left: 690px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d31 = frame {
+        left: 713px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d32 = frame {
+        left: 736px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d33 = frame {
+        left: 759px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d34 = frame {
+        left: 782px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d35 = frame {
+        left: 805px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d36 = frame {
+        left: 828px,
+        top: 86px,
+        width: 21px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+    }
+
+    tick50 = text : P.labelMuted {
+      left: 82.2px,
+      top: 122px,
+      contents: "13:30",
+      font-size: 12
+    }
+
+    tick80 = text : P.labelMuted {
+      left: 220.2px,
+      top: 122px,
+      contents: "14:00",
+      font-size: 12
+    }
+
+    tick110 = text : P.labelMuted {
+      left: 358.2px,
+      top: 122px,
+      contents: "14:30",
+      font-size: 12
+    }
+
+    tick140 = text : P.labelMuted {
+      left: 496.2px,
+      top: 122px,
+      contents: "15:00",
+      font-size: 12
+    }
+
+    tick170 = text : P.labelMuted {
+      left: 634.2px,
+      top: 122px,
+      contents: "15:30",
+      font-size: 12
+    }
+
+    tick200 = text : P.labelMuted {
+      left: 772.2px,
+      top: 122px,
+      contents: "16:00",
+      font-size: 12
+    }
+
+    measured = text : P.labelMuted {
+      left: 210px,
+      top: 4px,
+      width: 100px,
+      contents: "Gemeten",
+      font-size: 12,
+      align: .right
+    }
+
+    expected = text : P.labelMuted {
+      left: 366px,
+      top: 4px,
+      contents: "Verwacht",
+      font-size: 12
+    }
+
+    nowLine = frame {
+      left: 318px,
+      top: 0px,
+      width: 2px,
+      height: 120px,
+      fill: T.colors.now
+    }
+
+    nowTag = frame {
+      left: 318px,
+      top: 0px,
+      height: 22px,
+      layout: {stack: {align-items: .center}},
+      fill: T.colors.now,
+      padding: [0px, 8px],
+      children: w,
+
+      w = text : P.label {
+        contents: "Nu",
+        font-style: Y.weights.medium,
+        fill[0].color: T.colors.on-now
+      }
+    }
+  }
+
+  aheadLabel = text : P.labelMuted {
+    left: 1188px,
+    top: 22px,
+    contents: "Uren vooruit"
+  }
+
+  ahead = frame {
+    left: 1188px,
+    top: 48px,
+    layout: {stack: {}},
+    border: T.colors.ink,
+    children: [h2, h3, h6, h8, h12, h24],
+
+    h2 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.ink,
+      children: w,
+
+      w = text : P.small {
+        contents: "2",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures,
+        fill[0].color: T.colors.on-ink
+      }
+    }
+
+    h3 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      children: w,
+
+      w = text : P.small {
+        contents: "3",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures
+      }
+    }
+
+    h6 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      children: w,
+
+      w = text : P.small {
+        contents: "6",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures
+      }
+    }
+
+    h8 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      children: w,
+
+      w = text : P.small {
+        contents: "8",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures
+      }
+    }
+
+    h12 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      children: w,
+
+      w = text : P.small {
+        contents: "12",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures
+      }
+    }
+
+    h24 = frame {
+      width: 34px,
+      height: 44px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      children: w,
+
+      w = text : P.small {
+        contents: "24",
+        font-style: Y.weights.medium,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  until = text : P.labelMuted {
+    left: 1188px,
+    top: 106px,
+    contents: "Radar, tot 16:20"
+  }
+}
+
+export timelinePhone = frame {
+  title: "Timeline, phone",
+  caption: "13:50 to 16:20",
+  left: 0px,
+  top: 240px,
+  width: 350.4px,
+  height: 116px,
+  children: [
+    g2,
+    g4,
+    thresholds,
+    columns,
+    tick80,
+    tick110,
+    tick140,
+    tick170,
+    tick200,
+    measured,
+    expected,
+    nowLine,
+    nowTag
+  ],
+
+  g2 = frame {
+    left: 28px,
+    top: 68.5px,
+    width: 320.4px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  g4 = frame {
+    left: 28px,
+    top: 46.5px,
+    width: 320.4px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  thresholds = frame {
+    left: -6px,
+    top: 26px,
+    width: 28px,
+    height: 66px,
+    children: [a0, a2, a4],
+
+    a0 = text : P.labelMuted {
+      left: 0px,
+      top: 51.4px,
+      width: 28px,
+      contents: "0,1",
+      font-size: 12,
+      align: .right
+    }
+
+    a2 = text : P.labelMuted {
+      left: 0px,
+      top: 29.4px,
+      width: 28px,
+      contents: "1",
+      font-size: 12,
+      align: .right
+    }
+
+    a4 = text : P.labelMuted {
+      left: 0px,
+      top: 7.4px,
+      width: 28px,
+      contents: "5",
+      font-size: 12,
+      align: .right
+    }
+  }
+
+  columns = frame {
+    left: 28px,
+    top: 26px,
+    width: 320.4px,
+    height: 64px,
+    children: [
+      d0,
+      d1,
+      d2,
+      d3,
+      d4,
+      d5,
+      d6,
+      d7,
+      d8,
+      d9,
+      d10,
+      c11r1,
+      c12r1,
+      c12r2,
+      c12r3,
+      c13r1,
+      c13r2,
+      c13r3,
+      c13r4,
+      c14r1,
+      c14r2,
+      c14r3,
+      c14r4,
+      c14r5,
+      c15r1,
+      c15r2,
+      c15r3,
+      c15r4,
+      c16r1,
+      c16r2,
+      c16r3,
+      c16r4,
+      c17r1,
+      c17r2,
+      c17r3,
+      c18r1,
+      c18r2,
+      c19r1,
+      d20,
+      d21,
+      d22,
+      d23,
+      d24,
+      d25,
+      d26,
+      d27,
+      d28,
+      d29,
+      d30
+    ],
+
+    d0 = frame {
+      left: 0px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d1 = frame {
+      left: 10.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d2 = frame {
+      left: 20.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d3 = frame {
+      left: 31.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d4 = frame {
+      left: 41.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d5 = frame {
+      left: 52px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d6 = frame {
+      left: 62.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d7 = frame {
+      left: 72.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d8 = frame {
+      left: 83.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d9 = frame {
+      left: 93.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d10 = frame {
+      left: 104px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    c11r1 = frame {
+      left: 114.4px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r1 = frame {
+      left: 124.8px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r2 = frame {
+      left: 124.8px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c12r3 = frame {
+      left: 124.8px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r1 = frame {
+      left: 135.2px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c13r2 = frame {
+      left: 135.2px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c13r3 = frame {
+      left: 135.2px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r4 = frame {
+      left: 135.2px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r1 = frame {
+      left: 145.6px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c14r2 = frame {
+      left: 145.6px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c14r3 = frame {
+      left: 145.6px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c14r4 = frame {
+      left: 145.6px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r5 = frame {
+      left: 145.6px,
+      top: 11px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-5
+    }
+
+    c15r1 = frame {
+      left: 156px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c15r2 = frame {
+      left: 156px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c15r3 = frame {
+      left: 156px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c15r4 = frame {
+      left: 156px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c16r1 = frame {
+      left: 166.4px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c16r2 = frame {
+      left: 166.4px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c16r3 = frame {
+      left: 166.4px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c16r4 = frame {
+      left: 166.4px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c17r1 = frame {
+      left: 176.8px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c17r2 = frame {
+      left: 176.8px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c17r3 = frame {
+      left: 176.8px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c18r1 = frame {
+      left: 187.2px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c18r2 = frame {
+      left: 187.2px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c19r1 = frame {
+      left: 197.6px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    d20 = frame {
+      left: 208px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d21 = frame {
+      left: 218.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d22 = frame {
+      left: 228.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d23 = frame {
+      left: 239.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d24 = frame {
+      left: 249.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d25 = frame {
+      left: 260px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d26 = frame {
+      left: 270.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d27 = frame {
+      left: 280.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d28 = frame {
+      left: 291.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d29 = frame {
+      left: 301.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d30 = frame {
+      left: 312px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+  }
+
+  tick80 = text : P.labelMuted {
+    left: 34.7px,
+    top: 98px,
+    contents: "14:00",
+    font-size: 12
+  }
+
+  tick110 = text : P.labelMuted {
+    left: 97.1px,
+    top: 98px,
+    contents: "14:30",
+    font-size: 12
+  }
+
+  tick140 = text : P.labelMuted {
+    left: 159.5px,
+    top: 98px,
+    contents: "15:00",
+    font-size: 12
+  }
+
+  tick170 = text : P.labelMuted {
+    left: 221.9px,
+    top: 98px,
+    contents: "15:30",
+    font-size: 12
+  }
+
+  tick200 = text : P.labelMuted {
+    left: 284.3px,
+    top: 98px,
+    contents: "16:00",
+    font-size: 12
+  }
+
+  measured = text : P.labelMuted {
+    left: -19.6px,
+    top: 4px,
+    width: 100px,
+    contents: "Gemeten",
+    font-size: 12,
+    align: .right
+  }
+
+  expected = text : P.labelMuted {
+    left: 136.4px,
+    top: 4px,
+    contents: "Verwacht",
+    font-size: 12
+  }
+
+  nowLine = frame {
+    left: 88.4px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.now
+  }
+
+  nowTag = frame {
+    left: 88.4px,
+    top: 0px,
+    height: 22px,
+    layout: {stack: {align-items: .center}},
+    fill: T.colors.now,
+    padding: [0px, 8px],
+    children: w,
+
+    w = text : P.label {
+      contents: "Nu",
+      font-style: Y.weights.medium,
+      fill[0].color: T.colors.on-now
+    }
+  }
+}
+
+export timelinePhoneScrub = frame {
+  title: "Timeline, phone, scrubbing",
+  caption: "The ink cursor leaves the red now-line behind",
+  left: 460px,
+  top: 240px,
+  width: 350.4px,
+  height: 116px,
+  children: [
+    g2,
+    g4,
+    thresholds,
+    columns,
+    tick80,
+    tick110,
+    tick140,
+    tick170,
+    tick200,
+    measured,
+    nowLine,
+    cursorLine,
+    cursorTag
+  ],
+
+  g2 = frame {
+    left: 28px,
+    top: 68.5px,
+    width: 320.4px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  g4 = frame {
+    left: 28px,
+    top: 46.5px,
+    width: 320.4px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  thresholds = frame {
+    left: -6px,
+    top: 26px,
+    width: 28px,
+    height: 66px,
+    children: [a0, a2, a4],
+
+    a0 = text : P.labelMuted {
+      left: 0px,
+      top: 51.4px,
+      width: 28px,
+      contents: "0,1",
+      font-size: 12,
+      align: .right
+    }
+
+    a2 = text : P.labelMuted {
+      left: 0px,
+      top: 29.4px,
+      width: 28px,
+      contents: "1",
+      font-size: 12,
+      align: .right
+    }
+
+    a4 = text : P.labelMuted {
+      left: 0px,
+      top: 7.4px,
+      width: 28px,
+      contents: "5",
+      font-size: 12,
+      align: .right
+    }
+  }
+
+  columns = frame {
+    left: 28px,
+    top: 26px,
+    width: 320.4px,
+    height: 64px,
+    children: [
+      d0,
+      d1,
+      d2,
+      d3,
+      d4,
+      d5,
+      d6,
+      d7,
+      d8,
+      d9,
+      d10,
+      c11r1,
+      c12r1,
+      c12r2,
+      c12r3,
+      c13r1,
+      c13r2,
+      c13r3,
+      c13r4,
+      c14r1,
+      c14r2,
+      c14r3,
+      c14r4,
+      c14r5,
+      c15r1,
+      c15r2,
+      c15r3,
+      c15r4,
+      c16r1,
+      c16r2,
+      c16r3,
+      c16r4,
+      c17r1,
+      c17r2,
+      c17r3,
+      c18r1,
+      c18r2,
+      c19r1,
+      d20,
+      d21,
+      d22,
+      d23,
+      d24,
+      d25,
+      d26,
+      d27,
+      d28,
+      d29,
+      d30
+    ],
+
+    d0 = frame {
+      left: 0px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d1 = frame {
+      left: 10.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d2 = frame {
+      left: 20.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d3 = frame {
+      left: 31.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d4 = frame {
+      left: 41.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d5 = frame {
+      left: 52px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d6 = frame {
+      left: 62.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d7 = frame {
+      left: 72.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d8 = frame {
+      left: 83.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d9 = frame {
+      left: 93.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d10 = frame {
+      left: 104px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    c11r1 = frame {
+      left: 114.4px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r1 = frame {
+      left: 124.8px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r2 = frame {
+      left: 124.8px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c12r3 = frame {
+      left: 124.8px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r1 = frame {
+      left: 135.2px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c13r2 = frame {
+      left: 135.2px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c13r3 = frame {
+      left: 135.2px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r4 = frame {
+      left: 135.2px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r1 = frame {
+      left: 145.6px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c14r2 = frame {
+      left: 145.6px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c14r3 = frame {
+      left: 145.6px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c14r4 = frame {
+      left: 145.6px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r5 = frame {
+      left: 145.6px,
+      top: 11px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-5
+    }
+
+    c15r1 = frame {
+      left: 156px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c15r2 = frame {
+      left: 156px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c15r3 = frame {
+      left: 156px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c15r4 = frame {
+      left: 156px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c16r1 = frame {
+      left: 166.4px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c16r2 = frame {
+      left: 166.4px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c16r3 = frame {
+      left: 166.4px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c16r4 = frame {
+      left: 166.4px,
+      top: 22px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c17r1 = frame {
+      left: 176.8px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c17r2 = frame {
+      left: 176.8px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c17r3 = frame {
+      left: 176.8px,
+      top: 33px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c18r1 = frame {
+      left: 187.2px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c18r2 = frame {
+      left: 187.2px,
+      top: 44px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c19r1 = frame {
+      left: 197.6px,
+      top: 55px,
+      width: 8.4px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    d20 = frame {
+      left: 208px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d21 = frame {
+      left: 218.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d22 = frame {
+      left: 228.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d23 = frame {
+      left: 239.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d24 = frame {
+      left: 249.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d25 = frame {
+      left: 260px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d26 = frame {
+      left: 270.4px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d27 = frame {
+      left: 280.8px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d28 = frame {
+      left: 291.2px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d29 = frame {
+      left: 301.6px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d30 = frame {
+      left: 312px,
+      top: 62px,
+      width: 8.4px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+  }
+
+  tick80 = text : P.labelMuted {
+    left: 34.7px,
+    top: 98px,
+    contents: "14:00",
+    font-size: 12
+  }
+
+  tick110 = text : P.labelMuted {
+    left: 97.1px,
+    top: 98px,
+    contents: "14:30",
+    font-size: 12
+  }
+
+  tick140 = text : P.labelMuted {
+    left: 159.5px,
+    top: 98px,
+    contents: "15:00",
+    font-size: 12
+  }
+
+  tick170 = text : P.labelMuted {
+    left: 221.9px,
+    top: 98px,
+    contents: "15:30",
+    font-size: 12
+  }
+
+  tick200 = text : P.labelMuted {
+    left: 284.3px,
+    top: 98px,
+    contents: "16:00",
+    font-size: 12
+  }
+
+  measured = text : P.labelMuted {
+    left: -19.6px,
+    top: 4px,
+    width: 100px,
+    contents: "Gemeten",
+    font-size: 12,
+    align: .right
+  }
+
+  nowLine = frame {
+    left: 88.4px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.now
+  }
+
+  cursorLine = frame {
+    left: 176.8px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.ink
+  }
+
+  cursorTag = frame {
+    left: 152.8px,
+    top: 0px,
+    width: 50px,
+    height: 22px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.colors.ink,
+    children: w,
+
+    w = text : P.label {
+      contents: "15:00",
+      font-style: Y.weights.medium,
+      fill[0].color: T.colors.on-ink
+    }
+  }
+}
+
+export timelineApp = frame {
+  title: "Timeline, iPhone",
+  caption: "362 wide, 20pt margins",
+  left: 0px,
+  top: 420px,
+  width: 364.01px,
+  height: 116px,
+  children: [
+    g2,
+    g4,
+    thresholds,
+    columns,
+    tick80,
+    tick110,
+    tick140,
+    tick170,
+    tick200,
+    measured,
+    expected,
+    nowLine,
+    nowTag
+  ],
+
+  g2 = frame {
+    left: 28px,
+    top: 68.5px,
+    width: 334.01px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  g4 = frame {
+    left: 28px,
+    top: 46.5px,
+    width: 334.01px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  thresholds = frame {
+    left: -6px,
+    top: 26px,
+    width: 28px,
+    height: 66px,
+    children: [a0, a2, a4],
+
+    a0 = text : P.labelMuted {
+      left: 0px,
+      top: 51.4px,
+      width: 28px,
+      contents: "0,1",
+      font-size: 12,
+      align: .right
+    }
+
+    a2 = text : P.labelMuted {
+      left: 0px,
+      top: 29.4px,
+      width: 28px,
+      contents: "1",
+      font-size: 12,
+      align: .right
+    }
+
+    a4 = text : P.labelMuted {
+      left: 0px,
+      top: 7.4px,
+      width: 28px,
+      contents: "5",
+      font-size: 12,
+      align: .right
+    }
+  }
+
+  columns = frame {
+    left: 28px,
+    top: 26px,
+    width: 334.01px,
+    height: 64px,
+    children: [
+      d0,
+      d1,
+      d2,
+      d3,
+      d4,
+      d5,
+      d6,
+      d7,
+      d8,
+      d9,
+      d10,
+      c11r1,
+      c12r1,
+      c12r2,
+      c12r3,
+      c13r1,
+      c13r2,
+      c13r3,
+      c13r4,
+      c14r1,
+      c14r2,
+      c14r3,
+      c14r4,
+      c14r5,
+      c15r1,
+      c15r2,
+      c15r3,
+      c15r4,
+      c16r1,
+      c16r2,
+      c16r3,
+      c16r4,
+      c17r1,
+      c17r2,
+      c17r3,
+      c18r1,
+      c18r2,
+      c19r1,
+      d20,
+      d21,
+      d22,
+      d23,
+      d24,
+      d25,
+      d26,
+      d27,
+      d28,
+      d29,
+      d30
+    ],
+
+    d0 = frame {
+      left: 0px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d1 = frame {
+      left: 10.84px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d2 = frame {
+      left: 21.68px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d3 = frame {
+      left: 32.52px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d4 = frame {
+      left: 43.36px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d5 = frame {
+      left: 54.2px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d6 = frame {
+      left: 65.03px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d7 = frame {
+      left: 75.87px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d8 = frame {
+      left: 86.71px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d9 = frame {
+      left: 97.55px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d10 = frame {
+      left: 108.39px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    c11r1 = frame {
+      left: 119.23px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r1 = frame {
+      left: 130.07px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r2 = frame {
+      left: 130.07px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c12r3 = frame {
+      left: 130.07px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r1 = frame {
+      left: 140.91px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c13r2 = frame {
+      left: 140.91px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c13r3 = frame {
+      left: 140.91px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r4 = frame {
+      left: 140.91px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r1 = frame {
+      left: 151.75px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c14r2 = frame {
+      left: 151.75px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c14r3 = frame {
+      left: 151.75px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c14r4 = frame {
+      left: 151.75px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r5 = frame {
+      left: 151.75px,
+      top: 11px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-5
+    }
+
+    c15r1 = frame {
+      left: 162.59px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c15r2 = frame {
+      left: 162.59px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c15r3 = frame {
+      left: 162.59px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c15r4 = frame {
+      left: 162.59px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c16r1 = frame {
+      left: 173.42px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c16r2 = frame {
+      left: 173.42px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c16r3 = frame {
+      left: 173.42px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c16r4 = frame {
+      left: 173.42px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c17r1 = frame {
+      left: 184.26px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c17r2 = frame {
+      left: 184.26px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c17r3 = frame {
+      left: 184.26px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c18r1 = frame {
+      left: 195.1px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c18r2 = frame {
+      left: 195.1px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c19r1 = frame {
+      left: 205.94px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    d20 = frame {
+      left: 216.78px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d21 = frame {
+      left: 227.62px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d22 = frame {
+      left: 238.46px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d23 = frame {
+      left: 249.3px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d24 = frame {
+      left: 260.14px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d25 = frame {
+      left: 270.98px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d26 = frame {
+      left: 281.81px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d27 = frame {
+      left: 292.65px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d28 = frame {
+      left: 303.49px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d29 = frame {
+      left: 314.33px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d30 = frame {
+      left: 325.17px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+  }
+
+  tick80 = text : P.labelMuted {
+    left: 35.8px,
+    top: 98px,
+    contents: "14:00",
+    font-size: 12
+  }
+
+  tick110 = text : P.labelMuted {
+    left: 100.83px,
+    top: 98px,
+    contents: "14:30",
+    font-size: 12
+  }
+
+  tick140 = text : P.labelMuted {
+    left: 165.87px,
+    top: 98px,
+    contents: "15:00",
+    font-size: 12
+  }
+
+  tick170 = text : P.labelMuted {
+    left: 230.9px,
+    top: 98px,
+    contents: "15:30",
+    font-size: 12
+  }
+
+  tick200 = text : P.labelMuted {
+    left: 295.93px,
+    top: 98px,
+    contents: "16:00",
+    font-size: 12
+  }
+
+  measured = text : P.labelMuted {
+    left: -16.97px,
+    top: 4px,
+    width: 100px,
+    contents: "Gemeten",
+    font-size: 12,
+    align: .right
+  }
+
+  expected = text : P.labelMuted {
+    left: 139.03px,
+    top: 4px,
+    contents: "Verwacht",
+    font-size: 12
+  }
+
+  nowLine = frame {
+    left: 91.03px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.now
+  }
+
+  nowTag = frame {
+    left: 91.03px,
+    top: 0px,
+    height: 22px,
+    layout: {stack: {align-items: .center}},
+    fill: T.colors.now,
+    padding: [0px, 8px],
+    children: w,
+
+    w = text : P.label {
+      contents: "Nu",
+      font-style: Y.weights.medium,
+      fill[0].color: T.colors.on-now
+    }
+  }
+}
+
+export timelineAppScrub = frame {
+  title: "Timeline, iPhone, scrubbing",
+  left: 460px,
+  top: 420px,
+  width: 364.01px,
+  height: 116px,
+  children: [
+    g2,
+    g4,
+    thresholds,
+    columns,
+    tick80,
+    tick110,
+    tick140,
+    tick170,
+    tick200,
+    measured,
+    nowLine,
+    cursorLine,
+    cursorTag
+  ],
+
+  g2 = frame {
+    left: 28px,
+    top: 68.5px,
+    width: 334.01px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  g4 = frame {
+    left: 28px,
+    top: 46.5px,
+    width: 334.01px,
+    height: 1px,
+    fill: T.colors.line
+  }
+
+  thresholds = frame {
+    left: -6px,
+    top: 26px,
+    width: 28px,
+    height: 66px,
+    children: [a0, a2, a4],
+
+    a0 = text : P.labelMuted {
+      left: 0px,
+      top: 51.4px,
+      width: 28px,
+      contents: "0,1",
+      font-size: 12,
+      align: .right
+    }
+
+    a2 = text : P.labelMuted {
+      left: 0px,
+      top: 29.4px,
+      width: 28px,
+      contents: "1",
+      font-size: 12,
+      align: .right
+    }
+
+    a4 = text : P.labelMuted {
+      left: 0px,
+      top: 7.4px,
+      width: 28px,
+      contents: "5",
+      font-size: 12,
+      align: .right
+    }
+  }
+
+  columns = frame {
+    left: 28px,
+    top: 26px,
+    width: 334.01px,
+    height: 64px,
+    children: [
+      d0,
+      d1,
+      d2,
+      d3,
+      d4,
+      d5,
+      d6,
+      d7,
+      d8,
+      d9,
+      d10,
+      c11r1,
+      c12r1,
+      c12r2,
+      c12r3,
+      c13r1,
+      c13r2,
+      c13r3,
+      c13r4,
+      c14r1,
+      c14r2,
+      c14r3,
+      c14r4,
+      c14r5,
+      c15r1,
+      c15r2,
+      c15r3,
+      c15r4,
+      c16r1,
+      c16r2,
+      c16r3,
+      c16r4,
+      c17r1,
+      c17r2,
+      c17r3,
+      c18r1,
+      c18r2,
+      c19r1,
+      d20,
+      d21,
+      d22,
+      d23,
+      d24,
+      d25,
+      d26,
+      d27,
+      d28,
+      d29,
+      d30
+    ],
+
+    d0 = frame {
+      left: 0px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d1 = frame {
+      left: 10.84px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d2 = frame {
+      left: 21.68px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d3 = frame {
+      left: 32.52px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d4 = frame {
+      left: 43.36px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d5 = frame {
+      left: 54.2px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d6 = frame {
+      left: 65.03px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d7 = frame {
+      left: 75.87px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d8 = frame {
+      left: 86.71px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d9 = frame {
+      left: 97.55px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d10 = frame {
+      left: 108.39px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    c11r1 = frame {
+      left: 119.23px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r1 = frame {
+      left: 130.07px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c12r2 = frame {
+      left: 130.07px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c12r3 = frame {
+      left: 130.07px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r1 = frame {
+      left: 140.91px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c13r2 = frame {
+      left: 140.91px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c13r3 = frame {
+      left: 140.91px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c13r4 = frame {
+      left: 140.91px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r1 = frame {
+      left: 151.75px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c14r2 = frame {
+      left: 151.75px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c14r3 = frame {
+      left: 151.75px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c14r4 = frame {
+      left: 151.75px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c14r5 = frame {
+      left: 151.75px,
+      top: 11px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-5
+    }
+
+    c15r1 = frame {
+      left: 162.59px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c15r2 = frame {
+      left: 162.59px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c15r3 = frame {
+      left: 162.59px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c15r4 = frame {
+      left: 162.59px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c16r1 = frame {
+      left: 173.42px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c16r2 = frame {
+      left: 173.42px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c16r3 = frame {
+      left: 173.42px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c16r4 = frame {
+      left: 173.42px,
+      top: 22px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-4
+    }
+
+    c17r1 = frame {
+      left: 184.26px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c17r2 = frame {
+      left: 184.26px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c17r3 = frame {
+      left: 184.26px,
+      top: 33px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-3
+    }
+
+    c18r1 = frame {
+      left: 195.1px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    c18r2 = frame {
+      left: 195.1px,
+      top: 44px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-2
+    }
+
+    c19r1 = frame {
+      left: 205.94px,
+      top: 55px,
+      width: 8.84px,
+      height: 9px,
+      fill: T.colors.rain-1
+    }
+
+    d20 = frame {
+      left: 216.78px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d21 = frame {
+      left: 227.62px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d22 = frame {
+      left: 238.46px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d23 = frame {
+      left: 249.3px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d24 = frame {
+      left: 260.14px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d25 = frame {
+      left: 270.98px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d26 = frame {
+      left: 281.81px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d27 = frame {
+      left: 292.65px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d28 = frame {
+      left: 303.49px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d29 = frame {
+      left: 314.33px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+
+    d30 = frame {
+      left: 325.17px,
+      top: 62px,
+      width: 8.84px,
+      height: 2px,
+      fill: T.colors.rain-0
+    }
+  }
+
+  tick80 = text : P.labelMuted {
+    left: 35.8px,
+    top: 98px,
+    contents: "14:00",
+    font-size: 12
+  }
+
+  tick110 = text : P.labelMuted {
+    left: 100.83px,
+    top: 98px,
+    contents: "14:30",
+    font-size: 12
+  }
+
+  tick140 = text : P.labelMuted {
+    left: 165.87px,
+    top: 98px,
+    contents: "15:00",
+    font-size: 12
+  }
+
+  tick170 = text : P.labelMuted {
+    left: 230.9px,
+    top: 98px,
+    contents: "15:30",
+    font-size: 12
+  }
+
+  tick200 = text : P.labelMuted {
+    left: 295.93px,
+    top: 98px,
+    contents: "16:00",
+    font-size: 12
+  }
+
+  measured = text : P.labelMuted {
+    left: -16.97px,
+    top: 4px,
+    width: 100px,
+    contents: "Gemeten",
+    font-size: 12,
+    align: .right
+  }
+
+  nowLine = frame {
+    left: 91.03px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.now
+  }
+
+  cursorLine = frame {
+    left: 183.17px,
+    top: 0px,
+    width: 2px,
+    height: 96px,
+    fill: T.colors.ink
+  }
+
+  cursorTag = frame {
+    left: 159.17px,
+    top: 0px,
+    width: 50px,
+    height: 22px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.colors.ink,
+    children: w,
+
+    w = text : P.label {
+      contents: "15:00",
+      font-style: Y.weights.medium,
+      fill[0].color: T.colors.on-ink
+    }
+  }
+}

@@ -1,0 +1,423 @@
+import "tokens/colors.elyx" as T
+import "map/neighbours.svg" as neighboursSvg
+import "map/land.svg" as landSvg
+import "map/graticule.svg" as graticuleSvg
+import "map/rivers.svg" as riversSvg
+import "map/lakes.svg" as lakesSvg
+import "map/coast.svg" as coastSvg
+import "map/rain-a1.svg" as rainA1
+import "map/rain-a2.svg" as rainA2
+import "map/rain-a3.svg" as rainA3
+import "map/rain-a4.svg" as rainA4
+import "map/rain-a5.svg" as rainA5
+import "map/rain-a6.svg" as rainA6
+import "map/rain-b1.svg" as rainB1
+import "map/rain-b2.svg" as rainB2
+import "map/rain-b3.svg" as rainB3
+import "map/rain-b4.svg" as rainB4
+import "map/rain-b5.svg" as rainB5
+import "map/rain-b6.svg" as rainB6
+import "map/rain-c1.svg" as rainC1
+import "map/rain-c2.svg" as rainC2
+import "map/rain-c3.svg" as rainC3
+import "map/rain-c4.svg" as rainC4
+import "map/rain-c5.svg" as rainC5
+import "map/rain-c6.svg" as rainC6
+
+// The radar map: one tinted SVG per layer, so both themes share the same files. Set width and height on an instance (528:448)
+// and crop it with a clipping frame. Squares are 4 km cells; every frame here is one radar time.
+export radar1420 = frame {
+  title: "Radar 14:20",
+  caption: "14:20, the shower is still over the coast",
+  left: 0px,
+  top: 0px,
+  width: 528px,
+  height: 448px,
+  fill: T.colors.sea,
+  children: [
+    neighbours,
+    land,
+    graticule,
+    rivers,
+    lakes,
+    r1,
+    r2,
+    r3,
+    r4,
+    r5,
+    r6,
+    coast
+  ],
+
+  neighbours = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.abroad,
+    contents: neighboursSvg
+  }
+
+  land = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.land,
+    contents: landSvg
+  }
+
+  graticule = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.graticule,
+    contents: graticuleSvg
+  }
+
+  rivers = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.river,
+    contents: riversSvg
+  }
+
+  lakes = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.sea,
+    contents: lakesSvg
+  }
+
+  r1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-1,
+    contents: rainA1
+  }
+
+  r2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-2,
+    contents: rainA2
+  }
+
+  r3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-3,
+    contents: rainA3
+  }
+
+  r4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-4,
+    contents: rainA4
+  }
+
+  r5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-5,
+    contents: rainA5
+  }
+
+  r6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-6,
+    contents: rainA6
+  }
+
+  coast = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.coast,
+    contents: coastSvg
+  }
+}
+
+export radar1500 = frame {
+  title: "Radar 15:00",
+  caption: "15:00, it crosses Amsterdam",
+  left: 600px,
+  top: 0px,
+  width: 528px,
+  height: 448px,
+  fill: T.colors.sea,
+  children: [
+    neighbours,
+    land,
+    graticule,
+    rivers,
+    lakes,
+    r1,
+    r2,
+    r3,
+    r4,
+    r5,
+    r6,
+    coast
+  ],
+
+  neighbours = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.abroad,
+    contents: neighboursSvg
+  }
+
+  land = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.land,
+    contents: landSvg
+  }
+
+  graticule = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.graticule,
+    contents: graticuleSvg
+  }
+
+  rivers = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.river,
+    contents: riversSvg
+  }
+
+  lakes = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.sea,
+    contents: lakesSvg
+  }
+
+  r1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-1,
+    contents: rainB1
+  }
+
+  r2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-2,
+    contents: rainB2
+  }
+
+  r3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-3,
+    contents: rainB3
+  }
+
+  r4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-4,
+    contents: rainB4
+  }
+
+  r5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-5,
+    contents: rainB5
+  }
+
+  r6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-6,
+    contents: rainB6
+  }
+
+  coast = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.coast,
+    contents: coastSvg
+  }
+}
+
+export radar1600 = frame {
+  title: "Radar 16:00",
+  caption: "16:00, it is over Nijmegen",
+  left: 1200px,
+  top: 0px,
+  width: 528px,
+  height: 448px,
+  fill: T.colors.sea,
+  children: [
+    neighbours,
+    land,
+    graticule,
+    rivers,
+    lakes,
+    r1,
+    r2,
+    r3,
+    r4,
+    r5,
+    r6,
+    coast
+  ],
+
+  neighbours = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.abroad,
+    contents: neighboursSvg
+  }
+
+  land = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.land,
+    contents: landSvg
+  }
+
+  graticule = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.graticule,
+    contents: graticuleSvg
+  }
+
+  rivers = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.river,
+    contents: riversSvg
+  }
+
+  lakes = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.sea,
+    contents: lakesSvg
+  }
+
+  r1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-1,
+    contents: rainC1
+  }
+
+  r2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-2,
+    contents: rainC2
+  }
+
+  r3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-3,
+    contents: rainC3
+  }
+
+  r4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-4,
+    contents: rainC4
+  }
+
+  r5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-5,
+    contents: rainC5
+  }
+
+  r6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.rain-6,
+    contents: rainC6
+  }
+
+  coast = asset {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    fill: T.colors.coast,
+    contents: coastSvg
+  }
+}

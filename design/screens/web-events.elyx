@@ -1,0 +1,702 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "icons/arrow-right.svg" as arrowRight
+import "icons/thunderstorm.svg" as thunder
+
+// Events index, set like a departure board: name, dates, place, and the weather once it is within eight days.
+export webEvents = frame {
+  title: "Events, desktop",
+  caption: "/evenementen",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column}},
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [nav, hero, list, space, footer],
+
+  nav = frame : P.nav {
+    bar {
+      events {
+        on {
+          display: .visible
+        }
+      }
+    }
+  }
+
+  hero = frame {
+    width: 1440px,
+    layout: {stack: {align-items: .end, item-gap: 24px}},
+    padding: [72px, 48px, 80px],
+    children: [h, r],
+
+    h = text : P.display {
+      width: 888px,
+      contents: "Weer bij\nevenementen.",
+      font-size: Y.size.hero,
+      line-height: 0.96
+    }
+
+    r = frame {
+      width: 432px,
+      layout: {stack: {direction: .column, item-gap: 24px}},
+      padding: [0px, 0px, 14px],
+      children: [w, filter],
+
+      w = text : P.body {
+        width: 100%,
+        contents: "Van de Vierdaagse tot Lowlands: de radar op het terrein, de regen per vijf minuten en de verwachting zodra het evenement binnen acht dagen valt."
+      }
+
+      filter = frame {
+        layout: {stack: {}},
+        border: T.colors.ink,
+        children: [all, fest, sport],
+
+        all = frame {
+          height: 46px,
+          layout: {stack: {align-items: .center}},
+          fill: T.colors.ink,
+          padding: [0px, 20px],
+          children: w,
+
+          w = text : P.small {
+            contents: "Alles",
+            font-style: Y.weights.medium,
+            fill[0].color: T.colors.on-ink
+          }
+        }
+
+        fest = frame {
+          height: 46px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 20px],
+          children: w,
+
+          w = text : P.small {
+            contents: "Festivals",
+            font-style: Y.weights.medium
+          }
+        }
+
+        sport = frame {
+          height: 46px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 20px],
+          children: w,
+
+          w = text : P.small {
+            contents: "Sport",
+            font-style: Y.weights.medium
+          }
+        }
+      }
+    }
+  }
+
+  list = frame {
+    width: 1440px,
+    layout: {stack: {direction: .column, item-gap: 56px}},
+    padding: [0px, 48px],
+    children: [m0, m1, m2, m3, src],
+
+    m0 = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      children: [nm, rows],
+
+      nm = frame {
+        width: 90px,
+        layout: {stack: {direction: .column, item-gap: 14px}},
+        children: [line, w],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        w = text : P.label {
+          contents: "Juli\n2027"
+        }
+      }
+
+      rows = frame {
+        width: 1230px,
+        layout: {stack: {direction: .column}},
+        children: [e0, e1, e2],
+
+        e0 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.rule {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Vierdaagse"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "20 t/m 23 juli",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Nijmegen"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = frame {
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [dot, t],
+
+                dot = frame {
+                  width: 10px,
+                  height: 10px,
+                  fill: T.colors.now
+                }
+
+                t = text : P.small {
+                  contents: "Droog tot 15:45",
+                  font-style: Y.weights.medium
+                }
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+
+        e1 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.hairline {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Zwarte Cross"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "22 t/m 25 juli",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Lichtenvoorde"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = frame {
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [glyph, t],
+
+                glyph = asset {
+                  width: 22px,
+                  height: 22px,
+                  fill: T.colors.ink,
+                  contents: thunder
+                }
+
+                t = text : P.small {
+                  contents: "22° tot 29°, onweer za",
+                  font-style: Y.weights.medium
+                }
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+
+        e2 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.hairline {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Pride Amsterdam"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "31 juli t/m 8 aug.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Amsterdam"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 11 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+      }
+    }
+
+    m1 = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      children: [nm, rows],
+
+      nm = frame {
+        width: 90px,
+        layout: {stack: {direction: .column, item-gap: 14px}},
+        children: [line, w],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        w = text : P.label {
+          contents: "Augustus\n2027"
+        }
+      }
+
+      rows = frame {
+        width: 1230px,
+        layout: {stack: {direction: .column}},
+        children: [e0, e1, e2],
+
+        e0 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.rule {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Dekmantel"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "4 t/m 8 aug.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Amsterdam"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 15 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+
+        e1 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.hairline {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Lowlands"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "20 t/m 22 aug.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Biddinghuizen"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 31 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+
+        e2 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.hairline {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Mysteryland"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "27 t/m 29 aug.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Haarlemmermeer"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 38 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+      }
+    }
+
+    m2 = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      children: [nm, rows],
+
+      nm = frame {
+        width: 90px,
+        layout: {stack: {direction: .column, item-gap: 14px}},
+        children: [line, w],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        w = text : P.label {
+          contents: "September\n2027"
+        }
+      }
+
+      rows = frame {
+        width: 1230px,
+        layout: {stack: {direction: .column}},
+        children: e0,
+
+        e0 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.rule {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Dam tot Damloop"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "19 sept.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Amsterdam en Zaandam"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 61 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+      }
+    }
+
+    m3 = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      children: [nm, rows],
+
+      nm = frame {
+        width: 90px,
+        layout: {stack: {direction: .column, item-gap: 14px}},
+        children: [line, w],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        w = text : P.label {
+          contents: "Oktober\n2027"
+        }
+      }
+
+      rows = frame {
+        width: 1230px,
+        layout: {stack: {direction: .column}},
+        children: [e0, e1],
+
+        e0 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.rule {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Marathon Eindhoven"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "10 okt.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Eindhoven"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 82 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+
+        e1 = frame {
+          width: 1230px,
+          layout: {stack: {direction: .column}},
+          children: [line, row],
+
+          line = frame : P.hairline {
+            width: 100%
+          }
+
+          row = frame {
+            width: 100%,
+            height: 75px,
+            layout: {stack: {align-items: .center, item-gap: 24px}},
+            children: [n, d, p, f, arrow],
+
+            n = text : P.h3 {
+              width: 432px,
+              contents: "Marathon Amsterdam"
+            }
+
+            d = text : P.small {
+              width: 204px,
+              contents: "17 okt.",
+              font-features: .tabular-figures
+            }
+
+            p = text : P.small {
+              width: 204px,
+              contents: "Amsterdam"
+            }
+
+            f = frame {
+              width: 274px,
+              layout: {stack: {}},
+              children: w,
+
+              w = text : P.small {
+                contents: "Over 89 dagen",
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            arrow = asset {
+              width: 20px,
+              height: 20px,
+              fill: T.colors.ink,
+              contents: arrowRight
+            }
+          }
+        }
+      }
+    }
+
+    src = text : P.labelMuted {
+      contents: "Evenementen uit Wikidata (CC0), elke week bijgewerkt."
+    }
+  }
+
+  space = frame {
+    width: 100%,
+    height: 120px
+  }
+
+  footer = frame : P.footer {}
+}

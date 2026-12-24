@@ -1,0 +1,35 @@
+import "tokens/colors.elyx" as base
+
+@context(theme="dark")
+file {}
+
+// Dark theme: the rain ramp flips its anchor, so heavy rain is the brightest thing on the map.
+export darkColors = tokens : base.colors {
+  // The desk the screens lie on in Elyx. Not used in the product.
+  canvas: rgb(16.47%, 16.47%, 16.47%),
+  bg: rgb(4.31%, 4.31%, 4.31%),
+  surface: rgb(10.5882%, 10.5882%, 10.5882%),
+  ink: .white,
+  on-ink: rgb(4.31%, 4.31%, 4.31%),
+  muted: rgb(63.92%, 63.92%, 63.92%),
+  faint: rgb(41.96%, 41.96%, 41.96%),
+  line: rgb(18.0392%, 18.0392%, 18.0392%),
+  rule: .white,
+  now: rgb(100%, 35.29%, 23.92%),
+  on-now: rgb(4.31%, 4.31%, 4.31%),
+  sea: rgb(4.31%, 4.31%, 4.31%),
+  land: rgb(11.76%, 11.76%, 11.76%),
+  abroad: rgb(7.84%, 7.84%, 7.84%),
+  coast: rgb(54.9%, 54.9%, 54.9%),
+  plate: rgb(11.76%, 11.76%, 11.76%),
+  river: rgb(22.7451%, 22.7451%, 22.7451%),
+  graticule: rgb(14.9%, 14.9%, 14.9%),
+  rain-0: rgb(18.0392%, 18.0392%, 18.0392%),
+  rain-1: rgb(16.0784%, 28.6275%, 56.0784%),
+  rain-2: rgb(18.43%, 38.43%, 81.1765%),
+  rain-3: rgb(29.41%, 52.549%, 98.0392%),
+  rain-4: rgb(50.98%, 68.2353%, 100%),
+  rain-5: rgb(70.5882%, 81.1765%, 100%),
+  rain-6: rgb(91.37%, 94.5098%, 100%),
+  deep: .black
+}

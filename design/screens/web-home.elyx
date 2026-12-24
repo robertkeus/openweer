@@ -1,0 +1,2785 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "icons/arrow-right.svg" as arrowRight
+import "components/map.elyx" as M
+import "components/timeline.elyx" as L
+import "icons/add.svg" as plus
+import "icons/subtract.svg" as minus
+import "icons/sun.svg" as sunny
+import "icons/partly-cloudy.svg" as partly
+import "icons/cloudy.svg" as cloudy
+import "icons/rain.svg" as rainy
+import "icons/thunderstorm.svg" as thunder
+import "icons/arrow-up.svg" as sendSvg
+
+// Radar home, desktop. The page opens with the answer, not with a map: "Droog tot 14:45." The map proves it, the timeline lets you check.
+// Below the fold: eight days, the selected day hour by hour, and the weather question.
+// Motion: the headline rewrites itself when you scrub; map and timeline share one cursor.
+export webHome = frame {
+  title: "Radar home, desktop",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column}},
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [radar, days, ask, footer],
+
+  radar = frame {
+    width: 1440px,
+    height: 900px,
+    fill: T.colors.bg,
+    overflow: .clip,
+    children: [nav, panel, map, divider, time],
+
+    nav = frame : P.nav {
+      left: 0px,
+      top: 0px,
+
+      bar {
+        radar {
+          on {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    panel = frame {
+      left: 48px,
+      top: 65px,
+      width: 432px,
+      height: 656px,
+      children: [place, says, current],
+
+      place = frame : P.search {
+        left: 0px,
+        top: 0px,
+
+        row {
+          place {
+            contents: "Amsterdam"
+          }
+        }
+      }
+
+      says = frame {
+        left: 0px,
+        top: 100px,
+        width: 432px,
+        layout: {stack: {direction: .column, item-gap: 18px}},
+        children: [moment, head, more],
+
+        moment = frame : P.nowLabel {}
+
+        head = text : P.answer {
+          contents: "Droog tot\n14:45.",
+          line-height: 1
+        }
+
+        more = text : P.body {
+          width: 410px,
+          contents: "Daarna een bui van drie kwartier, het hardst rond 15:00. Vanaf 15:30 is het weer droog."
+        }
+      }
+
+      current = frame {
+        left: 0px,
+        top: 404px,
+        width: 432px,
+        layout: {stack: {direction: .column}},
+        children: [line, sky, wind, hum, wet],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 92px,
+          layout: {stack: {align-items: .center, item-gap: 16px}},
+          children: [glyph, temp, words],
+
+          glyph = asset {
+            width: 44px,
+            height: 44px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          temp = text : P.answer {
+            contents: "19°",
+            font-size: 56
+          }
+
+          words = frame {
+            layout: {stack: {direction: .column}},
+            children: [a, b],
+
+            a = text : P.small {
+              contents: "Half bewolkt",
+              font-style: Y.weights.medium
+            }
+
+            b = text : P.small {
+              contents: "Voelt als 18°",
+              fill[0].color: T.colors.muted
+            }
+          }
+        }
+
+        wind = frame : P.pair {
+          row {
+            name {
+              contents: "Wind"
+            }
+
+            value {
+              contents: "ZW 4 Bft"
+            }
+          }
+        }
+
+        hum = frame : P.pair {
+          row {
+            name {
+              contents: "Luchtvochtigheid"
+            }
+
+            value {
+              contents: "72%"
+            }
+          }
+        }
+
+        wet = frame : P.pair {
+          row {
+            name {
+              contents: "Regen, laatste 24 uur"
+            }
+
+            value {
+              contents: "1,8 mm"
+            }
+          }
+        }
+      }
+    }
+
+    map = frame {
+      left: 529px,
+      top: 65px,
+      width: 911px,
+      height: 657px,
+      fill: T.colors.sea,
+      overflow: .clip,
+      children: [
+        world,
+        tdenhaagdot,
+        tdenhaag,
+        trotterdamdot,
+        trotterdam,
+        tutrechtdot,
+        tutrecht,
+        tgroningendot,
+        tgroningen,
+        tleeuwardendot,
+        tleeuwarden,
+        tzwolledot,
+        tzwolle,
+        tenschededot,
+        tenschede,
+        tarnhemdot,
+        tarnhem,
+        teindhovendot,
+        teindhoven,
+        tmiddelburgdot,
+        tmiddelburg,
+        you,
+        youLabel,
+        zoom,
+        titleblock
+      ],
+
+      world = frame : M.radar1420 {
+        title: .nil,
+        caption: .nil,
+        left: -67.47px,
+        top: -154.1px,
+        width: 1108.8px,
+        height: 940.8px
+      }
+
+      tdenhaagdot = frame {
+        left: 324.05px,
+        top: 339.99px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tdenhaag = frame {
+        left: 255.05px,
+        top: 334.49px,
+        width: 67px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Den Haag",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      trotterdamdot = frame {
+        left: 349.84px,
+        top: 374.9px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      trotterdam = frame {
+        left: 277.84px,
+        top: 369.4px,
+        width: 70px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Rotterdam",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tutrechtdot = frame {
+        left: 441.54px,
+        top: 335.33px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tutrecht = frame {
+        left: 448.54px,
+        top: 329.83px,
+        width: 53px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Utrecht",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tgroningendot = frame {
+        left: 649.29px,
+        top: 68.41px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tgroningen = frame {
+        left: 616.79px,
+        top: 49.41px,
+        width: 70px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Groningen",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tleeuwardendot = frame {
+        left: 537.54px,
+        top: 73.19px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tleeuwarden = frame {
+        left: 489.54px,
+        top: 81.19px,
+        width: 81px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Leeuwarden",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tzwolledot = frame {
+        left: 580.52px,
+        top: 236.93px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tzwolle = frame {
+        left: 587.52px,
+        top: 231.43px,
+        width: 48px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Zwolle",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tenschededot = frame {
+        left: 695.14px,
+        top: 304.97px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tenschede = frame {
+        left: 626.14px,
+        top: 299.47px,
+        width: 67px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Enschede",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tarnhemdot = frame {
+        left: 554.73px,
+        top: 360.95px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tarnhem = frame {
+        left: 561.73px,
+        top: 355.45px,
+        width: 56px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Arnhem",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      teindhovendot = frame {
+        left: 493.12px,
+        top: 485.82px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      teindhoven = frame {
+        left: 500.12px,
+        top: 480.32px,
+        width: 71px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Eindhoven",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      tmiddelburgdot = frame {
+        left: 225.18px,
+        top: 472.02px,
+        width: 5px,
+        height: 5px,
+        fill: T.colors.ink,
+        border: {color: T.colors.bg, position: .outside}
+      }
+
+      tmiddelburg = frame {
+        left: 189.68px,
+        top: 480.02px,
+        width: 76px,
+        height: 16px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.plate,
+        children: w,
+
+        w = text : P.small {
+          contents: "Middelburg",
+          font-size: 12,
+          font-style: Y.weights.medium,
+          line-height: 1.35
+        }
+      }
+
+      you = frame : P.pin {
+        left: 404.52px,
+        top: 264.33px
+      }
+
+      youLabel = frame {
+        left: 404.52px,
+        top: 288.33px,
+        height: 28px,
+        layout: {stack: {align-items: .center}},
+        fill: T.colors.ink,
+        padding: [0px, 9px],
+        children: w,
+
+        w = text : P.small {
+          contents: "Amsterdam",
+          font-size: 13,
+          font-style: Y.weights.medium,
+          line-height: 1.35,
+          fill[0].color: T.colors.on-ink
+        }
+      }
+
+      zoom = frame {
+        left: 815px,
+        top: 16px,
+        layout: {stack: {direction: .column}},
+        children: [zoomIn, zoomOut],
+
+        zoomIn = frame : P.square {
+          glyph {
+            contents: plus
+          }
+        }
+
+        zoomOut = frame : P.square {
+          glyph {
+            contents: minus
+          }
+        }
+      }
+
+      titleblock = frame {
+        left: 0px,
+        top: 607px,
+        width: 911px,
+        height: 50px,
+        fill: T.colors.bg,
+        children: [line, legend, about, ruler, src],
+
+        line = frame : P.rule {
+          left: 0px,
+          top: 0px,
+          width: 100%
+        }
+
+        legend = frame {
+          left: 16px,
+          top: 11px,
+          layout: {stack: {align-items: .end, item-gap: 12px}},
+          children: [scale, u],
+
+          scale = frame : P.ramp {}
+
+          u = text : P.labelMuted {
+            contents: "mm/u",
+            font-size: 12
+          }
+        }
+
+        about = text : P.labelMuted {
+          left: 282px,
+          top: 17px,
+          contents: "Eén vakje is 4 km"
+        }
+
+        ruler = frame {
+          left: 434px,
+          top: 17px,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [bar, w],
+
+          bar = frame {
+            width: 105px,
+            height: 5px,
+            fill: T.colors.ink
+          }
+
+          w = text : P.labelMuted {
+            contents: "50 km"
+          }
+        }
+
+        src = text : P.labelMuted {
+          left: 563px,
+          top: 17px,
+          width: 300px,
+          contents: "Radar © KNMI, kaart © OpenStreetMap",
+          align: .right
+        }
+      }
+    }
+
+    divider = frame {
+      left: 528px,
+      top: 65px,
+      width: 1px,
+      height: 657px,
+      fill: T.colors.rule
+    }
+
+    time = frame : L.timelineWeb {
+      title: .nil,
+      caption: .nil,
+      left: 0px,
+      top: 722px
+    }
+  }
+
+  days = frame {
+    width: 1440px,
+    layout: {stack: {direction: .column}},
+    fill: T.colors.bg,
+    padding: [96px, 48px, 0px],
+    children: [head, week, open],
+
+    head = frame : P.sectionHead {
+      row {
+        index {
+          contents: "01"
+        }
+      }
+    }
+
+    week = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      padding: [48px, 0px, 0px],
+      children: [day0, day1, day2, day3, day4, day5, day6, day7],
+
+      day0 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Vandaag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "di 20 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: rainy
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "21°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "14°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-3
+          }
+
+          mm = text : P.small {
+            contents: "1,7 mm"
+          }
+
+          pct = text : P.small {
+            contents: "90%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.ink
+        }
+      }
+
+      day1 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Morgen"
+        }
+
+        date = text : P.labelMuted {
+          contents: "wo 21 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "22°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "13°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-0
+          }
+
+          mm = text : P.small {
+            contents: "Droog"
+          }
+
+          pct = text : P.small {
+            contents: "10%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day2 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Donderdag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "22 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: sunny
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "25°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "14°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-0
+          }
+
+          mm = text : P.small {
+            contents: "Droog"
+          }
+
+          pct = text : P.small {
+            contents: "",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day3 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Vrijdag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "23 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: sunny
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "28°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "16°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-0
+          }
+
+          mm = text : P.small {
+            contents: "Droog"
+          }
+
+          pct = text : P.small {
+            contents: "",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day4 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Zaterdag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "24 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: thunder
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "29°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "18°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-5
+          }
+
+          mm = text : P.small {
+            contents: "11,2 mm"
+          }
+
+          pct = text : P.small {
+            contents: "75%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day5 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Zondag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "25 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: rainy
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "22°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "15°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-4
+          }
+
+          mm = text : P.small {
+            contents: "4,6 mm"
+          }
+
+          pct = text : P.small {
+            contents: "80%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day6 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Maandag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "26 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: cloudy
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "20°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "14°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-2
+          }
+
+          mm = text : P.small {
+            contents: "0,4 mm"
+          }
+
+          pct = text : P.small {
+            contents: "35%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+
+      day7 = frame {
+        width: 147px,
+        layout: {stack: {direction: .column}},
+        children: [name, date, sky, temps, rain, bar],
+
+        name = text : P.h4 {
+          contents: "Dinsdag"
+        }
+
+        date = text : P.labelMuted {
+          contents: "27 juli"
+        }
+
+        sky = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {align-items: .center}},
+          children: glyph,
+
+          glyph = asset {
+            width: 32px,
+            height: 32px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+        }
+
+        temps = frame {
+          layout: {stack: {align-items: .end, item-gap: 10px}},
+          children: [hi, lo],
+
+          hi = text : P.display {
+            contents: "21°",
+            font-size: Y.size.h2,
+            font-features: .tabular-figures
+          }
+
+          lo = text : P.body {
+            width: .auto,
+            contents: "13°",
+            font-size: Y.size.h4,
+            line-height: 1.5,
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        rain = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          padding: [14px, 0px, 22px],
+          children: [sq, mm, pct],
+
+          sq = frame {
+            width: 10px,
+            height: 10px,
+            fill: T.colors.rain-0
+          }
+
+          mm = text : P.small {
+            contents: "Droog"
+          }
+
+          pct = text : P.small {
+            contents: "15%",
+            fill[0].color: T.colors.muted
+          }
+        }
+
+        bar = frame {
+          width: 100%,
+          height: 4px,
+          fill: T.colors.bg
+        }
+      }
+    }
+
+    open = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 36px}},
+      children: [line, body],
+
+      line = frame : P.rule {
+        width: 100%
+      }
+
+      body = frame {
+        width: 100%,
+        layout: {stack: {item-gap: 24px}},
+        children: [hours, facts],
+
+        hours = frame {
+          width: 1002px,
+          height: 236px,
+          children: [
+            row0,
+            row1,
+            row2,
+            row3,
+            row4,
+            l1,
+            l2,
+            t0,
+            i0,
+            c0,
+            t1,
+            i1,
+            c1,
+            t2,
+            i2,
+            c2,
+            t3,
+            i3,
+            c3,
+            t4,
+            i4,
+            c4,
+            t5,
+            i5,
+            c5,
+            t6,
+            i6,
+            c6,
+            t7,
+            i7,
+            c7,
+            t8,
+            i8,
+            c8,
+            t9,
+            i9,
+            c9,
+            t10,
+            i10,
+            c10,
+            t11,
+            i11,
+            c11,
+            t12,
+            i12,
+            c12,
+            p12,
+            t13,
+            i13,
+            c13,
+            p13,
+            i14,
+            c14,
+            p14,
+            v14,
+            t15,
+            i15,
+            c15,
+            p15,
+            v15,
+            t16,
+            i16,
+            c16,
+            p16,
+            t17,
+            i17,
+            c17,
+            p17,
+            t18,
+            i18,
+            c18,
+            t19,
+            i19,
+            c19,
+            t20,
+            i20,
+            c20,
+            t21,
+            i21,
+            c21,
+            t22,
+            i22,
+            c22,
+            t23,
+            i23,
+            c23,
+            rain,
+            nowLine,
+            nowTag
+          ],
+
+          row0 = text : P.labelMuted {
+            left: 0px,
+            top: 0px,
+            contents: "Tijd",
+            font-size: 13
+          }
+
+          row1 = text : P.labelMuted {
+            left: 0px,
+            top: 39px,
+            contents: "Lucht",
+            font-size: 13
+          }
+
+          row2 = text : P.labelMuted {
+            left: 0px,
+            top: 72px,
+            contents: "Temp.",
+            font-size: 13
+          }
+
+          row3 = text : P.labelMuted {
+            left: 0px,
+            top: 177px,
+            contents: "Regen, mm",
+            font-size: 13
+          }
+
+          row4 = text : P.labelMuted {
+            left: 0px,
+            top: 213px,
+            contents: "Kans",
+            font-size: 13
+          }
+
+          l1 = frame {
+            left: 0px,
+            top: 24px,
+            width: 1002px,
+            height: 1px,
+            fill: T.colors.line
+          }
+
+          l2 = frame {
+            left: 0px,
+            top: 202px,
+            width: 1002px,
+            height: 1px,
+            fill: T.colors.line
+          }
+
+          t0 = text : P.labelMuted {
+            left: 90px,
+            top: 0px,
+            width: 30px,
+            contents: "00",
+            font-size: 13,
+            align: .center
+          }
+
+          i0 = asset {
+            left: 95px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c0 = text : P.small {
+            left: 92px,
+            top: 70px,
+            width: 30px,
+            contents: "15°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t1 = text : P.labelMuted {
+            left: 128px,
+            top: 0px,
+            width: 30px,
+            contents: "01",
+            font-size: 13,
+            align: .center
+          }
+
+          i1 = asset {
+            left: 133px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c1 = text : P.small {
+            left: 130px,
+            top: 70px,
+            width: 30px,
+            contents: "15°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t2 = text : P.labelMuted {
+            left: 166px,
+            top: 0px,
+            width: 30px,
+            contents: "02",
+            font-size: 13,
+            align: .center
+          }
+
+          i2 = asset {
+            left: 171px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c2 = text : P.small {
+            left: 168px,
+            top: 70px,
+            width: 30px,
+            contents: "14°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t3 = text : P.labelMuted {
+            left: 204px,
+            top: 0px,
+            width: 30px,
+            contents: "03",
+            font-size: 13,
+            align: .center
+          }
+
+          i3 = asset {
+            left: 209px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c3 = text : P.small {
+            left: 206px,
+            top: 70px,
+            width: 30px,
+            contents: "14°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t4 = text : P.labelMuted {
+            left: 242px,
+            top: 0px,
+            width: 30px,
+            contents: "04",
+            font-size: 13,
+            align: .center
+          }
+
+          i4 = asset {
+            left: 247px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c4 = text : P.small {
+            left: 244px,
+            top: 70px,
+            width: 30px,
+            contents: "14°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t5 = text : P.labelMuted {
+            left: 280px,
+            top: 0px,
+            width: 30px,
+            contents: "05",
+            font-size: 13,
+            align: .center
+          }
+
+          i5 = asset {
+            left: 285px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c5 = text : P.small {
+            left: 282px,
+            top: 70px,
+            width: 30px,
+            contents: "14°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t6 = text : P.labelMuted {
+            left: 318px,
+            top: 0px,
+            width: 30px,
+            contents: "06",
+            font-size: 13,
+            align: .center
+          }
+
+          i6 = asset {
+            left: 323px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c6 = text : P.small {
+            left: 320px,
+            top: 70px,
+            width: 30px,
+            contents: "15°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t7 = text : P.labelMuted {
+            left: 356px,
+            top: 0px,
+            width: 30px,
+            contents: "07",
+            font-size: 13,
+            align: .center
+          }
+
+          i7 = asset {
+            left: 361px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c7 = text : P.small {
+            left: 358px,
+            top: 70px,
+            width: 30px,
+            contents: "16°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t8 = text : P.labelMuted {
+            left: 394px,
+            top: 0px,
+            width: 30px,
+            contents: "08",
+            font-size: 13,
+            align: .center
+          }
+
+          i8 = asset {
+            left: 399px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: sunny
+          }
+
+          c8 = text : P.small {
+            left: 396px,
+            top: 70px,
+            width: 30px,
+            contents: "17°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t9 = text : P.labelMuted {
+            left: 432px,
+            top: 0px,
+            width: 30px,
+            contents: "09",
+            font-size: 13,
+            align: .center
+          }
+
+          i9 = asset {
+            left: 437px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: sunny
+          }
+
+          c9 = text : P.small {
+            left: 434px,
+            top: 70px,
+            width: 30px,
+            contents: "18°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t10 = text : P.labelMuted {
+            left: 470px,
+            top: 0px,
+            width: 30px,
+            contents: "10",
+            font-size: 13,
+            align: .center
+          }
+
+          i10 = asset {
+            left: 475px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c10 = text : P.small {
+            left: 472px,
+            top: 70px,
+            width: 30px,
+            contents: "19°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t11 = text : P.labelMuted {
+            left: 508px,
+            top: 0px,
+            width: 30px,
+            contents: "11",
+            font-size: 13,
+            align: .center
+          }
+
+          i11 = asset {
+            left: 513px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c11 = text : P.small {
+            left: 510px,
+            top: 70px,
+            width: 30px,
+            contents: "20°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          t12 = text : P.labelMuted {
+            left: 546px,
+            top: 0px,
+            width: 30px,
+            contents: "12",
+            font-size: 13,
+            align: .center
+          }
+
+          i12 = asset {
+            left: 551px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c12 = text : P.small {
+            left: 548px,
+            top: 70px,
+            width: 30px,
+            contents: "20°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          p12 = text : P.label {
+            left: 544px,
+            top: 213px,
+            width: 34px,
+            contents: "20%",
+            font-size: 13,
+            align: .center
+          }
+
+          t13 = text : P.labelMuted {
+            left: 584px,
+            top: 0px,
+            width: 30px,
+            contents: "13",
+            font-size: 13,
+            align: .center
+          }
+
+          i13 = asset {
+            left: 589px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.muted,
+            contents: partly
+          }
+
+          c13 = text : P.small {
+            left: 586px,
+            top: 70px,
+            width: 30px,
+            contents: "20°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center,
+            fill[0].color: T.colors.muted
+          }
+
+          p13 = text : P.label {
+            left: 582px,
+            top: 213px,
+            width: 34px,
+            contents: "40%",
+            font-size: 13,
+            align: .center
+          }
+
+          i14 = asset {
+            left: 627px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: rainy
+          }
+
+          c14 = text : P.small {
+            left: 624px,
+            top: 70px,
+            width: 30px,
+            contents: "19°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          p14 = text : P.label {
+            left: 620px,
+            top: 213px,
+            width: 34px,
+            contents: "90%",
+            font-size: 13,
+            align: .center
+          }
+
+          v14 = text : P.small {
+            left: 622px,
+            top: 148px,
+            width: 30px,
+            contents: "0,5",
+            font-size: 13,
+            font-style: Y.weights.medium,
+            line-height: 1.35,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t15 = text : P.label {
+            left: 660px,
+            top: 0px,
+            width: 30px,
+            contents: "15",
+            font-size: 13,
+            align: .center
+          }
+
+          i15 = asset {
+            left: 665px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: rainy
+          }
+
+          c15 = text : P.small {
+            left: 662px,
+            top: 70px,
+            width: 30px,
+            contents: "17°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          p15 = text : P.label {
+            left: 658px,
+            top: 213px,
+            width: 34px,
+            contents: "85%",
+            font-size: 13,
+            align: .center
+          }
+
+          v15 = text : P.small {
+            left: 660px,
+            top: 134px,
+            width: 30px,
+            contents: "1,2",
+            font-size: 13,
+            font-style: Y.weights.medium,
+            line-height: 1.35,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t16 = text : P.label {
+            left: 698px,
+            top: 0px,
+            width: 30px,
+            contents: "16",
+            font-size: 13,
+            align: .center
+          }
+
+          i16 = asset {
+            left: 703px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c16 = text : P.small {
+            left: 700px,
+            top: 70px,
+            width: 30px,
+            contents: "18°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          p16 = text : P.label {
+            left: 696px,
+            top: 213px,
+            width: 34px,
+            contents: "20%",
+            font-size: 13,
+            align: .center
+          }
+
+          t17 = text : P.label {
+            left: 736px,
+            top: 0px,
+            width: 30px,
+            contents: "17",
+            font-size: 13,
+            align: .center
+          }
+
+          i17 = asset {
+            left: 741px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c17 = text : P.small {
+            left: 738px,
+            top: 70px,
+            width: 30px,
+            contents: "20°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          p17 = text : P.label {
+            left: 734px,
+            top: 213px,
+            width: 34px,
+            contents: "10%",
+            font-size: 13,
+            align: .center
+          }
+
+          t18 = text : P.label {
+            left: 774px,
+            top: 0px,
+            width: 30px,
+            contents: "18",
+            font-size: 13,
+            align: .center
+          }
+
+          i18 = asset {
+            left: 779px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c18 = text : P.small {
+            left: 776px,
+            top: 70px,
+            width: 30px,
+            contents: "20°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t19 = text : P.label {
+            left: 812px,
+            top: 0px,
+            width: 30px,
+            contents: "19",
+            font-size: 13,
+            align: .center
+          }
+
+          i19 = asset {
+            left: 817px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c19 = text : P.small {
+            left: 814px,
+            top: 70px,
+            width: 30px,
+            contents: "19°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t20 = text : P.label {
+            left: 850px,
+            top: 0px,
+            width: 30px,
+            contents: "20",
+            font-size: 13,
+            align: .center
+          }
+
+          i20 = asset {
+            left: 855px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c20 = text : P.small {
+            left: 852px,
+            top: 70px,
+            width: 30px,
+            contents: "18°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t21 = text : P.label {
+            left: 888px,
+            top: 0px,
+            width: 30px,
+            contents: "21",
+            font-size: 13,
+            align: .center
+          }
+
+          i21 = asset {
+            left: 893px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: partly
+          }
+
+          c21 = text : P.small {
+            left: 890px,
+            top: 70px,
+            width: 30px,
+            contents: "17°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t22 = text : P.label {
+            left: 926px,
+            top: 0px,
+            width: 30px,
+            contents: "22",
+            font-size: 13,
+            align: .center
+          }
+
+          i22 = asset {
+            left: 931px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: cloudy
+          }
+
+          c22 = text : P.small {
+            left: 928px,
+            top: 70px,
+            width: 30px,
+            contents: "16°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          t23 = text : P.label {
+            left: 964px,
+            top: 0px,
+            width: 30px,
+            contents: "23",
+            font-size: 13,
+            align: .center
+          }
+
+          i23 = asset {
+            left: 969px,
+            top: 38px,
+            width: 20px,
+            height: 20px,
+            fill: T.colors.ink,
+            contents: cloudy
+          }
+
+          c23 = text : P.small {
+            left: 966px,
+            top: 70px,
+            width: 30px,
+            contents: "15°",
+            font-style: Y.weights.medium,
+            font-features: .tabular-figures,
+            align: .center
+          }
+
+          rain = frame {
+            left: 90px,
+            top: 112px,
+            width: 904px,
+            height: 82px,
+            children: [
+              d0,
+              d1,
+              d2,
+              d3,
+              d4,
+              d5,
+              d6,
+              d7,
+              d8,
+              d9,
+              d10,
+              d11,
+              d12,
+              d13,
+              c14r1,
+              c14r2,
+              c15r1,
+              c15r2,
+              c15r3,
+              d16,
+              d17,
+              d18,
+              d19,
+              d20,
+              d21,
+              d22,
+              d23
+            ],
+
+            d0 = frame {
+              left: 0px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d1 = frame {
+              left: 38px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d2 = frame {
+              left: 76px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d3 = frame {
+              left: 114px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d4 = frame {
+              left: 152px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d5 = frame {
+              left: 190px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d6 = frame {
+              left: 228px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d7 = frame {
+              left: 266px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d8 = frame {
+              left: 304px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d9 = frame {
+              left: 342px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d10 = frame {
+              left: 380px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d11 = frame {
+              left: 418px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d12 = frame {
+              left: 456px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d13 = frame {
+              left: 494px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            c14r1 = frame {
+              left: 532px,
+              top: 70px,
+              width: 30px,
+              height: 12px,
+              fill: T.colors.rain-1
+            }
+
+            c14r2 = frame {
+              left: 532px,
+              top: 56px,
+              width: 30px,
+              height: 12px,
+              fill: T.colors.rain-2
+            }
+
+            c15r1 = frame {
+              left: 570px,
+              top: 70px,
+              width: 30px,
+              height: 12px,
+              fill: T.colors.rain-1
+            }
+
+            c15r2 = frame {
+              left: 570px,
+              top: 56px,
+              width: 30px,
+              height: 12px,
+              fill: T.colors.rain-2
+            }
+
+            c15r3 = frame {
+              left: 570px,
+              top: 42px,
+              width: 30px,
+              height: 12px,
+              fill: T.colors.rain-3
+            }
+
+            d16 = frame {
+              left: 608px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d17 = frame {
+              left: 646px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d18 = frame {
+              left: 684px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d19 = frame {
+              left: 722px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d20 = frame {
+              left: 760px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d21 = frame {
+              left: 798px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d22 = frame {
+              left: 836px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+
+            d23 = frame {
+              left: 874px,
+              top: 80px,
+              width: 30px,
+              height: 2px,
+              fill: T.colors.rain-0
+            }
+          }
+
+          nowLine = frame {
+            left: 631px,
+            top: 168px,
+            width: 2px,
+            height: 34px,
+            fill: T.colors.now
+          }
+
+          nowTag = frame {
+            left: 623px,
+            top: -3px,
+            width: 28px,
+            height: 22px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: T.colors.now,
+            children: w,
+
+            w = text : P.label {
+              contents: "14",
+              font-size: 13,
+              font-style: Y.weights.medium,
+              fill[0].color: T.colors.on-now
+            }
+          }
+        }
+
+        facts = frame {
+          width: 318px,
+          layout: {stack: {direction: .column, item-gap: 24px}},
+          children: [r1, r2],
+
+          r1 = frame {
+            layout: {stack: {item-gap: 24px}},
+            children: [wind, hum],
+
+            wind = frame {
+              width: 147px,
+              layout: {stack: {direction: .column, item-gap: 6px}},
+              children: [line, name, value, note],
+
+              line = frame : P.hairline {
+                width: 100%
+              }
+
+              name = text : P.small {
+                contents: "Wind",
+                fill[0].color: T.colors.muted
+              }
+
+              value = text : P.h3 {
+                contents: "24 km/u",
+                font-features: .tabular-figures
+              }
+
+              note = text : P.small {
+                contents: "ZW, stoten 46",
+                font-size: 13,
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            hum = frame {
+              width: 147px,
+              layout: {stack: {direction: .column, item-gap: 6px}},
+              children: [line, name, value, note],
+
+              line = frame : P.hairline {
+                width: 100%
+              }
+
+              name = text : P.small {
+                contents: "Vochtigheid",
+                fill[0].color: T.colors.muted
+              }
+
+              value = text : P.h3 {
+                contents: "74%",
+                font-features: .tabular-figures
+              }
+
+              note = text : P.small {
+                contents: "61% tot 92%",
+                font-size: 13,
+                fill[0].color: T.colors.muted
+              }
+            }
+          }
+
+          r2 = frame {
+            layout: {stack: {item-gap: 24px}},
+            children: [uv, sun],
+
+            uv = frame {
+              width: 147px,
+              layout: {stack: {direction: .column, item-gap: 6px}},
+              children: [line, name, value, note],
+
+              line = frame : P.hairline {
+                width: 100%
+              }
+
+              name = text : P.small {
+                contents: "UV-index",
+                fill[0].color: T.colors.muted
+              }
+
+              value = text : P.h3 {
+                contents: "6",
+                font-features: .tabular-figures
+              }
+
+              note = text : P.small {
+                contents: "Hoog",
+                font-size: 13,
+                fill[0].color: T.colors.muted
+              }
+            }
+
+            sun = frame {
+              width: 147px,
+              layout: {stack: {direction: .column, item-gap: 6px}},
+              children: [line, name, value, note],
+
+              line = frame : P.hairline {
+                width: 100%
+              }
+
+              name = text : P.small {
+                contents: "Zon",
+                fill[0].color: T.colors.muted
+              }
+
+              value = text : P.h3 {
+                contents: "05:43",
+                font-features: .tabular-figures
+              }
+
+              note = text : P.small {
+                contents: "Onder 21:51",
+                font-size: 13,
+                fill[0].color: T.colors.muted
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  ask = frame {
+    width: 1440px,
+    layout: {stack: {direction: .column, item-gap: 48px}},
+    fill: T.colors.bg,
+    padding: [112px, 48px, 120px],
+    children: [head, body],
+
+    head = frame : P.sectionHead {
+      row {
+        index {
+          contents: "02"
+        }
+
+        name {
+          contents: "Vraag het"
+        }
+
+        aside {
+          contents: "AI-antwoord op basis van KNMI-data"
+        }
+      }
+    }
+
+    body = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 24px}},
+      children: [left, talk],
+
+      left = frame {
+        width: 546px,
+        layout: {stack: {direction: .column, item-gap: 40px}},
+        children: [h, list],
+
+        h = text : P.h2 {
+          contents: "Stel een\nweervraag."
+        }
+
+        list = frame {
+          width: 432px,
+          layout: {stack: {direction: .column}},
+          children: [q0, q1, q2, q3],
+
+          q0 = frame {
+            width: 100%,
+            layout: {stack: {direction: .column}},
+            children: [line, row],
+
+            line = frame : P.hairline {
+              width: 100%
+            }
+
+            row = frame {
+              width: 100%,
+              height: 55px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [w, arrow],
+
+              w = text : P.body {
+                width: .auto,
+                contents: "Wanneer kan ik droog naar buiten?"
+              }
+
+              arrow = asset {
+                width: 18px,
+                height: 18px,
+                fill: T.colors.ink,
+                contents: arrowRight
+              }
+            }
+          }
+
+          q1 = frame {
+            width: 100%,
+            layout: {stack: {direction: .column}},
+            children: [line, row],
+
+            line = frame : P.hairline {
+              width: 100%
+            }
+
+            row = frame {
+              width: 100%,
+              height: 55px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [w, arrow],
+
+              w = text : P.body {
+                width: .auto,
+                contents: "Kan ik nu fietsen?"
+              }
+
+              arrow = asset {
+                width: 18px,
+                height: 18px,
+                fill: T.colors.ink,
+                contents: arrowRight
+              }
+            }
+          }
+
+          q2 = frame {
+            width: 100%,
+            layout: {stack: {direction: .column}},
+            children: [line, row],
+
+            line = frame : P.hairline {
+              width: 100%
+            }
+
+            row = frame {
+              width: 100%,
+              height: 55px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [w, arrow],
+
+              w = text : P.body {
+                width: .auto,
+                contents: "Leg het weer uit"
+              }
+
+              arrow = asset {
+                width: 18px,
+                height: 18px,
+                fill: T.colors.ink,
+                contents: arrowRight
+              }
+            }
+          }
+
+          q3 = frame {
+            width: 100%,
+            layout: {stack: {direction: .column}},
+            children: [line, row],
+
+            line = frame : P.hairline {
+              width: 100%
+            }
+
+            row = frame {
+              width: 100%,
+              height: 55px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [w, arrow],
+
+              w = text : P.body {
+                width: .auto,
+                contents: "Vergelijk met steden in de buurt"
+              }
+
+              arrow = asset {
+                width: 18px,
+                height: 18px,
+                fill: T.colors.ink,
+                contents: arrowRight
+              }
+            }
+          }
+        }
+      }
+
+      talk = frame {
+        width: 774px,
+        layout: {stack: {direction: .column}},
+        children: [line, you, hair, it, field],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        you = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [22px, 0px],
+          children: [who, w],
+
+          who = text : P.labelMuted {
+            width: 90px,
+            contents: "Jij",
+            line-height: 2
+          }
+
+          w = text : P.h3 {
+            width: 660px,
+            contents: "Kan ik nu fietsen?"
+          }
+        }
+
+        hair = frame : P.hairline {
+          width: 100%
+        }
+
+        it = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [22px, 0px, 40px],
+          children: [who, w],
+
+          who = text : P.labelMuted {
+            width: 90px,
+            contents: "OpenWeer",
+            line-height: 2
+          }
+
+          w = text : P.body {
+            width: 660px,
+            contents: "Ja, maar houd het bij 25 minuten. Om 14:45 begint het in Amsterdam te regenen, het hardst rond 15:00 met 5,2 mm per uur. Heb je langer nodig? Vertrek dan na 15:30, dan is het weer droog.",
+            font-size: Y.size.h4
+          }
+        }
+
+        field = frame {
+          width: 100%,
+          height: 64px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: T.colors.ink,
+          padding: [0px, 0px, 0px, 20px],
+          children: [w, go],
+
+          w = text : P.body {
+            width: .auto,
+            contents: "Stel een vraag over het weer in Amsterdam",
+            fill[0].color: T.colors.muted
+          }
+
+          go = frame {
+            width: 64px,
+            height: 64px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: T.colors.ink,
+            children: glyph,
+
+            glyph = asset {
+              width: 22px,
+              height: 22px,
+              fill: T.colors.on-ink,
+              contents: sendSvg
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : P.footer {}
+}

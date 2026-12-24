@@ -1,0 +1,40 @@
+import "tokens/colors-dark.elyx" as dark
+
+// Rood-wit-blauw. Blue is rain and nothing else; red is "now" and nothing else; the rest is ink on white.
+@variants(dark.darkColors)
+export colors = tokens {
+  // The desk the screens lie on in Elyx. Not used in the product.
+  canvas: rgb(88.6274%, 88.6274%, 87.0588%),
+  bg: .white,
+  surface: rgb(95.29%, 95.29%, 94.5098%),
+  ink: rgb(4.31%, 4.31%, 4.31%),
+  on-ink: .white,
+  muted: rgb(38.82%, 38.82%, 38.82%),
+  faint: rgb(63.92%, 63.92%, 63.92%),
+  line: rgb(87.0588%, 87.0588%, 85.88%),
+  rule: rgb(4.31%, 4.31%, 4.31%),
+  // Red: the present moment, your place in it, and warnings about it. 4.6:1 on white.
+  now: rgb(89.0196%, 14.9%, 4.7059%),
+  on-now: .white,
+  // Map.
+  sea: rgb(92.549%, 92.549%, 91.37%),
+  land: .white,
+  abroad: rgb(96.47%, 96.47%, 95.6863%),
+  coast: rgb(4.31%, 4.31%, 4.31%),
+  plate: .white,
+  river: rgb(82.7451%, 82.7451%, 81.1765%),
+  graticule: rgb(82.7451%, 82.7451%, 81.1765%),
+  // Rain, mm/u: 0,1 / 0,5 / 1 / 2 / 5 / 10 and up. One hue, evenly stepped in lightness; more rain is always further from the page.
+  rain-0: rgb(89.41%, 89.41%, 88.2353%),
+  rain-1: rgb(56.0784%, 71.37%, 100%),
+  rain-2: rgb(37.25%, 58.43%, 100%),
+  rain-3: rgb(18.43%, 41.96%, 94.9%),
+  rain-4: rgb(10.98%, 29.8%, 76.86%),
+  rain-5: rgb(7.0588%, 20.39%, 56.47%),
+  rain-6: rgb(3.92%, 10.98%, 32.94%),
+  // Fixed panels: the footer, the poster. They stay black in both themes.
+  deep: rgb(4.31%, 4.31%, 4.31%),
+  on-deep: .white,
+  deep-muted: rgb(60.39%, 60.39%, 60.39%),
+  deep-line: rgb(18.0392%, 18.0392%, 18.0392%)
+}

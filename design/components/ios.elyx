@@ -1,0 +1,148 @@
+import "tokens/colors.elyx" as T
+import "components/parts.elyx" as P
+import "icons/wifi.svg" as wifiSvg
+
+// iOS pieces. Status bar and home indicator are system-drawn; they are here so screens keep their real safe areas.
+export statusBar = frame {
+  left: 0px,
+  top: 0px,
+  width: 402px,
+  height: 62px,
+  children: [clock, island, sig, wf, bat],
+
+  clock = text : P.body {
+    left: 46px,
+    top: 21.5px,
+    width: 60px,
+    contents: "14:20",
+    font-size: 17,
+    font-style: "SemiBold",
+    line-height: 1.3,
+    align: .center
+  }
+
+  island = frame {
+    left: 138px,
+    top: 14px,
+    width: 126px,
+    height: 37px,
+    fill: .black,
+    corner-radius: 19px
+  }
+
+  sig = frame {
+    left: 298px,
+    top: 26.5px,
+    width: 19px,
+    height: 12px,
+    children: [b0, b1, b2, b3],
+
+    b0 = frame {
+      left: 0px,
+      top: 9px,
+      width: 3.4px,
+      height: 3px,
+      fill: T.colors.ink
+    }
+
+    b1 = frame {
+      left: 5px,
+      top: 6px,
+      width: 3.4px,
+      height: 6px,
+      fill: T.colors.ink
+    }
+
+    b2 = frame {
+      left: 10px,
+      top: 3px,
+      width: 3.4px,
+      height: 9px,
+      fill: T.colors.ink
+    }
+
+    b3 = frame {
+      left: 15px,
+      top: 0px,
+      width: 3.4px,
+      height: 12px,
+      fill: T.colors.ink
+    }
+  }
+
+  wf = asset {
+    left: 322px,
+    top: 23px,
+    width: 19px,
+    height: 19px,
+    fill: T.colors.ink,
+    contents: wifiSvg
+  }
+
+  bat = frame {
+    left: 346px,
+    top: 26px,
+    width: 26px,
+    height: 13px,
+    border: T.colors.muted,
+    corner-radius: 4px,
+    children: full,
+
+    full = frame {
+      left: 2px,
+      top: 2px,
+      width: 19px,
+      height: 9px,
+      fill: T.colors.ink,
+      corner-radius: 2px
+    }
+  }
+}
+
+export homeBar = frame {
+  left: 0px,
+  top: 120px,
+  width: 139px,
+  height: 5px,
+  fill: T.colors.ink,
+  corner-radius: 3px
+}
+
+export grabber = frame {
+  left: 0px,
+  top: 180px,
+  width: 40px,
+  height: 4px,
+  fill: T.colors.faint
+}
+
+// Square switch: ink when on. The knob carries the state too, so colour is never the only cue.
+@variants(switchOff)
+export switchOn = frame {
+  left: 0px,
+  top: 240px,
+  width: 52px,
+  height: 30px,
+  fill: T.colors.ink,
+  children: knob,
+
+  knob = frame {
+    left: 25px,
+    top: 3px,
+    width: 24px,
+    height: 24px,
+    fill: T.colors.on-ink
+  }
+}
+
+export switchOff = frame : switchOn {
+  left: 110px,
+  top: 240px,
+  border[0].color: T.colors.ink,
+  fill[0].color: T.colors.bg,
+
+  knob {
+    fill[0].color: T.colors.ink,
+    left: 3px
+  }
+}

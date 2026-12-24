@@ -1,0 +1,488 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+
+// Template for privacy and terms: an index on the left, numbered clauses on the right.
+export webLegal = frame {
+  title: "Privacy and terms, desktop",
+  caption: "/privacy, same template as /terms",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column}},
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [nav, hero, body, footer],
+
+  nav = frame : P.nav {}
+
+  hero = frame {
+    width: 1440px,
+    layout: {stack: {align-items: .end, item-gap: 24px}},
+    padding: [72px, 48px],
+    children: [h, r],
+
+    h = text : P.display {
+      width: 888px,
+      contents: "Privacy.",
+      font-size: Y.size.hero
+    }
+
+    r = frame {
+      width: 432px,
+      layout: {stack: {direction: .column, item-gap: 10px}},
+      padding: [0px, 0px, 14px],
+      children: [w, d],
+
+      w = text : P.h3 {
+        width: 100%,
+        contents: "Geen accounts, geen advertenties, geen trackers."
+      }
+
+      d = text : P.labelMuted {
+        contents: "Laatst bijgewerkt: 16 mei 2026"
+      }
+    }
+  }
+
+  body = frame {
+    width: 1440px,
+    layout: {stack: {item-gap: 24px}},
+    padding: [0px, 48px, 64px],
+    children: [toc, copy],
+
+    toc = frame {
+      width: 432px,
+      layout: {stack: {direction: .column}},
+      children: [t0, t1, t2, t3],
+
+      t0 = frame {
+        width: 318px,
+        layout: {stack: {direction: .column}},
+        children: [line, w],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        w = text : P.small {
+          contents: "Korte versie",
+          font-style: Y.weights.medium,
+          line-height: 3
+        }
+      }
+
+      t1 = frame {
+        width: 318px,
+        layout: {stack: {direction: .column}},
+        children: [line, w],
+
+        line = frame : P.hairline {
+          width: 100%
+        }
+
+        w = text : P.small {
+          contents: "Wat we niet doen",
+          font-style: Y.weights.medium,
+          line-height: 3,
+          fill[0].color: T.colors.muted
+        }
+      }
+
+      t2 = frame {
+        width: 318px,
+        layout: {stack: {direction: .column}},
+        children: [line, w],
+
+        line = frame : P.hairline {
+          width: 100%
+        }
+
+        w = text : P.small {
+          contents: "Wat we wel verwerken",
+          font-style: Y.weights.medium,
+          line-height: 3,
+          fill[0].color: T.colors.muted
+        }
+      }
+
+      t3 = frame {
+        width: 318px,
+        layout: {stack: {direction: .column}},
+        children: [line, w],
+
+        line = frame : P.hairline {
+          width: 100%
+        }
+
+        w = text : P.small {
+          contents: "Bewaartermijnen",
+          font-style: Y.weights.medium,
+          line-height: 3,
+          fill[0].color: T.colors.muted
+        }
+      }
+    }
+
+    copy = frame {
+      width: 888px,
+      layout: {stack: {direction: .column}},
+      children: [s0, s1, s2, s3],
+
+      s0 = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [line, row],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        row = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [18px, 0px, 56px],
+          children: [n, c],
+
+          n = text : P.label {
+            width: 90px,
+            contents: "01",
+            line-height: 2.2
+          }
+
+          c = frame {
+            width: 774px,
+            layout: {stack: {direction: .column, item-gap: 18px}},
+            children: [t, p0],
+
+            t = text : P.h3 {
+              contents: "Korte versie"
+            }
+
+            p0 = text : P.body {
+              width: 600px,
+              contents: "OpenWeer is een open-source weerplatform zonder accounts, zonder advertenties en zonder trackers. We verzamelen geen persoonlijke gegevens. Weerdata komt van het KNMI (open data, CC BY 4.0)."
+            }
+          }
+        }
+      }
+
+      s1 = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [line, row],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        row = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [18px, 0px, 56px],
+          children: [n, c],
+
+          n = text : P.label {
+            width: 90px,
+            contents: "02",
+            line-height: 2.2
+          }
+
+          c = frame {
+            width: 774px,
+            layout: {stack: {direction: .column, item-gap: 18px}},
+            children: [t, p0, p1, p2, p3],
+
+            t = text : P.h3 {
+              contents: "Wat we niet doen"
+            }
+
+            p0 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Geen gebruikersaccounts, geen inlog, geen e-mailadressen."
+              }
+            }
+
+            p1 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Geen advertenties en geen advertentienetwerken."
+              }
+            }
+
+            p2 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Geen analytics-cookies, geen tracking-pixels, geen derde-partij-scripts die je over websites volgen."
+              }
+            }
+
+            p3 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Geen verkoop of deling van gegevens met derden."
+              }
+            }
+          }
+        }
+      }
+
+      s2 = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [line, row],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        row = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [18px, 0px, 56px],
+          children: [n, c],
+
+          n = text : P.label {
+            width: 90px,
+            contents: "03",
+            line-height: 2.2
+          }
+
+          c = frame {
+            width: 774px,
+            layout: {stack: {direction: .column, item-gap: 18px}},
+            children: [t, p0, p1, p2],
+
+            t = text : P.h3 {
+              contents: "Wat we wel verwerken"
+            }
+
+            p0 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Serverlogs: onze webserver houdt tijdelijk standaard toegangslogs bij om misbruik en rate-limiting af te dwingen. IP-adressen worden uitsluitend voor dat doel gebruikt en niet aan een persoon gekoppeld."
+              }
+            }
+
+            p1 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Locatie: als je locatie deelt via de browser gebruiken we die alleen lokaal in je apparaat om de regenradar op je positie te centreren."
+              }
+            }
+
+            p2 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Voorkeuren: thema en geselecteerde locatie worden in localStorage van je browser opgeslagen. Die data verlaat je apparaat niet."
+              }
+            }
+          }
+        }
+      }
+
+      s3 = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [line, row],
+
+        line = frame : P.rule {
+          width: 100%
+        }
+
+        row = frame {
+          width: 100%,
+          layout: {stack: {item-gap: 24px}},
+          padding: [18px, 0px, 56px],
+          children: [n, c],
+
+          n = text : P.label {
+            width: 90px,
+            contents: "04",
+            line-height: 2.2
+          }
+
+          c = frame {
+            width: 774px,
+            layout: {stack: {direction: .column, item-gap: 18px}},
+            children: [t, p0, p1],
+
+            t = text : P.h3 {
+              contents: "Bewaartermijnen"
+            }
+
+            p0 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Serverlogs: maximaal 14 dagen, daarna automatisch verwijderd."
+              }
+            }
+
+            p1 = frame {
+              width: 100%,
+              layout: {stack: {item-gap: 16px}},
+              children: [b, w],
+
+              b = frame {
+                width: 8px,
+                layout: {stack: {}},
+                padding: [9px, 0px, 0px],
+                children: sq,
+
+                sq = frame {
+                  width: 6px,
+                  height: 6px,
+                  fill: T.colors.ink
+                }
+              }
+
+              w = text : P.body {
+                width: 600px,
+                contents: "Push device-tokens: zolang je notificaties hebt aanstaan en de app geïnstalleerd is."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : P.footer {}
+}

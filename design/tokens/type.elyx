@@ -1,0 +1,64 @@
+// Archivo sets the answer, Inter explains it, Geist Mono labels it. No radius anywhere.
+export fonts = tokens {
+  display: "Archivo",
+  body: "Inter",
+  mono: "Geist Mono"
+}
+
+export weights = tokens {
+  display: "SemiBold",
+  regular: "Regular",
+  medium: "Medium"
+}
+
+export size = tokens {
+  hero: 132,
+  display-phone: 54,
+  answer-phone: 46,
+  mega: 156,
+  display: 104,
+  answer: 76,
+  h2: 56,
+  h3: 28,
+  h4: 20,
+  body: 16,
+  small: 14,
+  label: 12
+}
+
+export tracking = tokens {
+  display: -0.045,
+  h2: -0.035,
+  h4: -0.01,
+  body: 0,
+  label: 0.01
+}
+
+export leading = tokens {
+  display: 0.92,
+  h2: 1,
+  h4: 1.2,
+  body: 1.5
+}
+
+// Web grid: 1440 wide, 48px margins, 12 columns of 90px, 24px gaps. cN = N columns plus their inner gaps.
+export grid = tokens {
+  c1: 90,
+  c2: 204,
+  c3: 318,
+  c4: 432,
+  c5: 546,
+  c6: 660,
+  c7: 774,
+  c8: 888,
+  c9: 1002,
+  c10: 1116,
+  c12: 1344
+}
+
+export space = tokens {
+  margin: 48,
+  gap: 24,
+  section: 112,
+  block: 56
+}
