@@ -15,17 +15,18 @@ no shared state — perfect for concurrent execution and unit testing.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import tempfile
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from openweer._logging import get_logger
 from openweer.tiler.colormap import apply_rain_colormap
 from openweer.tiler.harmonie_grib import read_harmonie_tar
-from openweer.tiler.manifest import Frame, FrameKind, ManifestStore
+from openweer.tiler.manifest import Frame, FrameKind, ManifestStore, retained_frames
 from openweer.tiler.radar_hdf5 import RadarSubImage, read_radar_hdf5
 from openweer.tiler.tiling import reproject_to_3857, write_zoom
 
@@ -50,6 +51,7 @@ HARMONIE_FORECAST_HOURS: tuple[int, ...] = tuple(range(3, 25))
 # hourly frames during playback, so the seam past +2h reads as a smooth slow-
 # down rather than a jump.
 HARMONIE_CADENCE_MINUTES: int = 60
+_FRAME_DIR_RE = re.compile(r"\d{8}T\d{4}Z")
 _HDF5_SUFFIXES: frozenset[str] = frozenset({".h5", ".hdf5"})
 _HARMONIE_TAR_SUFFIXES: frozenset[str] = frozenset({".tar"})
 
@@ -120,6 +122,43 @@ class RadarTilePipeline:
             frames=len(new_frames),
         )
         return new_frames
+
+    # ---- retention ----
+
+    def prune(self, *, observed_keep: int, now: datetime | None = None) -> int:
+        """Drop expired frames from the manifest *and* their tiles from disk.
+
+        Tiles go first and the manifest is written last: on a full disk the
+        write only succeeds once the deletes have made room. A client that asks
+        for a just-deleted tile gets a 404, which already means "dry".
+        Returns the number of tile directories removed.
+        """
+        frames = self.manifest.read().frames
+        if not frames:
+            # Empty also means "unreadable"; never wipe every tile on a bad read.
+            return 0
+        kept = retained_frames(frames, observed_keep=observed_keep, now=now or datetime.now(UTC))
+        removed = self._remove_orphan_tiles({f.id for f in kept})
+        if len(kept) != len(frames):
+            self.manifest.write(kept)
+        return removed
+
+    def clear_staging(self) -> None:
+        """Remove half-rendered frames a killed process left behind. Call at boot only."""
+        if self.staging_dir.is_dir():
+            for entry in self.staging_dir.iterdir():
+                shutil.rmtree(entry, ignore_errors=True)
+
+    def _remove_orphan_tiles(self, keep_ids: set[str]) -> int:
+        if not self.tiles_dir.is_dir():
+            return 0
+        removed = 0
+        for entry in self.tiles_dir.iterdir():
+            if entry.name in keep_ids or not _FRAME_DIR_RE.fullmatch(entry.name):
+                continue
+            shutil.rmtree(entry, ignore_errors=True)
+            removed += 1
+        return removed
 
     # ---- planning ----
 
