@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -36,9 +37,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         state = AppState.build(cfg)
         app.state.openweer = state
+        warm = asyncio.create_task(rain.keep_warm(state))
         try:
             yield
         finally:
+            warm.cancel()
             state.devices.close()
             state.events.close()
 
