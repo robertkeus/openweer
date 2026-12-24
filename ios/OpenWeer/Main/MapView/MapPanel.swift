@@ -16,7 +16,7 @@ struct MapPanel: View {
 
     /// Room on the left, so the label right of the pin stays in the picture.
     private static let leading: CGFloat = 40
-    private static let buttons: CGFloat = 64
+    private static let buttons: CGFloat = 80
 
     var body: some View {
         GeometryReader { geo in
@@ -37,16 +37,7 @@ struct MapPanel: View {
                 .allowsHitTesting(false)
         }
         .overlay(alignment: .bottom) {
-            HStack(alignment: .bottom, spacing: 8) {
-                Text(verbatim: "© KNMI, OpenMapTiles, OpenStreetMap")
-                    .label(11)
-                    .foregroundStyle(Color.owMuted)
-                    .fixedSize() // a credit is only a credit when all of it is there
-                    .dynamicTypeSize(...DynamicTypeSize.large)
-                    .padding(.horizontal, 7)
-                    .frame(minHeight: 22)
-                    .background(Color.owPaper)
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Button(action: onAsk) {
                         HStack(spacing: 8) {
@@ -67,11 +58,20 @@ struct MapPanel: View {
                 }
                 .fixedSize()
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.bottom, 16)
+                .padding(.trailing, 20)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                // Its own line: beside the buttons it is too wide for a phone.
+                Text(verbatim: "© KNMI, OpenMapTiles, OpenStreetMap")
+                    .label(11)
+                    .foregroundStyle(Color.owMuted)
+                    .fixedSize() // a credit is only a credit when all of it is there
+                    .dynamicTypeSize(...DynamicTypeSize.large)
+                    .padding(.horizontal, 7)
+                    .frame(minHeight: 22)
+                    .background(Color.owPaper)
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.owInk)
-            .padding(.trailing, 20)
             .padding(.bottom, covered)
         }
         .clipped()
