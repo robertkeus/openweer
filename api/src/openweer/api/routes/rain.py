@@ -26,15 +26,16 @@ from openweer.api.dependencies import (
     latest_harmonie_tar_path,
     latest_radar_forecast_path,
 )
-from openweer.forecast.rain_2h import RainNowcast, sample_rain_nowcast
+from openweer.forecast.rain_2h import sample_rain_nowcast
 from openweer.forecast.rain_harmonie import sample_harmonie_at_point
 from openweer.forecast.rain_history import sample_rain_history
 from openweer.knmi.datasets import get_dataset
-from openweer.tiler.pipeline import HARMONIE_FORECAST_HOURS
 
 log = get_logger(__name__)
 
 router = APIRouter(prefix="/api", tags=["rain"])
+
+_WARM_EVERY_S = 20.0
 
 
 class RainSampleOut(BaseModel):
@@ -64,86 +65,42 @@ async def rain(
             detail="No radar_forecast file ingested yet.",
         )
 
-    nowcast = await asyncio.to_thread(_sample_nowcast, hdf5_path, lat, lon)
+    response.headers["Cache-Control"] = "public, max-age=60"
+    # Sampling is file and CPU work; in a thread it leaves the event loop free.
+    return await asyncio.to_thread(_answer, state, hdf5_path, lat, lon)
 
-    samples: list[RainSampleOut] = [
-        RainSampleOut(
-            minutes_ahead=s.minutes_ahead,
-            mm_per_h=s.mm_per_h,
-            valid_at=s.valid_at,
-        )
-        for s in nowcast.samples
-    ]
 
-    # Past 2 h of observed rain at this point — one sample per ingested
-    # radar file (image1 = analysis-time observation). Lets the slider's
-    # intensity bars fill in to the LEFT of "Nu" instead of staying blank.
+def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainResponse:
+    nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon)
+    analysis_at = nowcast.analysis_at
+    # History fills the slider's bars to the left of "Nu", HARMONIE those past the
+    # nowcast. Both are extras: files that are missing or broken only leave gaps.
     radar_dir = state.ingest.raw_dir(get_dataset("radar_forecast"))
-    try:
-        history = await asyncio.to_thread(
-            sample_rain_history,
-            radar_dir,
-            lat=lat,
-            lon=lon,
-            analysis_at=nowcast.analysis_at,
-            exclude_filenames=(hdf5_path.name,),
-        )
-        for h in history:
-            samples.append(
-                RainSampleOut(
-                    minutes_ahead=h.minutes_ahead,
-                    mm_per_h=h.mm_per_h,
-                    valid_at=h.valid_at,
-                )
-            )
-    except Exception:
-        log.exception("rain.history_sample_failed")
-
-    # Best-effort HARMONIE extension: if a tar is on disk, sample the user's
-    # point at every forecast hour past the nowcast tail. Any failure here
-    # falls back to nowcast-only — don't make the radar endpoint depend on
-    # HARMONIE availability.
+    samples = sample_rain_history(radar_dir, lat=lat, lon=lon, analysis_at=analysis_at)
+    samples += nowcast.samples
     tar_path = latest_harmonie_tar_path(state)
     if tar_path is not None:
-        try:
-            hourly = await asyncio.to_thread(
-                sample_harmonie_at_point,
-                tar_path,
-                lat=lat,
-                lon=lon,
-                analysis_at=nowcast.analysis_at,
-                forecast_hours=HARMONIE_FORECAST_HOURS,
-            )
-            nowcast_end_min = max(
-                (s.minutes_ahead for s in nowcast.samples), default=0
-            )
-            # Keep only HARMONIE samples that land past the radar nowcast end.
-            for s in hourly:
-                if s.minutes_ahead <= nowcast_end_min:
-                    continue
-                samples.append(
-                    RainSampleOut(
-                        minutes_ahead=s.minutes_ahead,
-                        mm_per_h=s.mm_per_h,
-                        valid_at=s.valid_at,
-                    )
-                )
-        except Exception:
-            # Keep endpoint resilient if HARMONIE read fails for any reason
-            # (corrupt tar, missing band, etc).
-            log.exception("rain.harmonie_sample_failed")
-
-    samples.sort(key=lambda s: s.minutes_ahead)
-    response.headers["Cache-Control"] = "public, max-age=60"
+        end = max(s.minutes_ahead for s in nowcast.samples)
+        hourly = sample_harmonie_at_point(tar_path, lat=lat, lon=lon, analysis_at=analysis_at)
+        samples += (s for s in hourly if s.minutes_ahead > end)
     return RainResponse(
-        lat=nowcast.lat,
-        lon=nowcast.lon,
-        analysis_at=nowcast.analysis_at,
-        samples=samples,
+        lat=lat,
+        lon=lon,
+        analysis_at=analysis_at,
+        samples=[
+            RainSampleOut(minutes_ahead=s.minutes_ahead, mm_per_h=s.mm_per_h, valid_at=s.valid_at)
+            for s in sorted(samples, key=lambda s: s.minutes_ahead)
+        ],
     )
 
 
-def _sample_nowcast(hdf5_path: Path, lat: float, lon: float) -> RainNowcast:
-    # h5py I/O + reprojection are sync; offload to a thread to keep the
-    # FastAPI event loop snappy under load.
-    return sample_rain_nowcast(hdf5_path, lat=lat, lon=lon)
+async def keep_warm(state: AppState) -> None:
+    """Forever: read new KNMI files as they come in, so that no visitor waits for them."""
+    while True:
+        try:
+            hdf5_path = latest_radar_forecast_path(state)
+            if hdf5_path is not None:
+                await asyncio.to_thread(_answer, state, hdf5_path, NL_LAT_MIN, NL_LON_MIN)
+        except Exception:
+            log.exception("rain.warm_failed")
+        await asyncio.sleep(_WARM_EVERY_S)

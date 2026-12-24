@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The few colours Android needs before the app draws. The palette itself is in theme/Palette.kt. -->
+<resources>
+    <color name="paper">#FFFFFF</color>
+    <color name="mark_now">#E3260C</color>
+    <color name="mark_1">#8FB6FF</color>
+    <color name="mark_3">#2F6BF2</color>
+    <color name="mark_4">#1C4CC4</color>
+</resources>

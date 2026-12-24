@@ -15,7 +15,10 @@ from pathlib import Path
 import numpy as np
 from rasterio.warp import transform as warp_transform
 
+from openweer.forecast.file_cache import once_per_file
 from openweer.tiler.radar_hdf5 import RadarSubImage, read_radar_hdf5
+
+_read_nowcast = once_per_file(read_radar_hdf5, keep=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,12 +57,12 @@ class RainNowcast:
 
 def sample_rain_nowcast(hdf5_path: Path, *, lat: float, lon: float) -> RainNowcast:
     """Read the radar_forecast file and sample mm/h at (lat, lon) for every sub-image."""
-    sub_images = read_radar_hdf5(hdf5_path)
+    sub_images = _read_nowcast(hdf5_path)
     if not sub_images:
         raise ValueError(f"No sub-images in {hdf5_path}")
 
     analysis = sub_images[0].valid_at
-    samples = tuple(_sample_one(sub, lat, lon, analysis) for sub in sub_images)
+    samples = tuple(sample_grid(sub, lat, lon, analysis) for sub in sub_images)
     return RainNowcast(lat=lat, lon=lon, analysis_at=analysis, samples=samples)
 
 
@@ -69,13 +72,11 @@ def sample_rain_nowcasts(
 ) -> list[RainNowcast]:
     """Sample multiple (lat, lon) points against a single HDF5 file.
 
-    Opens the radar file once and reuses the parsed sub-images for every point —
-    much cheaper than calling `sample_rain_nowcast` in a loop when the caller
-    needs a national snapshot (e.g. one nowcast per major NL city).
+    For a national snapshot, e.g. one nowcast per major NL city.
     """
     if not points:
         return []
-    sub_images = read_radar_hdf5(hdf5_path)
+    sub_images = _read_nowcast(hdf5_path)
     if not sub_images:
         raise ValueError(f"No sub-images in {hdf5_path}")
     analysis = sub_images[0].valid_at
@@ -84,13 +85,14 @@ def sample_rain_nowcasts(
             lat=lat,
             lon=lon,
             analysis_at=analysis,
-            samples=tuple(_sample_one(sub, lat, lon, analysis) for sub in sub_images),
+            samples=tuple(sample_grid(sub, lat, lon, analysis) for sub in sub_images),
         )
         for lat, lon in points
     ]
 
 
-def _sample_one(sub: RadarSubImage, lat: float, lon: float, analysis_at: datetime) -> RainSample:
+def sample_grid(sub: RadarSubImage, lat: float, lon: float, analysis_at: datetime) -> RainSample:
+    """The value of one grid at (lat, lon); 0.0 where the grid has none."""
     src_x, src_y = warp_transform("EPSG:4326", sub.crs, [lon], [lat])
     col = round((src_x[0] - sub.transform.c) / sub.transform.a)
     row = round((src_y[0] - sub.transform.f) / sub.transform.e)

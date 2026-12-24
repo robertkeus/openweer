@@ -1,0 +1,7 @@
+The first version for Android.
+
+• One sentence tells you what you want to know: "Dry until 14:45."
+• KNMI's radar, with a timeline up to 2 or 24 hours ahead.
+• Eight days ahead, each with the weather by the hour.
+• One alert before the shower. Your phone checks by itself.
+• Four widgets for your home screen, light and dark.

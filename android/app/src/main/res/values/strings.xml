@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android itself shows. The app's own texts sit in the code, Dutch and English side by side; see AppLanguage.kt. -->
+<resources>
+    <string name="app_name" translatable="false">OpenWeer</string>
+    <string name="widget_rain">Rain, 2 hours</string>
+    <string name="widget_rain_about">Will it stay dry? The answer and the next two hours.</string>
+    <string name="widget_now">Current weather</string>
+    <string name="widget_now_about">Temperature and weather for your place.</string>
+    <string name="widget_days">Coming days</string>
+    <string name="widget_days_about">The coming days at a glance.</string>
+    <string name="widget_map">Rain map</string>
+    <string name="widget_map_about">The radar around your place.</string>
+</resources>

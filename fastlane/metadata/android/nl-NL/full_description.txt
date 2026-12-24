@@ -1,0 +1,29 @@
+Blijf ik droog? OpenWeer antwoordt met één zin: "Droog tot 14:45." De radar en de tijdlijn laten zien waarom.
+
+Geen account, geen advertenties, geen tracking.
+
+DE REGEN, PER VIJF MINUTEN
+De radar van het KNMI, tot twee uur vooruit. Schuif over de tijdlijn en je ziet wanneer de bui begint, hoe hard het gaat regenen en wanneer het weer droog is. Verder kijken kan ook, tot 24 uur vooruit. Regen is altijd blauw: hoe donkerder, hoe harder.
+
+ACHT DAGEN VOORUIT
+Temperatuur en neerslag voor de komende acht dagen. Tik op een dag voor temperatuur en regen per uur.
+
+EEN MELDING VOOR DE BUI
+Bewaar een plek als favoriet, kies hoeveel minuten van tevoren je het wilt weten en vanaf welke regen. Zolang dezelfde bui duurt, volgt er geen tweede melding. 's Nachts stil? Stel stille uren in.
+
+VIER WIDGETS
+Het antwoord met de komende twee uur, het weer nu, de komende dagen of de regenkaart. Op je beginscherm, zo groot als jij wilt, licht en donker.
+
+VRAAG HET
+"Kan ik nu fietsen?" Stel je vraag in gewone taal. Een AI-model antwoordt op basis van de laatste meting.
+
+OP JE TABLET
+Radar, tijdlijn en de komende dagen naast elkaar op één scherm.
+
+PRIVACY
+• De app vraagt alleen je locatie bij benadering, en werkt ook zonder.
+• Je toestel kijkt zelf of er regen aankomt. Je favorieten staan alleen op je toestel.
+• Geen reclamenetwerken en geen analytics.
+
+OPEN SOURCE
+OpenWeer is een onafhankelijk project uit Nederland met open code (MIT) en hoort niet bij het KNMI. Radar en metingen komen van het KNMI (CC BY 4.0). Ideeën en meldingen zijn welkom op github.com/robertkeus/openweer.

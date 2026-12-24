@@ -1,0 +1,606 @@
+import "tokens/colors.elyx" as T
+import "tokens/store.elyx" as K
+import "components/store-parts.elyx" as S
+import "components/store-rain.elyx" as R
+import "store/play-main-nl.png" as mainNl
+import "store/play-main-en.png" as mainEn
+import "store/play-ahead-nl.png" as aheadNl
+import "store/play-ahead-en.png" as aheadEn
+import "store/play-days-nl.png" as daysNl
+import "store/play-days-en.png" as daysEn
+import "store/play-ask-nl.png" as askNl
+import "store/play-ask-en.png" as askEn
+import "store/play-dark-nl.png" as darkNl
+import "store/play-dark-en.png" as darkEn
+import "store/play-alert-nl.png" as alertNl
+import "store/play-alert-en.png" as alertEn
+import "store/play-widget-rain-nl.png" as widgetRainNl
+import "store/play-widget-rain-en.png" as widgetRainEn
+import "store/play-widget-now-nl.png" as widgetNowNl
+import "store/play-widget-now-en.png" as widgetNowEn
+import "store/play-widget-days-nl.png" as widgetDaysNl
+import "store/play-widget-days-en.png" as widgetDaysEn
+import "store/play-widget-map-nl.png" as widgetMapNl
+import "store/play-widget-map-en.png" as widgetMapEn
+
+// Google Play screenshots, phone. 432 x 768: export at 2.5 for 1080 x 1920.
+// The same questions and the same shower as on the App Store. The rain cell of 36 is the grid: one cell of margin, ten for the phone, whose top sits on a cell line.
+export playA = frame {
+  title: "1. The answer",
+  caption: "Dutch",
+  left: 0px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: 0px,
+    top: 8px
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Blijf ik\ndroog?",
+    font-size: 58
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "De radar van het KNMI,\nvertaald naar één zin.",
+    font-size: 19,
+    line-height: 1.37
+  }
+
+  device = frame : S.pixel {
+    title: .nil,
+    left: 36px,
+    top: 224px,
+
+    screen {
+      fill[0].image.ref: mainNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playB = frame {
+  title: "2. Two hours ahead",
+  caption: "Dutch",
+  left: 528px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device, times],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: -432px,
+    top: 8px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 432px,
+    height: 224px,
+    fill: T.colors.bg
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Hoe hard gaat\nhet regenen?",
+    font-size: 58
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Schuif tot twee uur vooruit,\nper vijf minuten.",
+    font-size: 19,
+    line-height: 1.37
+  }
+
+  device = frame : S.pixel {
+    title: .nil,
+    left: 36px,
+    top: 224px,
+
+    screen {
+      fill[0].image.ref: aheadNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+
+  times = frame : S.timelineUp {
+    title: .nil,
+    left: 16px,
+    top: 616px,
+
+    shot {
+      fill[0].image.ref: aheadNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playC = frame {
+  title: "3. Alert",
+  caption: "Dutch",
+  left: 1056px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device, wall, card],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: -864px,
+    top: 8px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 432px,
+    height: 223.33px,
+    fill: T.colors.rain-4
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Wanneer\nbegint het?",
+    font-size: 58,
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Eén melding, net vóór de bui.\nJe toestel kijkt zelf.",
+    font-size: 19,
+    line-height: 1.37,
+    fill[0].color: T.colors.on-deep
+  }
+
+  device = frame : S.pixel {
+    title: .nil,
+    left: 36px,
+    top: 224px,
+
+    screen {
+      fill[0].color: T.colors.deep
+    }
+  }
+
+  wall = frame {
+    left: 44px,
+    top: 512px,
+    width: 344px,
+    height: 260px,
+    overflow: .clip,
+    children: field,
+
+    field = frame : R.playRain {
+      title: .nil,
+      left: -908px,
+      top: -504px
+    }
+  }
+
+  card = frame {
+    left: 16px,
+    top: 284px,
+    width: 400px,
+    height: 273.9px,
+    fill: {image: {ref: alertNl}},
+    corner-radius: 30.5px,
+    overflow: .clip
+  }
+}
+
+export playD = frame {
+  title: "4. Eight days",
+  caption: "Dutch",
+  left: 1584px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: -1296px,
+    top: 8px
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "En dit\nweekend?",
+    font-size: 58
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Acht dagen vooruit.\nTik op een dag voor het weer per uur.",
+    font-size: 19,
+    line-height: 1.37
+  }
+
+  device = frame : S.pixel {
+    title: .nil,
+    left: 36px,
+    top: 224px,
+
+    screen {
+      fill[0].image.ref: daysNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playE = frame {
+  title: "5. Ask",
+  caption: "Dutch",
+  left: 2112px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: -1728px,
+    top: 8px
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Kan ik nu\nfietsen?",
+    font-size: 58
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Vraag het in gewone taal.\nEen AI-model antwoordt.",
+    font-size: 19,
+    line-height: 1.37
+  }
+
+  device = frame : S.pixel {
+    title: .nil,
+    left: 36px,
+    top: 224px,
+
+    screen {
+      fill[0].image.ref: askNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playF = frame {
+  title: "6. Widgets",
+  caption: "Dutch",
+  left: 2640px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.deep,
+  overflow: .clip,
+  children: [ask, say, answer, now, map, days],
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Nog\nsneller?",
+    font-size: 58,
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Vier widgets voor je beginscherm.",
+    font-size: 19,
+    line-height: 1.37,
+    fill[0].color: T.colors.on-deep
+  }
+
+  answer = frame {
+    left: 36px,
+    top: 198px,
+    width: 360px,
+    height: 167.44px,
+    fill: {image: {ref: widgetRainNl}}
+  }
+
+  now = frame {
+    left: 36px,
+    top: 377.4px,
+    width: 180.2px,
+    height: 175.6px,
+    fill: {image: {ref: widgetNowNl}}
+  }
+
+  map = frame {
+    left: 228.2px,
+    top: 377.4px,
+    width: 167.8px,
+    height: 175.6px,
+    fill: {image: {ref: widgetMapNl}}
+  }
+
+  days = frame {
+    left: 36px,
+    top: 565px,
+    width: 360px,
+    height: 167.44px,
+    fill: {image: {ref: widgetDaysNl}}
+  }
+}
+
+export playG = frame {
+  title: "7. Dark",
+  caption: "Dutch",
+  left: 3168px,
+  top: 0px,
+  width: 432px,
+  height: 768px,
+  fill: T.colors.deep,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device],
+
+  rain = frame : R.playRain {
+    title: .nil,
+    left: -468px,
+    top: 8px,
+
+    c1 {
+      fill[0].color: K.night.rain-1
+    }
+
+    c2 {
+      fill[0].color: K.night.rain-2
+    }
+
+    c3 {
+      fill[0].color: K.night.rain-3
+    }
+
+    c4 {
+      fill[0].color: K.night.rain-4
+    }
+
+    c5 {
+      fill[0].color: K.night.rain-5
+    }
+
+    c6 {
+      fill[0].color: K.night.rain-6
+    }
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 432px,
+    height: 224px,
+    fill: T.colors.deep
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 34px,
+    top: 26px,
+    contents: "Ook in\nhet donker.",
+    font-size: 58,
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 36px,
+    top: 147px,
+    contents: "Hoe lichter het blauw,\nhoe harder de regen.",
+    font-size: 19,
+    line-height: 1.37,
+    fill[0].color: T.colors.on-deep
+  }
+
+  device = frame : S.pixel {
+    left: 36px,
+    top: 224px,
+    border[0].color: T.colors.deep-line,
+
+    screen {
+      fill[0].image.ref: darkNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playAEn = frame : playA {
+  caption: "English",
+  left: 0px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: mainEn
+    }
+  }
+
+  ask {
+    contents: "Will I\nstay dry?"
+  }
+
+  say {
+    contents: "Dutch weather radar,\nturned into one sentence."
+  }
+}
+
+export playBEn = frame : playB {
+  caption: "English",
+  left: 528px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: aheadEn
+    }
+  }
+
+  times {
+    shot {
+      fill[0].image.ref: aheadEn
+    }
+  }
+
+  ask {
+    contents: "How hard\nwill it rain?"
+  }
+
+  say {
+    contents: "Slide up to two hours ahead,\nin five-minute steps."
+  }
+}
+
+export playCEn = frame : playC {
+  caption: "English",
+  left: 1056px,
+  top: 928px,
+
+  card {
+    fill[0].image.ref: alertEn
+  }
+
+  ask {
+    contents: "When does\nit start?"
+  }
+
+  say {
+    contents: "One alert, just before the shower.\nYour phone checks by itself."
+  }
+}
+
+export playDEn = frame : playD {
+  caption: "English",
+  left: 1584px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: daysEn
+    }
+  }
+
+  ask {
+    contents: "What about\nthe weekend?"
+  }
+
+  say {
+    contents: "Eight days ahead.\nTap a day for the weather by the hour."
+  }
+}
+
+export playEEn = frame : playE {
+  caption: "English",
+  left: 2112px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: askEn
+    }
+  }
+
+  ask {
+    contents: "Can I\ncycle now?"
+  }
+
+  say {
+    contents: "Ask in plain English.\nAn AI model answers."
+  }
+}
+
+export playFEn = frame : playF {
+  caption: "English",
+  left: 2640px,
+  top: 928px,
+
+  answer {
+    fill[0].image.ref: widgetRainEn
+  }
+
+  now {
+    fill[0].image.ref: widgetNowEn
+  }
+
+  map {
+    fill[0].image.ref: widgetMapEn
+  }
+
+  days {
+    fill[0].image.ref: widgetDaysEn
+  }
+
+  ask {
+    contents: "Even\nfaster?"
+  }
+
+  say {
+    contents: "Four widgets for your home screen."
+  }
+}
+
+export playGEn = frame : playG {
+  caption: "English",
+  left: 3168px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: darkEn
+    }
+  }
+
+  ask {
+    contents: "Dark mode\ntoo."
+  }
+
+  say {
+    contents: "The lighter the blue,\nthe heavier the rain."
+  }
+}

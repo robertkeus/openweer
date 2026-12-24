@@ -1,0 +1,65 @@
+import "screens/android-widgets.elyx" as R
+
+@with-context(theme="dark")
+file {}
+
+// The same widgets and alerts in dark.
+wRainLDark = frame : R.wRainL {
+  caption: .nil,
+  left: 0px,
+  top: 0px
+}
+
+wRainSDark = frame : R.wRainS {
+  caption: .nil,
+  left: 392px,
+  top: 0px
+}
+
+wRainStripDark = frame : R.wRainStrip {
+  caption: .nil,
+  left: 604px,
+  top: 0px
+}
+
+wNowDark = frame : R.wNow {
+  caption: .nil,
+  left: 996px,
+  top: 0px
+}
+
+wDaysLDark = frame : R.wDaysL {
+  caption: .nil,
+  left: 0px,
+  top: 240px
+}
+
+wMapSDark = frame : R.wMapS {
+  caption: .nil,
+  left: 392px,
+  top: 240px
+}
+
+wDaysListDark = frame : R.wDaysList {
+  caption: .nil,
+  left: 0px,
+  top: 480px
+}
+
+wMapLDark = frame : R.wMapL {
+  caption: .nil,
+  left: 392px,
+  top: 480px
+}
+
+alertClosedDark = frame : R.alertClosed {
+  caption: .nil,
+  left: 784px,
+  top: 240px
+}
+
+alertOpenDark = frame : R.alertOpen {
+  caption: .nil,
+  left: 784px,
+  top: 480px
+}

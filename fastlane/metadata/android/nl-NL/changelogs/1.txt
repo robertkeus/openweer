@@ -1,0 +1,7 @@
+De eerste versie voor Android.
+
+• Eén zin vertelt wat je wilt weten: "Droog tot 14:45."
+• De radar van het KNMI, met een tijdlijn tot 2 of 24 uur vooruit.
+• Acht dagen vooruit, met elke dag het weer per uur.
+• Eén melding voor de bui. Je toestel kijkt zelf.
+• Vier widgets voor je beginscherm, licht en donker.

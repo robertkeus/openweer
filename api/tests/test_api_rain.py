@@ -1,8 +1,11 @@
-"""GET /api/rain/{lat}/{lon} — input validation + 503 when no data."""
+"""GET /api/rain/{lat}/{lon} — one timeline out of three sources, and what if they are missing."""
 
 from __future__ import annotations
 
+import asyncio
+import threading
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -10,7 +13,12 @@ import pytest
 from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
+from openweer.api.routes import rain
+from openweer.ingest.storage import IngestStorage, ManifestEntry
+from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings
+from tests.test_rain_2h_multi import _make_radar
+from tests.test_tiler_harmonie_grib import _build_tar
 
 
 @pytest.fixture
@@ -50,3 +58,79 @@ async def test_rain_rejects_out_of_bbox_coordinates(
 async def test_rain_rejects_non_numeric_path(client: httpx.AsyncClient) -> None:
     r = await client.get("/api/rain/abc/def")
     assert r.status_code == 422
+
+
+def _ingest(data_dir: Path, dataset: str, filename: str) -> Path:
+    """Where the file goes, with the manifest pointing at it as the newest."""
+    storage = IngestStorage(data_dir)
+    spec = get_dataset(dataset)
+    path = storage.raw_path(spec, filename)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    storage.write_manifest(
+        spec,
+        ManifestEntry(
+            dataset_name=spec.name,
+            dataset_version=spec.version,
+            filename=filename,
+            bytes_written=1,
+            ingested_at=datetime.now(UTC),
+        ),
+    )
+    return path
+
+
+def _ingest_radar(data_dir: Path, hour: int, minute: int, *, pv: int, day: int = 13) -> None:
+    at = datetime(2024, 5, day, hour, minute, tzinfo=UTC)
+    _make_radar(_ingest(data_dir, "radar_forecast", f"RAD_{at:%Y%m%d%H%M}.h5"), at=at, pv=pv)
+
+
+async def _timeline(client: httpx.AsyncClient) -> list[tuple[int, float]]:
+    r = await client.get("/api/rain/52.37/4.89")
+    assert r.status_code == 200
+    return [(s["minutes_ahead"], round(s["mm_per_h"], 3)) for s in r.json()["samples"]]
+
+
+async def test_joins_history_nowcast_and_harmonie(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_radar(tmp_path, 22, 55, pv=75, day=12)  # more than two hours ago
+    _ingest_radar(tmp_path, 0, 50, pv=25)
+    _ingest_radar(tmp_path, 0, 55, pv=50)
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    tar = _ingest(tmp_path, "harmonie", "HARM_2024051300.tar")
+    _build_tar(tar, [(2, 1.0), (3, 1.5), (4, 3.5)], work=tmp_path / "w")
+
+    assert await _timeline(client) == [
+        (-10, 3.0),
+        (-5, 6.0),
+        (0, 12.0),
+        (5, 12.0),
+        (10, 12.0),
+        (120, 0.5),
+        (180, 2.0),
+    ]
+
+
+async def test_picks_up_a_new_radar_file(client: httpx.AsyncClient, tmp_path: Path) -> None:
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    assert await _timeline(client) == [(0, 12.0), (5, 12.0), (10, 12.0)]
+    _ingest_radar(tmp_path, 1, 5, pv=0)
+    assert await _timeline(client) == [(-5, 12.0), (0, 0.0), (5, 0.0), (10, 0.0)]
+
+
+async def test_broken_extras_leave_the_nowcast(client: httpx.AsyncClient, tmp_path: Path) -> None:
+    _ingest(tmp_path, "radar_forecast", "RAD_202405130055.h5").write_bytes(b"cut off")
+    _ingest(tmp_path, "harmonie", "HARM_2024051300.tar").write_bytes(b"cut off")
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    assert await _timeline(client) == [(0, 12.0), (5, 12.0), (10, 12.0)]
+
+
+async def test_reads_files_before_anyone_asks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    read = threading.Event()
+    monkeypatch.setattr(rain, "_answer", lambda *_: read.set())
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    settings = Settings(_env_file=None, OPENWEER_DATA_DIR=tmp_path)  # type: ignore[call-arg]
+    async with LifespanManager(create_app(settings=settings)):
+        assert await asyncio.to_thread(read.wait, 5)

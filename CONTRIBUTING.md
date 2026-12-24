@@ -37,6 +37,10 @@ npm run lint
 npm run typecheck
 npm run test           # vitest
 
+# Android (JDK 17 and the Android SDK)
+cd android
+./gradlew lintRelease testDebugUnitTest
+
 # Full stack (no live KNMI key needed for the web layer)
 cp .env.example .env   # fill KNMI_OPEN_DATA_API_KEY for ingest
 docker compose up

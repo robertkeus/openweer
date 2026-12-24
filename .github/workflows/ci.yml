@@ -75,3 +75,23 @@ jobs:
 
       - name: Run tests (vitest)
         run: npm run test
+
+  android:
+    name: android · lint + unit tests + release build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # Unsigned: the upload key never comes near CI.
+      - name: Lint, test and build
+        run: ./gradlew --no-daemon lintRelease testDebugUnitTest assembleRelease
