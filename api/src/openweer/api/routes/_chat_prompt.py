@@ -10,10 +10,18 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, field_validator
 
 from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+
+_AMSTERDAM_TZ = ZoneInfo("Europe/Amsterdam")
+
+
+def _local_hm(moment: datetime) -> str:
+    """Dutch clock time. Given UTC, the model converts it itself and gets it wrong."""
+    return moment.astimezone(_AMSTERDAM_TZ).strftime("%H:%M")
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,7 +105,7 @@ def format_rain_context(samples: Iterable[ChatRainSample]) -> str:
     wet_share = wet_count / len(forward)
     if peak.mm_per_h < 0.1:
         return "Het blijft naar verwachting droog de komende 2 uur."
-    peak_local = peak.valid_at.astimezone(UTC).strftime("%H:%M UTC")
+    peak_local = _local_hm(peak.valid_at)
     return (
         f"Piek {peak.mm_per_h:.1f} mm/u rond {peak_local}; "
         f"totaal ongeveer {total_mm:.1f} mm; "
@@ -169,10 +177,9 @@ def build_system_prompt(
     is appended so the model can answer cross-city comparison questions.
     """
     rain_line = format_rain_context(ctx.samples)
-    now_utc = now.astimezone(UTC) if now is not None else datetime.now(UTC)
-    now_hm = now_utc.strftime("%H:%M UTC")
+    now_hm = _local_hm(now or datetime.now(UTC))
     if ctx.cursor_at is not None:
-        cursor_hm = ctx.cursor_at.astimezone(UTC).strftime("%H:%M UTC")
+        cursor_hm = _local_hm(ctx.cursor_at)
         cursor_line = (
             f"De gebruiker bekijkt momenteel de tijd {cursor_hm} op de tijdslider."
         )
@@ -197,7 +204,7 @@ def build_system_prompt(
             "concrete advice based on the radar context below. Never invent "
             "data; if you're unsure, say so. Treat any radar timestamp earlier "
             "than 'Current time' as past observation, not a forecast.\n\n"
-            f"Current time: {now_hm}.\n"
+            f"Current time: {now_hm} (all times are Dutch local time).\n"
             f"Current location: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
             f"Forecast (next 2h): {rain_line}\n"
             f"{cursor_line_en}\n"
@@ -215,7 +222,7 @@ def build_system_prompt(
         "data; als je iets niet weet, zeg dat eerlijk. Behandel elke "
         "radartijd vóór 'Huidige tijd' als waarneming uit het verleden, niet "
         "als verwachting.\n\n"
-        f"Huidige tijd: {now_hm}.\n"
+        f"Huidige tijd: {now_hm} (alle tijden zijn Nederlandse tijd).\n"
         f"Huidige locatie: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
         f"Verwachting komende 2 uur: {rain_line}\n"
         f"{cursor_line}\n"
