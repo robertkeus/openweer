@@ -7,6 +7,9 @@
 
 import { z } from "zod";
 
+// Zod compiles schemas with `new Function`, which our CSP blocks.
+z.config({ jitless: true });
+
 const isServer = typeof window === "undefined";
 
 /**
@@ -40,7 +43,7 @@ export class ApiError extends Error {
   }
 }
 
-async function fetchJson<T>(path: string, schema: z.ZodSchema<T>): Promise<T> {
+async function fetchJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   const res = await fetch(url(path), {
     headers: { accept: "application/json" },
   });
