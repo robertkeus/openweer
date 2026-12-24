@@ -30,8 +30,8 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
         het droog?
       </h1>
       <p className="max-w-[380px] text-sm leading-normal lg:text-base">
-        Kies je plek, dan zeggen we tot hoe laat. Je locatie blijft op dit
-        apparaat.
+        Kies je plek, dan zeggen we tot hoe laat. We gebruiken je locatie alleen
+        om het weer op te halen.
       </p>
       <div className="grid gap-3 lg:pt-1.5">
         <button
