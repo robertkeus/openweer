@@ -37,6 +37,8 @@ final class FullFlowSweep: XCTestCase {
         XCTAssertTrue(answer.waitForExistence(timeout: 15), "No answer on the radar")
         sleep(6) // tiles
         attach("main")
+        let recenter = app.buttons["location.recenter"].frame
+        XCTAssertLessThanOrEqual(recenter.maxX, app.frame.maxX, "The location button runs off the screen")
         let now = answer.label
 
         // 40 minutes ahead: column 14 of 31, after the axis.
