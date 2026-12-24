@@ -15,11 +15,13 @@ from openweer.api.dependencies import AppState
 from openweer.api.routes import (
     chat,
     devices,
+    events,
     forecast,
     forecast_hourly,
     frames,
     health,
     rain,
+    rain_places,
     weather,
 )
 from openweer.api.security import SecurityHeadersMiddleware
@@ -38,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             state.devices.close()
+            state.events.close()
 
     app = FastAPI(
         title="OpenWeer API",
@@ -69,11 +72,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(frames.router)
     app.include_router(rain.router)
+    app.include_router(rain_places.router)
     app.include_router(weather.router)
     app.include_router(forecast.router)
     app.include_router(forecast_hourly.router)
     app.include_router(chat.router)
     app.include_router(devices.router)
+    app.include_router(events.router)
 
     # ---- /tiles/* static files (dev convenience; Caddy bypasses this in prod) ----
     tiles_dir = cfg.data_dir / "tiles"
