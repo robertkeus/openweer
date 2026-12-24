@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_rain">Regen, 2 uur</string>
+    <string name="widget_rain_about">Blijft het droog? Het antwoord en de komende twee uur.</string>
+    <string name="widget_now">Huidig weer</string>
+    <string name="widget_now_about">Temperatuur en weersbeeld voor jouw plek.</string>
+    <string name="widget_days">Komende dagen</string>
+    <string name="widget_days_about">De komende dagen in één oogopslag.</string>
+    <string name="widget_map">Regenkaart</string>
+    <string name="widget_map_about">De radar rond jouw plek.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#0B0B0B</color>
+    <color name="mark_now">#FF5A3D</color>
+    <color name="mark_1">#29498F</color>
+    <color name="mark_3">#4B86FA</color>
+    <color name="mark_4">#82AEFF</color>
+</resources>

@@ -57,3 +57,11 @@ fastlane/metadata/review_information/
 
 # Claude Code runtime artifacts
 .claude/scheduled_tasks.lock
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.jks
