@@ -81,6 +81,8 @@ class ManifestStore:
 #: Forecast frames this far in the past were never replaced by an observation
 #: (a gap in the feed). They would otherwise stay in the manifest forever.
 EXPIRED_FORECAST_AGE = timedelta(hours=2)
+#: Observations this much older than the newest one are leftovers from before a gap.
+OBSERVED_WINDOW = timedelta(hours=2)
 
 
 def retained_frames(frames: Iterable[Frame], *, observed_keep: int, now: datetime) -> list[Frame]:
@@ -94,8 +96,11 @@ def retained_frames(frames: Iterable[Frame], *, observed_keep: int, now: datetim
 
 
 def _newest_observed(frames: tuple[Frame, ...], max_count: int) -> list[Frame]:
-    observed = sorted((f for f in frames if f.kind == "observed"), key=_ts)
-    keep = {f.id for f in observed[-max_count:]} if max_count > 0 else set()
+    observed = sorted((f for f in frames if f.kind == "observed"), key=_ts)[-max_count:]
+    if max_count <= 0 or not observed:
+        return [f for f in frames if f.kind != "observed"]
+    oldest = observed[-1].ts - OBSERVED_WINDOW
+    keep = {f.id for f in observed if f.ts >= oldest}
     return [f for f in frames if f.kind != "observed" or f.id in keep]
 
 
