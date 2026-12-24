@@ -1,0 +1,106 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+
+// Parts of the App Store artwork. The question is ours; the answer inside the device is a real capture of the app.
+export question = text : P.answer {
+  title: "Question",
+  left: 0px,
+  top: 0px,
+  contents: "Blijf ik\ndroog?",
+  font-size: 60,
+  line-height: 0.96
+}
+
+export explain = text : P.body {
+  title: "Explanation",
+  left: 0px,
+  top: 208px,
+  width: 360px,
+  contents: "Eén zin geeft het antwoord.",
+  font-size: 20,
+  font-style: Y.weights.medium,
+  line-height: 1.4,
+  letter-spacing: -1%
+}
+
+// iPhone 17, nine rain cells of 40 points wide: the capture is 342 of its 402 points. Give `screen` a capture as its fill.
+export phone = frame {
+  title: "iPhone",
+  left: 480px,
+  top: 0px,
+  width: 360px,
+  height: 761.6px,
+  fill: T.colors.deep,
+  corner-radius: 58px,
+  overflow: .clip,
+  children: [screen, island],
+
+  screen = frame {
+    left: 9px,
+    top: 9px,
+    width: 342px,
+    height: 743.6px,
+    fill: T.colors.surface,
+    corner-radius: 49px,
+    overflow: .clip
+  }
+
+  island = frame {
+    left: 126.5px,
+    top: 21px,
+    width: 107px,
+    height: 31.5px,
+    fill: T.colors.deep,
+    corner-radius: 15.75px
+  }
+}
+
+// iPad 13-inch, landscape, 25 rain cells of 43 points wide. It always runs off the bottom of the artwork, so the lower corners stay square.
+export pad = frame {
+  title: "iPad",
+  left: 928px,
+  top: 0px,
+  width: 1075px,
+  height: 814px,
+  fill: T.colors.deep,
+  corner-radius: [46px, 46px, 0px, 0px],
+  overflow: .clip,
+  children: screen,
+
+  screen = frame {
+    left: 16px,
+    top: 16px,
+    width: 1043px,
+    height: 781.9px,
+    fill: T.colors.surface,
+    corner-radius: [30px, 30px, 0px, 0px],
+    overflow: .clip
+  }
+}
+
+// The same iPhone for the search results image, large enough to read the answer in a list of apps.
+export phoneLarge = frame : phone {
+  title: "iPhone, large",
+  left: 2096px,
+  top: 0px,
+  width: 730px,
+  height: 1544.8px,
+  corner-radius: 117px,
+
+  screen {
+    left: 18px,
+    top: 18px,
+    width: 694px,
+    height: 1508.8px,
+    corner-radius: 99px
+  }
+
+  island {
+    left: 256.6px,
+    top: 41.8px,
+    width: 216.88px,
+    height: 64.03px,
+    corner-radius: 32.01px
+  }
+}

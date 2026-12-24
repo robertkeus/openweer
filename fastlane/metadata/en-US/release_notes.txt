@@ -1,6 +1,8 @@
-First release of OpenWeer:
-• Live rain radar with a smooth time slider
-• 8-day hourly forecast
-• Push alert before it starts raining at your location
-• Widgets and Live Activity
-• Fully open-source, built on KNMI open data
+OpenWeer 2.0 is a complete redesign.
+
+• One sentence tells you what you want to know: "Dry until 14:45."
+• Slide along the timeline and the sentence changes with it, up to 2 or 24 hours ahead.
+• The radar draws rain as squares, in a single blue. The darker, the heavier.
+• Eight days in one list. Tap a day for the weather by the hour.
+• New widgets, a new Live Activity and a new icon, also in dark and tinted.
+• On iPad, radar, timeline and days sit side by side.

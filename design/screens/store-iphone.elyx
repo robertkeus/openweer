@@ -1,0 +1,499 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/store-parts.elyx" as S
+import "components/store-rain.elyx" as R
+import "store/phone-main-nl.png" as mainNl
+import "store/phone-main-en.png" as mainEn
+import "store/phone-ahead-nl.png" as aheadNl
+import "store/phone-ahead-en.png" as aheadEn
+import "store/phone-days-nl.png" as daysNl
+import "store/phone-days-en.png" as daysEn
+import "store/phone-ask-nl.png" as askNl
+import "store/phone-ask-en.png" as askEn
+import "store/widget-lock-nl.png" as lockNl
+import "store/widget-lock-en.png" as lockEn
+import "store/widget-rainS-nl.png" as rainSNl
+import "store/widget-rainS-en.png" as rainSEn
+import "store/widget-nowS-nl.png" as nowSNl
+import "store/widget-nowS-en.png" as nowSEn
+import "store/widget-daysM-nl.png" as daysMNl
+import "store/widget-daysM-en.png" as daysMEn
+import "store/widget-mapL-nl.png" as mapLNl
+import "store/widget-mapL-en.png" as mapLEn
+
+// App Store screenshots, iPhone. 440 x 956 points: export at scale 3 for 1320 x 2868.
+// The page asks, the app answers. One shower crosses the row: it reaches the edge of the first panel, is overhead in the third, thins out in the fifth and is gone in the last.
+// The 40-point rain cell is the grid: one cell of margin, nine cells for the words, the phone and the widgets. The phone top sits on a cell line.
+export iphoneA = frame {
+  title: "1. The answer",
+  caption: "Dutch",
+  left: 0px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.phoneRain {
+    title: .nil,
+    left: 0px,
+    top: 6px
+  }
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "De radar van het KNMI,\nvertaald naar één zin."
+  }
+
+  device = frame : S.phone {
+    left: 40px,
+    top: 246px,
+
+    screen {
+      fill[0].image.ref: mainNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export iphoneB = frame {
+  title: "2. Two hours ahead",
+  caption: "Dutch",
+  left: 528px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.phoneRain {
+    title: .nil,
+    left: -440px,
+    top: 6px
+  }
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px,
+    contents: "Hoe hard gaat\nhet regenen?"
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "Schuif tot twee uur vooruit,\nper vijf minuten."
+  }
+
+  device = frame : S.phone {
+    left: 40px,
+    top: 246px,
+
+    screen {
+      fill[0].image.ref: aheadNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export iphoneC = frame {
+  title: "3. Alert and Live Activity",
+  caption: "Dutch",
+  left: 1056px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device, date, clock, card],
+
+  rain = frame : R.phoneRain {
+    title: .nil,
+    left: -880px,
+    top: 6px
+  }
+
+  // One even class behind the words, so no cell edge runs through a letter.
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 440px,
+    height: 245px,
+    fill: T.colors.rain-4
+  }
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px,
+    contents: "Wanneer\nbegint het?",
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "Eén melding, net vóór de bui.\nEn live op je toegangsscherm.",
+    fill[0].color: T.colors.on-deep
+  }
+
+  device = frame : S.phone {
+    left: 40px,
+    top: 246px,
+
+    screen {
+      fill[0].color: T.colors.deep,
+      overrides: [insert(wall, after = .nil)]
+    }
+
+    // The wallpaper is the same shower, on the same grid, from below the clock down.
+    wall = frame {
+      left: -9px,
+      top: 231px,
+      width: 360px,
+      height: 520px,
+      overflow: .clip,
+      children: [field, dry1, dry2, dry3],
+
+      field = frame : R.phoneRain {
+        title: .nil,
+        left: -920px,
+        top: -480px
+      }
+
+      // Still dry: three steps, so the front comes in from the west instead of starting on a straight line.
+      dry1 = frame {
+        left: 120px,
+        top: 0px,
+        width: 240px,
+        height: 40px,
+        fill: T.colors.deep
+      }
+
+      dry2 = frame {
+        left: 200px,
+        top: 40px,
+        width: 160px,
+        height: 40px,
+        fill: T.colors.deep
+      }
+
+      dry3 = frame {
+        left: 280px,
+        top: 80px,
+        width: 80px,
+        height: 80px,
+        fill: T.colors.deep
+      }
+    }
+  }
+
+  date = text {
+    left: 40px,
+    top: 334px,
+    width: 360px,
+    fill: T.colors.on-deep,
+    contents: "donderdag 24 december",
+    font-size: 18,
+    font-family: Y.fonts.body,
+    font-style: Y.weights.medium,
+    align: .center
+  }
+
+  clock = text {
+    left: 40px,
+    top: 356px,
+    width: 360px,
+    fill: T.colors.on-deep,
+    contents: "11:38",
+    font-size: 92,
+    font-family: Y.fonts.body,
+    font-style: Y.weights.medium,
+    letter-spacing: -3%,
+    align: .center
+  }
+
+  card = frame {
+    left: 20px,
+    top: 686px,
+    width: 400px,
+    height: 168.4px,
+    fill: {image: {ref: lockNl}}
+  }
+}
+
+export iphoneD = frame {
+  title: "4. Eight days",
+  caption: "Dutch",
+  left: 1584px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.phoneRain {
+    title: .nil,
+    left: -1320px,
+    top: 6px
+  }
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px,
+    contents: "En dit\nweekend?"
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "Acht dagen vooruit.\nTik op een dag voor het weer per uur."
+  }
+
+  device = frame : S.phone {
+    left: 40px,
+    top: 246px,
+
+    screen {
+      fill[0].image.ref: daysNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export iphoneE = frame {
+  title: "5. Ask",
+  caption: "Dutch",
+  left: 2112px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.phoneRain {
+    title: .nil,
+    left: -1760px,
+    top: 6px
+  }
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px,
+    contents: "Kan ik nu\nfietsen?"
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "Vraag het in gewone taal.\nAntwoord uit de laatste meting."
+  }
+
+  device = frame : S.phone {
+    left: 40px,
+    top: 246px,
+
+    screen {
+      fill[0].image.ref: askNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export iphoneF = frame {
+  title: "6. Widgets",
+  caption: "Dutch",
+  left: 2640px,
+  top: 0px,
+  width: 440px,
+  height: 956px,
+  fill: T.colors.deep,
+  overflow: .clip,
+  children: [ask, say, a, b, d, c],
+
+  ask = text : S.question {
+    left: 38px,
+    top: 36px,
+    contents: "Nog\nsneller?",
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    left: 40px,
+    top: 164px,
+    contents: "Het antwoord staat ook\nop je beginscherm.",
+    fill[0].color: T.colors.on-deep
+  }
+
+  a = frame {
+    left: 40px,
+    top: 246px,
+    width: 168px,
+    height: 168px,
+    fill: {image: {ref: rainSNl}}
+  }
+
+  b = frame {
+    left: 232px,
+    top: 246px,
+    width: 168px,
+    height: 168px,
+    fill: {image: {ref: nowSNl}}
+  }
+
+  d = frame {
+    left: 40px,
+    top: 438px,
+    width: 360px,
+    height: 168px,
+    fill: {image: {ref: daysMNl}}
+  }
+
+  c = frame {
+    left: 40px,
+    top: 630px,
+    width: 360px,
+    height: 378px,
+    fill: {image: {ref: mapLNl}}
+  }
+}
+
+export iphoneAEn = frame : iphoneA {
+  caption: "English",
+  left: 0px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: mainEn
+    }
+  }
+
+  say {
+    contents: "Dutch weather radar,\nturned into one sentence."
+  }
+
+  ask {
+    contents: "Will I\nstay dry?"
+  }
+}
+
+export iphoneBEn = frame : iphoneB {
+  caption: "English",
+  left: 528px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: aheadEn
+    }
+  }
+
+  say {
+    contents: "Slide up to two hours ahead,\nin five-minute steps."
+  }
+
+  ask {
+    contents: "How hard\nwill it rain?"
+  }
+}
+
+export iphoneCEn = frame : iphoneC {
+  caption: "English",
+  left: 1056px,
+  top: 1148px,
+
+  card {
+    fill[0].image.ref: lockEn
+  }
+
+  date {
+    contents: "Thursday 24 December"
+  }
+
+  say {
+    contents: "One alert, just before the shower.\nAnd live on your Lock Screen."
+  }
+
+  ask {
+    contents: "When does\nit start?"
+  }
+}
+
+export iphoneDEn = frame : iphoneD {
+  caption: "English",
+  left: 1584px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: daysEn
+    }
+  }
+
+  say {
+    contents: "Eight days ahead.\nTap a day for the weather by the hour."
+  }
+
+  ask {
+    contents: "What about\nthe weekend?"
+  }
+}
+
+export iphoneEEn = frame : iphoneE {
+  caption: "English",
+  left: 2112px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: askEn
+    }
+  }
+
+  say {
+    contents: "Ask in plain English.\nThe answer uses the latest reading."
+  }
+
+  ask {
+    contents: "Can I\ncycle now?"
+  }
+}
+
+export iphoneFEn = frame : iphoneF {
+  caption: "English",
+  left: 2640px,
+  top: 1148px,
+
+  c {
+    fill[0].image.ref: mapLEn
+  }
+
+  d {
+    fill[0].image.ref: daysMEn
+  }
+
+  b {
+    fill[0].image.ref: nowSEn
+  }
+
+  a {
+    fill[0].image.ref: rainSEn
+  }
+
+  say {
+    contents: "The answer is also\non your Home Screen."
+  }
+
+  ask {
+    contents: "Even\nfaster?"
+  }
+}

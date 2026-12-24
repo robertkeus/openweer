@@ -1,6 +1,6 @@
 devices([
   "iPhone 17 Pro Max",        # 6.9" — required by App Store as of 2024
-  "iPad Air 13-inch (M3)",    # 13" — required by App Store for iPad
+  "iPad Air 13-inch (M4)",    # 13" — required by App Store for iPad
 ])
 
 languages([
@@ -12,7 +12,9 @@ scheme("OpenWeerSnapshots")
 
 project("./ios/OpenWeer.xcodeproj")
 
-output_directory("./fastlane/screenshots")
+# Raw captures for the artwork in design/store. The finished screenshots in
+# fastlane/screenshots are rendered by design/store/export.sh.
+output_directory("./fastlane/captures")
 
 clear_previous_screenshots(true)
 
@@ -23,6 +25,6 @@ stop_after_first_error(true)
 concurrent_simulators(false)     # status-bar override doesn't play nice with parallel sims
 
 # Disabled — when true, snapshot drops an xcresult bundle into
-# fastlane/screenshots/test_output/, and deliver then rejects the screenshots
+# fastlane/captures/test_output/, and deliver then rejects the screenshots
 # upload because it can't parse "test_output" as a locale dir.
 result_bundle(false)

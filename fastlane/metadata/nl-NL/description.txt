@@ -1,29 +1,29 @@
-De helderste buienradar van Nederland. Open, eerlijk en zonder advertenties. Gebouwd op de officiële regen- en weerdata van het KNMI — dezelfde bron die journalisten en meteorologen gebruiken.
+Blijf ik droog? OpenWeer antwoordt met één zin: "Droog tot 14:45." De radar en de tijdlijn laten zien waarom.
 
-Geen account. Geen tracking. Geen verborgen abonnementen. Gewoon weten of je een jas mee moet.
+Geen account, geen advertenties, geen tracking.
 
-LIVE REGENRADAR
-Zie tot twee uur vooruit waar het regent. De radar speelt vloeiend af op 60 beelden per seconde, met een tijdslider die snapt wat je bedoelt. Inzoomen tot op straatniveau, uitzoomen tot heel Europa.
+DE REGEN, PER VIJF MINUTEN
+De radar van het KNMI, tot twee uur vooruit. Schuif over de tijdlijn en je ziet wanneer de bui begint, hoe hard het gaat regenen en wanneer het weer droog is. Regen is altijd blauw: hoe donkerder, hoe harder.
 
-8-DAAGSE VERWACHTING PER UUR
-Temperatuur, neerslagkans, windsnelheid en windrichting — alles in één oogopslag. Voor elke plek in Nederland.
+ACHT DAGEN VOORUIT
+Temperatuur en neerslag voor de komende acht dagen. Tik op een dag voor temperatuur en regen per uur.
 
-REGENMELDING DIE WERKT
-Eén pushmelding net vóór het bij jou begint te regenen. Niet tien. OpenWeer kijkt elke vijf minuten naar het radarbeeld en weet precies wanneer het tijd is.
+EEN MELDING VOOR DE BUI
+Bewaar een plek als favoriet en kies hoeveel minuten van tevoren je een melding wilt. Zolang dezelfde bui duurt, volgt er geen tweede.
 
 WIDGETS EN LIVE ACTIVITY
-Zet het weer en de regenradar op je beginscherm of lockscreen. Tijdens een bui verschijnt in het dynamische eiland een live aftelling — zonder de app te openen.
+Zet het antwoord, de radar of de komende dagen op je beginscherm. Het antwoord past ook op je toegangsscherm. Is er een bui op komst, dan telt de Live Activity af op je toegangsscherm en in het Dynamic Island.
 
-VRAAG HET OPENWEER
-"Moet ik nu vertrekken om droog thuis te komen?" "Wanneer kan ik de was buiten hangen?" Stel je vraag in gewoon Nederlands, krijg meteen antwoord op basis van de actuele meting.
+VRAAG HET
+"Kan ik nu fietsen?" Stel je vraag in gewone taal. Een AI-model antwoordt op basis van de laatste meting.
 
-PRIVACY ALS UITGANGSPUNT
-• Volledig open-source onder MIT-licentie. De broncode staat op GitHub.
-• Weerdata van het KNMI (CC-BY-4.0), netjes met bronvermelding.
-• Geen account, geen advertenties, geen tracking. Jouw locatie blijft op jouw telefoon.
-• Geen reclamebureaus, geen analytics-cookies, geen verborgen kosten.
+OP DE IPAD
+Radar, tijdlijn en de komende dagen naast elkaar op één scherm.
 
-GEMAAKT IN NEDERLAND
-OpenWeer is een onafhankelijk project dat draait op open data en open code. Bedoeld voor wie wil weten wat het weer doet, zonder reclame, zonder fratsen.
+PRIVACY
+• Je locatie wordt alleen gebruikt om het weer voor jouw plek op te halen.
+• Voor regenmeldingen bewaren we een anonieme code van je toestel en je favoriete plekken. Zet je de meldingen uit, dan verwijderen we die.
+• Geen reclamenetwerken en geen analytics.
 
-Suggesties, meldingen of bijdragen zijn welkom op github.com/openweer/openweer.
+OPEN SOURCE
+OpenWeer is een onafhankelijk project uit Nederland met open code (MIT). Radar en metingen komen van het KNMI (CC BY 4.0). Ideeën en meldingen zijn welkom op GitHub.

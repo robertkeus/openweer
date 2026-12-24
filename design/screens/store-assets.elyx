@@ -1,0 +1,178 @@
+import "tokens/colors.elyx" as T
+import "components/parts.elyx" as P
+import "components/store-parts.elyx" as S
+import "components/store-rain.elyx" as R
+import "store/phone-main-nl.png" as mainNl
+import "store/phone-main-en.png" as mainEn
+
+// Creative assets for the App Store product page and search results (iOS 27 and later).
+// Header: 1920 x 823 points, export at scale 2 for 3840 x 1646. Everything that must be read stays inside Apple's safe area, x 548.5 to 1371.5 and y 246.5 to 577. On an iPhone the sides are cropped, so the middle has to work alone: both halves of the shower are pulled in until they reach the corners of that square.
+export header = frame {
+  title: "Header",
+  caption: "Dutch",
+  left: 0px,
+  top: 0px,
+  width: 1920px,
+  height: 823px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, dot, now, answer],
+
+  // The field is as wide as the panel, so pulling a half in leaves a strip at the edge. `edge`, the same field mirrored, continues it without a seam.
+  rain = frame {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 823px,
+    overflow: .clip,
+    children: [west, east],
+
+    // Two cells in.
+    west = frame {
+      left: 0px,
+      top: 0px,
+      width: 960px,
+      height: 823px,
+      overflow: .clip,
+      children: [edge, field],
+
+      edge = frame : R.headerRain {
+        title: .nil,
+        left: 80px,
+        top: 0px,
+        transform: [-1, 0, 0, 0, 1, 0]
+      }
+
+      field = frame : R.headerRain {
+        title: .nil,
+        left: 80px,
+        top: 0px
+      }
+    }
+
+    // Three cells in.
+    east = frame {
+      left: 960px,
+      top: 0px,
+      width: 960px,
+      height: 823px,
+      overflow: .clip,
+      children: [edge, field],
+
+      edge = frame : R.headerRain {
+        title: .nil,
+        left: 2760px,
+        top: 0px,
+        transform: [-1, 0, 0, 0, 1, 0]
+      }
+
+      field = frame : R.headerRain {
+        title: .nil,
+        left: -1080px,
+        top: 0px
+      }
+    }
+  }
+
+  dot = frame {
+    left: 668px,
+    top: 253px,
+    width: 24px,
+    height: 24px,
+    fill: T.colors.now
+  }
+
+  now = text : P.label {
+    left: 706px,
+    top: 246.5px,
+    contents: "Nu, Amsterdam 14:05",
+    font-size: 28
+  }
+
+  answer = text : P.display {
+    left: 660px,
+    top: 289px,
+    contents: "Droog tot\n14:45.",
+    font-size: 156
+  }
+}
+
+export headerEn = frame : header {
+  caption: "English",
+  left: 0px,
+  top: 988px,
+
+  now {
+    contents: "Now, Amsterdam 14:05"
+  }
+
+  answer {
+    contents: "Dry until\n14:45."
+  }
+}
+
+// Search results: 1920 x 1280 points, export at scale 2 for 3840 x 2560. Safe area x 418 to 1502, y 382.5 to 897.5.
+export searchResult = frame {
+  title: "Search results",
+  caption: "Dutch",
+  left: 2304px,
+  top: 0px,
+  width: 1920px,
+  height: 1280px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.searchRain {
+    title: .nil,
+    left: 0px,
+    top: 0px
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 418px,
+    top: 486px,
+    contents: "Blijf ik\ndroog?",
+    font-size: 140
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 422px,
+    top: 782px,
+    width: 520px,
+    contents: "De radar van het KNMI,\nvertaald naar één zin.",
+    font-size: 36
+  }
+
+  device = frame : S.phoneLarge {
+    left: 1010px,
+    top: 298px,
+
+    screen {
+      fill[0].image.ref: mainNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export searchResultEn = frame : searchResult {
+  caption: "English",
+  left: 2304px,
+  top: 1536px,
+
+  device {
+    screen {
+      fill[0].image.ref: mainEn
+    }
+  }
+
+  say {
+    contents: "Dutch weather radar,\nturned into one sentence."
+  }
+
+  ask {
+    contents: "Will I\nstay dry?"
+  }
+}

@@ -50,6 +50,7 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/screenshots.html
 fastlane/test_output/
+fastlane/captures/
 fastlane/builds/
 # Personal contact info for Apple App Review — not for a public repo.
 fastlane/metadata/review_information/

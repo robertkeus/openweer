@@ -1,0 +1,437 @@
+import "tokens/colors.elyx" as T
+import "components/store-parts.elyx" as S
+import "components/store-rain.elyx" as R
+import "store/pad-main-nl.png" as mainNl
+import "store/pad-main-en.png" as mainEn
+import "store/pad-ahead-nl.png" as aheadNl
+import "store/pad-ahead-en.png" as aheadEn
+import "store/pad-ask-nl.png" as askNl
+import "store/pad-ask-en.png" as askEn
+import "store/widget-rainS-nl-pad.png" as rainSNl
+import "store/widget-rainS-en-pad.png" as rainSEn
+import "store/widget-nowS-nl-pad.png" as nowSNl
+import "store/widget-nowS-en-pad.png" as nowSEn
+import "store/widget-mapL-nl-pad.png" as mapLNl
+import "store/widget-mapL-en-pad.png" as mapLEn
+import "store/widget-mapM-nl-pad.png" as mapMNl
+import "store/widget-mapM-en-pad.png" as mapMEn
+import "store/widget-daysL-nl-pad.png" as daysLNl
+import "store/widget-daysL-en-pad.png" as daysLEn
+import "store/widget-daysM-nl-pad.png" as daysMNl
+import "store/widget-daysM-en-pad.png" as daysMEn
+import "store/widget-rainM-nl-pad.png" as rainMNl
+import "store/widget-rainM-en-pad.png" as rainMEn
+import "store/widget-nowM-nl-pad.png" as nowMNl
+import "store/widget-nowM-en-pad.png" as nowMEn
+
+// App Store screenshots, iPad 13-inch. 1376 x 1032 points: export at scale 2 for 2752 x 2064.
+// Same questions and the same shower as the iPhone row, with one step less: five panels.
+// The device is 25 cells of 43 points wide and cuts the shower half-way through a cell, at the sides and at the top. The explanation starts on the right-hand column of the app and shares the last baseline of the question.
+export ipadA = frame {
+  title: "1. The answer",
+  caption: "Dutch",
+  left: 0px,
+  top: 0px,
+  width: 1376px,
+  height: 1032px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.padRain {
+    title: .nil,
+    left: 0px,
+    top: 13px
+  }
+
+  ask = text : S.question {
+    left: 147px,
+    top: 32px,
+    font-size: 96
+  }
+
+  say = text : S.explain {
+    left: 918px,
+    top: 143.7px,
+    width: 340px,
+    contents: "De radar van het KNMI,\nvertaald naar één zin.",
+    font-size: 24
+  }
+
+  device = frame : S.pad {
+    left: 150.5px,
+    top: 250px,
+
+    screen {
+      fill[0].image.ref: mainNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export ipadB = frame {
+  title: "2. Two hours ahead",
+  caption: "Dutch",
+  left: 1652px,
+  top: 0px,
+  width: 1376px,
+  height: 1032px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.padRain {
+    title: .nil,
+    left: -1376px,
+    top: 13px
+  }
+
+  ask = text : S.question {
+    left: 147px,
+    top: 32px,
+    contents: "Hoe hard gaat\nhet regenen?",
+    font-size: 96
+  }
+
+  say = text : S.explain {
+    left: 918px,
+    top: 143.7px,
+    width: 340px,
+    contents: "Schuif tot twee uur vooruit,\nper vijf minuten.",
+    font-size: 24
+  }
+
+  device = frame : S.pad {
+    left: 150.5px,
+    top: 250px,
+
+    screen {
+      fill[0].image.ref: aheadNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export ipadC = frame {
+  title: "3. Eight days",
+  caption: "Dutch",
+  left: 3304px,
+  top: 0px,
+  width: 1376px,
+  height: 1032px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device],
+
+  rain = frame : R.padRain {
+    title: .nil,
+    left: -2752px,
+    top: 13px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 1376px,
+    height: 270px,
+    fill: T.colors.rain-4
+  }
+
+  ask = text : S.question {
+    left: 147px,
+    top: 32px,
+    contents: "En dit\nweekend?",
+    font-size: 96,
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    left: 918px,
+    top: 143.7px,
+    width: 340px,
+    contents: "Acht dagen staan altijd\nnaast de radar.",
+    font-size: 24,
+    fill[0].color: T.colors.on-deep
+  }
+
+  // Zoomed in on the right half: the days are the point here.
+  device = frame : S.pad {
+    left: -279.5px,
+    top: 250px,
+    width: 1505px,
+    height: 1139px,
+    corner-radius: [62px, 62px, 0px, 0px],
+
+    screen {
+      fill[0].image.ref: mainNl,
+      fill[0].image.sizing: .fill,
+      left: 20px,
+      top: 20px,
+      width: 1465px,
+      height: 1098.2px,
+      corner-radius: [42px, 42px, 0px, 0px]
+    }
+  }
+}
+
+export ipadD = frame {
+  title: "4. Ask",
+  caption: "Dutch",
+  left: 4956px,
+  top: 0px,
+  width: 1376px,
+  height: 1032px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, ask, say, device],
+
+  rain = frame : R.padRain {
+    title: .nil,
+    left: -4128px,
+    top: 13px
+  }
+
+  ask = text : S.question {
+    left: 147px,
+    top: 32px,
+    contents: "Kan ik nu\nfietsen?",
+    font-size: 96
+  }
+
+  say = text : S.explain {
+    left: 918px,
+    top: 110.1px,
+    width: 340px,
+    contents: "Vraag het in gewone taal.\nHet antwoord komt uit\nde laatste meting.",
+    font-size: 24
+  }
+
+  device = frame : S.pad {
+    left: 150.5px,
+    top: 250px,
+
+    screen {
+      fill[0].image.ref: askNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export ipadE = frame {
+  title: "5. Widgets",
+  caption: "Dutch",
+  left: 6608px,
+  top: 0px,
+  width: 1376px,
+  height: 1032px,
+  fill: T.colors.deep,
+  overflow: .clip,
+  children: [ask, say, a, b, d, e, f, h, i, j],
+
+  ask = text : S.question {
+    left: 147px,
+    top: 32px,
+    contents: "Nog\nsneller?",
+    font-size: 96,
+    fill[0].color: T.colors.on-deep
+  }
+
+  say = text : S.explain {
+    left: 892.8px,
+    top: 143.7px,
+    width: 340px,
+    contents: "Het antwoord staat ook\nop je beginscherm.",
+    font-size: 24,
+    fill[0].color: T.colors.on-deep
+  }
+
+  a = frame {
+    left: 150.5px,
+    top: 345.5px,
+    width: 332.7px,
+    height: 349.2px,
+    fill: {image: {ref: mapLNl}}
+  }
+
+  b = frame {
+    left: 150.5px,
+    top: 733.1px,
+    width: 332.7px,
+    height: 155.4px,
+    fill: {image: {ref: rainMNl}}
+  }
+
+  d = frame {
+    left: 521.6px,
+    top: 345.5px,
+    width: 155.4px,
+    height: 155.4px,
+    fill: {image: {ref: rainSNl}}
+  }
+
+  e = frame {
+    left: 698.9px,
+    top: 345.5px,
+    width: 155.4px,
+    height: 155.4px,
+    fill: {image: {ref: nowSNl}}
+  }
+
+  f = frame {
+    left: 521.6px,
+    top: 539.3px,
+    width: 332.7px,
+    height: 349.2px,
+    fill: {image: {ref: daysLNl}}
+  }
+
+  h = frame {
+    left: 892.8px,
+    top: 345.5px,
+    width: 332.7px,
+    height: 155.4px,
+    fill: {image: {ref: nowMNl}}
+  }
+
+  i = frame {
+    left: 892.8px,
+    top: 539.3px,
+    width: 332.7px,
+    height: 155.4px,
+    fill: {image: {ref: daysMNl}}
+  }
+
+  j = frame {
+    left: 892.8px,
+    top: 733.1px,
+    width: 332.7px,
+    height: 155.4px,
+    fill: {image: {ref: mapMNl}}
+  }
+}
+
+export ipadAEn = frame : ipadA {
+  caption: "English",
+  left: 0px,
+  top: 1240px,
+
+  device {
+    screen {
+      fill[0].image.ref: mainEn
+    }
+  }
+
+  say {
+    contents: "Dutch weather radar,\nturned into one sentence."
+  }
+
+  ask {
+    contents: "Will I\nstay dry?"
+  }
+}
+
+export ipadBEn = frame : ipadB {
+  caption: "English",
+  left: 1652px,
+  top: 1240px,
+
+  device {
+    screen {
+      fill[0].image.ref: aheadEn
+    }
+  }
+
+  say {
+    contents: "Slide up to two hours ahead,\nin five-minute steps."
+  }
+
+  ask {
+    contents: "How hard\nwill it rain?"
+  }
+}
+
+export ipadCEn = frame : ipadC {
+  caption: "English",
+  left: 3304px,
+  top: 1240px,
+
+  device {
+    screen {
+      fill[0].image.ref: mainEn
+    }
+  }
+
+  say {
+    contents: "Eight days, always\nnext to the radar."
+  }
+
+  ask {
+    contents: "What about\nthe weekend?"
+  }
+}
+
+export ipadDEn = frame : ipadD {
+  caption: "English",
+  left: 4956px,
+  top: 1240px,
+
+  device {
+    screen {
+      fill[0].image.ref: askEn
+    }
+  }
+
+  say {
+    contents: "Ask in plain English.\nThe answer uses\nthe latest reading."
+  }
+
+  ask {
+    contents: "Can I\ncycle now?"
+  }
+}
+
+export ipadEEn = frame : ipadE {
+  caption: "English",
+  left: 6608px,
+  top: 1240px,
+
+  j {
+    fill[0].image.ref: mapMEn
+  }
+
+  i {
+    fill[0].image.ref: daysMEn
+  }
+
+  h {
+    fill[0].image.ref: nowMEn
+  }
+
+  f {
+    fill[0].image.ref: daysLEn
+  }
+
+  e {
+    fill[0].image.ref: nowSEn
+  }
+
+  d {
+    fill[0].image.ref: rainSEn
+  }
+
+  b {
+    fill[0].image.ref: rainMEn
+  }
+
+  a {
+    fill[0].image.ref: mapLEn
+  }
+
+  say {
+    contents: "The answer is also\non your Home Screen."
+  }
+
+  ask {
+    contents: "Even\nfaster?"
+  }
+}

@@ -19,6 +19,7 @@ The API still serves radar tiles in its original colours. The web app (`web/app/
 | `components/` | `parts` (type styles, mark, buttons, nav, footer), `map`, `timeline`, `ios` |
 | `screens/web-*` | Home, location, events, event, legal, states, dark, phone |
 | `screens/ios-*` | App, dark, widgets with lock screen, Live Activity and icon |
+| `screens/store-*`, `store/` | App Store screenshots, header and search results image, with the app captures they hold; `store/export.sh` renders them into `fastlane/` |
 | `map/` | One black SVG per map layer, tinted by tokens |
 
 All weather, dates and radar frames are sample content, set on one invented moment: Tuesday 20 July 2027, 14:20. The shower is simulated; every chart and rain total is computed from the same field.

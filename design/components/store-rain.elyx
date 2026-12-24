@@ -1,0 +1,279 @@
+import "tokens/colors.elyx" as T
+import "map/store-phone-1.svg" as phone1
+import "map/store-phone-2.svg" as phone2
+import "map/store-phone-3.svg" as phone3
+import "map/store-phone-4.svg" as phone4
+import "map/store-phone-5.svg" as phone5
+import "map/store-phone-6.svg" as phone6
+import "map/store-pad-1.svg" as pad1
+import "map/store-pad-2.svg" as pad2
+import "map/store-pad-3.svg" as pad3
+import "map/store-pad-4.svg" as pad4
+import "map/store-pad-5.svg" as pad5
+import "map/store-pad-6.svg" as pad6
+import "map/store-header-1.svg" as header1
+import "map/store-header-2.svg" as header2
+import "map/store-header-3.svg" as header3
+import "map/store-header-4.svg" as header4
+import "map/store-header-5.svg" as header5
+import "map/store-header-6.svg" as header6
+import "map/store-search-1.svg" as search1
+import "map/store-search-2.svg" as search2
+import "map/store-search-3.svg" as search3
+import "map/store-search-4.svg" as search4
+import "map/store-search-5.svg" as search5
+import "map/store-search-6.svg" as search6
+
+// The shower behind the App Store artwork: one field of square cells per canvas, tinted by the rain tokens.
+// The phone and iPad fields run on across the whole row of screenshots; each panel shows its own slice.
+export phoneRain = frame {
+  title: "Shower, phone",
+  left: 0px,
+  top: 0px,
+  width: 2640px,
+  height: 960px,
+  children: [c1, c2, c3, c4, c5, c6],
+
+  c1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-1,
+    contents: phone1
+  }
+
+  c2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-2,
+    contents: phone2
+  }
+
+  c3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-3,
+    contents: phone3
+  }
+
+  c4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-4,
+    contents: phone4
+  }
+
+  c5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-5,
+    contents: phone5
+  }
+
+  c6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 2640px,
+    height: 960px,
+    fill: T.colors.rain-6,
+    contents: phone6
+  }
+}
+
+export padRain = frame {
+  title: "Shower, pad",
+  left: 0px,
+  top: 1240px,
+  width: 6880px,
+  height: 1032px,
+  children: [c1, c2, c3, c4, c5, c6],
+
+  c1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-1,
+    contents: pad1
+  }
+
+  c2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-2,
+    contents: pad2
+  }
+
+  c3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-3,
+    contents: pad3
+  }
+
+  c4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-4,
+    contents: pad4
+  }
+
+  c5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-5,
+    contents: pad5
+  }
+
+  c6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 6880px,
+    height: 1032px,
+    fill: T.colors.rain-6,
+    contents: pad6
+  }
+}
+
+export headerRain = frame {
+  title: "Shower, header",
+  left: 0px,
+  top: 2896px,
+  width: 1920px,
+  height: 840px,
+  children: [c1, c2, c3, c4, c5, c6],
+
+  c1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-1,
+    contents: header1
+  }
+
+  c2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-2,
+    contents: header2
+  }
+
+  c3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-3,
+    contents: header3
+  }
+
+  c4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-4,
+    contents: header4
+  }
+
+  c5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-5,
+    contents: header5
+  }
+
+  c6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 840px,
+    fill: T.colors.rain-6,
+    contents: header6
+  }
+}
+
+export searchRain = frame {
+  title: "Shower, search",
+  left: 0px,
+  top: 4016px,
+  width: 1920px,
+  height: 1280px,
+  children: [c1, c2, c3, c4, c5, c6],
+
+  c1 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-1,
+    contents: search1
+  }
+
+  c2 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-2,
+    contents: search2
+  }
+
+  c3 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-3,
+    contents: search3
+  }
+
+  c4 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-4,
+    contents: search4
+  }
+
+  c5 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-5,
+    contents: search5
+  }
+
+  c6 = asset {
+    left: 0px,
+    top: 0px,
+    width: 1920px,
+    height: 1280px,
+    fill: T.colors.rain-6,
+    contents: search6
+  }
+}
