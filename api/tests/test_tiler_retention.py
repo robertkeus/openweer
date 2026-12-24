@@ -68,6 +68,18 @@ def test_forecast_frames_from_a_gap_in_the_feed_expire(tmp_path: Path) -> None:
     assert _on_disk(pipeline) == live
 
 
+def test_weeks_old_observations_do_not_pad_the_slider_after_an_outage(tmp_path: Path) -> None:
+    pipeline = _pipeline(tmp_path)
+    for days in (27, 26, 20):
+        _add(pipeline, -days * 24 * 60, "observed")
+    fresh = {_add(pipeline, m, "observed") for m in (-10, -5, 0)}
+
+    pipeline.prune(observed_keep=12, now=NOW)
+
+    assert {f.id for f in pipeline.manifest.read().frames} == fresh
+    assert _on_disk(pipeline) == fresh
+
+
 def test_orphans_from_before_the_fix_are_removed(tmp_path: Path) -> None:
     pipeline = _pipeline(tmp_path)
     live = _add(pipeline, 0, "observed")
