@@ -22,6 +22,8 @@ final class OpenWeerSnapshots: XCTestCase {
             app.launchArguments += ["-AppleLanguages", "(\(language))", "-language", language, "-hasOnboarded", "YES"]
         }
         if let theme = env["APP_THEME"] { app.launchArguments += ["-theme", theme] }
+        // The store artwork shows the iPad in landscape, where the days sit beside the radar.
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
         app.launch()
     }
 

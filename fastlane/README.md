@@ -28,8 +28,11 @@ secrets** — credentials live in `./secrets/.env.fastlane` (gitignored).
 ## Lanes
 
 ```sh
-# Generate App Store screenshots in every locale × device defined in Snapfile.
+# Capture the app in every locale × device defined in Snapfile (fastlane/captures).
 bundle exec fastlane ios screenshots
+
+# Render the store artwork from Elyx into screenshots/ and creative/.
+design/store/export.sh
 
 # Lint metadata against App Store rules (no upload).
 bundle exec fastlane ios precheck_metadata
@@ -37,7 +40,7 @@ bundle exec fastlane ios precheck_metadata
 # Push metadata + screenshots to App Store Connect (preview before commit).
 bundle exec fastlane ios upload_metadata
 
-# Full pipeline: screenshots → precheck → upload (still requires manual review submit).
+# Full pipeline: precheck → upload (still requires manual review submit).
 bundle exec fastlane ios release_metadata
 ```
 
@@ -60,4 +63,5 @@ bundle exec fastlane ios release_metadata
 | `Deliverfile` | Defaults for the `deliver` action |
 | `Fastfile` | Lane definitions |
 | `metadata/` | Per-locale name/subtitle/description/keywords + global category/copyright/review info |
-| `screenshots/` | Output of `screenshots` lane; consumed by `deliver` |
+| `screenshots/` | Finished screenshots from `design/store/export.sh`; consumed by `deliver` |
+| `creative/` | Header and search results images; upload these by hand in App Store Connect (`deliver` has no slot for them) |
