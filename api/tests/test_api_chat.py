@@ -128,6 +128,7 @@ async def test_chat_injects_dutch_system_prompt(
         "content": "Wanneer kan ik droog naar buiten?",
     }
     assert body["stream"] is True
+    assert body["model"] == "deepseek-v4.1-flash-1214"
 
 
 async def test_chat_503_when_api_key_missing(
