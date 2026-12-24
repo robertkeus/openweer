@@ -1,0 +1,233 @@
+import "tokens/colors.elyx" as T
+import "components/store-parts.elyx" as S
+import "components/store-rain.elyx" as R
+import "store/play-tab-main-nl.png" as tabMainNl
+import "store/play-tab-main-en.png" as tabMainEn
+import "store/play-tab-ahead-nl.png" as tabAheadNl
+import "store/play-tab-ahead-en.png" as tabAheadEn
+import "store/play-tab-ask-nl.png" as tabAskNl
+import "store/play-tab-ask-en.png" as tabAskEn
+
+// Google Play screenshots, tablet. 1280 x 720: export at 2 for 2560 x 1440.
+// Wide and low, so the question takes one line and the whole app stays in view, down to the timeline.
+export playTabletA = frame {
+  title: "1. The answer",
+  caption: "Dutch",
+  left: 0px,
+  top: 0px,
+  width: 1280px,
+  height: 720px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device],
+
+  rain = frame : R.playPadRain {
+    title: .nil,
+    left: 0px,
+    top: -60px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 1280px,
+    height: 139px,
+    fill: T.colors.bg
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 157px,
+    top: 22px,
+    contents: "Blijf ik droog?",
+    font-size: 64
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 160px,
+    top: 88px,
+    width: 960px,
+    contents: "De radar van het KNMI, vertaald naar één zin.",
+    font-size: 21
+  }
+
+  device = frame : S.tablet {
+    title: .nil,
+    left: 160px,
+    top: 140px,
+
+    screen {
+      fill[0].image.ref: tabMainNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playTabletB = frame {
+  title: "2. Two hours ahead",
+  caption: "Dutch",
+  left: 1536px,
+  top: 0px,
+  width: 1280px,
+  height: 720px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device],
+
+  rain = frame : R.playPadRain {
+    title: .nil,
+    left: -1280px,
+    top: -60px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 1280px,
+    height: 139px,
+    fill: T.colors.bg
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 157px,
+    top: 22px,
+    contents: "Hoe hard gaat het regenen?",
+    font-size: 64
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 160px,
+    top: 88px,
+    width: 960px,
+    contents: "Schuif tot twee uur vooruit, per vijf minuten.",
+    font-size: 21
+  }
+
+  device = frame : S.tablet {
+    title: .nil,
+    left: 160px,
+    top: 140px,
+
+    screen {
+      fill[0].image.ref: tabAheadNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playTabletC = frame {
+  title: "3. Ask",
+  caption: "Dutch",
+  left: 3072px,
+  top: 0px,
+  width: 1280px,
+  height: 720px,
+  fill: T.colors.bg,
+  overflow: .clip,
+  children: [rain, calm, ask, say, device],
+
+  rain = frame : R.playPadRain {
+    title: .nil,
+    left: -3840px,
+    top: -60px
+  }
+
+  calm = frame {
+    left: 0px,
+    top: 0px,
+    width: 1280px,
+    height: 139px,
+    fill: T.colors.bg
+  }
+
+  ask = text : S.question {
+    title: .nil,
+    left: 157px,
+    top: 22px,
+    contents: "Kan ik nu fietsen?",
+    font-size: 64
+  }
+
+  say = text : S.explain {
+    title: .nil,
+    left: 160px,
+    top: 88px,
+    width: 960px,
+    contents: "Vraag het in gewone taal. Een AI-model antwoordt.",
+    font-size: 21
+  }
+
+  device = frame : S.tablet {
+    title: .nil,
+    left: 160px,
+    top: 140px,
+
+    screen {
+      fill[0].image.ref: tabAskNl,
+      fill[0].image.sizing: .fill
+    }
+  }
+}
+
+export playTabletAEn = frame : playTabletA {
+  caption: "English",
+  left: 0px,
+  top: 864px,
+
+  device {
+    screen {
+      fill[0].image.ref: tabMainEn
+    }
+  }
+
+  ask {
+    contents: "Will I stay dry?"
+  }
+
+  say {
+    contents: "Dutch weather radar, turned into one sentence."
+  }
+}
+
+export playTabletBEn = frame : playTabletB {
+  caption: "English",
+  left: 1536px,
+  top: 864px,
+
+  device {
+    screen {
+      fill[0].image.ref: tabAheadEn
+    }
+  }
+
+  ask {
+    contents: "How hard will it rain?"
+  }
+
+  say {
+    contents: "Slide up to two hours ahead, in five-minute steps."
+  }
+}
+
+export playTabletCEn = frame : playTabletC {
+  caption: "English",
+  left: 3072px,
+  top: 864px,
+
+  device {
+    screen {
+      fill[0].image.ref: tabAskEn
+    }
+  }
+
+  ask {
+    contents: "Can I cycle now?"
+  }
+
+  say {
+    contents: "Ask in plain English. An AI model answers."
+  }
+}

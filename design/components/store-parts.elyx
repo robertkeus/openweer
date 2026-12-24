@@ -104,3 +104,81 @@ export phoneLarge = frame : phone {
     corner-radius: 32.01px
   }
 }
+
+// ---- Google Play ----
+// Pixel 9, ten rain cells of 36 wide: the capture is 344 of its 412 dp. The camera is ours, an emulator capture has none.
+export pixel = frame {
+  title: "Pixel",
+  left: 2914px,
+  top: 0px,
+  width: 360px,
+  height: 788.1px,
+  fill: T.colors.deep,
+  corner-radius: 46px,
+  overflow: .clip,
+  children: [screen, camera],
+
+  screen = frame {
+    left: 8px,
+    top: 8px,
+    width: 344px,
+    height: 772.1px,
+    fill: T.colors.surface,
+    corner-radius: 38px,
+    overflow: .clip
+  }
+
+  camera = frame {
+    left: 169.5px,
+    top: 20.1px,
+    width: 21px,
+    height: 21px,
+    fill: .black,
+    corner-radius: 10.5px
+  }
+}
+
+// Tablet, landscape, 24 rain cells of 40 wide: 936 of 1280 dp. It runs off the bottom, so the lower corners stay square.
+export tablet = frame {
+  title: "Android tablet",
+  left: 3362px,
+  top: 0px,
+  width: 960px,
+  height: 609px,
+  fill: T.colors.deep,
+  corner-radius: [34px, 34px, 0px, 0px],
+  overflow: .clip,
+  children: screen,
+
+  screen = frame {
+    left: 12px,
+    top: 12px,
+    width: 936px,
+    height: 585px,
+    fill: T.colors.surface,
+    corner-radius: [22px, 22px, 0px, 0px],
+    overflow: .clip
+  }
+}
+
+// The app's own timeline in front of the phone, almost at full size. It shows rows 1875 to 2221 of a 1080 x 2424 capture:
+// the chart with its times, between the play button and the days. Give `shot` the same capture as the phone.
+export timelineUp = frame {
+  title: "Timeline, enlarged",
+  left: 2914px,
+  top: 876px,
+  width: 400px,
+  height: 128px,
+  fill: T.colors.bg,
+  border: T.colors.ink,
+  overflow: .clip,
+  children: shot,
+
+  shot = frame {
+    left: 0px,
+    top: -694.44px,
+    width: 400px,
+    height: 897.78px,
+    fill: T.colors.surface
+  }
+}

@@ -1,0 +1,29 @@
+Will I stay dry? OpenWeer answers in one sentence: "Dry until 14:45." The radar and the timeline show you why.
+
+No account, no ads, no tracking.
+
+THE RAIN, EVERY FIVE MINUTES
+Radar for the Netherlands from KNMI, the Dutch weather service, up to two hours ahead. Slide along the timeline to see when the shower starts, how hard it will rain and when it is dry again. You can look further too, up to 24 hours ahead. Rain is always blue: the darker, the heavier.
+
+EIGHT DAYS AHEAD
+Temperature and rain for the next eight days. Tap a day for temperature and rain by the hour.
+
+ONE ALERT BEFORE THE SHOWER
+Save a place as a favorite, choose how many minutes ahead you want to know and from which rain. While the same shower lasts, there is no second alert. Quiet at night? Set quiet hours.
+
+FOUR WIDGETS
+The answer with the next two hours, the weather now, the coming days or the rain map. On your home screen, in the size you like, light and dark.
+
+ASK
+"Can I cycle now?" Ask in plain English. An AI model answers based on the latest reading.
+
+ON YOUR TABLET
+Radar, timeline and the coming days side by side on one screen.
+
+PRIVACY
+• The app only asks for your approximate location, and works without it.
+• Your phone checks for rain by itself. Your favorites stay on your device.
+• No ad networks and no analytics.
+
+OPEN SOURCE
+OpenWeer is an independent project from the Netherlands with open code (MIT) and is not part of KNMI. Radar and measurements come from KNMI (CC BY 4.0). Ideas and reports are welcome at github.com/robertkeus/openweer.

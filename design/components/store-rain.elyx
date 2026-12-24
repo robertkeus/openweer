@@ -277,3 +277,82 @@ export searchRain = frame {
     contents: search6
   }
 }
+
+// ---- Google Play ----
+// The same shower with cells of 36, twelve to a panel.
+export playRain = frame : phoneRain {
+  title: "Shower, Play phone",
+  left: 0px,
+  top: 5400px,
+  width: 2376px,
+  height: 864px,
+
+  c1 {
+    width: 2376px,
+    height: 864px
+  }
+
+  c2 {
+    width: 2376px,
+    height: 864px
+  }
+
+  c3 {
+    width: 2376px,
+    height: 864px
+  }
+
+  c4 {
+    width: 2376px,
+    height: 864px
+  }
+
+  c5 {
+    width: 2376px,
+    height: 864px
+  }
+
+  c6 {
+    width: 2376px,
+    height: 864px
+  }
+}
+
+// And with cells of 40, for the tablet.
+export playPadRain = frame : padRain {
+  title: "Shower, Play tablet",
+  left: 0px,
+  top: 6400px,
+  width: 6400px,
+  height: 960px,
+
+  c1 {
+    width: 6400px,
+    height: 960px
+  }
+
+  c2 {
+    width: 6400px,
+    height: 960px
+  }
+
+  c3 {
+    width: 6400px,
+    height: 960px
+  }
+
+  c4 {
+    width: 6400px,
+    height: 960px
+  }
+
+  c5 {
+    width: 6400px,
+    height: 960px
+  }
+
+  c6 {
+    width: 6400px,
+    height: 960px
+  }
+}
