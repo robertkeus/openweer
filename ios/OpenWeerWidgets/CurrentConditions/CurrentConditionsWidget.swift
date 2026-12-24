@@ -7,10 +7,10 @@ struct CurrentConditionsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: CurrentProvider()) { entry in
             CurrentConditionsRouter(entry: entry)
-                .containerBackground(Color.owSurfaceCard, for: .widget)
+                .containerBackground(Color.owPaper, for: .widget)
         }
-        .configurationDisplayName("Huidig weer")
-        .description("Temperatuur en weersbeeld voor jouw plek.")
+        .configurationDisplayName(L("Huidig weer"))
+        .description(L("Temperatuur en weersbeeld voor jouw plek."))
         .supportedFamilies([
             .systemSmall, .systemMedium,
             .accessoryCircular, .accessoryRectangular, .accessoryInline

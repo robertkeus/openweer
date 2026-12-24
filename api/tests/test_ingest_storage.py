@@ -100,6 +100,23 @@ def test_prune_raw_older_than_removes_only_aged_files(tmp_path: Path) -> None:
     assert fresh.exists()
 
 
+def test_prune_raw_clears_abandoned_downloads(tmp_path: Path) -> None:
+    storage = IngestStorage(tmp_path)
+    incoming = storage.incoming_dir(RADAR)
+    incoming.mkdir(parents=True)
+    abandoned, running = incoming / "a.tar.1.2.part", incoming / "b.tar.1.3.part"
+    abandoned.write_bytes(b"x")
+    running.write_bytes(b"x")
+    import os
+
+    backdated = time.time() - 3600
+    os.utime(abandoned, (backdated, backdated))
+
+    assert storage.prune_raw_older_than(RADAR, max_age_seconds=600) == 1
+    assert not abandoned.exists()
+    assert running.exists()
+
+
 @pytest.mark.parametrize("evil", ["../escape.h5", "a/b.h5", ".", "", "..", "with\\slash"])
 def test_path_join_rejects_unsafe_filenames(tmp_path: Path, evil: str) -> None:
     storage = IngestStorage(tmp_path)

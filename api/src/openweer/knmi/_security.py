@@ -38,6 +38,13 @@ _OPEN_METEO_HOSTS: frozenset[str] = frozenset(
     }
 )
 
+#: Wikidata Query Service — used by the weekly events research loop.
+_WIKIDATA_HOSTS: frozenset[str] = frozenset(
+    {
+        "query.wikidata.org",
+    }
+)
+
 
 class UrlNotAllowedError(ValueError):
     """Raised when an outbound URL fails the allowlist check."""
@@ -91,5 +98,15 @@ def assert_open_meteo_url(url: str) -> str:
     if host not in _OPEN_METEO_HOSTS:
         raise UrlNotAllowedError(
             f"Refusing URL: host {host!r} is not in the Open-Meteo allowlist"
+        )
+    return url
+
+
+def assert_wikidata_url(url: str) -> str:
+    """Validate `url` targets the Wikidata Query Service. Returns the URL on success."""
+    host, _ = _parsed_https(url)
+    if host not in _WIKIDATA_HOSTS:
+        raise UrlNotAllowedError(
+            f"Refusing URL: host {host!r} is not in the Wikidata allowlist"
         )
     return url

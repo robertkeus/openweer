@@ -6,7 +6,7 @@ struct RootView: View {
 
     var body: some View {
         if hasOnboarded {
-            MainView()
+            MainView(appState: appState)
         } else {
             OnboardingFlow(onComplete: {
                 hasOnboarded = true

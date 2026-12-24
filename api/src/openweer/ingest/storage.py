@@ -108,22 +108,32 @@ class IngestStorage:
         os.replace(tmp, path)
 
     def prune_raw_older_than(self, dataset: Dataset, max_age_seconds: float) -> int:
-        """Delete raw files for `dataset` whose mtime is older than `max_age_seconds`."""
-        directory = self.raw_dir(dataset)
-        if not directory.is_dir():
-            return 0
+        """Delete raw files for `dataset` whose mtime is older than `max_age_seconds`.
+
+        Also clears abandoned `.part` downloads: a killed process can't clean up
+        after itself, and one HARMONIE leftover is close to 1 GB.
+        """
         cutoff = time.time() - max_age_seconds
-        removed = 0
-        for entry in directory.iterdir():
-            if not entry.is_file():
-                continue
-            try:
-                if entry.stat().st_mtime < cutoff:
-                    entry.unlink()
-                    removed += 1
-            except FileNotFoundError:
-                continue
-        return removed
+        return sum(
+            _unlink_older_than(directory, cutoff)
+            for directory in (self.raw_dir(dataset), self.incoming_dir(dataset))
+        )
+
+
+def _unlink_older_than(directory: Path, cutoff: float) -> int:
+    if not directory.is_dir():
+        return 0
+    removed = 0
+    for entry in directory.iterdir():
+        if not entry.is_file():
+            continue
+        try:
+            if entry.stat().st_mtime < cutoff:
+                entry.unlink()
+                removed += 1
+        except FileNotFoundError:
+            continue
+    return removed
 
 
 def _safe_join(parent: Path, filename: str) -> Path:

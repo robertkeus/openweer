@@ -1,34 +1,50 @@
-"""GET /api/health — service liveness + freshness summary."""
+"""GET /api/health (liveness + freshness) and GET /api/health/data (alarm).
+
+`/api/health` stays 200 while the process is up, so Docker and deploys can rely
+on it. `/api/health/data` answers 503 as soon as a dataset goes stale, so any
+uptime monitor can watch the thing visitors actually notice.
+"""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 
 from openweer import __version__
 from openweer.api.dependencies import AppState, get_state
-from openweer.knmi.datasets import DATASETS
+from openweer.knmi.datasets import DATASETS, Dataset
 
 router = APIRouter(prefix="/api", tags=["health"])
+
+
+#: KNMI publishes a little late now and then; three missed files is an outage.
+_MISSED_FILES = 3
+_MIN_STALE_AFTER = timedelta(minutes=30)
 
 
 class DatasetFreshness(BaseModel):
     dataset: str
     filename: str | None
     ingested_at: datetime | None
+    stale: bool
 
 
 class HealthResponse(BaseModel):
     ok: bool
+    data_fresh: bool
     version: str
     datasets: list[DatasetFreshness]
 
 
-@router.get("/health", response_model=HealthResponse)
-async def health(state: Annotated[AppState, Depends(get_state)]) -> HealthResponse:
+def _stale_after(ds: Dataset) -> timedelta:
+    return max(_MIN_STALE_AFTER, timedelta(seconds=ds.cadence_seconds * _MISSED_FILES))
+
+
+def _summary(state: AppState) -> HealthResponse:
+    now = datetime.now(UTC)
     freshness: list[DatasetFreshness] = []
     for ds in DATASETS.values():
         manifest = state.ingest.read_manifest(ds)
@@ -37,6 +53,27 @@ async def health(state: Annotated[AppState, Depends(get_state)]) -> HealthRespon
                 dataset=ds.key,
                 filename=manifest.filename if manifest else None,
                 ingested_at=manifest.ingested_at if manifest else None,
+                stale=manifest is None or now - manifest.ingested_at > _stale_after(ds),
             )
         )
-    return HealthResponse(ok=True, version=__version__, datasets=freshness)
+    return HealthResponse(
+        ok=True,
+        data_fresh=not any(d.stale for d in freshness),
+        version=__version__,
+        datasets=freshness,
+    )
+
+
+@router.get("/health", response_model=HealthResponse)
+async def health(state: Annotated[AppState, Depends(get_state)]) -> HealthResponse:
+    return _summary(state)
+
+
+@router.get("/health/data", response_model=HealthResponse)
+async def health_data(
+    state: Annotated[AppState, Depends(get_state)], response: Response
+) -> HealthResponse:
+    summary = _summary(state)
+    if not summary.data_fresh:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return summary

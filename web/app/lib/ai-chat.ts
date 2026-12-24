@@ -3,6 +3,8 @@ import type { Frame, RainResponse } from "./api";
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
+  /** Short text to show instead of `content`, for the ready-made questions. */
+  label?: string;
 }
 
 export interface ChatContext {
@@ -26,32 +28,27 @@ export interface ChatRequestBody {
 
 /** Quick-shortcut chips: visible label vs the prompt the model actually receives. */
 export interface ShortcutChip {
-  emoji: string;
   label: string;
   prompt: string;
 }
 
 export const SHORTCUT_CHIPS: readonly ShortcutChip[] = [
   {
-    emoji: "☂️",
     label: "Wanneer kan ik droog naar buiten?",
     prompt:
       "Op basis van de huidige neerslagverwachting voor mijn locatie, wanneer is het komende 2 uur het meest droog?",
   },
   {
-    emoji: "🚲",
     label: "Kan ik nu fietsen?",
     prompt:
       "Is het verstandig om de komende 30 minuten te fietsen op mijn locatie? Houd rekening met regen en intensiteit.",
   },
   {
-    emoji: "🌧️",
     label: "Leg het weer uit",
     prompt:
       "Leg het huidige weerbeeld op mijn locatie in begrijpelijke taal uit. Geef ook tips voor de komende 2 uur.",
   },
   {
-    emoji: "📍",
     label: "Vergelijk met steden in de buurt",
     prompt:
       "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?",

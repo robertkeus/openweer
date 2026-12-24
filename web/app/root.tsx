@@ -8,7 +8,12 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource-variable/inter/wght.css";
 import "./app.css";
+import { Icon } from "./components/icons";
+import { SiteHeader } from "./components/SiteHeader";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
 
 const SITE_NAME = "OpenWeer";
@@ -19,16 +24,6 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
   { rel: "apple-touch-icon", href: "/icon-192.png" },
   { rel: "manifest", href: "/manifest.webmanifest" },
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
-  },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-  },
 ];
 
 export const meta: Route.MetaFunction = () => [
@@ -36,12 +31,12 @@ export const meta: Route.MetaFunction = () => [
   { name: "description", content: SITE_DESCRIPTION },
   {
     name: "theme-color",
-    content: "#f8fafc",
+    content: "#ffffff",
     media: "(prefers-color-scheme: light)",
   },
   {
     name: "theme-color",
-    content: "#0b1320",
+    content: "#0b0b0b",
     media: "(prefers-color-scheme: dark)",
   },
   { property: "og:title", content: SITE_NAME },
@@ -66,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             synchronously, ahead of hydration. */}
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
       </head>
-      <body className="min-h-screen flex flex-col">
+      <body className="flex min-h-screen flex-col">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -88,28 +83,47 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     title = error.status === 404 ? "Pagina niet gevonden" : "Fout";
     detail =
       error.status === 404
-        ? "De pagina die je zocht bestaat (nog) niet."
+        ? "De pagina die je zocht bestaat niet of is verhuisd."
         : error.statusText || detail;
   } else if (import.meta.env.DEV && error instanceof Error) {
     detail = error.message;
     stack = error.stack;
   }
 
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
-    <main className="container mx-auto px-4 py-16 max-w-2xl">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-2 text-lg text-[--color-ink-700]">{detail}</p>
-      <a
-        href="/"
-        className="mt-6 inline-block underline underline-offset-4 hover:text-[--color-accent-600]"
-      >
-        Terug naar de homepagina
-      </a>
-      {stack ? (
-        <pre className="mt-8 w-full p-4 overflow-x-auto text-xs bg-[--color-ink-100] rounded">
-          <code>{stack}</code>
-        </pre>
-      ) : null}
-    </main>
+    <>
+      <SiteHeader />
+      <main className="wrap flex min-h-[calc(100dvh-var(--header))] flex-col pb-10 pt-12 lg:pt-16">
+        <h1 className="display text-[clamp(3.4rem,10.8vw,156px)]">
+          {notFound ? (
+            <>
+              Hier is niets.
+              <br />
+              Ook geen regen.
+            </>
+          ) : (
+            title
+          )}
+        </h1>
+        <div className="mt-auto grid gap-6 border-t-2 border-dashed border-rain-0 pt-6 lg:grid-cols-[1fr_432px]">
+          <p className="label text-muted">
+            {isRouteErrorResponse(error) ? `Fout ${error.status}` : "Fout"}
+          </p>
+          <div className="grid gap-6">
+            <p>{detail}</p>
+            <a href="/" className="btn">
+              Naar de radar
+              <Icon name="ArrowRight" className="size-[18px]" />
+            </a>
+          </div>
+        </div>
+        {stack ? (
+          <pre className="mt-8 overflow-x-auto bg-surface p-4 text-xs">
+            <code>{stack}</code>
+          </pre>
+        ) : null}
+      </main>
+    </>
   );
 }

@@ -2,56 +2,73 @@ import SwiftUI
 
 struct NotificationsScreen: View {
     let onContinue: () -> Void
-    @Environment(AppState.self) private var appState
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-            ConditionGlyph(kind: .rain, size: 96)
-            VStack(spacing: 12) {
-                Text("push.title", bundle: .main)
-                    .font(.system(size: 28, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkPrimary)
-                Text("push.body", bundle: .main)
-                    .font(.system(size: 16))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkSecondary)
-                    .padding(.horizontal, 32)
+        OnboardingPage(title: L("push.title"), text: L("push.body")) {
+            VStack(spacing: 0) {
+                SampleNotification()
+                Spacer(minLength: 24)
+                SampleShower()
+                Spacer(minLength: 24)
             }
-            Spacer()
-            VStack(spacing: 12) {
-                Button {
-                    Task {
-                        // requestAuthorizationAndRegister triggers
-                        // didRegisterForRemoteNotifications → PushService.handleRegistered,
-                        // which itself registers the device + syncs favorites with the
-                        // backend. No more imperative POST from this screen.
-                        _ = await PushService.shared.requestAuthorizationAndRegister()
-                        onContinue()
-                    }
-                } label: {
-                    Text("push.allow", bundle: .main)
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.owAccent)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal, 20)
+            .padding(.top, 54)
+            .accessibilityHidden(true)
+        } actions: {
+            WideButton(title: L("push.allow"), symbol: "arrow.right") {
+                Task {
+                    // Registering the token and syncing favourites follow from the
+                    // system's callback; see `PushService.handleRegistered`.
+                    _ = await PushService.shared.requestAuthorizationAndRegister()
+                    onContinue()
                 }
-                .accessibilityIdentifier("push.allow")
-                Button(action: onContinue) {
-                    Text("push.skip", bundle: .main)
-                        .font(.system(size: 16, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .foregroundStyle(Color.owInkSecondary)
-                }
+            }
+            .accessibilityIdentifier("push.allow")
+            WideButton(title: L("push.skip"), kind: .ghost, action: onContinue)
                 .accessibilityIdentifier("push.skip")
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
         }
-        .background(Color.owSurface.ignoresSafeArea())
+    }
+}
+
+/// What you are asked to allow, before iOS asks. The rounding is iOS's own.
+private struct SampleNotification: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image("AppIconImage")
+                .resizable()
+                .frame(width: 38, height: 38)
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.owLine) }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(L("push.rain.title")).copy(15, .semibold)
+                    Spacer()
+                    Text(L("Nu").lowercased()).copy(13).foregroundStyle(Color.owMuted)
+                }
+                Text(L("Bij Amsterdam start over 25 min zware regen.")).copy(15)
+            }
+        }
+        .foregroundStyle(Color.owInk)
+        .padding(EdgeInsets(top: 14, leading: 14, bottom: 16, trailing: 16))
+        .background(Color.owSurface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// The shower that notification is about, as the app draws it.
+private struct SampleShower: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            RainColumns(levels: [0, 0, 0, 0, 0, 1, 3, 4, 5, 4, 4, 3, 2, 1, 0, 0])
+                .frame(maxHeight: 134)
+            Rule().padding(.top, 4)
+            HStack {
+                Text(verbatim: "14:20")
+                Spacer()
+                Text(verbatim: "15:35")
+            }
+            .label()
+            .foregroundStyle(Color.owInk)
+            .padding(.top, 10)
+        }
     }
 }

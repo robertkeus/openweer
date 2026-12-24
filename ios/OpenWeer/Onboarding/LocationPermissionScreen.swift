@@ -1,5 +1,5 @@
-import SwiftUI
 import CoreLocation
+import SwiftUI
 
 struct LocationPermissionScreen: View {
     let onContinue: () -> Void
@@ -7,53 +7,48 @@ struct LocationPermissionScreen: View {
     @State private var locationService = LocationService.shared
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-            ConditionGlyph(kind: .clear, size: 96)
-            VStack(spacing: 12) {
-                Text("location.title", bundle: .main)
-                    .font(.system(size: 28, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkPrimary)
-                Text("location.body", bundle: .main)
-                    .font(.system(size: 16))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkSecondary)
-                    .padding(.horizontal, 32)
-            }
-            Spacer()
-            VStack(spacing: 12) {
-                Button {
-                    locationService.requestPermission()
-                    Task {
-                        if let coord = await locationService.resolveCurrentLocation() {
-                            appState.coordinate = coord
-                            appState.locationName = locationService.lastPlaceName ?? "Mijn locatie"
-                        }
-                        onContinue()
+        OnboardingPage(title: L("location.title"), text: L("location.body")) {
+            ClosingIn()
+        } actions: {
+            WideButton(title: L("location.allow"), symbol: "arrow.right") {
+                locationService.requestPermission()
+                Task {
+                    if let coord = await locationService.resolveCurrentLocation() {
+                        appState.coordinate = coord
+                        appState.locationName = locationService.lastPlaceName ?? L("Mijn locatie")
                     }
-                } label: {
-                    Text("location.allow", bundle: .main)
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.owAccent)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                    onContinue()
                 }
-                .accessibilityIdentifier("location.allow")
-                Button(action: onContinue) {
-                    Text("location.skip", bundle: .main)
-                        .font(.system(size: 16, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .foregroundStyle(Color.owInkSecondary)
-                }
-                .accessibilityIdentifier("location.skip")
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
+            .accessibilityIdentifier("location.allow")
+            WideButton(title: L("location.skip"), kind: .ghost, action: onContinue)
+                .accessibilityIdentifier("location.skip")
         }
-        .background(Color.owSurface.ignoresSafeArea())
+    }
+}
+
+/// Rain cells closing in on one red cell: you.
+private struct ClosingIn: View {
+    private static let you = 9
+    private static let cells = [
+        [5, 5, 4, 3, 2, 1],
+        [5, 6, 5, 4, 3, 1],
+        [4, 5, 4, 3, 1],
+        [3, 4, 3, you],
+        [2, 3, 1],
+        [1, 1]
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            let pitch = min(size.width / 6.93, size.height / 6)
+            for (y, row) in Self.cells.enumerated() {
+                for (x, level) in row.enumerated() {
+                    let cell = CGRect(x: CGFloat(x) * pitch, y: CGFloat(y) * pitch, width: pitch - 3, height: pitch - 3)
+                    context.fill(Path(cell), with: .color(level == Self.you ? .owNow : RainClass.color(level)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

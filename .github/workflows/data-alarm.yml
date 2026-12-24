@@ -1,0 +1,17 @@
+name: data-alarm
+
+# Fails, and so mails the owner, when a KNMI feed on the live site goes stale.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every KNMI dataset is fresh
+        run: curl --silent --show-error --fail-with-body --retry 3 --retry-all-errors --retry-delay 20 --max-time 20 https://openweer.nl/api/health/data

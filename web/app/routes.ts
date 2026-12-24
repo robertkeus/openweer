@@ -3,6 +3,9 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.tsx"),
   route("locatie/:slug", "routes/locatie.tsx"),
+  route("evenementen", "routes/evenementen.tsx"),
+  route("evenement/:slug", "routes/evenement.tsx"),
+  route("sitemap.xml", "routes/sitemap[.]xml.ts"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
 ] satisfies RouteConfig;

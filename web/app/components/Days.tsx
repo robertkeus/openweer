@@ -1,0 +1,246 @@
+/**
+ * Eight days, and the chosen one hour by hour. Wide screens show the hours
+ * under the strip; phones open them as a full-screen sheet.
+ */
+
+import { useRef, useState } from "react";
+import type {
+  DailyForecast,
+  ForecastResponse,
+  HourlyForecastResponse,
+} from "~/lib/api";
+import {
+  conditionLabelNl,
+  dayDate,
+  dayFacts,
+  dayName,
+  fmtTemp,
+  hourOfSlot,
+  rainSummary,
+  slotsForDate,
+  todayIso,
+  wmoToCondition,
+} from "~/lib/day";
+import { HoursList, HoursTable } from "./Hours";
+import { Icon, WeatherIcon } from "./icons";
+import { Block, DayRain, SectionHead } from "./parts";
+import { Sheet } from "./Sheet";
+
+interface Props {
+  forecast: ForecastResponse | null | undefined;
+  hourly: HourlyForecastResponse | null | undefined;
+  placeName: string;
+  index?: string;
+}
+
+export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
+  const [selected, setSelected] = useState(0);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const day = forecast?.days[selected];
+  const slots = day && hourly ? slotsForDate(hourly.hours, day.date) : [];
+  const nowHour =
+    day?.date === todayIso()
+      ? hourOfSlot({ time: new Date().toISOString() } as Parameters<
+          typeof hourOfSlot
+        >[0])
+      : null;
+
+  return (
+    <section
+      id="dagen"
+      aria-labelledby="dagen-kop"
+      className="wrap pt-10 lg:pt-24"
+    >
+      <SectionHead
+        id="dagen-kop"
+        index={index}
+        title="Komende dagen"
+        aside="Open-Meteo"
+      />
+      {forecast === null ? (
+        <p className="py-10 text-muted">
+          De verwachting is even niet beschikbaar.
+        </p>
+      ) : !forecast || !day ? (
+        <div className="grid gap-px pt-6 lg:grid-cols-8 lg:gap-6 lg:pt-12">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Block key={i} className="h-[53px] lg:h-[190px]" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <ul className="hidden grid-cols-8 gap-x-6 border-b border-ink pt-10 lg:grid">
+            {forecast.days.slice(0, 8).map((d, i) => (
+              <li key={d.date}>
+                <DayColumn
+                  day={d}
+                  selected={i === selected}
+                  onSelect={() => setSelected(i)}
+                />
+              </li>
+            ))}
+          </ul>
+          <ul className="pt-1 lg:hidden">
+            {forecast.days.slice(0, 8).map((d, i) => (
+              <li key={d.date} className="border-t border-line first:border-0">
+                <DayRow
+                  day={d}
+                  onSelect={() => {
+                    setSelected(i);
+                    sheetRef.current?.showModal();
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+
+          <div
+            className="hidden min-h-[290px] grid-cols-[minmax(0,1fr)_318px] gap-6 pt-7 lg:grid"
+            aria-live="polite"
+          >
+            {slots.length ? (
+              <HoursTable slots={slots} nowHour={nowHour} />
+            ) : (
+              <HoursMissing pending={hourly === undefined} />
+            )}
+            <Facts day={day} slots={slots} />
+          </div>
+
+          <Sheet ref={sheetRef} title={dayName(day)} aside={placeName}>
+            <div className="flex items-center gap-4 py-4">
+              <WeatherIcon
+                kind={wmoToCondition(day.weather_code)}
+                className="size-10"
+              />
+              <p className="display text-[56px]">
+                {fmtTemp(day.temperature_max_c)}
+              </p>
+              <p className="text-sm">
+                <span className="font-medium">
+                  {conditionLabelNl(wmoToCondition(day.weather_code))}
+                </span>
+                <span className="block text-muted">
+                  {rainSummary(day, slots)}, min.{" "}
+                  {fmtTemp(day.temperature_min_c)}
+                </span>
+              </p>
+            </div>
+            {slots.length ? (
+              <HoursList slots={slots} nowHour={nowHour} />
+            ) : (
+              <HoursMissing pending={hourly === undefined} />
+            )}
+            <div className="py-6">
+              <Facts day={day} slots={slots} />
+            </div>
+          </Sheet>
+        </>
+      )}
+    </section>
+  );
+}
+
+function DayColumn({
+  day,
+  selected,
+  onSelect,
+}: {
+  day: DailyForecast;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const kind = wmoToCondition(day.weather_code);
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={`group -mb-px block w-full cursor-pointer border-b-4 pb-6 text-left ${selected ? "border-ink" : "border-transparent hover:border-line"}`}
+    >
+      <span className="title block text-xl">{dayName(day)}</span>
+      <span className="label block text-muted">{dayDate(day)}</span>
+      <WeatherIcon kind={kind} className="my-[18px] size-8" />
+      <span className="sr-only">{conditionLabelNl(kind)}</span>
+      <span className="flex items-baseline gap-2.5">
+        <span className="display text-[52px] tabular-nums">
+          {fmtTemp(day.temperature_max_c)}
+        </span>
+        <span className="text-lg text-muted tabular-nums">
+          <span className="sr-only">minimaal </span>
+          {fmtTemp(day.temperature_min_c)}
+        </span>
+      </span>
+      <span className="mt-3.5 block">
+        <DayRain
+          mm={day.precipitation_sum_mm}
+          chance={day.precipitation_probability_pct}
+        />
+      </span>
+    </button>
+  );
+}
+
+function DayRow({
+  day,
+  onSelect,
+}: {
+  day: DailyForecast;
+  onSelect: () => void;
+}) {
+  const kind = wmoToCondition(day.weather_code);
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-haspopup="dialog"
+      className="flex h-[53px] w-full items-center text-left"
+    >
+      <span className="w-[104px] font-medium">{dayName(day)}</span>
+      <WeatherIcon kind={kind} className="size-6" />
+      <span className="sr-only">{conditionLabelNl(kind)}</span>
+      <span className="flex-1 pl-5">
+        <DayRain mm={day.precipitation_sum_mm} />
+      </span>
+      <span className="title w-[50px] text-right text-xl tabular-nums">
+        {fmtTemp(day.temperature_max_c)}
+      </span>
+      <span className="w-11 text-right text-muted tabular-nums">
+        <span className="sr-only">minimaal </span>
+        {fmtTemp(day.temperature_min_c)}
+      </span>
+    </button>
+  );
+}
+
+function Facts({
+  day,
+  slots,
+}: {
+  day: DailyForecast;
+  slots: Parameters<typeof dayFacts>[1];
+}) {
+  return (
+    <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-5 lg:gap-x-6 lg:gap-y-6">
+      {dayFacts(day, slots).map((f) => (
+        <div key={f.name} className="border-t border-line pt-1.5">
+          <dt className="text-sm text-muted">{f.name}</dt>
+          <dd className="title mt-1 text-2xl tabular-nums lg:text-[28px]">
+            {f.value}
+          </dd>
+          <dd className="mt-1 text-[13px] text-muted">{f.note}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function HoursMissing({ pending }: { pending: boolean }) {
+  return pending ? (
+    <Block className="h-[260px]" />
+  ) : (
+    <p className="flex items-center gap-3 self-start text-muted">
+      <Icon name="Renew" className="size-4" />
+      De uren zijn even niet beschikbaar.
+    </p>
+  );
+}

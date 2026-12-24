@@ -1,0 +1,5 @@
+{
+  "assets": { "include": ["icons", "map"] },
+  "fonts": { "include": ["fonts"] },
+  "canvasColor": { "file": "tokens/colors.elyx", "token": "colors.canvas" }
+}

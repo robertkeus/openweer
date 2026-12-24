@@ -32,20 +32,18 @@ struct RainResponse: Codable, Hashable, Sendable {
         }
     }
 
-    /// Short go/no-go for stepping outside in the next `withinMinutes`.
-    func outsideVerdict(now: Date = Date(),
-                        withinMinutes: Int = 15,
-                        threshold: Double = 0.2) -> String {
-        switch outlook(now: now, withinMinutes: withinMinutes, threshold: threshold) {
-        case .rainingNow:           return "Het regent nu"
-        case .startsSoon(let date): return "Regen om \(Self.hhmm.string(from: date))"
-        case .stopsSoon(let date):  return "Droog vanaf \(Self.hhmm.string(from: date))"
-        case .dry:                  return "Het blijft droog"
-        }
+    /// The newest sample that is not in the future: "now" on the radar's own clock.
+    func anchor(_ date: Date) -> Date {
+        samples.last { $0.validAt <= date }?.validAt ?? samples.first?.validAt ?? date
     }
 
-    /// Tri-state outlook used by the widgets and Live Activity. Cheap to
-    /// compute; pure so we can unit-test the corner cases.
+    /// The next two hours, `start` included.
+    func ahead(from start: Date) -> [RainSample] {
+        let end = start.addingTimeInterval(2 * 3600)
+        return samples.filter { $0.validAt >= start && $0.validAt <= end }
+    }
+
+    /// What the next two hours bring. `RainAnswer` puts it into words.
     enum Outlook: Equatable {
         case rainingNow
         case startsSoon(at: Date)
@@ -54,8 +52,8 @@ struct RainResponse: Codable, Hashable, Sendable {
     }
 
     func outlook(now: Date = Date(),
-                 withinMinutes: Int = 15,
-                 threshold: Double = 0.2) -> Outlook {
+                 withinMinutes: Int = 120,
+                 threshold: Double = RainClass.thresholds[0]) -> Outlook {
         let nowSample = samples.min(by: {
             abs($0.validAt.timeIntervalSince(now)) < abs($1.validAt.timeIntervalSince(now))
         })
@@ -76,10 +74,4 @@ struct RainResponse: Codable, Hashable, Sendable {
             return .dry
         }
     }
-
-    private static let hhmm: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f
-    }()
 }

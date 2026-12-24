@@ -78,6 +78,25 @@ describe("findCurrentIndex", () => {
     expect(findCurrentIndex(frames)).toBe(1);
   });
 
+  it("prefers the latest measurement over a closer forecast", () => {
+    const now = Date.now();
+    const frames = [
+      f("a", "observed", new Date(now - 9 * 60_000).toISOString()),
+      f("b", "observed", new Date(now - 4 * 60_000).toISOString()),
+      f("c", "nowcast", new Date(now + 60_000).toISOString()),
+    ];
+    expect(findCurrentIndex(frames)).toBe(1);
+  });
+
+  it("falls back to the clock when measurements are old", () => {
+    const now = Date.now();
+    const frames = [
+      f("a", "observed", new Date(now - 90 * 60_000).toISOString()),
+      f("b", "nowcast", new Date(now + 60_000).toISOString()),
+    ];
+    expect(findCurrentIndex(frames)).toBe(1);
+  });
+
   it("returns 0 for empty input", () => {
     expect(findCurrentIndex([])).toBe(0);
   });

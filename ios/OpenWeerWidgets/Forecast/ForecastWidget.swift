@@ -7,10 +7,10 @@ struct ForecastWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: ForecastProvider()) { entry in
             ForecastRouter(entry: entry)
-                .containerBackground(Color.owSurfaceCard, for: .widget)
+                .containerBackground(Color.owPaper, for: .widget)
         }
-        .configurationDisplayName("Verwachting")
-        .description("De komende dagen in één oogopslag.")
+        .configurationDisplayName(L("Verwachting"))
+        .description(L("De komende dagen in één oogopslag."))
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }

@@ -13,7 +13,7 @@ final class RainActivityPlanTests: XCTestCase {
         let base = Date()
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base,
                                 samples: (0..<24).map { sample(minute: $0 * 5, mm: 0, base: base) })
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         XCTAssertEqual(plan.action, .end)
         XCTAssertNil(plan.state.startsAt)
@@ -28,7 +28,7 @@ final class RainActivityPlanTests: XCTestCase {
                                   base: base))
         }
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base, samples: samples)
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         XCTAssertEqual(plan.action, .start)
         XCTAssertNotNil(plan.state.startsAt)
@@ -39,7 +39,7 @@ final class RainActivityPlanTests: XCTestCase {
         var samples: [RainSample] = (0..<23).map { sample(minute: $0 * 5, mm: 0, base: base) }
         samples.append(sample(minute: 115, mm: 1.5, base: base))
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base, samples: samples)
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         XCTAssertEqual(plan.action, .start)
         XCTAssertNotNil(plan.state.startsAt)
@@ -49,7 +49,7 @@ final class RainActivityPlanTests: XCTestCase {
         let base = Date()
         let samples = (0..<24).map { sample(minute: $0 * 5, mm: 100, base: base) }
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base, samples: samples)
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         for v in plan.state.intensities {
             XCTAssertLessThanOrEqual(v, 50)
@@ -72,7 +72,7 @@ final class RainActivityPlanTests: XCTestCase {
             samples.append(sample(minute: i * 5, mm: 0, base: base))
         }
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base, samples: samples)
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         XCTAssertEqual(plan.action, .end)
         XCTAssertNil(plan.state.startsAt,
@@ -91,7 +91,7 @@ final class RainActivityPlanTests: XCTestCase {
             samples.append(sample(minute: i * 5, mm: i >= 5 ? 2.0 : 0, base: base))
         }
         let rain = RainResponse(lat: 52.37, lon: 4.90, analysisAt: base, samples: samples)
-        let plan = RainActivityPlan.from(rain: rain, weather: nil,
+        let plan = RainActivityPlan.from(rain: rain,
                                          thresholdMmPerHour: 0.1, horizonMinutes: 120)
         XCTAssertEqual(plan.action, .start)
         if let startsAt = plan.state.startsAt {

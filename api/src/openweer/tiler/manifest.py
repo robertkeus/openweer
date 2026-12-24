@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -75,11 +75,28 @@ class ManifestStore:
 
     def prune_observed_to(self, max_count: int) -> FramesManifest:
         """Trim `observed` frames to the most-recent `max_count` (oldest dropped)."""
-        current = self.read().frames
-        observed = sorted((f for f in current if f.kind == "observed"), key=_ts)
-        keep = set(f.id for f in observed[-max_count:]) if observed else set()
-        kept = [f for f in current if f.kind != "observed" or f.id in keep]
-        return self.write(kept)
+        return self.write(_newest_observed(self.read().frames, max_count))
+
+
+#: Forecast frames this far in the past were never replaced by an observation
+#: (a gap in the feed). They would otherwise stay in the manifest forever.
+EXPIRED_FORECAST_AGE = timedelta(hours=2)
+
+
+def retained_frames(frames: Iterable[Frame], *, observed_keep: int, now: datetime) -> list[Frame]:
+    """The frames worth keeping: the newest observations plus every live forecast."""
+    cutoff = now - EXPIRED_FORECAST_AGE
+    return [
+        f
+        for f in _newest_observed(tuple(frames), observed_keep)
+        if f.kind == "observed" or f.ts >= cutoff
+    ]
+
+
+def _newest_observed(frames: tuple[Frame, ...], max_count: int) -> list[Frame]:
+    observed = sorted((f for f in frames if f.kind == "observed"), key=_ts)
+    keep = {f.id for f in observed[-max_count:]} if max_count > 0 else set()
+    return [f for f in frames if f.kind != "observed" or f.id in keep]
 
 
 def _ts(f: Frame) -> datetime:

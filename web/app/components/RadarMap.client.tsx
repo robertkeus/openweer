@@ -1,346 +1,274 @@
 /**
- * RadarMap — MapLibre multi-source animation, client-only.
- *
- * Pure rendering component. Slider state and the current frame index are
- * owned by the route via `useRadarTimeline`; the map only needs the frame
- * list and which index is currently visible.
+ * The radar map, client-only. Pure rendering: the slider state lives in
+ * `useRadarTimeline`, this only needs the frames and which one is visible.
+ * Every frame is its own raster layer; scrubbing fades between them.
  */
 
 import { useEffect, useRef, useState } from "react";
+import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { Frame } from "~/lib/api";
-import { tileUrlTemplate } from "~/lib/frames";
-import { isInNetherlands } from "~/lib/geolocation";
-import { reverseGeocode } from "~/lib/use-geolocation";
+import {
+  mapScale,
+  type MapScale,
+  type RadarTheme,
+  radarTileUrl,
+  registerRadarProtocol,
+} from "~/lib/radar-tiles";
+import {
+  DOT_IMAGE,
+  dotImage,
+  mapStyle,
+  PIN_SPACE,
+  pinSpace,
+  PLACE_LAYERS,
+  RADAR_BEFORE,
+} from "~/lib/map-style";
+import { listenForPicks, type PickedPlace } from "~/lib/use-map-pick";
 
-interface Props {
-  frames: Frame[];
+export interface RadarMapProps {
+  frames: readonly Frame[];
   currentIndex: number;
-  /** Optional center the map should fly to. */
-  center?: { lat: number; lon: number };
-  /** Fired when the user double-clicks a point on the map. */
-  onLocationPick?: (loc: { name: string; lat: number; lon: number }) => void;
-  className?: string;
+  /** The visitor's place, pinned in red. */
+  place?: PickedPlace | null;
+  /** "country" fits the Netherlands, "region" shows about 100 km around the
+   *  place, "auto" picks by the width of the map. */
+  view: "country" | "region" | "auto";
+  onPlacePick?: (place: PickedPlace) => void;
+  onScale?: (scale: MapScale) => void;
+  /** Receives zoom controls once the map is ready. */
+  onControls?: (controls: { zoomIn: () => void; zoomOut: () => void }) => void;
 }
 
-const NL_CENTER: [number, number] = [5.3, 52.1];
 const NL_BOUNDS: [number, number, number, number] = [3.0, 50.6, 7.4, 53.7];
-/** Cross-fade duration for adjacent frames *within the same data source*
- *  (radar→radar, model→model). Snappy enough for slider scrubbing and
- *  auto-play to chain into continuous motion. */
-const FADE_MS = 220;
-/** Longer cross-fade when crossing the radar↔model seam at +2 h. Holding
- *  both layers visible for ~half a second reads as a deliberate model
- *  handoff instead of a glitch — the two products show visibly different
- *  rain fields. */
-const CROSS_SOURCE_FADE_MS = 700;
-const BASEMAP_LIGHT = "https://tiles.openfreemap.org/styles/positron";
-// OpenFreeMap doesn't publish a dark style; CARTO's dark-matter is freely
-// hosted and attribution-compatible.
-const BASEMAP_DARK =
-  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const NL_VIEW: [number, number, number, number] = [3.3, 50.8, 7.2, 53.5];
+const REGION_ZOOM = 7.4;
+const NARROW_PX = 640;
+/** Fast enough for scrubbing and playback to read as one movement. */
+const FADE_MS = 80;
+/** Radar and weather model show different rain fields; hand over slowly. */
+const MODEL_FADE_MS = 500;
+/** Neighbours load at once, the rest when the page has settled. */
+const EAGER_FRAMES = 4;
+const LAZY_DELAY_MS = 1200;
 
-function basemapStyle(isDark: boolean): string {
-  return isDark ? BASEMAP_DARK : BASEMAP_LIGHT;
-}
-
-function isDocumentDark(): boolean {
-  return (
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark")
-  );
-}
-
-const RADAR_MIN_ZOOM = 6;
-const RADAR_MAX_ZOOM = 10;
-
-/** True when the active frame is changing between a radar-derived frame
- *  (observed/nowcast) and a HARMONIE-model frame (hourly). Same-source
- *  moves and first-paint (`prev === undefined`) return false. */
-function isCrossSourceTransition(
-  prev: Frame["kind"] | undefined,
-  next: Frame["kind"] | undefined,
-): boolean {
-  if (!prev || !next || prev === next) return false;
-  const isRadar = (k: Frame["kind"]) => k === "observed" || k === "nowcast";
-  return isRadar(prev) !== isRadar(next);
-}
+const isModel = (frame: Frame | undefined) => frame?.kind === "hourly";
+const layerId = (frame: Frame) => `radar-${frame.id}`;
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const showsRegion = (view: RadarMapProps["view"], el: HTMLElement) =>
+  view === "region" || (view === "auto" && el.clientWidth < NARROW_PX);
+const pageTheme = (): RadarTheme =>
+  document.documentElement.classList.contains("dark") ? "dark" : "light";
 
 export function RadarMap({
   frames,
   currentIndex,
-  center,
-  onLocationPick,
-  className = "absolute inset-0",
-}: Props) {
+  place,
+  view,
+  onPlacePick,
+  onScale,
+  onControls,
+}: RadarMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<unknown>(null);
-  const markerRef = useRef<unknown>(null);
-  const onLocationPickRef = useRef(onLocationPick);
-  const [mapReady, setMapReady] = useState(false);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markerRef = useRef<Marker | null>(null);
+  const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [theme, setTheme] = useState<RadarTheme>(pageTheme);
+  const [loadAll, setLoadAll] = useState(false);
 
-  // Keep the ref pointing at the latest callback so the dblclick handler
-  // (registered once when the map mounts) always sees the current state.
+  // Handlers registered once at mount must still see the latest props.
+  const latest = useRef({ onPlacePick, onScale, onControls, place, view });
   useEffect(() => {
-    onLocationPickRef.current = onLocationPick;
-  }, [onLocationPick]);
+    latest.current = { onPlacePick, onScale, onControls, place, view };
+  });
 
-  // ---- 1) Mount the map once ----
+  // ---- 1) Create the map; again when the theme changes ----
   useEffect(() => {
-    if (!containerRef.current) return;
     let cancelled = false;
-    let map: unknown;
+    let stopPicking: (() => void) | undefined;
 
-    (async () => {
+    void (async () => {
       const maplibre = await import("maplibre-gl");
       await import("maplibre-gl/dist/maplibre-gl.css");
       if (cancelled || !containerRef.current) return;
+      registerRadarProtocol(maplibre);
 
-      map = new maplibre.Map({
+      const previous = mapRef.current;
+      const { place: at, view: v } = latest.current;
+      const camera = previous
+        ? { center: previous.getCenter(), zoom: previous.getZoom() }
+        : at && showsRegion(v, containerRef.current)
+          ? { center: [at.lon, at.lat] as [number, number], zoom: REGION_ZOOM }
+          : { bounds: NL_VIEW };
+      previous?.remove();
+      markerRef.current = null;
+
+      const m = new maplibre.Map({
         container: containerRef.current,
-        style: basemapStyle(isDocumentDark()),
-        center: center ? [center.lon, center.lat] : NL_CENTER,
-        zoom: 7,
-        minZoom: 5,
+        style: mapStyle(theme),
+        ...camera,
+        minZoom: 5.2,
         maxZoom: 10,
         attributionControl: false,
-        cooperativeGestures: false,
+        dragRotate: false,
+        pitchWithRotate: false,
       });
-      mapRef.current = map;
-      const m = map as InstanceType<typeof maplibre.Map>;
-
-      m.addControl(
-        new maplibre.AttributionControl({
-          customAttribution:
-            'Radar © <a href="https://www.knmi.nl">KNMI</a> · Kaart © <a href="https://openfreemap.org">OpenFreeMap</a> / <a href="https://carto.com/attributions">CARTO</a> · <a href="https://github.com/robertkeus/openweer" target="_blank" rel="noopener">OpenWeer op GitHub</a>',
-          compact: true,
-        }),
-        "bottom-right",
-      );
-
-      // Use double-click to pick a location instead of zooming in. We bind
-      // a DOM listener on the canvas (instead of `map.on('dblclick', ...)`)
-      // so the gesture also works on browsers/trackpads where MapLibre's
-      // internal dblclick recognizer can be flaky.
+      mapRef.current = m;
+      m.touchZoomRotate.disableRotation();
       m.doubleClickZoom.disable();
-      const handlePick = (lng: number, lat: number) => {
-        if (!isInNetherlands({ lat, lon: lng })) return;
-        const round = (v: number) => Math.round(v * 10000) / 10000;
-        const rlat = round(lat);
-        const rlon = round(lng);
-        const fallback = `${rlat.toFixed(2)}°N, ${rlon.toFixed(2)}°O`;
-        onLocationPickRef.current?.({ name: fallback, lat: rlat, lon: rlon });
-        void reverseGeocode(rlat, rlon).then((name) => {
-          if (!name) return;
-          onLocationPickRef.current?.({ name, lat: rlat, lon: rlon });
-        });
-      };
-      const canvas = m.getCanvasContainer();
-      const onDblClick = (ev: MouseEvent) => {
-        ev.preventDefault();
-        const { lng, lat } = m.unproject([ev.offsetX, ev.offsetY]);
-        handlePick(lng, lat);
-      };
-      canvas.addEventListener("dblclick", onDblClick);
-      // Touch fallback: detect two pointerdowns within 350ms at the same
-      // spot. dblclick is unreliable on touch screens.
-      let lastTap = { ts: 0, x: 0, y: 0 };
-      const onPointerDown = (ev: PointerEvent) => {
-        if (ev.pointerType !== "touch") return;
-        const now = ev.timeStamp;
-        const dx = Math.abs(ev.clientX - lastTap.x);
-        const dy = Math.abs(ev.clientY - lastTap.y);
-        if (now - lastTap.ts < 350 && dx < 24 && dy < 24) {
-          ev.preventDefault();
-          const rect = canvas.getBoundingClientRect();
-          const { lng, lat } = m.unproject([
-            ev.clientX - rect.left,
-            ev.clientY - rect.top,
-          ]);
-          handlePick(lng, lat);
-          lastTap = { ts: 0, x: 0, y: 0 };
-          return;
-        }
-        lastTap = { ts: now, x: ev.clientX, y: ev.clientY };
-      };
-      canvas.addEventListener("pointerdown", onPointerDown);
+      m.on("styleimagemissing", ({ id }) => {
+        if (id === DOT_IMAGE && !m.hasImage(DOT_IMAGE))
+          m.addImage(DOT_IMAGE, dotImage(theme), { pixelRatio: 2 });
+      });
+      const reportScale = () =>
+        latest.current.onScale?.(mapScale(m.getZoom(), m.getCenter().lat));
+      m.on("zoom", reportScale);
+      reportScale();
+      stopPicking = listenForPicks(m, (p) => latest.current.onPlacePick?.(p));
+      latest.current.onControls?.({
+        zoomIn: () => m.zoomIn(),
+        zoomOut: () => m.zoomOut(),
+      });
 
-      // Use `style.load`, not `load`. `load` only fires once MapLibre's
-      // raf-driven render loop completes a first frame; on some first-paint
-      // races (cold cache, deferred script execution under a hidden frame)
-      // that loop never ticks, so `load` never fires and the radar layers
-      // never get added — the map stays on its basemap background colour
-      // (black for dark-matter, white for positron) until a setStyle()
-      // kicks the loop. `style.load` only requires the style JSON to be
-      // parsed and the sources constructed, which is all this effect needs
-      // before handing off to the source-adding effect below.
-      const onReady = () => {
-        if (!cancelled) setMapReady(true);
-      };
-      if (m.isStyleLoaded()) {
-        onReady();
-      } else {
-        m.once("style.load", onReady);
-      }
+      // `style.load`, not `load`: `load` waits for a rendered frame, which never
+      // comes while the tab is hidden.
+      const ready = () => !cancelled && setMap(m);
+      if (m.isStyleLoaded()) ready();
+      else m.once("style.load", ready);
     })();
 
     return () => {
       cancelled = true;
-      const m = mapRef.current as { remove?: () => void } | null;
-      m?.remove?.();
-      mapRef.current = null;
+      stopPicking?.();
+      setMap(null);
     };
-    // Center change is handled by a separate effect — we don't remount the map.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [theme]);
 
-  // ---- 2) Add one raster source/layer per frame after the basemap is ready ----
+  useEffect(() => () => mapRef.current?.remove(), []);
+
   useEffect(() => {
-    if (!mapReady) return;
-    const m = mapRef.current as {
-      addSource: (id: string, source: object) => unknown;
-      addLayer: (layer: object) => unknown;
-      getSource: (id: string) => unknown;
-      setPaintProperty: (
-        layerId: string,
-        prop: string,
-        value: unknown,
-      ) => unknown;
-    } | null;
-    if (!m || !frames.length) return;
-
-    frames.forEach((frame, i) => {
-      const sourceId = `radar-${frame.id}`;
-      if (m.getSource(sourceId)) return;
-      m.addSource(sourceId, {
-        type: "raster",
-        tiles: [tileUrlTemplate(frame)],
-        tileSize: 256,
-        bounds: NL_BOUNDS,
-        minzoom: RADAR_MIN_ZOOM,
-        maxzoom: RADAR_MAX_ZOOM,
-        attribution: "© KNMI",
-      });
-      m.addLayer({
-        id: sourceId,
-        type: "raster",
-        source: sourceId,
-        paint: {
-          "raster-opacity": i === currentIndex ? 1 : 0,
-          "raster-opacity-transition": { duration: FADE_MS },
-          "raster-fade-duration": 0,
-        },
-      });
+    const observer = new MutationObserver(() => setTheme(pageTheme()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
     });
-  }, [mapReady, frames, currentIndex]);
-
-  // ---- 3) On every index change, fade the previous out, the new one in ----
-  const prevIndexRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (!mapReady) return;
-    const m = mapRef.current as {
-      setPaintProperty: (
-        layerId: string,
-        prop: string,
-        value: unknown,
-      ) => unknown;
-    } | null;
-    if (!m || !frames.length) return;
-
-    // Cross-fade duration: bump to CROSS_SOURCE_FADE_MS when the active
-    // frame's kind shifts between radar (observed/nowcast) and model
-    // (hourly), so the two visibly-different rasters overlap for ~half a
-    // second instead of cutting.
-    const prevIndex = prevIndexRef.current;
-    const prevKind = prevIndex !== null ? frames[prevIndex]?.kind : undefined;
-    const nextKind = frames[currentIndex]?.kind;
-    const crossesSeam = isCrossSourceTransition(prevKind, nextKind);
-    const outgoingId = prevIndex !== null ? frames[prevIndex]?.id : undefined;
-    const incomingId = frames[currentIndex]?.id;
-
-    frames.forEach((frame, i) => {
-      // Only the two layers actually involved in this transition need their
-      // transition duration retuned; leave others on whatever they were.
-      if (frame.id === outgoingId || frame.id === incomingId) {
-        m.setPaintProperty(`radar-${frame.id}`, "raster-opacity-transition", {
-          duration: crossesSeam ? CROSS_SOURCE_FADE_MS : FADE_MS,
-        });
-      }
-      m.setPaintProperty(
-        `radar-${frame.id}`,
-        "raster-opacity",
-        i === currentIndex ? 1 : 0,
-      );
-    });
-    prevIndexRef.current = currentIndex;
-  }, [currentIndex, mapReady, frames]);
-
-  // ---- 4) Fly to a new center + drop a marker at the selected location ----
-  useEffect(() => {
-    if (!mapReady || !center) return;
-    const m = mapRef.current as {
-      flyTo: (opts: { center: [number, number]; zoom?: number }) => void;
-    } | null;
-    m?.flyTo({ center: [center.lon, center.lat], zoom: 9 });
-
-    void (async () => {
-      const maplibre = await import("maplibre-gl");
-      const map = mapRef.current as InstanceType<typeof maplibre.Map> | null;
-      if (!map) return;
-      const existing = markerRef.current as InstanceType<
-        typeof maplibre.Marker
-      > | null;
-      if (existing) {
-        existing.setLngLat([center.lon, center.lat]);
-        return;
-      }
-      const el = document.createElement("div");
-      el.className = "radar-marker";
-      el.innerHTML = `
-        <span class="radar-marker__pulse" aria-hidden="true"></span>
-        <svg viewBox="0 0 32 40" width="28" height="35" aria-hidden="true">
-          <path d="M16 2c-7.2 0-13 5.6-13 12.6 0 9 13 23.4 13 23.4s13-14.4 13-23.4C29 7.6 23.2 2 16 2Z" fill="var(--color-accent-600)" stroke="white" stroke-width="2"/>
-          <circle cx="16" cy="14" r="4.5" fill="white"/>
-        </svg>
-      `;
-      const marker = new maplibre.Marker({ element: el, anchor: "bottom" })
-        .setLngLat([center.lon, center.lat])
-        .addTo(map);
-      markerRef.current = marker;
-    })();
-  }, [mapReady, center?.lat, center?.lon]);
-
-  // ---- 5) Swap basemap style when the dark class flips on <html> ----
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const root = document.documentElement;
-    let lastDark = root.classList.contains("dark");
-    const observer = new MutationObserver(() => {
-      const nextDark = root.classList.contains("dark");
-      if (nextDark === lastDark) return;
-      lastDark = nextDark;
-      const m = mapRef.current as {
-        setStyle: (s: string) => void;
-        once: (ev: string, cb: () => void) => void;
-      } | null;
-      if (!m) return;
-      // setStyle wipes sources/layers — flip mapReady so the source-adding
-      // effect (#2) re-runs once the new style finishes loading.
-      setMapReady(false);
-      m.setStyle(basemapStyle(nextDark));
-      m.once("style.load", () => setMapReady(true));
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!map) return;
+    const id = window.setTimeout(() => setLoadAll(true), LAZY_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [map]);
+
+  // ---- 2) One raster layer per frame; drop layers whose frame is gone ----
+  useEffect(() => {
+    if (!map) return;
+    const wanted = new Set(frames.map(layerId));
+    for (const { id } of map.getStyle().layers) {
+      if (!id.startsWith("radar-") || wanted.has(id)) continue;
+      map.removeLayer(id);
+      map.removeSource(id);
+    }
+    frames.forEach((frame, i) => {
+      const id = layerId(frame);
+      const near = i >= currentIndex && i < currentIndex + EAGER_FRAMES;
+      if (map.getSource(id) || !(near || loadAll)) return;
+      map.addSource(id, {
+        type: "raster",
+        tiles: [radarTileUrl(frame.id, theme)],
+        tileSize: 256,
+        bounds: NL_BOUNDS,
+        minzoom: 6,
+        maxzoom: 10,
+      });
+      map.addLayer(
+        {
+          id,
+          type: "raster",
+          source: id,
+          paint: {
+            "raster-opacity": 0,
+            "raster-fade-duration": 0,
+            "raster-resampling": "nearest",
+          },
+        },
+        RADAR_BEFORE,
+      );
+    });
+  }, [map, frames, currentIndex, loadAll, theme]);
+
+  // ---- 3) Show the current frame ----
+  const shownRef = useRef<Frame | undefined>(undefined);
+  useEffect(() => {
+    if (!map) return;
+    const next = frames[currentIndex];
+    const handover =
+      shownRef.current && isModel(shownRef.current) !== isModel(next);
+    const duration = reducedMotion() ? 0 : handover ? MODEL_FADE_MS : FADE_MS;
+    for (const frame of frames) {
+      const id = layerId(frame);
+      if (!map.getLayer(id)) continue;
+      map.setPaintProperty(id, "raster-opacity-transition", { duration });
+      map.setPaintProperty(id, "raster-opacity", frame === next ? 1 : 0);
+    }
+    shownRef.current = next;
+  }, [map, frames, currentIndex, loadAll]);
+
+  // ---- 4) Pin the place, and bring it into view when it changes ----
+  const lat = place?.lat;
+  const lon = place?.lon;
+  const name = place?.name;
+  useEffect(() => {
+    if (!map || lat === undefined || lon === undefined) return;
+    let cancelled = false;
+    map
+      .getSource<GeoJSONSource>(PIN_SPACE)
+      ?.setData(pinSpace({ lat, lon, name: name ?? "" }));
+    // The pin has its own label; drop the map's label for the same city.
+    for (const layer of PLACE_LAYERS) {
+      map.setFilter(layer, [
+        "all",
+        ["==", ["get", "class"], layer],
+        ["!=", ["get", "name"], name ?? ""],
+      ]);
+    }
+    void import("maplibre-gl").then((maplibre) => {
+      if (cancelled) return;
+      markerRef.current?.remove();
+      const pin = document.createElement("div");
+      pin.className = "radar-pin";
+      const label = document.createElement("span");
+      label.textContent = name ?? "";
+      pin.append(label);
+      markerRef.current = new maplibre.Marker({ element: pin })
+        .setLngLat([lon, lat])
+        .addTo(map);
+      // MapLibre names every marker "Map marker".
+      pin.setAttribute("aria-label", name ?? "Jouw plek");
+    });
+    if (
+      showsRegion(latest.current.view, map.getContainer()) ||
+      !map.getBounds().contains([lon, lat])
+    ) {
+      const camera = {
+        center: [lon, lat] as [number, number],
+        zoom: Math.max(map.getZoom(), REGION_ZOOM),
+      };
+      if (reducedMotion()) map.jumpTo(camera);
+      else map.easeTo({ ...camera, duration: 600 });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [map, lat, lon, name]);
+
   return (
-    <div className={className}>
-      <div
-        ref={containerRef}
-        className="w-full h-full"
-        aria-label="Regenradar Nederland"
-        role="region"
-      />
-    </div>
+    <div
+      ref={containerRef}
+      className="size-full"
+      role="region"
+      aria-label="Regenradar Nederland"
+    />
   );
 }

@@ -76,14 +76,21 @@ sudo -u openweer docker compose -f /opt/openweer/docker-compose.yml up -d --buil
 
 ### Disk pressure
 
-KNMI raw files (`/var/lib/docker/volumes/openweer-data/_data/raw/`) accumulate. Prune anything older than 7 days — radar history past a few hours has no UX value:
+The stack cleans up after itself: raw KNMI files and abandoned downloads go after 3 hours, radar tiles as soon as their frame leaves the slider, container logs are capped at 30 MB per service. A full disk shows up as datasets that stop one by one, the 900 MB HARMONIE file first. To look:
 
 ```bash
-docker run --rm -v openweer-data:/data alpine \
-  find /data/raw -type f -mtime +7 -delete
+df -h / && df -i /
+docker system df
+du -sh /var/lib/docker/volumes/*openweer-data/_data/*
 ```
 
-Worth setting as a daily cron once the box has been running a while.
+As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, and container logs over 200 MB are emptied. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
+
+Old build layers are the one thing that still grows with every deploy: `docker builder prune -f` removes them.
+
+### Data alarm
+
+`https://openweer.nl/api/health/data` answers 503 as soon as one KNMI dataset goes stale (`/api/health` stays 200 while the API process is up). The `data-alarm` workflow checks it every half hour; GitHub mails the repository owner when it fails.
 
 ### Updating the OS
 

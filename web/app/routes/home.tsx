@@ -1,364 +1,276 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import type { Route } from "./+types/home";
 import {
-  ApiError,
-  api,
-  type ForecastResponse,
-  type RainResponse,
-  type WeatherResponse,
-} from "~/lib/api";
-import { AiChatPanel } from "~/components/AiChatPanel";
-import { CurrentTimeChip } from "~/components/CurrentTimeChip";
-import { LocationBar, type SelectedLocation } from "~/components/LocationBar";
-import { LocationConsent } from "~/components/LocationConsent";
-import { Logo } from "~/components/Logo";
-import { MapMount } from "~/components/MapMount";
-import { RainGraph, RainSummary } from "~/components/RainGraph";
-import { RainLegend } from "~/components/RainLegend";
-import { RainSheet } from "~/components/RainSheet";
-import { RecenterButton } from "~/components/RecenterButton";
-import { ThemeToggle } from "~/components/ThemeToggle";
+  AnswerBlock,
+  AnswerLoading,
+  AnswerUnavailable,
+} from "~/components/AnswerBlock";
+import { AskPanel, AskSection } from "~/components/Ask";
+import { CurrentConditions } from "~/components/CurrentConditions";
+import { Days } from "~/components/Days";
+import { FirstVisit } from "~/components/FirstVisit";
+import { Icon } from "~/components/icons";
+import { MapFrame } from "~/components/MapFrame";
+import { PlaceSearch, type SelectedPlace } from "~/components/PlaceSearch";
+import { Sheet } from "~/components/Sheet";
+import { SiteFooter } from "~/components/SiteFooter";
+import { SiteHeader } from "~/components/SiteHeader";
 import { Timeline } from "~/components/Timeline";
-import { WeatherNowCard } from "~/components/WeatherNowCard";
-import { WeatherTab } from "~/components/WeatherTab";
+import { sampleForFrame } from "~/components/timeline-model";
+import { api } from "~/lib/api";
 import { buildContext } from "~/lib/ai-chat";
+import { answerNow, shortAnswer } from "~/lib/answer";
 import {
   DEFAULT_FORECAST_HORIZON_HOURS,
   type ForecastHorizonHours,
 } from "~/lib/frames";
-import { DEFAULT_LOCATION } from "~/lib/locations";
-import { getStoredLocation } from "~/lib/location-store";
-import { useGeolocation } from "~/lib/use-geolocation";
-import { useLiveFrames } from "~/lib/use-live-frames";
-import { useRadarTimeline } from "~/lib/use-radar-timeline";
+import { DEFAULT_LOCATION, findLocationBySlug } from "~/lib/locations";
+import { getStoredLocation, setStoredLocation } from "~/lib/location-store";
 import { useTheme } from "~/lib/theme";
+import { useAiChat } from "~/lib/use-ai-chat";
+import { useLiveFrames } from "~/lib/use-live-frames";
+import { usePlaceWeather } from "~/lib/use-place-weather";
+import { useRadarTimeline } from "~/lib/use-radar-timeline";
+import { dayName, fmtTemp } from "~/lib/day";
 
 export function meta() {
   return [
-    { title: "OpenWeer — actueel weerbeeld voor Nederland" },
+    { title: "OpenWeer: tot hoe laat blijft het droog?" },
     {
       name: "description",
       content:
-        "Live regenradar en neerslagverwachting voor heel Nederland, op basis van KNMI open data.",
+        "Live regenradar en neerslagverwachting voor heel Nederland, op basis van KNMI open data. Zonder advertenties, zonder trackers.",
     },
   ];
 }
 
 export async function loader() {
-  const [frames, rain, weather, forecast] = await Promise.allSettled([
+  const [frames, places] = await Promise.allSettled([
     api.frames(),
-    api.rain(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon),
-    api.weather(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon),
-    api.forecast(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon),
+    api.places(),
   ]);
-
   return {
     frames:
       frames.status === "fulfilled"
         ? frames.value
         : { frames: [], generated_at: "" },
-    framesErrored: frames.status === "rejected",
-    rain: rain.status === "fulfilled" ? rain.value : null,
-    rainError:
-      rain.status === "rejected" && rain.reason instanceof ApiError
-        ? rain.reason.status === 503
-          ? "Nog geen radardata beschikbaar — we proberen het automatisch opnieuw."
-          : "De voorspelling is even niet bereikbaar."
-        : undefined,
-    weather: weather.status === "fulfilled" ? weather.value : null,
-    weatherError:
-      weather.status === "rejected"
-        ? "Het weerbeeld is even niet bereikbaar."
-        : undefined,
-    forecast: forecast.status === "fulfilled" ? forecast.value : null,
-    forecastError:
-      forecast.status === "rejected"
-        ? "De meerdaagse verwachting is even niet bereikbaar."
-        : undefined,
+    places: places.status === "fulfilled" ? places.value : null,
   };
 }
 
+/** Radar older than this is an outage, not a delay. */
+const STALE_AFTER_MS = 30 * 60_000;
+
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const {
-    frames,
-    framesErrored,
-    rain: initialRain,
-    rainError,
-    weather: initialWeather,
-    weatherError,
-  } = loaderData;
-
-  const [location, setLocation] = useState<SelectedLocation>(DEFAULT_LOCATION);
-  const [rain, setRain] = useState<RainResponse | null>(initialRain);
-  const [rainLoading, setRainLoading] = useState(false);
-  const [rainErrMsg, setRainErrMsg] = useState<string | undefined>(rainError);
-  const [weather, setWeather] = useState<WeatherResponse | null>(
-    initialWeather,
+  // undefined until we know whether this browser remembers a place.
+  const [place, setPlace] = useState<SelectedPlace | null | undefined>(
+    undefined,
   );
-  const [weatherLoading, setWeatherLoading] = useState(false);
-  const [weatherErrMsg, setWeatherErrMsg] = useState<string | undefined>(
-    weatherError,
-  );
-  const [forecast, setForecast] = useState<ForecastResponse | null>(
-    loaderData.forecast,
-  );
-  const [forecastErrMsg, setForecastErrMsg] = useState<string | undefined>(
-    loaderData.forecastError,
-  );
-  const [consentDismissed, setConsentDismissed] = useState(false);
-
-  const liveFrames = useLiveFrames(frames);
-  const [horizonHours, setHorizonHours] = useState<ForecastHorizonHours>(
+  const [params, setParams] = useSearchParams();
+  const [horizon, setHorizon] = useState<ForecastHorizonHours>(
     DEFAULT_FORECAST_HORIZON_HOURS,
   );
-  const timeline = useRadarTimeline(liveFrames, horizonHours);
-  /** True while the mobile sheet is open on any tab (chat / weer / details).
-   *  We hide the timeline behind it so the play bar doesn't poke through.
-   *  Desktop has a permanent side panel that doesn't overlap the timeline,
-   *  so this stays false there. */
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-  const { resolved: resolvedTheme } = useTheme();
-  const chatContext = buildContext({
-    location,
-    rain,
+  const searchSheet = useRef<HTMLDialogElement>(null);
+  const askSheet = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  const frames = useLiveFrames(loaderData.frames);
+  const timeline = useRadarTimeline(frames, horizon);
+  const { rain, weather, forecast, hourly, retry } = usePlaceWeather(
+    place ?? null,
+  );
+  const chat = useAiChat();
+  const { resolved: theme } = useTheme();
+
+  // A link such as /?plaats=utrecht wins over the remembered place.
+  const slug = params.get("plaats");
+  useEffect(() => {
+    const linked = slug ? findLocationBySlug(slug) : null;
+    const stored = getStoredLocation();
+    const next = linked ?? stored;
+    setPlace(next ? { name: next.name, lat: next.lat, lon: next.lon } : null);
+  }, [slug]);
+
+  const openSearch = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches)
+      searchInput.current?.focus();
+    else {
+      searchSheet.current?.showModal();
+      searchSheet.current?.querySelector("input")?.focus();
+    }
+  };
+  const wantsSearch = params.has("zoek");
+  useEffect(() => {
+    if (!wantsSearch) return;
+    openSearch();
+    setParams({}, { replace: true });
+  }, [wantsSearch, setParams]);
+
+  const choose = (next: SelectedPlace) => {
+    setPlace(next);
+    setStoredLocation(next);
+    searchSheet.current?.close();
+    if (slug) setParams({}, { replace: true });
+  };
+
+  const samples = useMemo(() => rain?.samples ?? [], [rain]);
+  const scrubbing = timeline.currentIndex !== timeline.nowIndex;
+  const cursor =
+    scrubbing && timeline.current
+      ? sampleForFrame(timeline.current, samples)
+      : null;
+  const lastRadar =
+    rain?.analysis_at ??
+    timeline.frames.filter((f) => f.kind === "observed").at(-1)?.ts;
+  const outage =
+    rain === null ||
+    (rain !== undefined &&
+      (Date.now() - Date.parse(rain.analysis_at) > STALE_AFTER_MS ||
+        !answerNow(samples)));
+
+  const context = buildContext({
+    location: place ?? DEFAULT_LOCATION,
+    rain: rain ?? null,
     cursorFrame: timeline.current,
     language: "nl",
-    theme: resolvedTheme,
+    theme,
   });
-
-  const consent = useGeolocation((loc) => {
-    setLocation(loc);
-    setConsentDismissed(true);
-  });
-  const showConsent =
-    !consentDismissed &&
-    location.lat === DEFAULT_LOCATION.lat &&
-    location.lon === DEFAULT_LOCATION.lon;
-
-  // Hydrate a previously-accepted location from localStorage. Runs after
-  // first paint to avoid SSR mismatches — see lib/theme.ts for the same
-  // pattern. The downstream `useEffect` already refetches rain/weather/
-  // forecast whenever `location` changes, so we don't need to do that here.
-  useEffect(() => {
-    const stored = getStoredLocation();
-    if (!stored) return;
-    setLocation({ name: stored.name, lat: stored.lat, lon: stored.lon });
-    setConsentDismissed(true);
-  }, []);
-
-  const refetchRain = useCallback(
-    async (lat: number, lon: number, signal: AbortSignal) => {
-      setRainLoading(true);
-      setRainErrMsg(undefined);
-      try {
-        const data = await api.rain(lat, lon);
-        if (!signal.aborted) setRain(data);
-      } catch (err) {
-        if (signal.aborted) return;
-        if (err instanceof ApiError && err.status === 503) {
-          setRainErrMsg("Nog geen radardata beschikbaar.");
-        } else {
-          setRainErrMsg("De voorspelling is even niet bereikbaar.");
-        }
-        setRain(null);
-      } finally {
-        if (!signal.aborted) setRainLoading(false);
-      }
-    },
-    [],
-  );
-
-  const refetchWeather = useCallback(
-    async (lat: number, lon: number, signal: AbortSignal) => {
-      setWeatherLoading(true);
-      setWeatherErrMsg(undefined);
-      try {
-        const data = await api.weather(lat, lon);
-        if (!signal.aborted) setWeather(data);
-      } catch (err) {
-        if (signal.aborted) return;
-        if (err instanceof ApiError && err.status === 503) {
-          setWeatherErrMsg("Nog geen waarnemingen beschikbaar.");
-        } else {
-          setWeatherErrMsg("Het weerbeeld is even niet bereikbaar.");
-        }
-        setWeather(null);
-      } finally {
-        if (!signal.aborted) setWeatherLoading(false);
-      }
-    },
-    [],
-  );
-
-  const refetchForecast = useCallback(
-    async (lat: number, lon: number, signal: AbortSignal) => {
-      setForecastErrMsg(undefined);
-      try {
-        const data = await api.forecast(lat, lon);
-        if (!signal.aborted) setForecast(data);
-      } catch {
-        if (signal.aborted) return;
-        setForecastErrMsg("De meerdaagse verwachting is even niet bereikbaar.");
-        setForecast(null);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (
-      location.lat === DEFAULT_LOCATION.lat &&
-      location.lon === DEFAULT_LOCATION.lon
-    ) {
-      return;
-    }
-    const ctrl = new AbortController();
-    refetchRain(location.lat, location.lon, ctrl.signal);
-    refetchWeather(location.lat, location.lon, ctrl.signal);
-    refetchForecast(location.lat, location.lon, ctrl.signal);
-    return () => ctrl.abort();
-  }, [
-    location.lat,
-    location.lon,
-    refetchRain,
-    refetchWeather,
-    refetchForecast,
-  ]);
+  const summary = shortAnswer(samples);
+  const tomorrow = forecast?.days[1];
 
   return (
-    <div className="map-shell fixed inset-0 overflow-hidden">
-      {/* Map fills the viewport. */}
-      <div className="absolute inset-0">
-        {framesErrored && liveFrames.length === 0 ? (
-          <div className="absolute inset-0 grid place-items-center p-8 text-sm text-[--color-ink-500] bg-gradient-to-br from-sky-50 via-white to-white">
-            De radar is even niet bereikbaar — we proberen het automatisch
-            opnieuw.
+    <>
+      <SiteHeader
+        active="radar"
+        placeName={place?.name}
+        onSearch={openSearch}
+      />
+      <main>
+        <div
+          id="radar"
+          className="flex h-[calc(100dvh-var(--header))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
+        >
+          <div className="flex flex-col px-5 pb-4 pt-3.5 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-ink lg:pb-5 lg:pl-[var(--gutter)] lg:pr-12 lg:pt-0">
+            <div className="hidden lg:block">
+              <PlaceSearch
+                current={place ?? null}
+                onSelect={choose}
+                inputRef={searchInput}
+              />
+            </div>
+            <div className="lg:pt-9">
+              {place === null ? (
+                <FirstVisit
+                  places={loaderData.places}
+                  onSelect={choose}
+                  onSearch={openSearch}
+                />
+              ) : place === undefined || rain === undefined ? (
+                <AnswerLoading />
+              ) : outage ? (
+                <AnswerUnavailable since={lastRadar ?? null} onRetry={retry} />
+              ) : (
+                <AnswerBlock samples={samples} cursor={cursor} />
+              )}
+            </div>
+            {place === null ? null : (
+              <div className="mt-auto hidden pt-8 lg:block">
+                <CurrentConditions weather={place ? weather : undefined} />
+              </div>
+            )}
           </div>
-        ) : (
-          <MapMount
-            frames={timeline.frames}
-            currentIndex={timeline.currentIndex}
-            center={{ lat: location.lat, lon: location.lon }}
-            onLocationPick={setLocation}
-            className="absolute inset-0"
-          />
-        )}
-      </div>
 
-      {/* Top: logo + location bar (left, capped) + current-time chip (right). */}
-      <div
-        className="pointer-events-none absolute inset-x-0 z-20 px-3 sm:px-4 flex flex-col items-stretch gap-2 sm:gap-3"
-        style={{ top: "max(env(safe-area-inset-top, 0px) + 0.75rem, 0.75rem)" }}
-      >
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            to="/"
-            aria-label="OpenWeer"
-            title="OpenWeer"
-            className="pointer-events-auto floating-btn group flex-none"
-          >
-            <Logo className="h-6 w-6" aria-hidden="true" />
-          </Link>
-          <div className="pointer-events-auto flex-1 min-w-0 max-w-md sm:max-w-lg">
-            <LocationBar current={location} onSelect={setLocation} />
+          <div className="relative min-h-0 flex-1 border-t border-ink lg:border-t-0">
+            <MapFrame
+              frames={timeline.frames}
+              currentIndex={timeline.currentIndex}
+              place={place}
+              view="auto"
+              onPlacePick={choose}
+              legend="responsive"
+            >
+              <button
+                type="button"
+                onClick={() => askSheet.current?.showModal()}
+                aria-haspopup="dialog"
+                className="absolute bottom-4 right-5 flex h-12 items-center gap-2.5 border border-ink bg-bg px-4 text-sm font-medium lg:hidden"
+              >
+                <Icon name="Chat" className="size-5" />
+                Vraag het
+              </button>
+            </MapFrame>
           </div>
-          {/* Time chip is desktop/tablet only — on mobile the slider's "Nu" pill covers this. */}
-          <div className="hidden sm:block pointer-events-auto flex-none ml-auto">
-            <CurrentTimeChip samples={rain?.samples} />
-          </div>
-          <div className="pointer-events-auto flex-none">
-            <ThemeToggle variant="floating" />
-          </div>
-        </div>
-        {showConsent ? (
-          <div className="pointer-events-auto self-center w-full max-w-xl">
-            <LocationConsent
-              onAccept={() => {
-                void consent.resolve();
-              }}
-              onDismiss={() => setConsentDismissed(true)}
-              resolving={consent.resolving}
-              error={consent.error}
+
+          <div className="lg:col-span-2">
+            <Timeline
+              frames={timeline.frames}
+              currentIndex={timeline.currentIndex}
+              nowIndex={timeline.nowIndex}
+              isPlaying={timeline.isPlaying}
+              rainSamples={samples}
+              horizonHours={horizon}
+              onHorizonChange={setHorizon}
+              onSeek={timeline.seek}
+              onTogglePlay={timeline.togglePlay}
+              hint={
+                place === null
+                  ? "Kies een plek om de regen per vijf minuten te zien."
+                  : undefined
+              }
             />
           </div>
-        ) : null}
-      </div>
 
-      {/* Mobile-only recenter button (desktop relies on the crosshair inside the location bar).
-       * Sits one slot above the chat FAB (~3.75rem button + 0.5rem gap). */}
-      <div className="lg:hidden pointer-events-none absolute right-3 bottom-[calc(var(--timeline-height)+1rem+3.75rem)] z-20">
-        <div className="pointer-events-auto">
-          <RecenterButton onLocate={setLocation} />
+          {place ? (
+            <a
+              href="#weer"
+              className="flex h-11 flex-none items-center justify-between border-t border-line px-5 text-sm font-medium lg:hidden"
+            >
+              Komende dagen
+              <span className="flex items-center gap-3 font-normal text-muted">
+                {tomorrow
+                  ? `${dayName(tomorrow)} ${fmtTemp(tomorrow.temperature_max_c)}`
+                  : ""}
+                <Icon name="ChevronDown" className="size-[18px] text-ink" />
+              </span>
+            </a>
+          ) : null}
         </div>
-      </div>
 
-      {/* Bottom-right tabbed panel (sits above the timeline). */}
-      <RainSheet
-        defaultTab="chat"
-        onMobileSheetOpenChange={setMobileSheetOpen}
-        chat={<AiChatPanel context={chatContext} />}
-        weather={
-          <WeatherTab
-            weather={weather}
-            forecast={forecast}
-            coord={{ lat: location.lat, lon: location.lon }}
-            loading={weatherLoading}
-            errorMessage={weatherErrMsg}
-            forecastErrorMessage={forecastErrMsg}
-          />
-        }
-        details={
-          <>
-            {rainErrMsg ? (
-              <p className="text-sm text-[--color-ink-500]">{rainErrMsg}</p>
-            ) : rainLoading ? (
-              <p className="text-sm text-[--color-ink-500]">
-                Voorspelling laden…
-              </p>
-            ) : rain && rain.samples.length ? (
-              <>
-                <RainSummary samples={rain.samples} />
-                <RainLegend />
-                <div className="text-[--color-accent-600]">
-                  <RainGraph samples={rain.samples} height={140} />
-                </div>
-                <WeatherNowCard
-                  locationName={location.name}
-                  rain={rain}
-                  loading={rainLoading}
-                />
-              </>
-            ) : (
-              <p className="text-sm text-[--color-ink-500]">
-                Geen voorspelling beschikbaar.
-              </p>
-            )}
-          </>
-        }
-      />
+        {place ? (
+          <div id="weer">
+            <a
+              href="#radar"
+              className="sticky top-0 z-20 flex h-[52px] items-center gap-2.5 border-y border-ink bg-bg px-5 lg:hidden"
+            >
+              <span aria-hidden="true" className="size-2.5 bg-now" />
+              <span className="title text-xl">
+                {outage ? "Geen radarbeeld" : (summary ?? place.name)}
+              </span>
+              <span className="ml-auto flex items-center gap-1.5 text-sm font-medium">
+                Kaart
+                <Icon name="ChevronUp" className="size-[18px]" />
+              </span>
+            </a>
+            <div className="px-5 pt-1 lg:hidden">
+              <div className="-mt-1">
+                <CurrentConditions weather={weather} />
+              </div>
+            </div>
+            <Days forecast={forecast} hourly={hourly} placeName={place.name} />
+          </div>
+        ) : null}
+        <AskSection chat={chat} context={context} index={place ? "02" : "01"} />
+        <div className="h-12 lg:hidden" />
+      </main>
+      <SiteFooter />
 
-      {/* Full-width timeline pinned to viewport bottom. Hidden on mobile
-       *  whenever the sheet is open on *any* tab (chat / weer / details),
-       *  so the play bar doesn't poke through the panel. Desktop keeps it
-       *  visible since the side panel doesn't overlap the timeline. */}
-      <div
-        className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 px-2 sm:px-3 pb-[max(env(safe-area-inset-bottom,0),0.5rem)] ${
-          mobileSheetOpen ? "hidden lg:block" : ""
-        }`}
-      >
-        <Timeline
-          frames={timeline.frames}
-          currentIndex={timeline.currentIndex}
-          nowIndex={timeline.nowIndex}
-          isPlaying={timeline.isPlaying}
-          rainSamples={rain?.samples}
-          horizonHours={horizonHours}
-          onHorizonChange={setHorizonHours}
-          onSeek={timeline.seek}
-          onTogglePlay={timeline.togglePlay}
-        />
-      </div>
-    </div>
+      <Sheet ref={searchSheet} title="Kies een plek">
+        <PlaceSearch current={place ?? null} onSelect={choose} inline />
+      </Sheet>
+      <Sheet ref={askSheet} title="Vraag het" aside={place?.name}>
+        <AskPanel chat={chat} context={context} />
+      </Sheet>
+    </>
   );
 }

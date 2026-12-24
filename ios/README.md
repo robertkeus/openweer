@@ -2,9 +2,18 @@
 
 Native iPhone app for [openweer.nl](https://openweer.nl). SwiftUI, iOS 17+, MapLibre Native.
 
-## Status
+## Design
 
-Milestone 1 — scaffold. Real implementations land in milestones 2–11 (see `~/.claude/plans/make-a-plan-to-stateless-abelson.md`).
+The design lives in [`../design`](../design). The answer comes first ("Droog tot 14:45."), the map proves it, the timeline lets you check it. Blue is only rain, red is only now and your place, the rest is ink on paper.
+
+| What | Where |
+|------|-------|
+| Colours, type, mark | `Core/Theme`, `Resources/Assets.xcassets/Colors` |
+| Rain classes, the sentences, cells | `Core/Rain` |
+| Radar tiles redrawn as cells | `Core/Rain/RadarCells.swift`, hooked into MapLibre by `Main/MapView/RadarTileRecolorer.swift` |
+| Basemap styles | `Resources/basemap-light.json`, `basemap-dark.json` |
+| Outlines for the welcome screen and widgets | `Core/Map`, `Resources/outline.json` (from `../design/map`) |
+| Text | Dutch in the code as `L("…")`, English in `Resources/Localizable.xcstrings` |
 
 ## Build
 
@@ -17,7 +26,7 @@ xcodegen generate
 open OpenWeer.xcodeproj
 ```
 
-Then in Xcode: pick a simulator (iPhone 15 Pro), ⌘R.
+Then in Xcode: pick a simulator (iPhone 17), ⌘R.
 
 ## Layout
 
@@ -27,10 +36,12 @@ ios/
   OpenWeer/
     App/                         # @main, AppDelegate, RootView
     Onboarding/                  # 3-screen flow
-    Main/                        # Map, timeline, rain sheet, weather, forecast, chat, search, controls
-    Core/                        # Network, Models, Location, Push, Theme, State
+    Main/                        # Answer, map, timeline, days, ask, search, favourites, settings
+    Core/                        # Rain, Map, Theme, Text, Network, Models, Location, Push, State
     Resources/                   # Asset catalog, Localizable.xcstrings, fonts
-  OpenWeerTests/                 # XCTest target
+  OpenWeerWidgets/               # Home and lock screen widgets, Live Activity
+  OpenWeerTests/                 # Unit tests
+  OpenWeerUITests/               # Walks every screen, with screenshots
 ```
 
 ## API base URL
@@ -39,8 +50,10 @@ ios/
 
 | Configuration | URL                       |
 |---------------|---------------------------|
-| Debug         | `http://localhost:8000`   |
+| Debug         | `https://openweer.nl`     |
 | Release       | `https://openweer.nl`     |
+
+Build against another API without touching the project: `xcodebuild … OPENWEER_API_BASE=http://127.0.0.1:8000`.
 
 Verify the baked URL after a build:
 
@@ -54,7 +67,7 @@ ATS is `NSAllowsArbitraryLoads = false` in both configs. `NSAllowsLocalNetworkin
 
 ## Fonts
 
-Inter font files (`Inter-Regular.ttf`, `Inter-Medium.ttf`, `Inter-SemiBold.ttf`, `Inter-Bold.ttf`) belong in `OpenWeer/Resources/`. They are not committed; download from [rsms/inter](https://github.com/rsms/inter/releases) and drop the four ttfs into the Resources folder before generating the Xcode project. The system font is used as a fallback if a face is missing.
+Archivo and Geist Mono are bundled from `OpenWeer/Resources/Fonts` in the app and the widgets, both under the SIL Open Font License (`OFL.txt`). Running text is the system font. Everything scales with Dynamic Type.
 
 ## Push notifications
 
@@ -65,7 +78,7 @@ Configured against the `nl.openweer.app` bundle ID. Push backend lives in `/api`
 ```sh
 xcodebuild -project OpenWeer.xcodeproj \
   -scheme OpenWeer \
-  -destination 'platform=iOS Simulator,name=iPhone 15' \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
   test
 ```
 

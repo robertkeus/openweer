@@ -17,8 +17,5 @@ OpenWeer.xcodeproj/
 # CocoaPods (not used, but just in case)
 Pods/
 
-# Bundled fonts (download separately, see README)
-OpenWeer/Resources/Inter-*.ttf
-
 # macOS
 .DS_Store

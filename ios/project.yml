@@ -34,8 +34,8 @@ targets:
       # Pure helpers also compiled into the widget extension; included here
       # so the OpenWeerTests target (which loads the app binary) can test them.
       - path: OpenWeerWidgets/Provider/WidgetRefreshPolicy.swift
-      - path: OpenWeerWidgets/RainNowcast/RainBarChart.swift
       - path: OpenWeerWidgets/RainMap/TileMath.swift
+      - path: OpenWeerWidgets/RainMap/MapFrame.swift
     resources:
       - OpenWeer/Resources
     info:
@@ -66,10 +66,8 @@ targets:
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts:
-          - Inter-Regular.ttf
-          - Inter-Medium.ttf
-          - Inter-SemiBold.ttf
-          - Inter-Bold.ttf
+          - Archivo-Variable.ttf
+          - GeistMono-Variable.ttf
         OPENWEER_API_BASE: $(OPENWEER_API_BASE)
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
@@ -117,15 +115,19 @@ targets:
       - path: OpenWeer/Core/Models/RainResponse.swift
       - path: OpenWeer/Core/Models/Frame.swift
       - path: OpenWeer/Core/Models/HealthResponse.swift
+      - path: OpenWeer/Core/Models/PlayableFrames.swift
       - path: OpenWeer/Core/Network/APIClient.swift
       - path: OpenWeer/Core/Network/APIError.swift
       - path: OpenWeer/Core/Location/KnownLocations.swift
-      - path: OpenWeer/Core/Theme/Colors.swift
-      - path: OpenWeer/Main/WeatherCard/WeatherIcon.swift
+      - path: OpenWeer/Core/Theme
+      - path: OpenWeer/Core/Text
+      - path: OpenWeer/Core/Rain
+      - path: OpenWeer/Core/Map
       - path: OpenWeer/Core/Sharing/AppGroup.swift
       - path: OpenWeer/Core/Sharing/SharedLocation.swift
       - path: OpenWeer/Core/Sharing/SharedSnapshot.swift
       - path: OpenWeer/Core/LiveActivity/RainActivityAttributes.swift
+      - path: OpenWeer/Core/LiveActivity/RainActivityStory.swift
       # Resources need explicit buildPhase: resources here because XcodeGen's
       # top-level `resources:` block didn't generate a copy phase for this
       # target — leaving the widget without Assets.car and all named colors
@@ -133,6 +135,10 @@ targets:
       - path: OpenWeer/Resources/Assets.xcassets
         buildPhase: resources
       - path: OpenWeer/Resources/Localizable.xcstrings
+        buildPhase: resources
+      - path: OpenWeer/Resources/Fonts
+        buildPhase: resources
+      - path: OpenWeer/Resources/outline.json
         buildPhase: resources
     info:
       path: OpenWeerWidgets/Info.plist
@@ -146,6 +152,9 @@ targets:
           - nl
           - en
         OPENWEER_API_BASE: $(OPENWEER_API_BASE)
+        UIAppFonts:
+          - Archivo-Variable.ttf
+          - GeistMono-Variable.ttf
         NSLocationWhenInUseUsageDescription: "OpenWeer gebruikt je locatie om het weer voor jouw plek op het widget te tonen."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false

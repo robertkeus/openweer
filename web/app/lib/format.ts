@@ -5,12 +5,27 @@
 
 const NL = "nl-NL";
 
-/** Format mm/h with one decimal, Dutch comma. */
-export function formatMmPerHour(mm: number): string {
-  return `${new Intl.NumberFormat(NL, {
+/** "5,2": one decimal, Dutch comma. */
+export function formatMm(mm: number): string {
+  return new Intl.NumberFormat(NL, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
-  }).format(mm)} mm/u`;
+  }).format(mm);
+}
+
+/** Format mm/h with one decimal, Dutch comma. */
+export function formatMmPerHour(mm: number): string {
+  return `${formatMm(mm)} mm/u`;
+}
+
+/** "dinsdag 20 juli" in Dutch local time. */
+export function formatDay(date: Date): string {
+  return new Intl.DateTimeFormat(NL, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Amsterdam",
+  }).format(date);
 }
 
 /** Verdict matching the convention from popular rain radar companies: dry / light / moderate / heavy. */

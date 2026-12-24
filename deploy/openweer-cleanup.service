@@ -1,0 +1,8 @@
+[Unit]
+Description=OpenWeer: remove radar data older than a day
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/openweer-cleanup
+Nice=15
+IOSchedulingClass=idle

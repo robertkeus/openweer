@@ -7,6 +7,14 @@ struct NominatimResult: Identifiable, Hashable, Sendable {
     let shortName: String
     let coordinate: CLLocationCoordinate2D
 
+    /// The two administrative parts after the name: "Stichtse Vecht, Utrecht".
+    var region: String? {
+        let parts = displayName.split(separator: ",").dropFirst()
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.lowercased().contains("nederland") }
+        return parts.isEmpty ? nil : parts.prefix(2).joined(separator: ", ")
+    }
+
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
     }

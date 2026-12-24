@@ -36,7 +36,7 @@ final class PushService: NSObject, UNUserNotificationCenterDelegate {
         do {
             _ = try await APIClient.shared.registerDevice(
                 token: token,
-                language: AppStateLanguageProvider.current(),
+                language: AppLanguage.shared.current,
                 appVersion: appVersion
             )
             await FavoritesSync.shared.syncNow()
@@ -110,17 +110,5 @@ final class PushService: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound]
-    }
-}
-
-/// Tiny shim so PushService doesn't need to read AppState directly — keeps
-/// the actor/MainActor boundary clean and lets tests inject a different value.
-enum AppStateLanguageProvider {
-    static func current() -> LanguagePreference {
-        if let raw = UserDefaults.standard.string(forKey: "language"),
-           let lang = LanguagePreference(rawValue: raw) {
-            return lang
-        }
-        return .systemDefault
     }
 }

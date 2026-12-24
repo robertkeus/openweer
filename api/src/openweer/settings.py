@@ -87,6 +87,12 @@ class Settings(BaseSettings):
         default=180, ge=1, validation_alias="PUSHER_DEDUPE_WINDOW_MINUTES"
     )
 
+    # ---- events research (weekly Wikidata + GreenPT loop) ----
+    events_enabled: bool = Field(default=True, validation_alias="EVENTS_ENABLED")
+    events_research_interval_hours: int = Field(
+        default=168, ge=1, validation_alias="EVENTS_RESEARCH_INTERVAL_HOURS"
+    )
+
     # ---- accessors that surface the raw key only at the I/O boundary ----
 
     def require_open_data_key(self) -> str:
