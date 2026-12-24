@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -13,6 +13,7 @@ from openweer.api.routes._chat_prompt import (
     CityRainSummary,
     build_system_prompt,
     format_cities_rain_context,
+    format_later_rain,
     format_rain_context,
     summarise_city_samples,
 )
@@ -64,8 +65,59 @@ def test_format_rain_context_wet_includes_peak_and_total() -> None:
     ]
     line = format_rain_context(samples)
     assert "2.4" in line  # peak intensity
-    assert "12:30" in line  # peak time UTC
+    assert "14:30" in line  # peak time, Dutch clock (12:30 UTC in summer)
     assert "totaal" in line.lower()
+
+
+_NOW = datetime(2026, 12, 24, 16, 0, tzinfo=UTC)  # 17:00 in the Netherlands
+
+
+def _sample(minutes: int, mm_per_h: float) -> ChatRainSample:
+    return ChatRainSample(
+        minutes_ahead=minutes,
+        mm_per_h=mm_per_h,
+        valid_at=_NOW + timedelta(minutes=minutes),
+    )
+
+
+def test_format_rain_context_leaves_out_rain_after_two_hours() -> None:
+    """The hourly samples used to count as rain in the next two hours."""
+    dry = [_sample(m, 0.0) for m in range(0, 121, 5)]
+    assert "droog" in format_rain_context([*dry, _sample(180, 2.4)])
+    assert "2.4" in format_rain_context([*dry[:-1], _sample(120, 2.4)])
+
+
+def test_format_later_rain_names_only_wet_hours_and_marks_tomorrow() -> None:
+    line = format_later_rain(
+        [_sample(20, 5.0), _sample(180, 1.4), _sample(240, 0.05), _sample(600, 0.3)],
+        now=_NOW,
+    )
+    assert line == (
+        "20:00 tot morgen 03:00: regen rond 20:00 1.4 mm/u, "
+        "morgen 03:00 0.3 mm/u; verder droog."
+    )
+
+
+def test_format_later_rain_dry_and_missing() -> None:
+    assert format_later_rain([_sample(180, 0.0), _sample(240, 0.0)], now=_NOW) == (
+        "20:00 tot 21:00: droog."
+    )
+    assert format_later_rain([_sample(0, 1.0)], now=_NOW) == ""
+
+
+@pytest.mark.parametrize(
+    ("language", "label"), [("nl", "Daarna (uurverwachting)"), ("en", "After that")]
+)
+def test_build_system_prompt_separates_later_rain(language: str, label: str) -> None:
+    dry = [_sample(m, 0.0) for m in range(0, 121, 5)]
+    with_later = build_system_prompt(
+        _ctx(samples=[*dry, _sample(180, 1.4)], language=language), now=_NOW
+    )
+    assert label in with_later
+    assert "20:00 1.4 mm/u" in with_later
+    assert label not in build_system_prompt(
+        _ctx(samples=dry, language=language), now=_NOW
+    )
 
 
 def test_format_rain_context_empty_returns_dutch_fallback() -> None:
@@ -143,7 +195,7 @@ def test_build_system_prompt_mentions_cursor_when_set() -> None:
     p = build_system_prompt(
         _ctx(cursor_at=datetime(2026, 5, 4, 13, 25, tzinfo=UTC))
     )
-    assert "13:25" in p
+    assert "15:25" in p
 
 
 def test_build_system_prompt_says_now_when_cursor_unset() -> None:
@@ -156,7 +208,7 @@ def test_build_system_prompt_includes_explicit_now_anchor_nl() -> None:
     past observations from forecasts."""
     p = build_system_prompt(_ctx(), now=datetime(2026, 5, 4, 12, 35, tzinfo=UTC))
     assert "Huidige tijd" in p
-    assert "12:35 UTC" in p
+    assert "14:35" in p
 
 
 def test_build_system_prompt_includes_explicit_now_anchor_en() -> None:
@@ -164,7 +216,14 @@ def test_build_system_prompt_includes_explicit_now_anchor_en() -> None:
         _ctx(language="en"), now=datetime(2026, 5, 4, 12, 35, tzinfo=UTC)
     )
     assert "Current time" in p
-    assert "12:35 UTC" in p
+    assert "14:35" in p
+
+
+def test_build_system_prompt_uses_dutch_winter_time() -> None:
+    """Given UTC, the model did the conversion itself and was an hour off."""
+    p = build_system_prompt(_ctx(), now=datetime(2026, 12, 24, 14, 52, tzinfo=UTC))
+    assert "15:52" in p
+    assert "UTC" not in p
 
 
 def test_major_cities_includes_amsterdam_and_utrecht() -> None:

@@ -10,10 +10,22 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, field_validator
 
 from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+
+_AMSTERDAM_TZ = ZoneInfo("Europe/Amsterdam")
+#: The radar nowcast runs this far, in 5-minute steps. Samples after it come
+#: from HARMONIE, one per hour, so the two can never share one sum or share.
+_NOWCAST_MINUTES = 120
+_WET_MM_PER_H = 0.1
+
+
+def _local_hm(moment: datetime) -> str:
+    """Dutch clock time. Given UTC, the model converts it itself and gets it wrong."""
+    return moment.astimezone(_AMSTERDAM_TZ).strftime("%H:%M")
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,27 +93,49 @@ class ChatContext(BaseModel):
 
 
 def format_rain_context(samples: Iterable[ChatRainSample]) -> str:
-    """Compact one-line summary of the *forecast*: peak, total mm, dry/wet share.
+    """Compact one-line summary of the next two hours: peak, total mm, wet share.
 
     Filters out past samples so the peak reflects what's still to come, not
     what happened. The slider now ships ~120 min of past observations along
     with the nowcast, and unfiltered the peak would happily report "Piek 1.8
     mm/u rond 08:00" three hours after the shower has cleared.
     """
-    forward = [s for s in samples if s.minutes_ahead >= 0]
+    forward = [s for s in samples if 0 <= s.minutes_ahead <= _NOWCAST_MINUTES]
     if not forward:
         return "Geen radar­voorspelling beschikbaar."
     peak = max(forward, key=lambda s: s.mm_per_h)
     total_mm = sum(s.mm_per_h for s in forward) / 12.0  # 5-min cadence → /12 = mm/h to mm
-    wet_count = sum(1 for s in forward if s.mm_per_h >= 0.1)
+    wet_count = sum(1 for s in forward if s.mm_per_h >= _WET_MM_PER_H)
     wet_share = wet_count / len(forward)
-    if peak.mm_per_h < 0.1:
+    if peak.mm_per_h < _WET_MM_PER_H:
         return "Het blijft naar verwachting droog de komende 2 uur."
-    peak_local = peak.valid_at.astimezone(UTC).strftime("%H:%M UTC")
+    peak_local = _local_hm(peak.valid_at)
     return (
         f"Piek {peak.mm_per_h:.1f} mm/u rond {peak_local}; "
         f"totaal ongeveer {total_mm:.1f} mm; "
         f"{wet_share * 100:.0f}% van de minuten is nat."
+    )
+
+
+def format_later_rain(samples: Iterable[ChatRainSample], *, now: datetime) -> str:
+    """The hours after the nowcast, naming only the wet ones. "" without data."""
+    later = [s for s in samples if s.minutes_ahead > _NOWCAST_MINUTES]
+    if not later:
+        return ""
+    today = now.astimezone(_AMSTERDAM_TZ).date()
+
+    def clock(moment: datetime) -> str:
+        is_today = moment.astimezone(_AMSTERDAM_TZ).date() == today
+        return _local_hm(moment) if is_today else f"morgen {_local_hm(moment)}"
+
+    wet = [
+        f"{clock(s.valid_at)} {s.mm_per_h:.1f} mm/u"
+        for s in later
+        if s.mm_per_h >= _WET_MM_PER_H
+    ]
+    span = f"{clock(later[0].valid_at)} tot {clock(later[-1].valid_at)}"
+    return f"{span}: " + (
+        f"regen rond {', '.join(wet)}; verder droog." if wet else "droog."
     )
 
 
@@ -169,10 +203,11 @@ def build_system_prompt(
     is appended so the model can answer cross-city comparison questions.
     """
     rain_line = format_rain_context(ctx.samples)
-    now_utc = now.astimezone(UTC) if now is not None else datetime.now(UTC)
-    now_hm = now_utc.strftime("%H:%M UTC")
+    now = now or datetime.now(UTC)
+    later_line = format_later_rain(ctx.samples, now=now)
+    now_hm = _local_hm(now)
     if ctx.cursor_at is not None:
-        cursor_hm = ctx.cursor_at.astimezone(UTC).strftime("%H:%M UTC")
+        cursor_hm = _local_hm(ctx.cursor_at)
         cursor_line = (
             f"De gebruiker bekijkt momenteel de tijd {cursor_hm} op de tijdslider."
         )
@@ -197,10 +232,11 @@ def build_system_prompt(
             "concrete advice based on the radar context below. Never invent "
             "data; if you're unsure, say so. Treat any radar timestamp earlier "
             "than 'Current time' as past observation, not a forecast.\n\n"
-            f"Current time: {now_hm}.\n"
+            f"Current time: {now_hm} (all times are Dutch local time).\n"
             f"Current location: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
             f"Forecast (next 2h): {rain_line}\n"
-            f"{cursor_line_en}\n"
+            + (f"After that (hourly model): {later_line}\n" if later_line else "")
+            + f"{cursor_line_en}\n"
             f"{cities_section}"
         )
     cities_section_nl = (
@@ -215,9 +251,10 @@ def build_system_prompt(
         "data; als je iets niet weet, zeg dat eerlijk. Behandel elke "
         "radartijd vóór 'Huidige tijd' als waarneming uit het verleden, niet "
         "als verwachting.\n\n"
-        f"Huidige tijd: {now_hm}.\n"
+        f"Huidige tijd: {now_hm} (alle tijden zijn Nederlandse tijd).\n"
         f"Huidige locatie: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
         f"Verwachting komende 2 uur: {rain_line}\n"
-        f"{cursor_line}\n"
+        + (f"Daarna (uurverwachting): {later_line}\n" if later_line else "")
+        + f"{cursor_line}\n"
         f"{cities_section_nl}"
     )
