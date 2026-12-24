@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import h5py
@@ -11,8 +11,10 @@ import numpy as np
 from openweer.forecast.rain_2h import sample_rain_nowcasts
 
 
-def _make_radar(path: Path) -> None:
-    """Synthetic KNMI-shaped radar HDF5 with three time-steps, all dry."""
+def _make_radar(
+    path: Path, *, at: datetime = datetime(2026, 5, 3, 6, 30, tzinfo=UTC), pv: int = 0
+) -> None:
+    """Synthetic KNMI-shaped radar HDF5: three time-steps from `at`, `pv` everywhere."""
     with h5py.File(path, "w") as f:
         geo = f.create_group("geographic")
         geo.attrs["geo_pixel_size_x"] = np.float32(1.0)
@@ -23,9 +25,9 @@ def _make_radar(path: Path) -> None:
 
         for i in range(1, 4):
             grp = f.create_group(f"image{i}")
-            data = np.zeros((765, 700), dtype=np.uint16)
+            data = np.full((765, 700), pv, dtype=np.uint16)
             grp.create_dataset("image_data", data=data)
-            valid = f"03-MAY-2026;06:{(30 + (i - 1) * 5):02d}:00.000"
+            valid = f"{at + timedelta(minutes=(i - 1) * 5):%d-%b-%Y;%H:%M:%S}.000".upper()
             grp.attrs["image_datetime_valid"] = valid.encode("ascii")
             cal = grp.create_group("calibration")
             cal.attrs["calibration_formulas"] = b"GEO=0.010000*PV+0.000000"

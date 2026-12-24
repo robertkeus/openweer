@@ -60,8 +60,11 @@ class RadarSubImage:
     crs: CRS
 
 
-def read_radar_hdf5(path: Path) -> list[RadarSubImage]:
-    """Read every `imageN` sub-image from a KNMI radar HDF5 file."""
+def read_radar_hdf5(path: Path, *, first_only: bool = False) -> list[RadarSubImage]:
+    """Read every `imageN` sub-image from a KNMI radar HDF5 file.
+
+    The first one is the observation, the rest is forecast; `first_only` stops there.
+    """
     sub_images: list[RadarSubImage] = []
     with h5py.File(path, "r") as f:
         transform = _read_transform(f)
@@ -73,6 +76,8 @@ def read_radar_hdf5(path: Path) -> list[RadarSubImage]:
             if not isinstance(grp, h5py.Group) or "image_data" not in grp:
                 continue
             sub_images.append(_read_sub_image(name, grp, transform=transform, crs=crs))
+            if first_only:
+                break
     return sub_images
 
 
