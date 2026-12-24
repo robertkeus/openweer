@@ -9,7 +9,6 @@ struct RainActivityPlan: Sendable {
     let state: RainActivityAttributes.ContentState
 
     static func from(rain: RainResponse,
-                     weather: WeatherResponse?,
                      thresholdMmPerHour: Double,
                      horizonMinutes: Int) -> RainActivityPlan {
         // Forward-only window. Since the /api/rain payload now includes
@@ -31,17 +30,13 @@ struct RainActivityPlan: Sendable {
             stopsAt = nil
         }
 
-        let intensities = withinHorizon.prefix(24).map { min($0.mmPerHour, 50) }
-        let condition = weather?.current.condition.rawValue ?? "unknown"
-        let headline = makeHeadline(startsAt: startsAt, stopsAt: stopsAt)
+        let intensities = withinHorizon.prefix(25).map { min($0.mmPerHour, 50) }
 
         let state = RainActivityAttributes.ContentState(
             intensities: Array(intensities),
             startsAt: startsAt,
             stopsAt: stopsAt,
-            analysisAt: rain.analysisAt,
-            headline: headline,
-            conditionRaw: condition
+            analysisAt: rain.analysisAt
         )
 
         let willRain = startsAt != nil
@@ -52,18 +47,5 @@ struct RainActivityPlan: Sendable {
             action = .end    // controller no-ops if nothing is running
         }
         return RainActivityPlan(action: action, state: state)
-    }
-
-    private static func makeHeadline(startsAt: Date?, stopsAt: Date?) -> String {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "HH:mm"
-        if let startsAt {
-            let t = fmt.string(from: startsAt)
-            if let stopsAt {
-                return "Regen \(t)–\(fmt.string(from: stopsAt))"
-            }
-            return "Regen om \(t)"
-        }
-        return "Geen regen verwacht"
     }
 }

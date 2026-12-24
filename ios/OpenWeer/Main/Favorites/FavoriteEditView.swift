@@ -1,127 +1,181 @@
 import SwiftUI
 
-/// Edit a favorite's label and alert preferences.
-///
-/// Coordinates are read-only here; to "move" a favorite the user deletes
-/// it and re-adds via search. That keeps the data model simple and avoids
-/// shipping a mini-map.
+/// Edit a favorite's name and when it warns you. Its place is fixed: to move
+/// it, delete it and add the new place.
 struct FavoriteEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Favorite
-    @State private var quietHoursEnabled: Bool
+    @State private var confirmingDelete = false
 
     let onSave: (Favorite) -> Void
-    let onCancel: () -> Void
+    let onDelete: () -> Void
 
-    init(
-        favorite: Favorite,
-        onSave: @escaping (Favorite) -> Void,
-        onCancel: @escaping () -> Void
-    ) {
-        self._draft = State(initialValue: favorite)
-        self._quietHoursEnabled = State(
-            initialValue: favorite.alertPrefs.quietHoursStart != nil
-                && favorite.alertPrefs.quietHoursEnd != nil
-        )
+    init(favorite: Favorite, onSave: @escaping (Favorite) -> Void, onDelete: @escaping () -> Void) {
+        _draft = State(initialValue: favorite)
         self.onSave = onSave
-        self.onCancel = onCancel
+        self.onDelete = onDelete
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Naam") {
-                    TextField("Label", text: $draft.label)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled(true)
-                        .accessibilityIdentifier("favorite.edit.label")
-                }
-                Section("Wanneer waarschuwen") {
-                    Picker("Lead time", selection: bindingLeadTime()) {
-                        Text("15 min").tag(FavoriteLeadTime.fifteen)
-                        Text("30 min").tag(FavoriteLeadTime.thirty)
-                        Text("60 min").tag(FavoriteLeadTime.sixty)
-                    }
-                    .pickerStyle(.segmented)
-
-                    Picker("Drempel", selection: bindingThreshold()) {
-                        Text("Licht").tag(FavoriteIntensity.light)
-                        Text("Matig").tag(FavoriteIntensity.moderate)
-                        Text("Zwaar").tag(FavoriteIntensity.heavy)
-                    }
-                    .pickerStyle(.segmented)
-                }
-                Section("Stille uren") {
-                    Toggle("Niet storen", isOn: $quietHoursEnabled)
-                        .onChange(of: quietHoursEnabled) { _, enabled in
-                            if enabled {
-                                if draft.alertPrefs.quietHoursStart == nil {
-                                    draft.alertPrefs.quietHoursStart = 22
-                                    draft.alertPrefs.quietHoursEnd = 7
-                                }
-                            } else {
-                                draft.alertPrefs.quietHoursStart = nil
-                                draft.alertPrefs.quietHoursEnd = nil
-                            }
-                        }
-                    if quietHoursEnabled {
-                        Stepper(
-                            "Van \(draft.alertPrefs.quietHoursStart ?? 22):00",
-                            value: bindingQuietStart(),
-                            in: 0...23
-                        )
-                        Stepper(
-                            "Tot \(draft.alertPrefs.quietHoursEnd ?? 7):00",
-                            value: bindingQuietEnd(),
-                            in: 0...23
-                        )
-                    }
-                }
+        VStack(spacing: 0) {
+            SheetHeader(title: L("Bewerken"), action: L("Bewaar"),
+                        actionDisabled: draft.label.trimmingCharacters(in: .whitespaces).isEmpty,
+                        actionIdentifier: "favorite.edit.save",
+                        onClose: { dismiss() }) {
+                onSave(draft)
+                dismiss()
             }
-            .navigationTitle("Bewerken")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Annuleer", action: onCancel)
-                        .foregroundStyle(Color.owInkSecondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 40) {
+                    name
+                    leadTime
+                    threshold
+                    quietHours
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Bewaar") {
-                        onSave(draft)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            deleteButton
+        }
+        .foregroundStyle(Color.owInk)
+        .squareSheet()
+    }
+
+    // MARK: Sections
+
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L("Naam")).label().accessibilityHidden(true)
+            TextField("", text: $draft.label)
+                .display(46)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .tint(Color.owInk)
+                .accessibilityLabel(L("Naam"))
+                .accessibilityIdentifier("favorite.edit.label")
+            Rule()
+        }
+    }
+
+    private var leadTime: some View {
+        section(L("Wanneer waarschuwen")) {
+            SegmentRow(values: FavoriteLeadTime.allCases, selection: $draft.alertPrefs.leadTime) { value, _ in
+                Text(L("\(value.minutes) min")).copy(14, .medium)
+            }
+        }
+    }
+
+    private var threshold: some View {
+        section(L("Drempel")) {
+            SegmentRow(values: FavoriteIntensity.allCases, selection: $draft.alertPrefs.threshold, height: 64) { value, _ in
+                VStack(spacing: 7) {
+                    HStack(spacing: 2) {
+                        ForEach(1...value.cells, id: \.self) { Dot(color: RainClass.color($0), side: 8) }
                     }
-                    .disabled(draft.label.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .foregroundStyle(Color.owAccent)
-                    .accessibilityIdentifier("favorite.edit.save")
+                    Text(value.name).copy(14, .medium)
                 }
             }
         }
     }
 
-    private func bindingLeadTime() -> Binding<FavoriteLeadTime> {
-        Binding(
-            get: { draft.alertPrefs.leadTime },
-            set: { draft.alertPrefs.leadTime = $0 }
-        )
+    private var quietHours: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(L("Stille uren")).label().frame(minHeight: 26).accessibilityAddTraits(.isHeader)
+            Rule.hairline
+            Toggle(isOn: quiet) { Text(L("Niet storen")).copy(16) }
+                .toggleStyle(SquareToggleStyle())
+                .frame(minHeight: 55)
+            if quiet.wrappedValue {
+                Rule.hairline
+                hour(L("Van"), $draft.alertPrefs.quietHoursStart)
+                Rule.hairline
+                hour(L("Tot"), $draft.alertPrefs.quietHoursEnd)
+            }
+            Rule.hairline
+        }
     }
 
-    private func bindingThreshold() -> Binding<FavoriteIntensity> {
-        Binding(
-            get: { draft.alertPrefs.threshold },
-            set: { draft.alertPrefs.threshold = $0 }
-        )
+    private var deleteButton: some View {
+        Button { confirmingDelete = true } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "trash").copy(17)
+                Text(L("Verwijder favoriet")).copy(16, .medium)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .accessibilityIdentifier("favorite.edit.delete")
+        .confirmationDialog(L("\(draft.label) verwijderen?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button(L("Verwijder favoriet"), role: .destructive) {
+                onDelete()
+                dismiss()
+            }
+            Button(L("Annuleer"), role: .cancel) {}
+        }
     }
 
-    private func bindingQuietStart() -> Binding<Int> {
-        Binding(
-            get: { draft.alertPrefs.quietHoursStart ?? 22 },
-            set: { draft.alertPrefs.quietHoursStart = $0 }
-        )
+    // MARK: Pieces
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).label().accessibilityAddTraits(.isHeader)
+            content()
+        }
     }
 
-    private func bindingQuietEnd() -> Binding<Int> {
+    private func hour(_ title: String, _ value: Binding<Int?>) -> some View {
+        Menu {
+            Picker(title, selection: value) {
+                ForEach(0..<24) { Text(verbatim: Self.clock($0)).tag(Int?.some($0)) }
+            }
+        } label: {
+            HStack {
+                Text(title).copy(16)
+                Spacer()
+                Text(verbatim: Self.clock(value.wrappedValue ?? 0)).copy(16, .medium).monospacedDigit()
+            }
+            .foregroundStyle(Color.owInk)
+            .frame(minHeight: 55)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(Self.clock(value.wrappedValue ?? 0))
+    }
+
+    private static func clock(_ hour: Int) -> String { String(format: "%02d:00", hour) }
+
+    /// Start and end are set together or not at all.
+    private var quiet: Binding<Bool> {
         Binding(
-            get: { draft.alertPrefs.quietHoursEnd ?? 7 },
-            set: { draft.alertPrefs.quietHoursEnd = $0 }
+            get: { draft.alertPrefs.quietHoursStart != nil && draft.alertPrefs.quietHoursEnd != nil },
+            set: { on in
+                draft.alertPrefs.quietHoursStart = on ? 22 : nil
+                draft.alertPrefs.quietHoursEnd = on ? 7 : nil
+            }
         )
+    }
+}
+
+private extension FavoriteIntensity {
+    var name: String {
+        switch self {
+        case .light:    return L("Licht")
+        case .moderate: return L("Matig")
+        case .heavy:    return L("Zwaar")
+        }
+    }
+
+    /// The rain class this threshold starts at, drawn as that many cells.
+    var cells: Int {
+        switch self {
+        case .light:    return 1
+        case .moderate: return 3
+        case .heavy:    return 5
+        }
     }
 }

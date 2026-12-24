@@ -1,0 +1,104 @@
+import CoreLocation
+import SwiftUI
+
+/// The map with everything that floats on it: your pin, the credit, and two buttons.
+struct MapPanel: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let showsRadar: Bool
+    /// How much of the bottom the sheet covers.
+    let covered: CGFloat
+    let onPan: (CLLocationCoordinate2D) -> Void
+    let onAsk: () -> Void
+    let onRecenter: () -> Void
+
+    /// Room on the left, so the label right of the pin stays in the picture.
+    private static let leading: CGFloat = 40
+    private static let buttons: CGFloat = 64
+
+    var body: some View {
+        GeometryReader { geo in
+            let bottom = min(covered + Self.buttons, geo.size.height * 0.8)
+            RadarMapView(
+                coordinate: appState.coordinate,
+                placeName: appState.locationName,
+                frames: showsRadar ? appState.playableFrames : [],
+                frame: showsRadar ? appState.currentFrame : nil,
+                basemap: BasemapStyle(colorScheme),
+                tileBaseURL: APIClient.resolveBaseURL(),
+                insets: UIEdgeInsets(top: 0, left: Self.leading, bottom: bottom, right: 0),
+                animated: !reduceMotion,
+                onUserCenterChanged: onPan
+            )
+            PlacePin(name: appState.locationName)
+                .position(x: (geo.size.width + Self.leading) / 2, y: (geo.size.height - bottom) / 2)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .bottom) {
+            HStack(alignment: .bottom, spacing: 8) {
+                Text(verbatim: "© KNMI, OpenMapTiles, OpenStreetMap")
+                    .label(11)
+                    .foregroundStyle(Color.owMuted)
+                    .fixedSize() // a credit is only a credit when all of it is there
+                    .dynamicTypeSize(...DynamicTypeSize.large)
+                    .padding(.horizontal, 7)
+                    .frame(minHeight: 22)
+                    .background(Color.owPaper)
+                Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    Button(action: onAsk) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "text.bubble").copy(17)
+                            Text(L("Vraag het")).copy(14, .medium)
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 48)
+                        .inkBox()
+                    }
+                    .accessibilityIdentifier("chat.open")
+                    Button(action: onRecenter) {
+                        Image(systemName: "location.fill").copy(17).frame(width: 48).frame(maxHeight: .infinity)
+                            .inkBox()
+                    }
+                    .accessibilityLabel(L("Mijn locatie"))
+                    .accessibilityIdentifier("location.recenter")
+                }
+                .fixedSize()
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.bottom, 16)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.owInk)
+            .padding(.trailing, 20)
+            .padding(.bottom, covered)
+        }
+        .clipped()
+        .background(Color.owSea)
+    }
+}
+
+/// Your place: a red cell with a paper edge, one step larger than a radar cell.
+private struct PlacePin: View {
+    let name: String
+
+    var body: some View {
+        Dot(color: .owNow, side: 16)
+            .padding(2)
+            .background(Color.owPaper)
+            .overlay(alignment: .leading) {
+                Text(name)
+                    .copy(14, .medium)
+                    .lineLimit(1)
+                    .foregroundStyle(Color.owOnInk)
+                    .padding(.horizontal, 9)
+                    .frame(minHeight: 28)
+                    .background(Color.owInk)
+                    .fixedSize()
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .offset(x: 26)
+            }
+            .accessibilityHidden(true)
+    }
+}

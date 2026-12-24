@@ -7,14 +7,12 @@ struct CurrentAccessoryCircular: View {
     var body: some View {
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: -2) {
-                ConditionGlyph(kind: entry.weather?.current.condition ?? .unknown, size: 18)
-                Text(WidgetFormatting.temperature(entry.weather?.current.temperatureC))
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
+            VStack(spacing: 0) {
+                Image(systemName: (entry.weather?.current.condition ?? .unknown).symbol).copy(14)
+                Text(entry.temperature).display(20).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 
@@ -22,38 +20,26 @@ struct CurrentAccessoryRectangular: View {
     let entry: WidgetEntry
 
     var body: some View {
-        HStack(alignment: .center, spacing: WidgetTheme.gap) {
-            ConditionGlyph(kind: entry.weather?.current.condition ?? .unknown, size: 26)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(rectangularHeadline)
-                    .font(.headline)
-                    .lineLimit(1)
-                Text(rectangularSubtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        HStack(spacing: 10) {
+            Image(systemName: (entry.weather?.current.condition ?? .unknown).symbol).copy(24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(entry.temperature) \(entry.weather?.current.condition.name ?? "")").display(17)
+                Text(entry.answer?.status ?? entry.fallback).copy(13)
             }
-            Spacer(minLength: 0)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
-    }
-
-    private var rectangularHeadline: String {
-        let t = WidgetFormatting.temperature(entry.weather?.current.temperatureC)
-        let label = entry.weather?.current.conditionLabel ?? "—"
-        return "\(t)  \(label)"
-    }
-
-    private var rectangularSubtitle: String {
-        WidgetFormatting.rainHeadline(rain: entry.rain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 
+/// "Amsterdam 19°, droog tot 14:45"
 struct CurrentAccessoryInline: View {
     let entry: WidgetEntry
 
     var body: some View {
-        let temp = WidgetFormatting.temperature(entry.weather?.current.temperatureC)
-        let verdict = WidgetFormatting.outsideVerdict(rain: entry.rain, now: entry.date)
-        Text("\(temp) · \(verdict)")
+        let place = "\(entry.location.name) \(entry.temperature)"
+        Text([place, entry.answer?.status.firstLowercased].compactMap { $0 }.joined(separator: ", "))
     }
 }

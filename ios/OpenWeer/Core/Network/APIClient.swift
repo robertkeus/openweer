@@ -23,7 +23,7 @@ actor APIClient {
         self.decoder = decoder
     }
 
-    private static func resolveBaseURL() -> URL {
+    static func resolveBaseURL() -> URL {
         let str = (Bundle.main.object(forInfoDictionaryKey: "OPENWEER_API_BASE") as? String)
             ?? "https://openweer.nl"
         return URL(string: str) ?? URL(string: "https://openweer.nl")!

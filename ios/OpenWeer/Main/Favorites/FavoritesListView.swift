@@ -1,163 +1,158 @@
 import SwiftUI
 
-/// Manage saved locations for rain push notifications.
-///
-/// Empty state guides the user into the existing location search; the
-/// `LocationBar` flow is reused so we don't fork the search experience.
+/// Saved places: their answer, their next two hours, and when they warn you.
 struct FavoritesListView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var store = FavoritesStore.shared
-    @State private var editingFavorite: Favorite?
-    @State private var showingAddSheet = false
+    @State private var conditions = PlaceConditions.shared
+    @State private var editing: Favorite?
+    @State private var adding = false
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if store.favorites.isEmpty {
-                    emptyState
-                } else {
-                    list
-                }
+        VStack(spacing: 0) {
+            SheetHeader(title: L("Favorieten"), action: L("Klaar")) { dismiss() }
+            if store.favorites.isEmpty { empty } else { list }
+            footer
+        }
+        .foregroundStyle(Color.owInk)
+        .squareSheet()
+        .sheet(isPresented: $adding) {
+            AddFavoriteFromSearch { favorite in
+                store.add(favorite)
+                FavoritesSync.shared.schedule()
             }
-            .background(Color.owSurface.ignoresSafeArea())
-            .navigationTitle("Favorieten")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Klaar") { dismiss() }
-                        .foregroundStyle(Color.owAccent)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingAddSheet = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .disabled(!store.canAdd)
-                    .accessibilityIdentifier("favorites.add")
-                }
-            }
-            .sheet(isPresented: $showingAddSheet) {
-                AddFavoriteFromSearch { newFavorite in
-                    store.add(newFavorite)
-                    FavoritesSync.shared.schedule()
-                    showingAddSheet = false
-                }
-            }
-            .sheet(item: $editingFavorite) { fav in
-                FavoriteEditView(favorite: fav) { updated in
-                    store.update(updated)
-                    FavoritesSync.shared.schedule()
-                    editingFavorite = nil
-                } onCancel: {
-                    editingFavorite = nil
-                }
+        }
+        .sheet(item: $editing) { favorite in
+            FavoriteEditView(favorite: favorite) { updated in
+                store.update(updated)
+                FavoritesSync.shared.schedule()
+            } onDelete: {
+                remove(favorite.id)
             }
         }
     }
 
-    // MARK: - Empty state
+    // MARK: Parts
 
-    @ViewBuilder
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: "star.slash")
-                .font(.system(size: 56, weight: .light))
-                .foregroundStyle(Color.owInkSecondary)
-            Text("Nog geen favorieten")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Color.owInkPrimary)
-            Text("Voeg een plek toe om een melding te krijgen voordat het daar gaat regenen.")
-                .font(.system(size: 14))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Color.owInkSecondary)
-                .padding(.horizontal, 40)
-            Button {
-                showingAddSheet = true
-            } label: {
-                Label("Plek toevoegen", systemImage: "plus.circle.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .background(Color.owAccent)
-                    .foregroundStyle(.white)
-                    .clipShape(Capsule())
+    private var empty: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Headline(L("Nog geen\nfavorieten."))
+                Text(L("Voeg een plek toe om een melding te krijgen voordat het daar gaat regenen."))
+                    .copy(16)
+                    .foregroundStyle(Color.owMuted)
             }
-            .padding(.top, 12)
-            .accessibilityIdentifier("favorites.empty.add")
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
         }
-        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - List
-
-    @ViewBuilder
+    /// A `List` for its long-press reordering and swipe to delete.
     private var list: some View {
         List {
-            Section {
-                ForEach(store.favorites) { fav in
-                    Button {
-                        editingFavorite = fav
-                    } label: {
-                        FavoriteRow(favorite: fav)
-                    }
-                    .listRowBackground(Color.owSurfaceCard)
+            Text(period)
+                .label()
+                .foregroundStyle(Color.owMuted)
+                .frame(minHeight: 36)
+                .plainRow()
+            ForEach(store.favorites) { favorite in
+                Button { editing = favorite } label: {
+                    FavoriteRow(favorite: favorite, rain: conditions[favorite.coordinate]?.rain,
+                                loaded: conditions[favorite.coordinate] != nil)
                 }
-                .onDelete { offsets in
-                    for idx in offsets {
-                        store.remove(id: store.favorites[idx].id)
-                    }
-                    FavoritesSync.shared.schedule()
-                }
-                .onMove { from, to in
-                    store.move(fromOffsets: from, toOffset: to)
-                    FavoritesSync.shared.schedule()
-                }
-            } footer: {
-                Text("Maximaal \(FavoritesStore.maxCount) favorieten per apparaat.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.owInkSecondary)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("favorites.row")
+                .task { await conditions.load(favorite.coordinate, temperature: false) }
+                .plainRow()
             }
+            .onDelete { offsets in offsets.map { store.favorites[$0].id }.forEach(remove) }
+            .onMove { from, to in
+                store.move(fromOffsets: from, toOffset: to)
+                FavoritesSync.shared.schedule()
+            }
+            Rule().plainRow()
         }
-        .listStyle(.insetGrouped)
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)
         .scrollContentBackground(.hidden)
-        .background(Color.owSurface)
-        .environment(\.editMode, .constant(.active))
+    }
+
+    /// "Regen, nu tot 16:20", from the first place that has an answer.
+    private var period: String {
+        let answer = store.favorites.lazy
+            .compactMap { conditions[$0.coordinate]?.rain }
+            .compactMap { RainAnswer(rain: $0) }.first
+        return answer.map { L("Regen, nu tot \(Fmt.time($0.horizon))") } ?? L("Regen, komende twee uur")
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            WideButton(title: L("Plek toevoegen"), symbol: "plus") { adding = true }
+                .disabled(!store.canAdd)
+                .opacity(store.canAdd ? 1 : 0.4)
+                .accessibilityIdentifier("favorites.add")
+            Text(L("Maximaal \(FavoritesStore.maxCount) favorieten per apparaat."))
+                .label()
+                .foregroundStyle(Color.owMuted)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+    }
+
+    private func remove(_ id: UUID) {
+        store.remove(id: id)
+        FavoritesSync.shared.schedule()
+    }
+}
+
+private extension View {
+    func plainRow() -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.owPaper)
     }
 }
 
 private struct FavoriteRow: View {
     let favorite: Favorite
+    let rain: RainResponse?
+    let loaded: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "star.circle.fill")
-                .font(.system(size: 28))
-                .foregroundStyle(Color.owAccent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(favorite.label)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.owInkPrimary)
-                Text(subtitle)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.owInkSecondary)
+        VStack(alignment: .leading, spacing: 0) {
+            Rule.hairline
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(favorite.label).display(24).lineLimit(1)
+                    if loaded {
+                        AnswerLine(answer: rain.flatMap { RainAnswer(rain: $0) }, size: 16, mutedWhenDry: false)
+                    } else {
+                        Skeleton(width: 140, height: 14).padding(.vertical, 3)
+                    }
+                    Text(favorite.alertPrefs.summary).copy(14).foregroundStyle(Color.owMuted)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").copy(14).foregroundStyle(Color.owMuted)
             }
-            Spacer()
+            .padding(.vertical, 12)
+            .frame(minHeight: 108)
+            RainStrip(levels: rain.map { RainStrip.levels(rain: $0, at: Date()) }
+                      ?? [Int](repeating: 0, count: RainStrip.count))
+                .padding(.bottom, 20)
         }
-        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(L("Bewerken"))
     }
+}
 
-    private var subtitle: String {
-        let lead = favorite.alertPrefs.leadTime.minutes
-        let intensityLabel: String = {
-            switch favorite.alertPrefs.threshold {
-            case .light:    return "lichte regen"
-            case .moderate: return "matige regen"
-            case .heavy:    return "zware regen"
-            }
-        }()
-        return "\(intensityLabel) · \(lead) min vooraf"
+extension FavoriteAlertPrefs {
+    /// "Matige regen, 30 min vooraf"
+    var summary: String {
+        switch threshold {
+        case .light:    return L("Lichte regen, \(leadTime.minutes) min vooraf")
+        case .moderate: return L("Matige regen, \(leadTime.minutes) min vooraf")
+        case .heavy:    return L("Zware regen, \(leadTime.minutes) min vooraf")
+        }
     }
 }

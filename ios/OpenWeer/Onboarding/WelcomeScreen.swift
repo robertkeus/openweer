@@ -4,40 +4,21 @@ struct WelcomeScreen: View {
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-            Image("AppIconImage")
-                .resizable()
-                .frame(width: 140, height: 140)
-                .clipShape(RoundedRectangle(cornerRadius: 31, style: .continuous))
-                .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
-                .accessibilityHidden(true)
-            VStack(spacing: 12) {
-                Text("welcome.title", bundle: .main)
-                    .font(.system(size: 32, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkPrimary)
-                Text("welcome.subtitle", bundle: .main)
-                    .font(.system(size: 17))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.owInkSecondary)
-                    .padding(.horizontal, 32)
+        OnboardingPage(title: L("welcome.title"), text: L("welcome.subtitle"), textHeight: 48) {
+            VStack(alignment: .leading, spacing: 0) {
+                Rule()
+                GeometryReader { geo in
+                    // On an iPad, large enough that the outlines still reach every edge.
+                    let scale = max(2.05, geo.size.width / 470, geo.size.height / 440)
+                    OutlineMap(cells: OutlineMap.sampleShower,
+                               window: .init(center: CGPoint(x: 235.4, y: 220.4), scale: scale))
+                }
+                Rule()
+                Mark(side: 36).padding(.leading, 20).padding(.top, 25).padding(.bottom, 16)
             }
-            Spacer()
-            Button(action: onContinue) {
-                Text("welcome.cta", bundle: .main)
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.owAccent)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-            .accessibilityIdentifier("welcome.cta")
-            .accessibilityLabel("welcome-cta")
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
+        } actions: {
+            WideButton(title: L("welcome.cta"), symbol: "arrow.right", action: onContinue)
+                .accessibilityIdentifier("welcome.cta")
         }
-        .background(Color.owSurface.ignoresSafeArea())
     }
 }

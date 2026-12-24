@@ -41,41 +41,31 @@ final class OpenWeerSnapshots: XCTestCase {
             pushSkip.tap()
         }
 
-        // ---- 2. MAIN — RADAR + RAIN CARD ----
-        let amsterdamHeader = app.staticTexts["Amsterdam"]
-        XCTAssertTrue(amsterdamHeader.waitForExistence(timeout: 15),
-                      "Main view did not render — Amsterdam header missing")
+        // ---- 2. MAIN: ANSWER, RADAR, TIMELINE ----
+        let answer = app.descendants(matching: .any)["answer"].firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 15), "Main view did not render an answer")
         // Let the radar tiles finish loading so the hero shot looks polished.
         sleep(5)
-        snapshot("02_radar_with_rain_card")
+        snapshot("02_radar")
 
-        // ---- 3. EXPANDED SHEET — 8-DAY FORECAST ----
-        let handle = app.otherElements["sheet.handle"]
-        if handle.waitForExistence(timeout: 5) {
-            handle.tap()                       // medium → expanded
+        // ---- 3. EIGHT DAYS ----
+        let days = app.buttons["days.toggle"]
+        if days.waitForExistence(timeout: 5) { // absent on iPad, where the days are always in view
+            days.tap()
             sleep(1)
-            let forecastHeader = app.staticTexts["8-daagse verwachting"]
-            _ = forecastHeader.waitForExistence(timeout: 5)
             snapshot("03_eight_day_forecast")
+            days.tap()
         }
 
-        // ---- 4. CHAT — STREAMING ANSWER ----
-        // The chat button may live inside the expanded sheet or the header.
-        let chatButton = app.buttons["chat.open"]
-        if chatButton.waitForExistence(timeout: 5) {
-            chatButton.tap()
-            sleep(1)
-            let suggestion = app.buttons.matching(
-                NSPredicate(format: "label CONTAINS[c] 'regenen'")
-            ).firstMatch
-            if suggestion.waitForExistence(timeout: 3) {
-                suggestion.tap()
-                // Let some tokens stream so the bubble has visible content.
-                sleep(6)
-                snapshot("04_chat_streaming")
-            } else {
-                snapshot("04_chat_empty")
-            }
-        }
+        // ---- 4. ASK ----
+        let ask = app.buttons["chat.open"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 5))
+        ask.tap()
+        let starter = app.buttons["chat.starter"].firstMatch
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        starter.tap()
+        // Let some tokens stream so the answer has visible content.
+        sleep(6)
+        snapshot("04_ask")
     }
 }
