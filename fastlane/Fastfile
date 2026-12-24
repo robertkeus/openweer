@@ -4,7 +4,7 @@
 # anything from ./secrets/. Copy ./secrets/.env.fastlane.example to get started.
 #
 # Lanes:
-#   bundle exec fastlane ios screenshots        — generate App Store screenshots
+#   bundle exec fastlane ios screenshots        — capture the app for the artwork in design/store
 #   bundle exec fastlane ios upload_metadata    — push metadata + screenshots
 #   bundle exec fastlane ios release_metadata   — full dry-run (precheck + deliver)
 #
@@ -67,7 +67,7 @@ platform :ios do
     sh("cd .. && xcodegen generate --spec ios/project.yml --project ios")
   end
 
-  desc "Generate App Store screenshots for every device × locale defined in Snapfile."
+  desc "Capture the app for every device × locale in Snapfile. Artwork: design/store/export.sh."
   lane :screenshots do
     capture_ios_screenshots
   end
@@ -92,9 +92,8 @@ platform :ios do
     )
   end
 
-  desc "Full release pipeline (screenshots → precheck → upload). Still requires manual review submit."
+  desc "Full release pipeline (precheck → upload). Still requires manual review submit."
   lane :release_metadata do
-    capture_ios_screenshots
     precheck(
       api_key:                  app_store_connect_key,
       default_rule_level:       :warn,

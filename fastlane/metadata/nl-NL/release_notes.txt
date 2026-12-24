@@ -1,6 +1,8 @@
-Eerste release van OpenWeer:
-• Live regenradar met soepele tijdslider
-• 8-daagse verwachting per uur
-• Push-waarschuwing voordat het bij jou gaat regenen
-• Widgets en Live Activity
-• Volledig open-source, gebouwd op KNMI open data
+OpenWeer 2.0 is helemaal opnieuw ontworpen.
+
+• Eén zin vertelt wat je wilt weten: "Droog tot 14:45."
+• Schuif over de tijdlijn en de zin verandert mee, tot 2 of 24 uur vooruit.
+• De radar tekent regen in vakjes, in één blauw. Hoe donkerder, hoe harder.
+• Acht dagen in één lijst. Tik op een dag voor het weer per uur.
+• Nieuwe widgets, een nieuwe Live Activity en een nieuw icoon, ook donker en getint.
+• Op de iPad staan radar, tijdlijn en dagen naast elkaar.

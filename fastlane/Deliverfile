@@ -10,6 +10,7 @@ skip_app_version_update(false)
 
 # Don't upload any of the assets we don't manage from this repo.
 skip_screenshots(false)
+overwrite_screenshots(true)         # replace the draft's screenshots instead of adding to them
 skip_metadata(false)
 
 # Safer defaults for an open-source repo.
