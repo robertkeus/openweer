@@ -1,0 +1,75 @@
+package nl.openweer.app.rain
+
+import nl.openweer.app.Speaks
+import nl.openweer.app.minutes
+import nl.openweer.app.now
+import nl.openweer.app.rain
+import nl.openweer.app.shower
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class RainAnswerTest {
+    @get:Rule val dutch = Speaks()
+
+    private fun answer(rain: Rain) = requireNotNull(RainAnswer.of(rain, now))
+
+    @Test fun `a shower on its way`() = answer(shower).run {
+        assertEquals("Droog tot\n14:45.", headline)
+        assertEquals("Een bui van drie kwartier, weer droog vanaf 15:30.", detail)
+        assertEquals("Droog tot 14:45", status)
+        assertEquals("Regen om 14:45", change)
+        assertEquals(5, changeLevel)
+        assertFalse(isRaining)
+    }
+
+    @Test fun `no rain at all`() = answer(rain()).run {
+        assertEquals("Droog.", headline)
+        assertEquals("Zeker tot 16:20 droog", status)
+        assertEquals("De komende twee uur valt er geen regen.", detail)
+    }
+
+    @Test fun `rain that stops`() = answer(rain(-5 to 0.6, 0 to 2.0, 5 to 0.4)).run {
+        assertEquals("Regen tot\n14:30.", headline)
+        assertEquals("Dit is het hardste moment.", detail)
+        assertTrue(isRaining)
+        assertEquals(4, levelNow)
+    }
+
+    @Test fun `rain past the edge of the radar`() {
+        val endless = rain(*(0..120 step 5).map { it to 1.0 }.toTypedArray())
+        assertEquals("Regen tot\nna 16:20.", answer(endless).headline)
+        val late = rain(*(90..120 step 5).map { it to 1.0 }.toTypedArray())
+        assertEquals("Daarna regen, zeker tot 16:20.", answer(late).detail)
+    }
+
+    @Test fun `the sentence follows the cursor`() = answer(shower).run {
+        assertEquals("Zware bui,\n5,2 mm/u.", headline(minutes(40)))
+        assertEquals("Dit is het hardste moment. Om 15:30 is het droog.", detail(minutes(40)))
+        assertEquals("Het hardst om 15:00. Om 15:30 is het droog.", detail(minutes(30)))
+        assertEquals("Droog.", headline(minutes(80)))
+        assertEquals("Daarna blijft het droog.", detail(minutes(80)))
+        assertEquals("Om 14:45 begint het te regenen.", detail(minutes(-10)))
+        assertEquals("Geen\nregenbeeld.", headline(minutes(400)))
+    }
+
+    @Test fun `moments are relative to now`() = answer(shower).run {
+        assertEquals("Nu, dinsdag 20 juli 14:20", moment(now))
+        assertEquals("Over 40 minuten, 15:00", moment(minutes(40)))
+        assertEquals("10 minuten geleden, 14:10", moment(minutes(-10)))
+        assertEquals("Over 11 uur, wo 01:20", moment(minutes(660)))
+    }
+
+    @Test fun `old samples are no answer`() {
+        assertNull(RainAnswer.of(shower, minutes(600)))
+        assertNull(RainAnswer.of(Rain(emptyList()), now))
+    }
+
+    @Test fun `classes start at their threshold`() {
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), listOf(0.09, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0).map(RainClass::level))
+        assertEquals(listOf(0, 2, 3, 4, 5), listOf(0.0, 0.4, 1.7, 4.6, 11.2).map(RainClass::levelOfDay))
+    }
+}

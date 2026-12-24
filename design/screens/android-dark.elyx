@@ -1,0 +1,41 @@
+import "screens/android-app.elyx" as R
+
+@with-context(theme="dark")
+file {}
+
+// The Android app in dark.
+androidWelcomeDark = frame : R.androidWelcome {
+  caption: .nil,
+  left: 0px,
+  top: 0px
+}
+
+androidMainDark = frame : R.androidMain {
+  caption: .nil,
+  left: 492px,
+  top: 0px
+}
+
+androidScrubDark = frame : R.androidScrub {
+  caption: .nil,
+  left: 984px,
+  top: 0px
+}
+
+androidDaysDark = frame : R.androidDays {
+  caption: .nil,
+  left: 1476px,
+  top: 0px
+}
+
+androidDayDark = frame : R.androidDay {
+  caption: .nil,
+  left: 1968px,
+  top: 0px
+}
+
+androidFavEditDark = frame : R.androidFavEdit {
+  caption: .nil,
+  left: 2460px,
+  top: 0px
+}

@@ -87,6 +87,37 @@ const CLAUSES: Clause[] = [
             analytics-, crash- of advertentie-SDK&apos;s van derden.
           </li>
         </ul>
+
+        <h3>Android-app</h3>
+        <ul>
+          <li>
+            <strong>Locatie (optioneel):</strong> de app vraagt alleen je
+            locatie bij benadering. Voor een weerverzoek stuurt de app
+            coördinaten mee die zijn afgerond op ongeveer een kilometer. Die
+            staan hooguit zo lang als onze serverlogs op de server. De naam van
+            je plek zoekt Android zelf op.
+          </li>
+          <li>
+            <strong>Regenmeldingen (optioneel):</strong> je toestel kijkt zelf
+            of er regen aankomt. Je favorieten en instellingen staan alleen op
+            je toestel; er is geen token en geen account.
+          </li>
+          <li>
+            <strong>Zoeken:</strong> wat je intypt om een plaats te zoeken, gaat
+            naar Nominatim, de zoekdienst van OpenStreetMap.
+          </li>
+          <li>
+            <strong>Geen tracking-SDK&apos;s:</strong> ook deze app bevat geen
+            analytics-, crash- of advertentie-SDK&apos;s van derden.
+          </li>
+        </ul>
+
+        <h3>Vraag het</h3>
+        <p>
+          Stel je een vraag aan de AI-assistent, dan gaat die met de naam van de
+          plek, de afgeronde coördinaten en de regenverwachting via onze server
+          naar GreenPT, dat het AI-model draait. Wij bewaren je vragen niet.
+        </p>
       </>
     ),
   },
@@ -113,7 +144,8 @@ const CLAUSES: Clause[] = [
           Zet pushmeldingen uit via{" "}
           <em>Instellingen → Meldingen → Regennotificaties</em> in de app, of
           verwijder de app. In beide gevallen wordt je device-token bij ons
-          verwijderd.
+          verwijderd. De toegang tot je locatie trek je in via de instellingen
+          van je toestel.
         </p>
       </>
     ),
@@ -165,7 +197,12 @@ const CLAUSES: Clause[] = [
           access logs only for rate-limiting. The iOS app stores an anonymous
           APNs device token plus your favourite coordinates on our server{" "}
           <em>only</em> when you opt in to rain push notifications; turning push
-          off or deleting the app removes the token. Weather data is © KNMI,
+          off or deleting the app removes the token. The Android app asks for
+          your approximate location only and sends it rounded to about a
+          kilometre; your phone checks for rain itself, so favourites and
+          settings never leave it. Place searches go to OpenStreetMap&apos;s
+          Nominatim, and questions to the AI assistant go through our server to
+          GreenPT; we do not keep them. Weather data is © KNMI,
           CC&nbsp;BY&nbsp;4.0. Questions: privacy@openweer.nl.
         </p>
       </>
@@ -178,7 +215,7 @@ export default function Privacy() {
     <LegalPage
       title={<>Privacy.</>}
       lead="Geen accounts, geen advertenties, geen trackers."
-      updated="16 mei 2026"
+      updated="24 december 2026"
       clauses={CLAUSES}
     />
   );

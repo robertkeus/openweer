@@ -1,0 +1,10 @@
+// The dark theme's rain ramp as fixed values, for the one dark panel in a row of light store artwork: a theme applies to a whole board.
+// Same values as tokens/colors-dark.elyx.
+export night = tokens {
+  rain-1: rgb(16.0784%, 28.6275%, 56.0784%),
+  rain-2: rgb(18.43%, 38.43%, 81.1765%),
+  rain-3: rgb(29.41%, 52.549%, 98.0392%),
+  rain-4: rgb(50.98%, 68.2353%, 100%),
+  rain-5: rgb(70.5882%, 81.1765%, 100%),
+  rain-6: rgb(91.37%, 94.5098%, 100%)
+}

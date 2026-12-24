@@ -1,0 +1,4306 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "icons/search.svg" as searchSvg
+import "icons/location-current.svg" as locateSvg
+import "components/map.elyx" as M
+import "components/android.elyx" as A
+import "icons/partly-cloudy.svg" as partly
+import "icons/rain.svg" as rainy
+import "icons/arrow-up.svg" as arrowUp
+import "icons/arrow-up-right.svg" as arrowOut
+import "icons/pause-filled.svg" as pauseSvg
+import "icons/renew.svg" as renewSvg
+import "icons/add.svg" as addSvg
+import "icons/trash-can.svg" as trashSvg
+import "icons/sun.svg" as sunny
+import "icons/cloudy.svg" as cloudy
+import "icons/thunderstorm.svg" as thunder
+
+// The Android app, 412 x 915. The same words and order as on iPhone; what differs is Android's own:
+// a back arrow instead of a close button, 48px targets, square menus, and alerts the phone works out by itself.
+export androidWelcome = frame {
+  title: "Welcome",
+  caption: "One line, one button",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, edge, ground, sign, h, w, go, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 52px,
+    width: 412px,
+    height: 491px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: world,
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -300.11px,
+      top: -228.36px,
+      width: 1135.2px,
+      height: 963.2px
+    }
+  }
+
+  edge = frame : P.rule {
+    left: 0px,
+    top: 51px,
+    width: 100%
+  }
+
+  ground = frame : P.rule {
+    left: 0px,
+    top: 543px,
+    width: 100%
+  }
+
+  sign = frame : P.mark {
+    left: 20px,
+    top: 569px,
+    width: 36px,
+    height: 36px
+  }
+
+  h = text : P.display {
+    left: 20px,
+    top: 623px,
+    contents: "Het weer voor\nNederland.",
+    font-size: Y.size.display-phone,
+    line-height: 1
+  }
+
+  w = text : P.body {
+    left: 20px,
+    top: 741px,
+    width: 350px,
+    contents: "Helder en open. Aangedreven door KNMI open data.",
+    fill[0].color: T.colors.muted
+  }
+
+  go = frame : P.button {
+    left: 20px,
+    top: 823px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    words {
+      contents: "Aan de slag"
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidLocation = frame {
+  title: "Location",
+  caption: "Rain closing in on one red cell: you",
+  left: 492px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [art, h, w, go, no, status, gesture],
+
+  art = frame : A.closingIn {
+    left: 0px,
+    top: 52px
+  }
+
+  h = text : P.display {
+    left: 20px,
+    top: 535px,
+    contents: "Locatie\ndelen.",
+    font-size: Y.size.display-phone,
+    line-height: 1
+  }
+
+  w = text : P.body {
+    left: 20px,
+    top: 653px,
+    width: 350px,
+    contents: "Zo zie je meteen de regen voor jouw plek. Een locatie bij benadering is genoeg.",
+    fill[0].color: T.colors.muted
+  }
+
+  go = frame : P.button {
+    left: 20px,
+    top: 759px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    words {
+      contents: "Locatie toestaan"
+    }
+  }
+
+  no = frame : P.buttonGhost {
+    left: 20px,
+    top: 823px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    arrow {
+      display: .none
+    }
+
+    words {
+      contents: "Overslaan"
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidPush = frame {
+  title: "Notifications",
+  caption: "Shows the alert before asking for it",
+  left: 984px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [note, h, w, go, no, status, gesture],
+
+  note = frame : A.noteLarge {
+    left: 20px,
+    top: 152px,
+    width: 372px,
+    fill[0].color: T.colors.surface
+  }
+
+  h = text : P.display {
+    left: 20px,
+    top: 535px,
+    contents: "Regen-\nmeldingen.",
+    font-size: Y.size.display-phone,
+    line-height: 1
+  }
+
+  w = text : P.body {
+    left: 20px,
+    top: 653px,
+    width: 350px,
+    contents: "We waarschuwen je tot 30 minuten voordat het bij jou gaat regenen. Je toestel kijkt zelf, dus je favorieten blijven bij jou.",
+    fill[0].color: T.colors.muted
+  }
+
+  go = frame : P.button {
+    left: 20px,
+    top: 759px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    words {
+      contents: "Meldingen aanzetten"
+    }
+  }
+
+  no = frame : P.buttonGhost {
+    left: 20px,
+    top: 823px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    arrow {
+      display: .none
+    }
+
+    words {
+      contents: "Niet nu"
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidMain = frame {
+  title: "Radar",
+  caption: "Answer, map, timeline; the days wait below",
+  left: 1476px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 287px,
+    width: 412px,
+    height: 349px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      denHaagDot,
+      denHaag,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      rotterdamDot,
+      rotterdam,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -536.49px,
+      width: 1742.4px,
+      height: 1478.4px
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 124.71px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 117.11px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 272.41px,
+      top: 233.8px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 209.27px,
+      top: 226.2px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    denHaagDot = frame {
+      left: 87.64px,
+      top: 241.2px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    denHaag = frame : A.city {
+      left: 17.48px,
+      top: 233.6px,
+      width: 66.16px,
+
+      w {
+        contents: "Den Haag"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 189.54px,
+      top: 34.06px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 126.4px,
+      top: 26.46px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 258.65px,
+      top: 30.36px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 267.65px,
+      top: 22.76px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    rotterdamDot = frame {
+      left: 127.47px,
+      top: 294.62px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    rotterdam = frame : A.city {
+      left: 50.27px,
+      top: 287.02px,
+      width: 73.2px,
+
+      w {
+        contents: "Rotterdam"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 126.5px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 120.5px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 327px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 269px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame : A.says {
+    left: 0px,
+    top: 109px
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 286px,
+    width: 100%
+  }
+
+  timeline = frame : A.timeline {
+    left: 0px,
+    top: 636px
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidScrub = frame {
+  title: "Radar, scrubbing",
+  caption: "A light tick per five minutes; the headline follows",
+  left: 1968px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 287px,
+    width: 412px,
+    height: 349px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      denHaagDot,
+      denHaag,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      rotterdamDot,
+      rotterdam,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1500 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -536.49px,
+      width: 1742.4px,
+      height: 1478.4px
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 124.71px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 117.11px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 272.41px,
+      top: 233.8px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 209.27px,
+      top: 226.2px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    denHaagDot = frame {
+      left: 87.64px,
+      top: 241.2px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    denHaag = frame : A.city {
+      left: 17.48px,
+      top: 233.6px,
+      width: 66.16px,
+
+      w {
+        contents: "Den Haag"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 189.54px,
+      top: 34.06px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 126.4px,
+      top: 26.46px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 258.65px,
+      top: 30.36px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 267.65px,
+      top: 22.76px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    rotterdamDot = frame {
+      left: 127.47px,
+      top: 294.62px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    rotterdam = frame : A.city {
+      left: 50.27px,
+      top: 287.02px,
+      width: 73.2px,
+
+      w {
+        contents: "Rotterdam"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 126.5px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 120.5px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 327px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 269px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame : A.says {
+    left: 0px,
+    top: 109px,
+
+    moment {
+      dot {
+        fill[0].color: T.colors.ink
+      }
+
+      words {
+        contents: "Over 40 minuten, 15:00"
+      }
+    }
+
+    head {
+      contents: "Zware bui,\n5,2 mm/u."
+    }
+
+    more {
+      contents: "Dit is het hardste moment. Om 15:30 is het droog."
+    }
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 286px,
+    width: 100%
+  }
+
+  timeline = frame : A.timeline {
+    left: 0px,
+    top: 636px,
+
+    chart {
+      live {
+        nowTag {
+          display: .none
+        }
+
+        expected {
+          display: .none
+        }
+
+        cursorLine {
+          display: .visible
+        }
+
+        cursorTag {
+          display: .visible
+        }
+      }
+    }
+
+    play {
+      glyph {
+        contents: pauseSvg
+      }
+    }
+
+    clock {
+      contents: "15:00"
+    }
+
+    kind {
+      contents: "Verwachting"
+    }
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidDays = frame {
+  title: "Days",
+  caption: "The drawer, open: now and the next eight days",
+  left: 0px,
+  top: 1055px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, head, now, list, status, gesture],
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  head = frame : A.daysHead {
+    left: 0px,
+    top: 109px
+  }
+
+  now = frame : A.current {
+    left: 20px,
+    top: 170px
+  }
+
+  list = frame {
+    left: 20px,
+    top: 356px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [hd, day0, day1, day2, day3, day4, day5, day6, day7],
+
+    hd = frame : A.listHead {}
+
+    day0 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-3
+          }
+
+          mm {
+            contents: "1,7 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        name {
+          contents: "Vandaag"
+        }
+
+        hi {
+          contents: "21°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day1 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        name {
+          contents: "Morgen"
+        }
+
+        hi {
+          contents: "22°"
+        }
+
+        lo {
+          contents: "13°"
+        }
+      }
+    }
+
+    day2 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: sunny
+          }
+        }
+
+        name {
+          contents: "Donderdag"
+        }
+
+        hi {
+          contents: "25°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day3 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: sunny
+          }
+        }
+
+        name {
+          contents: "Vrijdag"
+        }
+
+        hi {
+          contents: "28°"
+        }
+
+        lo {
+          contents: "16°"
+        }
+      }
+    }
+
+    day4 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-5
+          }
+
+          mm {
+            contents: "11,2 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: thunder
+          }
+        }
+
+        name {
+          contents: "Zaterdag"
+        }
+
+        hi {
+          contents: "29°"
+        }
+
+        lo {
+          contents: "18°"
+        }
+      }
+    }
+
+    day5 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-4
+          }
+
+          mm {
+            contents: "4,6 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        name {
+          contents: "Zondag"
+        }
+
+        hi {
+          contents: "22°"
+        }
+
+        lo {
+          contents: "15°"
+        }
+      }
+    }
+
+    day6 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-2
+          }
+
+          mm {
+            contents: "0,4 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: cloudy
+          }
+        }
+
+        name {
+          contents: "Maandag"
+        }
+
+        hi {
+          contents: "20°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day7 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        name {
+          contents: "Dinsdag"
+        }
+
+        hi {
+          contents: "21°"
+        }
+
+        lo {
+          contents: "13°"
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidDay = frame {
+  title: "Day detail",
+  caption: "One row per hour, rain cells sideways",
+  left: 492px,
+  top: 1055px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, sky, list, facts, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px,
+
+    name {
+      contents: "Vandaag"
+    }
+  }
+
+  sky = frame {
+    left: 20px,
+    top: 130px,
+    width: 372px,
+    layout: {stack: {align-items: .center, item-gap: 16px}},
+    children: [glyph, temp, words],
+
+    glyph = asset {
+      width: 40px,
+      height: 40px,
+      fill: T.colors.ink,
+      contents: rainy
+    }
+
+    temp = text : P.answer {
+      contents: "21°",
+      font-size: 56
+    }
+
+    words = frame {
+      layout: {stack: {direction: .column}},
+      children: [a, b],
+
+      a = text : P.small {
+        contents: "Regen",
+        font-style: Y.weights.medium
+      }
+
+      b = text : P.small {
+        contents: "1,7 mm verwacht, min. 14°",
+        fill[0].color: T.colors.muted
+      }
+    }
+  }
+
+  list = frame {
+    left: 20px,
+    top: 203px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [h14, h15, h16, h17, h18, h19, h20, h21, h22, endl],
+
+    h14 = frame : A.hourRow {
+      r {
+        mm {
+          fill[0].color: T.colors.ink,
+          contents: "0,5 mm"
+        }
+
+        tm {
+          tag {
+            fill[0].color: T.colors.now,
+
+            w {
+              fill[0].color: T.colors.on-now,
+              contents: "14:00",
+              font-style: Y.weights.medium
+            }
+
+            padding-left: 6px,
+            padding-right: 6px
+          }
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        rain {
+          c2 {
+            display: .visible
+          }
+
+          c1 {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h15 = frame : A.hourRow {
+      r {
+        mm {
+          fill[0].color: T.colors.ink,
+          contents: "1,2 mm"
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "15:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "17°"
+        }
+
+        rain {
+          c1 {
+            display: .visible
+          }
+
+          c2 {
+            display: .visible
+          }
+
+          c3 {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h16 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "16:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "18°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h17 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "17:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "20°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h18 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "18:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "20°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h19 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "19:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "19°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h20 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "20:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "18°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h21 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "21:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "17°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h22 = frame : A.hourRow {
+      r {
+        sky {
+          glyph {
+            contents: cloudy
+          }
+        }
+
+        tm {
+          tag {
+            w {
+              contents: "22:00"
+            }
+          }
+        }
+
+        temp {
+          contents: "16°"
+        }
+
+        mm {
+          contents: "Droog"
+        }
+
+        rain {
+          dash {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    endl = frame : P.rule {
+      width: 100%
+    }
+  }
+
+  facts = frame {
+    left: 20px,
+    top: 616px,
+    layout: {stack: {direction: .column, item-gap: 18px}},
+    children: [r1, r2],
+
+    r1 = frame {
+      layout: {stack: {item-gap: 16px}},
+      children: [wind, hum],
+
+      wind = frame : A.dayFact {
+        name {
+          contents: "Wind"
+        }
+
+        value {
+          contents: "24 km/u"
+        }
+
+        note {
+          contents: "ZW, stoten 46"
+        }
+      }
+
+      hum = frame : A.dayFact {
+        name {
+          contents: "Vochtigheid"
+        }
+
+        value {
+          contents: "74%"
+        }
+
+        note {
+          contents: "61% tot 92%"
+        }
+      }
+    }
+
+    r2 = frame {
+      layout: {stack: {item-gap: 16px}},
+      children: [uv, sun],
+
+      uv = frame : A.dayFact {
+        name {
+          contents: "UV-index"
+        }
+
+        value {
+          contents: "6"
+        }
+
+        note {
+          contents: "Hoog"
+        }
+      }
+
+      sun = frame : A.dayFact {
+        name {
+          contents: "Zon"
+        }
+
+        value {
+          contents: "05:43"
+        }
+
+        note {
+          contents: "Onder 21:51"
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidAsk = frame {
+  title: "Ask",
+  caption: "Says who answers, then four starters and one field",
+  left: 984px,
+  top: 1055px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, h, model, talk, list, field, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px,
+
+    name {
+      contents: "Vraag het"
+    }
+  }
+
+  h = text : P.answer {
+    left: 20px,
+    top: 129px,
+    contents: "Stel een\nweervraag.",
+    font-size: Y.size.answer-phone,
+    line-height: 1
+  }
+
+  model = text : P.small {
+    left: 20px,
+    top: 231px,
+    contents: "Een AI-model antwoordt op basis van de laatste meting.",
+    fill[0].color: T.colors.muted
+  }
+
+  talk = frame {
+    left: 20px,
+    top: 276px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [l1, you, l2, reply, l3],
+
+    l1 = frame : P.rule {
+      width: 100%
+    }
+
+    you = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 6px}},
+      padding: [14px, 0px, 18px],
+      children: [who, w],
+
+      who = text : P.labelMuted {
+        contents: "Jij"
+      }
+
+      w = text : P.h4 {
+        width: 100%,
+        contents: "Kan ik nu fietsen?"
+      }
+    }
+
+    l2 = frame : P.hairline {
+      width: 100%
+    }
+
+    reply = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 6px}},
+      padding: [14px, 0px, 18px],
+      children: [who, w],
+
+      who = text : P.labelMuted {
+        contents: "OpenWeer"
+      }
+
+      w = text : P.body {
+        width: 100%,
+        contents: "Ja, maar houd het bij 25 minuten. Om 14:45 begint het in Amsterdam te regenen, het hardst rond 15:00 met 5,2 mm per uur. Vertrek anders na 15:30, dan is het weer droog."
+      }
+    }
+
+    l3 = frame : P.hairline {
+      width: 100%
+    }
+  }
+
+  list = frame {
+    left: 20px,
+    top: 536px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [hd, q1, q2, q3, endl],
+
+    hd = text : P.labelMuted {
+      contents: "Ook handig",
+      line-height: 3
+    }
+
+    q1 = frame : A.askRow {
+      r {
+        w {
+          contents: "Wanneer kan ik droog naar buiten?"
+        }
+      }
+    }
+
+    q2 = frame : A.askRow {
+      r {
+        w {
+          contents: "Leg het weer uit"
+        }
+      }
+    }
+
+    q3 = frame : A.askRow {
+      r {
+        w {
+          contents: "Vergelijk met steden in de buurt"
+        }
+      }
+    }
+
+    endl = frame : P.hairline {
+      width: 100%
+    }
+  }
+
+  field = frame {
+    left: 20px,
+    top: 823px,
+    width: 372px,
+    height: 56px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: T.colors.ink,
+    padding: [0px, 0px, 0px, 16px],
+    children: [w, go],
+
+    w = text : P.body {
+      width: .auto,
+      contents: "Stel een vraag",
+      fill[0].color: T.colors.muted
+    }
+
+    go = frame {
+      width: 56px,
+      height: 56px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.ink,
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: T.colors.on-ink,
+        contents: arrowUp
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidSearch = frame {
+  title: "Search",
+  caption: "Every result already carries its answer",
+  left: 1476px,
+  top: 1055px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, field, list, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px,
+
+    name {
+      contents: "Kies een plek"
+    }
+  }
+
+  field = frame {
+    left: 20px,
+    top: 109px,
+    width: 372px,
+    height: 56px,
+    layout: {stack: {align-items: .center, item-gap: 16px}},
+    children: [glass, w],
+
+    glass = asset {
+      width: 20px,
+      height: 20px,
+      fill: T.colors.ink,
+      contents: searchSvg
+    }
+
+    w = text : P.h4 {
+      contents: "Zoek een plaats",
+      fill[0].color: T.colors.muted
+    }
+  }
+
+  list = frame {
+    left: 20px,
+    top: 165px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [
+      line,
+      mine,
+      hd,
+      pAmsterdam,
+      pRotterdam,
+      pDenHaag,
+      pUtrecht,
+      pEindhoven,
+      pGroningen,
+      pMaastricht,
+      pArnhem,
+      pTilburg
+    ],
+
+    line = frame : P.rule {
+      width: 100%
+    }
+
+    mine = frame {
+      width: 100%,
+      height: 55px,
+      layout: {stack: {align-items: .center, item-gap: 16px}},
+      children: [glyph, w],
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: T.colors.ink,
+        contents: locateSvg
+      }
+
+      w = text : P.body {
+        width: .auto,
+        contents: "Mijn locatie",
+        font-style: Y.weights.medium
+      }
+    }
+
+    hd = text : P.labelMuted {
+      contents: "Plaatsen",
+      line-height: 3
+    }
+
+    pAmsterdam = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Amsterdam"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:45"
+            }
+          }
+        }
+
+        temp {
+          contents: "19°"
+        }
+      }
+    }
+
+    pRotterdam = frame : A.placeRow {
+      r {
+        l {
+          st {
+            sq {
+              fill[0].color: T.colors.rain-2
+            }
+
+            w {
+              fill[0].color: T.colors.ink,
+              contents: "Regen tot 14:25"
+            }
+          }
+
+          name {
+            contents: "Rotterdam"
+          }
+        }
+
+        temp {
+          contents: "18°"
+        }
+      }
+    }
+
+    pDenHaag = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Den Haag"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 16:10"
+            }
+          }
+        }
+
+        temp {
+          contents: "19°"
+        }
+      }
+    }
+
+    pUtrecht = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Utrecht"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:45"
+            }
+          }
+        }
+
+        temp {
+          contents: "20°"
+        }
+      }
+    }
+
+    pEindhoven = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Eindhoven"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:50"
+            }
+          }
+        }
+
+        temp {
+          contents: "21°"
+        }
+      }
+    }
+
+    pGroningen = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Groningen"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:50"
+            }
+          }
+        }
+
+        temp {
+          contents: "18°"
+        }
+      }
+    }
+
+    pMaastricht = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Maastricht"
+          }
+
+          st {
+            w {
+              contents: "Zeker tot 16:20 droog"
+            }
+          }
+        }
+
+        temp {
+          contents: "23°"
+        }
+      }
+    }
+
+    pArnhem = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Arnhem"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 15:45"
+            }
+          }
+        }
+
+        temp {
+          contents: "21°"
+        }
+      }
+    }
+
+    pTilburg = frame : A.placeRow {
+      r {
+        l {
+          name {
+            contents: "Tilburg"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:50"
+            }
+          }
+        }
+
+        temp {
+          contents: "21°"
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidFavorites = frame {
+  title: "Favourites",
+  caption: "Where it warns you, and how",
+  left: 0px,
+  top: 2110px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, list, add, most, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px,
+
+    name {
+      contents: "Favorieten"
+    }
+  }
+
+  list = frame {
+    left: 20px,
+    top: 109px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [hd, p0, p1, p2, endl],
+
+    hd = frame {
+      width: 100%,
+      height: 36px,
+      layout: {stack: {align-items: .center}},
+      children: w,
+
+      w = text : P.labelMuted {
+        contents: "Regen, nu tot 16:20"
+      }
+    }
+
+    p0 = frame : A.savedRow {
+      strip {
+        c5 {
+          fill[0].color: T.colors.rain-1
+        }
+
+        c6 {
+          fill[0].color: T.colors.rain-3
+        }
+
+        c7 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c8 {
+          fill[0].color: T.colors.rain-5
+        }
+
+        c9 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c10 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c11 {
+          fill[0].color: T.colors.rain-3
+        }
+
+        c12 {
+          fill[0].color: T.colors.rain-2
+        }
+
+        c13 {
+          fill[0].color: T.colors.rain-1
+        }
+      }
+
+      r {
+        l {
+          name {
+            contents: "Thuis"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:45"
+            }
+          }
+
+          warns {
+            contents: "Matige regen, 30 min vooraf"
+          }
+        }
+      }
+    }
+
+    p1 = frame : A.savedRow {
+      strip {
+        c5 {
+          fill[0].color: T.colors.rain-3
+        }
+
+        c6 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c7 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c8 {
+          fill[0].color: T.colors.rain-5
+        }
+
+        c9 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c10 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c11 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c12 {
+          fill[0].color: T.colors.rain-3
+        }
+
+        c13 {
+          fill[0].color: T.colors.rain-2
+        }
+      }
+
+      r {
+        l {
+          name {
+            contents: "Werk"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 14:45"
+            }
+          }
+
+          warns {
+            contents: "Lichte regen, 15 min vooraf"
+          }
+        }
+      }
+    }
+
+    p2 = frame : A.savedRow {
+      strip {
+        c17 {
+          fill[0].color: T.colors.rain-2
+        }
+
+        c18 {
+          fill[0].color: T.colors.rain-3
+        }
+
+        c19 {
+          fill[0].color: T.colors.rain-2
+        }
+
+        c20 {
+          fill[0].color: T.colors.rain-1
+        }
+
+        c21 {
+          fill[0].color: T.colors.rain-2
+        }
+
+        c22 {
+          fill[0].color: T.colors.rain-4
+        }
+
+        c23 {
+          fill[0].color: T.colors.rain-5
+        }
+
+        c24 {
+          fill[0].color: T.colors.rain-4
+        }
+      }
+
+      r {
+        l {
+          name {
+            contents: "Oma"
+          }
+
+          st {
+            w {
+              contents: "Droog tot 15:45"
+            }
+          }
+
+          warns {
+            contents: "Zware regen, 60 min vooraf"
+          }
+        }
+      }
+    }
+
+    endl = frame : P.rule {
+      width: 100%
+    }
+  }
+
+  add = frame : P.button {
+    left: 20px,
+    top: 791px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    arrow {
+      contents: addSvg
+    }
+
+    words {
+      contents: "Plek toevoegen"
+    }
+  }
+
+  most = text : P.labelMuted {
+    left: 20px,
+    top: 863px,
+    contents: "Maximaal 5 favorieten per apparaat."
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidFavEdit = frame {
+  title: "Edit favourite",
+  caption: "The threshold shows its own rain cells",
+  left: 492px,
+  top: 2110px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, form, del, status, gesture],
+
+  bar = frame : A.editBar {
+    left: 0px,
+    top: 52px
+  }
+
+  form = frame {
+    left: 20px,
+    top: 133px,
+    width: 372px,
+    layout: {stack: {direction: .column, item-gap: 40px}},
+    children: [nm, lead, least, quiet],
+
+    nm = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [l, v, line],
+
+      l = text : P.label {
+        contents: "Naam"
+      }
+
+      v = text : P.answer {
+        contents: "Thuis",
+        font-size: Y.size.answer-phone,
+        line-height: 1.15
+      }
+
+      line = frame : P.rule {
+        width: 100%
+      }
+    }
+
+    lead = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, s],
+
+      l = text : P.label {
+        contents: "Wanneer waarschuwen"
+      }
+
+      s = frame {
+        width: 372px,
+        height: 48px,
+        layout: {stack: {}},
+        border: T.colors.ink,
+        children: [o0, o1, o2],
+
+        o0 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: w,
+
+          w = text : P.small {
+            contents: "15 min",
+            font-style: Y.weights.medium
+          }
+        }
+
+        o1 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          fill: T.colors.ink,
+          children: w,
+
+          w = text : P.small {
+            contents: "30 min",
+            font-style: Y.weights.medium,
+            fill[0].color: T.colors.on-ink
+          }
+        }
+
+        o2 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: w,
+
+          w = text : P.small {
+            contents: "60 min",
+            font-style: Y.weights.medium
+          }
+        }
+      }
+    }
+
+    least = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, s],
+
+      l = text : P.label {
+        contents: "Drempel"
+      }
+
+      s = frame {
+        width: 372px,
+        height: 64px,
+        layout: {stack: {}},
+        border: T.colors.ink,
+        children: [o0, o1, o2],
+
+        o0 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: c1,
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+          }
+
+          w = text : P.small {
+            contents: "Licht",
+            font-style: Y.weights.medium
+          }
+        }
+
+        o1 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          fill: T.colors.ink,
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: [c1, c2, c3],
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+
+            c2 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-2
+            }
+
+            c3 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-3
+            }
+          }
+
+          w = text : P.small {
+            contents: "Matig",
+            font-style: Y.weights.medium,
+            fill[0].color: T.colors.on-ink
+          }
+        }
+
+        o2 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: [c1, c2, c3, c4, c5],
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+
+            c2 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-2
+            }
+
+            c3 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-3
+            }
+
+            c4 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-4
+            }
+
+            c5 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-5
+            }
+          }
+
+          w = text : P.small {
+            contents: "Zwaar",
+            font-style: Y.weights.medium
+          }
+        }
+      }
+    }
+
+    quiet = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, rows],
+
+      l = text : P.label {
+        contents: "Stille uren"
+      }
+
+      rows = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [a, b, c, endl],
+
+        a = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Niet storen"
+              }
+            }
+
+            v {
+              sw {
+                display: .visible
+              }
+            }
+          }
+        }
+
+        b = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Van"
+              }
+            }
+
+            v {
+              value {
+                display: .visible,
+                contents: "22:00"
+              }
+            }
+          }
+        }
+
+        c = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Tot"
+              }
+            }
+
+            v {
+              value {
+                display: .visible,
+                contents: "07:00"
+              }
+            }
+          }
+        }
+
+        endl = frame : P.hairline {
+          width: 100%
+        }
+      }
+    }
+  }
+
+  del = frame {
+    left: 20px,
+    top: 831px,
+    height: 48px,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [glyph, w],
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: T.colors.ink,
+      contents: trashSvg
+    }
+
+    w = text : P.body {
+      width: .auto,
+      contents: "Verwijder favoriet",
+      font-style: Y.weights.medium
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidSettings = frame {
+  title: "Settings",
+  caption: "Four short groups",
+  left: 984px,
+  top: 2110px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, list, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px
+  }
+
+  list = frame {
+    left: 20px,
+    top: 109px,
+    width: 372px,
+    layout: {stack: {direction: .column, item-gap: 20px}},
+    children: [alerts, looks, about, legal],
+
+    alerts = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [hd, r1, r2],
+
+      hd = text : P.label {
+        contents: "Meldingen",
+        line-height: 3
+      }
+
+      r1 = frame : A.settingRow {
+        r {
+          l {
+            name {
+              contents: "Regenmeldingen"
+            }
+          }
+
+          v {
+            sw {
+              display: .visible
+            }
+          }
+        }
+      }
+
+      r2 = frame : A.settingRow {
+        r {
+          width: 378px,
+
+          l {
+            name {
+              contents: "Favorieten"
+            }
+          }
+
+          v {
+            value {
+              display: .visible,
+              contents: "3"
+            }
+
+            go {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+
+    looks = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [line, hd, r1, r2],
+
+      line = frame : P.rule {
+        width: 100%
+      }
+
+      hd = text : P.label {
+        contents: "Weergave",
+        line-height: 3
+      }
+
+      r1 = frame : A.settingRow {
+        r {
+          l {
+            name {
+              contents: "Thema"
+            }
+          }
+
+          v {
+            value {
+              display: .visible,
+              contents: "Systeem"
+            }
+          }
+        }
+      }
+
+      r2 = frame : A.settingRow {
+        r {
+          l {
+            name {
+              contents: "Taal"
+            }
+          }
+
+          v {
+            value {
+              display: .visible,
+              contents: "Nederlands"
+            }
+          }
+        }
+      }
+    }
+
+    about = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [line, hd, r1, r2, r3],
+
+      line = frame : P.rule {
+        width: 100%
+      }
+
+      hd = text : P.label {
+        contents: "Over OpenWeer",
+        line-height: 3
+      }
+
+      r1 = frame : A.settingRow {
+        r {
+          width: 378px,
+
+          l {
+            name {
+              contents: "Hoe is dit gebouwd"
+            }
+          }
+
+          v {
+            go {
+              display: .visible
+            }
+          }
+        }
+      }
+
+      r2 = frame : A.settingRow {
+        r {
+          width: 375px,
+          height: 63px,
+
+          v {
+            go {
+              contents: arrowOut,
+              display: .visible
+            }
+          }
+
+          l {
+            name {
+              contents: "Robert Keus"
+            }
+
+            note {
+              display: .visible,
+              contents: "Persoonlijk project"
+            }
+          }
+        }
+      }
+
+      r3 = frame : A.settingRow {
+        r {
+          l {
+            name {
+              contents: "Versie"
+            }
+          }
+
+          v {
+            value {
+              display: .visible,
+              contents: "2.0.0"
+            }
+          }
+        }
+      }
+    }
+
+    legal = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [line, hd, r1, r2],
+
+      line = frame : P.rule {
+        width: 100%
+      }
+
+      hd = text : P.label {
+        contents: "Juridisch",
+        line-height: 3
+      }
+
+      r1 = frame : A.settingRow {
+        r {
+          width: 375px,
+
+          v {
+            go {
+              contents: arrowOut,
+              display: .visible
+            }
+          }
+
+          l {
+            name {
+              contents: "Privacy"
+            }
+          }
+        }
+      }
+
+      r2 = frame : A.settingRow {
+        r {
+          width: 375px,
+
+          v {
+            go {
+              contents: arrowOut,
+              display: .visible
+            }
+          }
+
+          l {
+            name {
+              contents: "Voorwaarden"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidHorizon = frame {
+  title: "How far ahead",
+  caption: "Two hours is radar; further uses the hourly model",
+  left: 1476px,
+  top: 2110px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, menu, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 287px,
+    width: 412px,
+    height: 349px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      denHaagDot,
+      denHaag,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      rotterdamDot,
+      rotterdam,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -536.49px,
+      width: 1742.4px,
+      height: 1478.4px
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 124.71px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 117.11px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 272.41px,
+      top: 233.8px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 209.27px,
+      top: 226.2px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    denHaagDot = frame {
+      left: 87.64px,
+      top: 241.2px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    denHaag = frame : A.city {
+      left: 17.48px,
+      top: 233.6px,
+      width: 66.16px,
+
+      w {
+        contents: "Den Haag"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 189.54px,
+      top: 34.06px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 126.4px,
+      top: 26.46px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 258.65px,
+      top: 30.36px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 267.65px,
+      top: 22.76px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    rotterdamDot = frame {
+      left: 127.47px,
+      top: 294.62px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    rotterdam = frame : A.city {
+      left: 50.27px,
+      top: 287.02px,
+      width: 73.2px,
+
+      w {
+        contents: "Rotterdam"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 126.5px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 120.5px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 327px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 269px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame : A.says {
+    left: 0px,
+    top: 109px
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 286px,
+    width: 100%
+  }
+
+  timeline = frame : A.timeline {
+    left: 0px,
+    top: 636px
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  menu = frame : A.menu {
+    left: 208px,
+    top: 359px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidLoading = frame {
+  title: "Loading",
+  caption: "Blocks hold the place of the words; the map is already there",
+  left: 0px,
+  top: 3165px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 287px,
+    width: 412px,
+    height: 349px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      denHaagDot,
+      denHaag,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      rotterdamDot,
+      rotterdam,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -536.49px,
+      width: 1742.4px,
+      height: 1478.4px,
+
+      r1 {
+        display: .none
+      }
+
+      r2 {
+        display: .none
+      }
+
+      r3 {
+        display: .none
+      }
+
+      r4 {
+        display: .none
+      }
+
+      r5 {
+        display: .none
+      }
+
+      r6 {
+        display: .none
+      }
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 124.71px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 117.11px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 272.41px,
+      top: 233.8px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 209.27px,
+      top: 226.2px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    denHaagDot = frame {
+      left: 87.64px,
+      top: 241.2px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    denHaag = frame : A.city {
+      left: 17.48px,
+      top: 233.6px,
+      width: 66.16px,
+
+      w {
+        contents: "Den Haag"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 189.54px,
+      top: 34.06px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 126.4px,
+      top: 26.46px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 258.65px,
+      top: 30.36px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 267.65px,
+      top: 22.76px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    rotterdamDot = frame {
+      left: 127.47px,
+      top: 294.62px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    rotterdam = frame : A.city {
+      left: 50.27px,
+      top: 287.02px,
+      width: 73.2px,
+
+      w {
+        contents: "Rotterdam"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 126.5px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 120.5px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 327px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 269px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame {
+    left: 0px,
+    top: 109px,
+    width: 412px,
+    height: 177px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.colors.bg,
+    padding: [16px, 20px],
+    children: [a, b, c, d],
+
+    a = frame {
+      width: 210px,
+      height: 16px,
+      fill: T.colors.rain-0
+    }
+
+    b = frame {
+      width: 250px,
+      height: 43px,
+      fill: T.colors.rain-0
+    }
+
+    c = frame {
+      width: 180px,
+      height: 43px,
+      fill: T.colors.rain-0
+    }
+
+    d = frame {
+      width: 320px,
+      height: 19px,
+      fill: T.colors.rain-0
+    }
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 286px,
+    width: 100%
+  }
+
+  timeline = frame : A.timelineOff {
+    left: 0px,
+    top: 636px,
+
+    clock {
+      display: .none
+    }
+
+    wait {
+      display: .visible
+    }
+
+    kind {
+      contents: "Radar laden"
+    }
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidOffline = frame {
+  title: "Offline",
+  caption: "What is wrong, and that it keeps trying",
+  left: 492px,
+  top: 3165px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 380px,
+    width: 412px,
+    height: 256px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -582.99px,
+      width: 1742.4px,
+      height: 1478.4px,
+
+      r1 {
+        display: .none
+      }
+
+      r2 {
+        display: .none
+      }
+
+      r3 {
+        display: .none
+      }
+
+      r4 {
+        display: .none
+      }
+
+      r5 {
+        display: .none
+      }
+
+      r6 {
+        display: .none
+      }
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 78.21px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 70.61px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 272.41px,
+      top: 187.3px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 209.27px,
+      top: 179.7px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 189.54px,
+      top: -12.44px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 126.4px,
+      top: -20.04px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 258.65px,
+      top: -16.14px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 267.65px,
+      top: -23.74px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 80px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 74px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 234px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 176px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame {
+    left: 0px,
+    top: 109px,
+    width: 412px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.colors.bg,
+    padding: [16px, 20px],
+    children: [moment, head, more, does],
+
+    moment = frame : P.nowLabel {
+      words {
+        contents: "Geen internet"
+      }
+    }
+
+    head = text : P.answer {
+      contents: "Geen\nverbinding.",
+      font-size: Y.size.answer-phone,
+      line-height: 1
+    }
+
+    more = text : P.small {
+      width: 100%,
+      contents: "Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw."
+    }
+
+    does = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 8px}},
+      padding: [8px, 0px, 0px],
+      children: b0,
+
+      b0 = frame : P.button {
+        width: 372px,
+        height: 56px,
+        layout.stack.justify-content: .space-between,
+
+        arrow {
+          contents: renewSvg
+        }
+
+        words {
+          contents: "Nu opnieuw proberen"
+        }
+      }
+    }
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 379px,
+    width: 100%
+  }
+
+  timeline = frame : A.timelineOff {
+    left: 0px,
+    top: 636px
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidSilent = frame {
+  title: "Radar silent",
+  caption: "The days still work, so it offers them",
+  left: 984px,
+  top: 3165px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [map, bar, says, ruleA, timeline, days, status, gesture],
+
+  map = frame {
+    left: 0px,
+    top: 465px,
+    width: 412px,
+    height: 171px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [world, haarlemDot, haarlem, you, youLabel, credit, buttons],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -529.2px,
+      top: -625.49px,
+      width: 1742.4px,
+      height: 1478.4px,
+
+      r1 {
+        display: .none
+      }
+
+      r2 {
+        display: .none
+      }
+
+      r3 {
+        display: .none
+      }
+
+      r4 {
+        display: .none
+      }
+
+      r5 {
+        display: .none
+      }
+
+      r6 {
+        display: .none
+      }
+    }
+
+    haarlemDot = frame {
+      left: 165.42px,
+      top: 35.71px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 102.28px,
+      top: 28.11px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 218px,
+      top: 37.5px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 242px,
+      top: 31.5px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 149px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 91px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px
+  }
+
+  says = frame {
+    left: 0px,
+    top: 109px,
+    width: 412px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.colors.bg,
+    padding: [16px, 20px],
+    children: [moment, head, more, does],
+
+    moment = frame : P.nowLabel {
+      words {
+        contents: "Geen nieuw radarbeeld sinds 13:55"
+      }
+    }
+
+    head = text : P.answer {
+      contents: "De radar\nligt stil.",
+      font-size: Y.size.answer-phone,
+      line-height: 1
+    }
+
+    more = text : P.small {
+      width: 100%,
+      contents: "Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel."
+    }
+
+    does = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 8px}},
+      padding: [8px, 0px, 0px],
+      children: [b0, b1],
+
+      b0 = frame : P.button {
+        width: 372px,
+        height: 56px,
+        layout.stack.justify-content: .space-between,
+
+        arrow {
+          contents: renewSvg
+        }
+
+        words {
+          contents: "Nu opnieuw proberen"
+        }
+      }
+
+      b1 = frame : P.buttonGhost {
+        width: 372px,
+        height: 56px,
+        layout.stack.justify-content: .space-between,
+
+        words {
+          contents: "Bekijk de komende dagen"
+        }
+      }
+    }
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 464px,
+    width: 100%
+  }
+
+  timeline = frame : A.timelineOff {
+    left: 0px,
+    top: 636px,
+
+    clock {
+      contents: "13:55"
+    }
+
+    kind {
+      contents: "Laatste beeld"
+    }
+  }
+
+  days = frame : A.daysPeek {
+    left: 0px,
+    top: 843px
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidNoFavorites = frame {
+  title: "No favourites",
+  caption: "Why you would want one",
+  left: 1476px,
+  top: 3165px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, h, w, line, art, add, most, status, gesture],
+
+  bar = frame : A.subBar {
+    left: 0px,
+    top: 52px,
+
+    name {
+      contents: "Favorieten"
+    }
+  }
+
+  h = text : P.answer {
+    left: 20px,
+    top: 129px,
+    contents: "Nog geen\nfavorieten.",
+    font-size: Y.size.answer-phone,
+    line-height: 1
+  }
+
+  w = text : P.body {
+    left: 20px,
+    top: 231px,
+    width: 340px,
+    contents: "Voeg een plek toe om een melding te krijgen voordat het daar gaat regenen.",
+    fill[0].color: T.colors.muted
+  }
+
+  line = frame : P.rule {
+    left: 0px,
+    top: 303px,
+    width: 100%
+  }
+
+  art = frame : A.closingIn {
+    left: 0px,
+    top: 304px
+  }
+
+  add = frame : P.button {
+    left: 20px,
+    top: 791px,
+    width: 372px,
+    height: 56px,
+    layout.stack.justify-content: .space-between,
+
+    arrow {
+      contents: addSvg
+    }
+
+    words {
+      contents: "Plek toevoegen"
+    }
+  }
+
+  most = text : P.labelMuted {
+    left: 20px,
+    top: 863px,
+    contents: "Maximaal 5 favorieten per apparaat."
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}
+
+export androidDelete = frame {
+  title: "Delete",
+  caption: "One question, two answers",
+  left: 1968px,
+  top: 3165px,
+  width: 412px,
+  height: 915px,
+  fill: T.colors.bg,
+  corner-radius: 36px,
+  overflow: .clip,
+  children: [bar, form, del, dim, ask, status, gesture],
+
+  bar = frame : A.editBar {
+    left: 0px,
+    top: 52px
+  }
+
+  form = frame {
+    left: 20px,
+    top: 133px,
+    width: 372px,
+    layout: {stack: {direction: .column, item-gap: 40px}},
+    children: [nm, lead, least, quiet],
+
+    nm = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [l, v, line],
+
+      l = text : P.label {
+        contents: "Naam"
+      }
+
+      v = text : P.answer {
+        contents: "Thuis",
+        font-size: Y.size.answer-phone,
+        line-height: 1.15
+      }
+
+      line = frame : P.rule {
+        width: 100%
+      }
+    }
+
+    lead = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, s],
+
+      l = text : P.label {
+        contents: "Wanneer waarschuwen"
+      }
+
+      s = frame {
+        width: 372px,
+        height: 48px,
+        layout: {stack: {}},
+        border: T.colors.ink,
+        children: [o0, o1, o2],
+
+        o0 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: w,
+
+          w = text : P.small {
+            contents: "15 min",
+            font-style: Y.weights.medium
+          }
+        }
+
+        o1 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          fill: T.colors.ink,
+          children: w,
+
+          w = text : P.small {
+            contents: "30 min",
+            font-style: Y.weights.medium,
+            fill[0].color: T.colors.on-ink
+          }
+        }
+
+        o2 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: w,
+
+          w = text : P.small {
+            contents: "60 min",
+            font-style: Y.weights.medium
+          }
+        }
+      }
+    }
+
+    least = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, s],
+
+      l = text : P.label {
+        contents: "Drempel"
+      }
+
+      s = frame {
+        width: 372px,
+        height: 64px,
+        layout: {stack: {}},
+        border: T.colors.ink,
+        children: [o0, o1, o2],
+
+        o0 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: c1,
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+          }
+
+          w = text : P.small {
+            contents: "Licht",
+            font-style: Y.weights.medium
+          }
+        }
+
+        o1 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          fill: T.colors.ink,
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: [c1, c2, c3],
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+
+            c2 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-2
+            }
+
+            c3 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-3
+            }
+          }
+
+          w = text : P.small {
+            contents: "Matig",
+            font-style: Y.weights.medium,
+            fill[0].color: T.colors.on-ink
+          }
+        }
+
+        o2 = frame {
+          width: 124px,
+          height: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 7px
+            }
+          },
+          children: [cells, w],
+
+          cells = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: [c1, c2, c3, c4, c5],
+
+            c1 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-1
+            }
+
+            c2 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-2
+            }
+
+            c3 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-3
+            }
+
+            c4 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-4
+            }
+
+            c5 = frame {
+              width: 8px,
+              height: 8px,
+              fill: T.colors.rain-5
+            }
+          }
+
+          w = text : P.small {
+            contents: "Zwaar",
+            font-style: Y.weights.medium
+          }
+        }
+      }
+    }
+
+    quiet = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [l, rows],
+
+      l = text : P.label {
+        contents: "Stille uren"
+      }
+
+      rows = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        children: [a, b, c, endl],
+
+        a = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Niet storen"
+              }
+            }
+
+            v {
+              sw {
+                display: .visible
+              }
+            }
+          }
+        }
+
+        b = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Van"
+              }
+            }
+
+            v {
+              value {
+                display: .visible,
+                contents: "22:00"
+              }
+            }
+          }
+        }
+
+        c = frame : A.settingRow {
+          r {
+            l {
+              name {
+                contents: "Tot"
+              }
+            }
+
+            v {
+              value {
+                display: .visible,
+                contents: "07:00"
+              }
+            }
+          }
+        }
+
+        endl = frame : P.hairline {
+          width: 100%
+        }
+      }
+    }
+  }
+
+  del = frame {
+    left: 20px,
+    top: 831px,
+    height: 48px,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [glyph, w],
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: T.colors.ink,
+      contents: trashSvg
+    }
+
+    w = text : P.body {
+      width: .auto,
+      contents: "Verwijder favoriet",
+      font-style: Y.weights.medium
+    }
+  }
+
+  dim = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    opacity: 0.56,
+    fill: T.colors.deep
+  }
+
+  ask = frame {
+    left: 20px,
+    top: 367px,
+    width: 372px,
+    layout: {stack: {direction: .column, item-gap: 24px}},
+    fill: T.colors.bg,
+    border: T.colors.ink,
+    padding: [24px, 20px, 20px],
+    children: [h, does],
+
+    h = text : P.h3 {
+      width: 100%,
+      contents: "Thuis verwijderen?",
+      font-size: 24
+    }
+
+    does = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 8px}},
+      children: [yes, no],
+
+      yes = frame : P.button {
+        width: 100%,
+        height: 56px,
+        layout.stack.justify-content: .space-between,
+
+        arrow {
+          contents: trashSvg
+        }
+
+        words {
+          contents: "Verwijder favoriet"
+        }
+      }
+
+      no = frame : P.buttonGhost {
+        width: 100%,
+        height: 56px,
+        layout.stack.justify-content: .space-between,
+
+        arrow {
+          display: .none
+        }
+
+        words {
+          contents: "Annuleer"
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 152px,
+    top: 901px
+  }
+}

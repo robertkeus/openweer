@@ -46,9 +46,9 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          Door OpenWeer (de website of de iOS-app) te gebruiken ga je akkoord
-          met deze voorwaarden. Gebruik je OpenWeer niet als je het er niet mee
-          eens bent.
+          Door OpenWeer (de website of een van de apps) te gebruiken ga je
+          akkoord met deze voorwaarden. Gebruik je OpenWeer niet als je het er
+          niet mee eens bent.
         </p>
       </>
     ),
