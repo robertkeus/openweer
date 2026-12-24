@@ -35,19 +35,28 @@ _CLASS_KINDS: tuple[tuple[str, EventKind], ...] = (
 
 
 def build_sparql_query(today: date) -> str:
-    """SPARQL for NL event editions starting inside the research window."""
+    """SPARQL for NL event editions starting inside the research window.
+
+    Written in the order it must run: dates and country first, then the class
+    tree. The optimizer's own order takes about 56 s of WDQS' 60 s limit.
+    """
     values = " ".join(f'(wd:{qid} "{kind}")' for qid, kind in _CLASS_KINDS)
     start = today.isoformat()
     end = (today + timedelta(days=RESEARCH_WINDOW_DAYS)).isoformat()
+    in_window = (
+        f'FILTER(?start >= "{start}T00:00:00Z"^^xsd:dateTime && '
+        f'?start < "{end}T00:00:00Z"^^xsd:dateTime)'
+    )
     return f"""
 SELECT DISTINCT ?item ?itemLabel ?kind ?start ?end ?coord ?venueCoord
                 ?venueLabel ?adminLabel ?website WHERE {{
-  VALUES (?class ?kind) {{ {values} }}
-  ?item wdt:P31/wdt:P279* ?class .
-  ?item wdt:P580|wdt:P585 ?start .
-  FILTER(?start >= "{start}T00:00:00Z"^^xsd:dateTime &&
-         ?start < "{end}T00:00:00Z"^^xsd:dateTime)
+  hint:Query hint:optimizer "None" .
+  {{ ?item wdt:P580 ?start . {in_window} }}
+  UNION
+  {{ ?item wdt:P585 ?start . {in_window} }}
   {{ ?item wdt:P17 wd:Q55 . }} UNION {{ ?item wdt:P276/wdt:P17 wd:Q55 . }}
+  ?item wdt:P31/wdt:P279* ?class .
+  VALUES (?class ?kind) {{ {values} }}
   OPTIONAL {{ ?item wdt:P582 ?end . }}
   OPTIONAL {{ ?item wdt:P625 ?coord . }}
   OPTIONAL {{ ?item wdt:P276 ?venue .
