@@ -67,20 +67,28 @@ export function defaultPlayableFrames(
   });
 }
 
+/** A measurement this recent still counts as "now". */
+const NOW_TOLERANCE_MS = 30 * 60 * 1000;
+
+/**
+ * The frame that means "now": the latest radar measurement, because the answer
+ * and the point forecast count from it. Falls back to the frame closest to the
+ * clock when there is no recent measurement. 0 if empty.
+ */
 export function findCurrentIndex(playable: readonly Frame[]): number {
-  /** Index of the frame whose `ts` is closest to "now", or 0 if empty. */
-  if (!playable.length) return 0;
   const nowMs = Date.now();
-  let best = 0;
-  let bestDelta = Number.POSITIVE_INFINITY;
+  let closest = 0;
+  let closestDelta = Number.POSITIVE_INFINITY;
+  let measured = -1;
   playable.forEach((f, i) => {
     const delta = Math.abs(new Date(f.ts).getTime() - nowMs);
-    if (delta < bestDelta) {
-      bestDelta = delta;
-      best = i;
+    if (f.kind === "observed" && delta <= NOW_TOLERANCE_MS) measured = i;
+    if (delta < closestDelta) {
+      closestDelta = delta;
+      closest = i;
     }
   });
-  return best;
+  return measured >= 0 ? measured : closest;
 }
 
 function byTs(a: Frame, b: Frame): number {

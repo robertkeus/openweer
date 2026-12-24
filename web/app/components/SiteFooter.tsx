@@ -1,56 +1,112 @@
 import { Link } from "react-router";
 
+const REPO = "https://github.com/robertkeus/openweer";
+
+const COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
+  {
+    title: "Weer",
+    links: [
+      { label: "Radar", to: "/" },
+      { label: "Evenementen", to: "/evenementen" },
+      { label: "Alle plaatsen", to: "/locatie/amsterdam#plaatsen" },
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      { label: "GitHub", to: REPO },
+      { label: "API", to: "/api/docs" },
+      { label: "MIT-licentie", to: `${REPO}/blob/main/LICENSE` },
+    ],
+  },
+  {
+    title: "Juridisch",
+    links: [
+      { label: "Privacy", to: "/privacy" },
+      { label: "Voorwaarden", to: "/terms" },
+      { label: "Datalicentie", to: `${REPO}/blob/main/DATA_LICENSE.md` },
+    ],
+  },
+];
+
+/** Black in both themes. Credits first (KNMI requires them), name last. */
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-[--color-ink-100]/60">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 text-sm text-[--color-ink-500] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p>
-          Weerdata ©{" "}
-          <a
-            href="https://www.knmi.nl"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-[--color-ink-900]"
-          >
-            KNMI
-          </a>
-          ,{" "}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/deed.nl"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-[--color-ink-900]"
-          >
-            CC&nbsp;BY&nbsp;4.0
-          </a>
-          . OpenWeer is open source onder MIT.
-        </p>
+    <footer className="mt-auto overflow-hidden bg-deep text-on-deep">
+      <div className="wrap grid gap-x-6 gap-y-10 pb-10 pt-8 lg:grid-cols-[1fr_204px_204px_204px] lg:pb-16 lg:pt-14">
+        <div>
+          <p className="label hidden pb-2.5 text-deep-muted lg:block">Bron</p>
+          <p className="title max-w-[546px] text-xl lg:text-[28px]">
+            Weerdata ©{" "}
+            <a
+              href="https://www.knmi.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              KNMI
+            </a>
+            ,{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/deed.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap hover:underline"
+            >
+              CC BY 4.0
+            </a>
+            . Zonder advertenties, zonder trackers, zonder account.
+          </p>
+        </div>
         <nav
           aria-label="Voettekst"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2"
+          className="grid grid-cols-2 gap-x-4 gap-y-8 lg:col-span-3 lg:grid-cols-3 lg:gap-x-6"
         >
-          <Link
-            to="/privacy"
-            className="underline underline-offset-2 hover:text-[--color-ink-900]"
-          >
-            Privacy
-          </Link>
-          <Link
-            to="/terms"
-            className="underline underline-offset-2 hover:text-[--color-ink-900]"
-          >
-            Voorwaarden
-          </Link>
-          <a
-            href="https://github.com/robertkeus/openweer"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-[--color-ink-900]"
-          >
-            github.com/robertkeus/openweer
-          </a>
+          {COLUMNS.map((c) => (
+            <div key={c.title}>
+              <h2 className="label pb-1 text-deep-muted lg:pb-2.5">
+                {c.title}
+              </h2>
+              <ul>
+                {c.links.map((l) => (
+                  <li key={l.label}>
+                    <FooterLink {...l} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
+      <div className="wrap">
+        <p
+          aria-hidden="true"
+          className="display h-[0.95em] whitespace-nowrap border-t border-deep-line pt-[0.1em] text-[calc((100vw-2*var(--gutter))*0.2225)] tracking-[-0.055em] [text-indent:-0.043em]"
+        >
+          OpenWeer
+        </p>
+      </div>
     </footer>
+  );
+}
+
+function FooterLink({ label, to }: { label: string; to: string }) {
+  const className =
+    "flex min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
+  // The API docs are served by the backend, outside the router.
+  const external = to.startsWith("http") || to.startsWith("/api");
+  return external ? (
+    <a
+      href={to}
+      target={to.startsWith("http") ? "_blank" : undefined}
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {label}
+    </a>
+  ) : (
+    <Link to={to} className={className}>
+      {label}
+    </Link>
   );
 }

@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+/**
+ * The hero control: play, scrub in 5-minute steps, choose how far ahead.
+ * Pointer and touch drive the columns directly; a native range input under
+ * the same area carries keyboard and screen reader use.
+ */
+
+import { useCallback, useMemo, useRef } from "react";
 import type { Frame, RainSample } from "~/lib/api";
-import type { ForecastHorizonHours } from "~/lib/frames";
-import { formatHm, formatRelativeOffset } from "~/lib/format";
-import { HorizonButton } from "./HorizonButton";
 import {
-  buildIntensityBars,
-  buildTenMinuteTicks,
-  pctForIndex,
-} from "./timeline-model";
+  FORECAST_HORIZON_HOURS,
+  type ForecastHorizonHours,
+} from "~/lib/frames";
+import { formatHm, formatMm } from "~/lib/format";
+import { Icon } from "./icons";
+import { RainColumns } from "./RainColumns";
+import { buildColumns, buildTicks, relativeTime } from "./timeline-model";
 
 interface Props {
   frames: Frame[];
@@ -15,283 +21,212 @@ interface Props {
   /** Index of the frame closest to wall-clock time (the "Nu" anchor). */
   nowIndex?: number;
   isPlaying: boolean;
-  /** Point-rain forecast samples for the current location (5-min cadence). */
+  /** Point-rain samples for the chosen place. */
   rainSamples?: readonly RainSample[];
-  /** Current forecast horizon (in hours past "Nu") + setter. When provided,
-   *  a round button next to the play control opens a small picker. */
   horizonHours?: ForecastHorizonHours;
   onHorizonChange?: (next: ForecastHorizonHours) => void;
   onSeek: (index: number) => void;
   onTogglePlay: () => void;
+  /** Shown in place of the horizon picker, e.g. while no place is chosen. */
+  hint?: string;
 }
 
-const FRAME_LABELS: Record<Frame["kind"], string> = {
-  observed: "waarneming",
-  nowcast: "voorspelling (radar)",
-  hourly: "voorspelling (HARMONIE-model)",
+const KIND_LABEL: Record<Frame["kind"], string> = {
+  observed: "Radarmeting",
+  nowcast: "Verwachting",
+  hourly: "Weermodel",
 };
 
 export function Timeline({
   frames,
   currentIndex,
-  nowIndex,
+  nowIndex = 0,
   isPlaying,
   rainSamples,
   horizonHours,
   onHorizonChange,
   onSeek,
   onTogglePlay,
+  hint,
 }: Props) {
-  const sliderRef = useRef<HTMLInputElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const columns = useMemo(
+    () => buildColumns(frames, rainSamples ?? []),
+    [frames, rainSamples],
+  );
+  const ticks = useMemo(() => buildTicks(frames.map((f) => f.ts)), [frames]);
 
-  const current = frames[currentIndex];
-  const baseTs = useMemo(() => {
-    if (!frames.length) return null;
-    const anchor =
-      typeof nowIndex === "number" && frames[nowIndex]
-        ? frames[nowIndex]
-        : (frames.find((f) => f.kind === "nowcast") ?? frames[0]);
-    return new Date(anchor.ts).getTime();
-  }, [frames, nowIndex]);
-
-  const minutesFromNow = useMemo(() => {
-    if (!current || baseTs === null) return 0;
-    return Math.round((new Date(current.ts).getTime() - baseTs) / 60000);
-  }, [current, baseTs]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === " ") {
-        e.preventDefault();
-        onTogglePlay();
-      }
+  const seekToPointer = useCallback(
+    (clientX: number) => {
+      const el = plotRef.current;
+      if (!el) return;
+      const { left, width } = el.getBoundingClientRect();
+      const next = Math.floor(((clientX - left) / width) * frames.length);
+      const index = Math.min(frames.length - 1, Math.max(0, next));
+      if (index === currentIndex) return;
+      navigator.vibrate?.(4);
+      onSeek(index);
     },
-    [onTogglePlay],
+    [currentIndex, frames.length, onSeek],
   );
 
-  useEffect(() => {
-    if (!current) return;
-    sliderRef.current?.setAttribute(
-      "aria-valuetext",
-      liveLabel(current, minutesFromNow),
-    );
-  }, [current, minutesFromNow]);
+  const current = frames[currentIndex];
+  if (!current) return null;
 
-  if (!frames.length || !current) {
-    return null;
-  }
+  const minutes = Math.round(
+    (Date.parse(current.ts) - Date.parse((frames[nowIndex] ?? current).ts)) /
+      60_000,
+  );
+  const mm = columns[currentIndex].mm;
+  const time = formatHm(current.ts);
+  const valueText = [
+    time,
+    relativeTime(minutes),
+    mm === null ? null : mm < 0.1 ? "droog" : `${formatMm(mm)} mm per uur`,
+    KIND_LABEL[current.kind].toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div
-      className="pointer-events-auto timeline-panel rounded-2xl px-3 sm:px-4 pt-3 pb-2"
       role="group"
       aria-label="Regenradar tijdlijn"
+      className="wrap grid grid-cols-[auto_1fr] items-start gap-x-6 gap-y-3.5 border-t border-ink bg-bg py-3.5 lg:grid-cols-[204px_1fr_204px] lg:pb-6 lg:pt-[18px]"
     >
-      <div className="flex items-stretch gap-2 sm:gap-3">
+      <div className="flex items-center gap-3.5 lg:gap-4 lg:pt-2.5">
         <button
           type="button"
           onClick={onTogglePlay}
-          className="btn-primary timeline-play-btn inline-grid place-items-center h-10 w-10 sm:h-12 sm:w-12 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 flex-none self-center"
           aria-pressed={isPlaying}
           aria-label={isPlaying ? "Pauzeer" : "Speel af"}
+          className="btn-square size-11 bg-ink text-on-ink lg:size-16"
         >
-          {isPlaying ? <PauseIcon /> : <PlayIcon />}
-        </button>
-        <div className="flex-1 flex flex-col gap-1 min-w-0">
-          <TrackWithBars
-            frames={frames}
-            currentIndex={currentIndex}
-            nowIndex={nowIndex}
-            rainSamples={rainSamples}
-            onSeek={onSeek}
-            onKeyDown={handleKeyDown}
-            sliderRef={sliderRef}
+          <Icon
+            name={isPlaying ? "Pause" : "Play"}
+            className="size-5 lg:size-6"
           />
-          <TimeTicks frames={frames} />
+        </button>
+        <div>
+          <p className="display text-[30px] tabular-nums lg:text-[44px]">
+            {time}
+          </p>
+          <p className="label mt-0.5 text-muted lg:mt-1.5">
+            {KIND_LABEL[current.kind]}
+          </p>
         </div>
-        {horizonHours !== undefined && onHorizonChange ? (
-          <HorizonButton value={horizonHours} onChange={onHorizonChange} />
+      </div>
+
+      <div className="relative col-span-2 row-start-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        <RainColumns
+          columns={columns}
+          ticks={ticks}
+          nowIndex={nowIndex}
+          cursorIndex={currentIndex}
+          cursorLabel={time}
+        />
+        <div
+          ref={plotRef}
+          className="absolute inset-y-0 left-7 right-0 cursor-ew-resize touch-pan-y lg:left-11"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            seekToPointer(e.clientX);
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              seekToPointer(e.clientX);
+          }}
+        />
+        <input
+          type="range"
+          min={0}
+          max={frames.length - 1}
+          step={1}
+          value={currentIndex}
+          onChange={(e) => onSeek(Number(e.target.value))}
+          onKeyDown={(e) => {
+            if (e.key !== " ") return;
+            e.preventDefault();
+            onTogglePlay();
+          }}
+          aria-label="Tijdkiezer voor de regenradar"
+          aria-valuetext={valueText}
+          className="pointer-events-none absolute inset-0 size-full opacity-0"
+        />
+      </div>
+
+      <div className="justify-self-end lg:col-start-3 lg:justify-self-stretch lg:pt-1">
+        {hint ? (
+          <p className="hidden pt-6 text-sm text-muted lg:block">{hint}</p>
+        ) : horizonHours !== undefined && onHorizonChange ? (
+          <Horizon
+            value={horizonHours}
+            onChange={onHorizonChange}
+            until={frames[frames.length - 1].ts}
+          />
         ) : null}
       </div>
     </div>
   );
 }
 
-interface TrackProps {
-  frames: Frame[];
-  currentIndex: number;
-  nowIndex?: number;
-  rainSamples?: readonly RainSample[];
-  onSeek: (index: number) => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  sliderRef: React.RefObject<HTMLInputElement | null>;
-}
-
-/**
- * Combined slider + intensity-bar track. The bars sit *behind* a transparent
- * native range input that handles drag, focus, and keyboard navigation.
- */
-function TrackWithBars({
-  frames,
-  currentIndex,
-  nowIndex,
-  rainSamples,
-  onSeek,
-  onKeyDown,
-  sliderRef,
-}: TrackProps) {
-  const bars = useMemo(
-    () => buildIntensityBars(frames, rainSamples ?? []),
-    [frames, rainSamples],
-  );
-  const cursorPct = pctForIndex(currentIndex, frames.length);
-  const nowPct =
-    typeof nowIndex === "number" ? pctForIndex(nowIndex, frames.length) : null;
-
-  const cursorFrame = frames[currentIndex];
-  const cursorLabel = cursorFrame ? formatHm(cursorFrame.ts) : "";
-  const isAtNow = cursorPct === nowPct;
-
+function Horizon({
+  value,
+  onChange,
+  until,
+}: {
+  value: ForecastHorizonHours;
+  onChange: (next: ForecastHorizonHours) => void;
+  until: string;
+}) {
   return (
-    <div className="relative h-14 pt-3">
-      {/* Bars */}
-      <div
-        data-testid="intensity-bars"
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 top-3 flex items-end gap-[2px] px-[1px]"
-      >
-        {bars.map((b) => (
-          <span
-            key={b.key}
-            className="flex-1 rounded-sm"
-            style={{
-              height: `${b.heightPct}%`,
-              minHeight: "3px",
-              // Hatched bars (HARMONIE) get a diagonal stripe overlay so the
-              // viewer reads them as a different forecast source even at
-              // small sizes where the opacity drop alone is subtle.
-              background: b.hatched
-                ? `repeating-linear-gradient(45deg, ${b.color} 0 3px, color-mix(in srgb, ${b.color} 60%, transparent) 3px 5px)`
-                : b.color,
-              opacity: b.opacity,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Baseline rule */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-px bg-[--color-ink-200]"
-      />
-
-      {/* "Nu" marker — dashed vertical line spanning the full track. */}
-      {nowPct !== null ? (
-        <div
-          aria-hidden="true"
-          className="absolute top-3 bottom-0 pointer-events-none"
-          style={{
-            left: `${nowPct}%`,
-            width: "1px",
-            backgroundImage:
-              "linear-gradient(to bottom, var(--color-accent-600) 50%, transparent 50%)",
-            backgroundSize: "1px 6px",
-            opacity: isAtNow ? 0 : 0.55,
-          }}
+    <>
+      <label className="relative flex h-11 items-center border border-ink lg:hidden">
+        <span className="sr-only">Hoe ver vooruit</span>
+        <select
+          value={value}
+          onChange={(e) =>
+            onChange(Number(e.target.value) as ForecastHorizonHours)
+          }
+          className="h-full appearance-none bg-bg pl-3 pr-8 text-sm font-medium"
+        >
+          {FORECAST_HORIZON_HOURS.map((h) => (
+            <option key={h} value={h}>
+              {h} uur vooruit
+            </option>
+          ))}
+        </select>
+        <Icon
+          name="ChevronDown"
+          className="pointer-events-none absolute right-2.5 size-4"
         />
-      ) : null}
+      </label>
 
-      {/* Cursor — time pill, thick line, and bottom handle. */}
-      <div
-        aria-hidden="true"
-        className="absolute top-0 bottom-0 -translate-x-1/2 pointer-events-none flex flex-col items-center"
-        style={{ left: `${cursorPct}%` }}
-      >
-        <span className="timeline-cursor-pill">{cursorLabel}</span>
-        <span className="mt-0.5 block flex-1 w-[3px] bg-[--color-accent-600] rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.25)]" />
-        <span className="block h-2 w-2 -mb-0.5 rounded-full bg-[--color-accent-600] ring-2 ring-[--color-overlay] shadow" />
-      </div>
-
-      {/* Transparent native slider on top */}
-      <input
-        ref={sliderRef}
-        type="range"
-        min={0}
-        max={frames.length - 1}
-        step={1}
-        value={currentIndex}
-        onChange={(e) => onSeek(Number(e.target.value))}
-        onKeyDown={onKeyDown}
-        className="timeline-range absolute inset-0 w-full h-full cursor-pointer"
-        aria-label="Tijdkiezer voor de regenradar"
-        aria-valuemin={0}
-        aria-valuemax={frames.length - 1}
-        aria-valuenow={currentIndex}
-      />
-    </div>
-  );
-}
-
-function TimeTicks({ frames }: { frames: Frame[] }) {
-  const ticks = useMemo(
-    () => buildTenMinuteTicks(frames, Date.now()),
-    [frames],
-  );
-  if (!ticks.length) return null;
-  return (
-    <div aria-hidden="true" className="relative h-5 select-none">
-      {ticks.map((t) => {
-        const showLabel = t.isLabeled || t.isNow;
-        return (
-          <span
-            key={t.ts}
-            className="absolute top-0 -translate-x-1/2 flex flex-col items-center gap-0.5 leading-none"
-            style={{ left: `${t.pct}%` }}
-          >
-            <span
-              className={`block w-px ${
-                t.isNow
-                  ? "h-2 bg-[--color-accent-600]"
-                  : t.isMajor
-                    ? "h-1.5 bg-[--color-ink-500]/60"
-                    : "h-1 bg-[--color-ink-500]/35"
-              }`}
-            />
-            {showLabel ? (
-              <span
-                className={`text-[10px] tabular-nums whitespace-nowrap ${
-                  t.isNow
-                    ? "font-semibold text-[--color-accent-600]"
-                    : "text-[--color-ink-500]"
-                }`}
-              >
-                {t.isNow ? "Nu" : t.label}
-              </span>
-            ) : null}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function liveLabel(frame: Frame, minutesFromNow: number): string {
-  return `${formatHm(frame.ts)}, ${formatRelativeOffset(minutesFromNow)}, ${FRAME_LABELS[frame.kind]}`;
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path fill="currentColor" d="M7 5l13 7-13 7z" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
-      <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
-    </svg>
+      <fieldset className="hidden lg:block">
+        <legend className="label mb-3 text-muted">Uren vooruit</legend>
+        <div className="flex border border-ink">
+          {FORECAST_HORIZON_HOURS.map((h) => (
+            <label
+              key={h}
+              className="grid h-11 flex-1 cursor-pointer place-items-center text-sm font-medium tabular-nums has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+            >
+              <input
+                type="radio"
+                name="horizon"
+                value={h}
+                checked={h === value}
+                onChange={() => onChange(h)}
+                aria-label={`${h} uur vooruit`}
+                className="sr-only"
+              />
+              {h}
+            </label>
+          ))}
+        </div>
+        <p className="label mt-3 text-muted">
+          {value === 2 ? "Radar" : "Radar en weermodel"}, tot {formatHm(until)}
+        </p>
+      </fieldset>
+    </>
   );
 }

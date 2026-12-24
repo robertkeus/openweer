@@ -1,78 +1,103 @@
 @import "tailwindcss";
 
-/* Class-based dark mode — toggled by `<html class="dark">`. The anti-FOUC
-   inline script in root.tsx sets this synchronously before first paint based
-   on localStorage + prefers-color-scheme. */
+/* Class-based dark mode, toggled by `<html class="dark">`. The inline script in
+   root.tsx sets it before first paint. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+/* Rood-wit-blauw. Blue is rain and nothing else; red is "now" and nothing else;
+   the rest is ink on white. Source: design/tokens. */
+@theme static {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Archivo Variable", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
+  --radius: 0;
 
-  /* OpenWeer palette — light mode (Dutch design language, restrained). */
-  --color-sky-50: oklch(0.97 0.02 240);
-  --color-ink-50: oklch(0.98 0.005 250);
-  --color-ink-100: oklch(0.95 0.01 250);
-  --color-ink-200: oklch(0.88 0.015 250);
-  --color-ink-500: oklch(
-    0.48 0.02 250
-  ); /* bumped from 0.55 for AA on surface */
-  --color-ink-700: oklch(0.32 0.02 250);
-  --color-ink-900: oklch(0.16 0.02 250);
-  --color-accent-500: oklch(0.62 0.18 240);
-  --color-accent-600: oklch(0.52 0.2 240);
-  --color-sun-400: oklch(0.85 0.16 85);
+  --color-bg: #ffffff;
+  --color-surface: #f3f3f1;
+  --color-ink: #0b0b0b;
+  --color-on-ink: #ffffff;
+  --color-muted: #636363;
+  --color-line: #dededb;
+  --color-now: #e3260c;
+  --color-on-now: #ffffff;
 
-  /* Semantic surface + role tokens — also redefined under :root.dark. */
-  --color-bg: oklch(0.98 0.005 250);
-  --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-overlay: #ffffff;
-  --color-border: oklch(0.95 0.01 250);
-  --color-no-rain: oklch(0.92 0.005 250);
-  --color-danger: oklch(0.55 0.2 25);
-  --color-danger-bg: oklch(0.96 0.04 25);
-  --color-danger-fg: oklch(0.4 0.2 25);
+  --color-sea: #ecece9;
+  --color-land: #ffffff;
+
+  /* Rain, mm/u: 0,1 / 0,5 / 1 / 2 / 5 / 10 and up. One hue, evenly stepped. */
+  --color-rain-0: #e4e4e1;
+  --color-rain-1: #8fb6ff;
+  --color-rain-2: #5f95ff;
+  --color-rain-3: #2f6bf2;
+  --color-rain-4: #1c4cc4;
+  --color-rain-5: #123490;
+  --color-rain-6: #0a1c54;
+
+  /* Fixed panels: black in both themes. */
+  --color-deep: #0b0b0b;
+  --color-on-deep: #ffffff;
+  --color-deep-muted: #9a9a9a;
+  --color-deep-line: #2e2e2e;
 }
 
-/* Dark mode — invert ink scale and swap surfaces. */
+/* Dark: the ramp flips its anchor, so heavy rain is the brightest thing. */
 :root.dark {
   color-scheme: dark;
-  --color-sky-50: oklch(0.32 0.04 240);
-  --color-ink-50: oklch(0.22 0.015 250);
-  --color-ink-100: oklch(0.27 0.015 250);
-  --color-ink-200: oklch(0.34 0.015 250);
-  --color-ink-500: oklch(0.72 0.02 250);
-  --color-ink-700: oklch(0.85 0.015 250);
-  --color-ink-900: oklch(0.97 0.005 250);
-  --color-accent-500: oklch(0.72 0.16 240);
-  --color-accent-600: oklch(0.66 0.18 240);
+  --color-bg: #0b0b0b;
+  --color-surface: #1b1b1b;
+  --color-ink: #ffffff;
+  --color-on-ink: #0b0b0b;
+  --color-muted: #a3a3a3;
+  --color-line: #2e2e2e;
+  --color-now: #ff5a3d;
+  --color-on-now: #0b0b0b;
+  --color-sea: #0b0b0b;
+  --color-land: #1e1e1e;
+  --color-rain-0: #2e2e2e;
+  --color-rain-1: #29498f;
+  --color-rain-2: #2f62cf;
+  --color-rain-3: #4b86fa;
+  --color-rain-4: #82aeff;
+  --color-rain-5: #b4cfff;
+  --color-rain-6: #e9f1ff;
+  --color-deep: #000000;
+}
 
-  --color-bg: oklch(0.16 0.02 250);
-  --color-surface: oklch(0.22 0.018 250);
-  --color-surface-elevated: oklch(0.24 0.018 250);
-  --color-overlay: oklch(0.27 0.018 250);
-  --color-border: oklch(0.32 0.018 250);
-  --color-no-rain: oklch(0.34 0.012 250);
-  --color-danger: oklch(0.72 0.18 25);
-  --color-danger-bg: oklch(0.32 0.08 25);
-  --color-danger-fg: oklch(0.85 0.12 25);
+:root {
+  /* Content sits on a 1344px grid; on wider screens the gutter grows. */
+  --gutter: 20px;
+  --header: 56px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: max(48px, calc(50vw - 672px));
+    --header: 65px;
+  }
 }
 
 html {
   background: var(--color-bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
 }
-
 body {
   background: var(--color-bg);
-  color: var(--color-ink-900);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Respect prefers-reduced-motion across the app. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
@@ -82,455 +107,183 @@ body {
   }
 }
 
-/* Visible focus rings everywhere — WCAG 2.2 AA. */
-:focus-visible {
-  outline: 2px solid var(--color-accent-600);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* ---- Map-view utilities ---------------------------------------------- */
-
-/* Floating glass panels (location bar, controls, sheet, etc.). */
-.glass-card {
-  background: color-mix(in oklab, var(--color-overlay) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--color-border);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 8px 24px rgb(15 23 42 / 0.08);
-  border-radius: 1rem;
-}
-
-:root.dark .glass-card {
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.4),
-    0 8px 24px rgb(0 0 0 / 0.5);
-}
-
-/* Round floating button — 44×44 touch target. */
-.floating-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 9999px;
-  background: var(--color-surface);
-  color: var(--color-ink-900);
-  border: 1px solid var(--color-border);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 6px 16px rgb(15 23 42 / 0.08);
-  transition:
-    transform 120ms ease,
-    background-color 120ms ease;
-}
-.floating-btn:hover {
-  background: var(--color-ink-50);
-}
-.floating-btn:active {
-  transform: scale(0.96);
-}
-.floating-btn[aria-pressed="true"] {
-  background: var(--color-accent-600);
-  color: white;
-  border-color: var(--color-accent-600);
-}
-
-:root.dark .floating-btn {
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.4),
-    0 6px 16px rgb(0 0 0 / 0.5);
-}
-
-/* Primary / secondary buttons — sidestep Tailwind v4 arbitrary-var issues. */
-.btn-primary {
-  background: var(--color-accent-600);
-  color: #fff;
-  border: 1px solid transparent;
-  transition:
-    background-color 120ms ease,
-    transform 120ms ease;
-}
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-500);
-}
-.btn-primary:active:not(:disabled) {
-  transform: scale(0.98);
-}
-.btn-primary:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-.btn-secondary {
-  background: transparent;
-  color: var(--color-ink-700);
-  border: 1px solid transparent;
-  transition: background-color 120ms ease;
-}
-.btn-secondary:hover {
-  background: var(--color-ink-50);
-}
-
-/* Sheet snap heights — referenced by RainSheet. The mobile sheet sits flush
-   to the viewport bottom (the timeline is hidden when the sheet is open),
-   so heights are pure viewport fractions. */
-:root {
-  --timeline-height: 6.5rem;
-  --sheet-peek: 16vh;
-  --sheet-half: 44vh;
-  --sheet-full: 86vh;
-}
-
-/* Thin custom scrollbar for the horizontal hour-strip and any other
-   in-card horizontal scroller. Default browser bars are bulky and break
-   the panel's design language. */
-.thin-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--color-ink-700) 40%, transparent)
-    transparent;
-}
-.thin-scroll::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--color-ink-700) 30%, transparent);
-  border-radius: 9999px;
-}
-.thin-scroll:hover::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--color-ink-700) 55%, transparent);
-}
-
-/* Timeline panel — more opaque than glass-card so the bars and controls
-   pop against the map background. */
-.timeline-panel {
-  background: color-mix(in oklab, var(--color-overlay) 96%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.06),
-    0 12px 32px rgb(15 23 42 / 0.16);
-}
-:root.dark .timeline-panel {
-  background: color-mix(in oklab, var(--color-overlay) 92%, transparent);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.45),
-    0 12px 32px rgb(0 0 0 / 0.55);
-}
-
-/* Play / pause — accent ring + tight focus state for prominence. */
-.timeline-play-btn {
-  box-shadow:
-    0 0 0 3px color-mix(in oklab, var(--color-accent-600) 22%, transparent),
-    0 4px 12px color-mix(in oklab, var(--color-accent-600) 35%, transparent);
-}
-.timeline-play-btn:hover:not(:disabled) {
-  box-shadow:
-    0 0 0 4px color-mix(in oklab, var(--color-accent-500) 28%, transparent),
-    0 6px 16px color-mix(in oklab, var(--color-accent-500) 45%, transparent);
-}
-
-/* Cursor pill — high-contrast time label sitting above the track. */
-.timeline-cursor-pill {
-  display: inline-block;
-  padding: 0.125rem 0.4rem;
-  border-radius: 0.5rem;
-  background: var(--color-accent-600);
-  color: #fff;
-  font-size: 11px;
+/* ---- Type styles ---- */
+@utility display {
+  font-family: var(--font-display);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  --tw-leading: 1;
   line-height: 1;
-  white-space: nowrap;
-  box-shadow:
-    0 0 0 1.5px var(--color-overlay),
-    0 2px 6px rgb(15 23 42 / 0.25);
 }
-:root.dark .timeline-cursor-pill {
-  box-shadow:
-    0 0 0 1.5px var(--color-overlay),
-    0 2px 6px rgb(0 0 0 / 0.6);
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  --tw-leading: 1.2;
+  line-height: 1.2;
+}
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+@utility wrap {
+  padding-inline: var(--gutter);
 }
 
-/* Hide the native range track/thumb while keeping the input interactive
-   (the visual track is the intensity bars rendered behind the input). */
+/* ---- Controls ---- */
+@utility btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 52px;
+  padding-inline: 20px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+@utility btn-ghost {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+@utility btn-square {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+@utility link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* ---- Timeline: a native range input over the columns ---- */
 .timeline-range {
-  -webkit-appearance: none;
   appearance: none;
   background: transparent;
-  outline-offset: 4px;
-  /* iOS Safari otherwise paints a translucent grey rectangle the size of
-     the tapped element on touch — visible as a pill behind the cursor. */
-  -webkit-tap-highlight-color: transparent;
-}
-/* Touch/mouse focus has no visual cue from the input itself — the cursor
-   pill above the track conveys position. Keyboard users still get the
-   default outline via :focus-visible. */
-.timeline-range:focus:not(:focus-visible) {
-  outline: none;
-}
-.timeline-range::-webkit-slider-runnable-track {
-  background: transparent;
-  height: 100%;
-}
-.timeline-range::-moz-range-track {
-  background: transparent;
-  height: 100%;
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
 .timeline-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: 24px;
   height: 100%;
-  background: transparent;
-  border: none;
-  /* iOS Safari draws an accessibility ring on the focused thumb even after
-     -webkit-appearance: none unless we explicitly clear outline + shadow. */
-  outline: none;
-  box-shadow: none;
-  cursor: grab;
+}
+.timeline-range::-webkit-slider-runnable-track {
+  height: 100%;
 }
 .timeline-range::-moz-range-thumb {
   width: 24px;
   height: 100%;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  border: none;
-  outline: none;
-  box-shadow: none;
-  cursor: grab;
-}
-.timeline-range:active::-webkit-slider-thumb {
-  cursor: grabbing;
-}
-.timeline-range:active::-moz-range-thumb {
-  cursor: grabbing;
 }
 
-/* Prevent rubber-band scroll on the home/map route. */
-.map-shell {
-  overscroll-behavior: none;
-  touch-action: none;
+/* ---- Map ---- */
+.maplibregl-map {
+  font-family: var(--font-sans);
+  background: var(--color-sea);
 }
-.map-shell .maplibregl-canvas,
-.map-shell .maplibregl-map {
-  touch-action: pan-x pan-y;
-}
-
-/* Selected-location marker on the radar map. */
-.radar-marker {
+.radar-pin {
   position: relative;
-  width: 28px;
-  height: 35px;
-  pointer-events: none;
+  width: 16px;
+  height: 16px;
+  background: var(--color-now);
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
-.radar-marker svg {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 4px 6px rgb(15 23 42 / 0.25));
-}
-.radar-marker__pulse {
+.radar-pin span {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: var(--color-accent-500);
-  opacity: 0.55;
-  animation: markerPulse 2s ease-out infinite;
-}
-@keyframes markerPulse {
-  0% {
-    transform: translate(-50%, 0) scale(0.6);
-    opacity: 0.6;
-  }
-  100% {
-    transform: translate(-50%, 0) scale(2.4);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .radar-marker__pulse {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* Tabbed-panel pills (AI Chat / Details). Inactive reads as a quiet
-   ghost button; active fills with the accent tint, lifts slightly, and
-   gets a colored bottom underline that bleeds onto the panel border. */
-.tab-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.85rem 0.85rem 0 0;
+  left: 28px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 5px 9px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-ink-700);
-  background: transparent;
-  position: relative;
-  transition:
-    color 140ms ease,
-    background-color 140ms ease;
-}
-.tab-pill:hover {
-  color: var(--color-ink-900);
-  background: color-mix(in oklab, var(--color-ink-50) 70%, transparent);
-}
-.tab-pill__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink-500);
-  transition: color 140ms ease;
-}
-.tab-pill:hover .tab-pill__icon {
-  color: var(--color-ink-700);
-}
-.tab-pill--active {
-  color: var(--color-accent-600);
-}
-.tab-pill--active .tab-pill__icon {
-  color: var(--color-accent-600);
-}
-.tab-pill--active::after {
-  content: "";
-  position: absolute;
-  left: 0.4rem;
-  right: 0.4rem;
-  bottom: -1px;
-  height: 2.5px;
-  border-radius: 9999px 9999px 0 0;
-  background: var(--color-accent-600);
-}
-.tab-pill:focus-visible {
-  outline: 2px solid var(--color-accent-500);
-  outline-offset: -2px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
-/* AI chat surface — bubbles + shortcut chips. */
-.chat-bubble {
-  max-width: 85%;
-  padding: 0.6rem 0.85rem;
-  border-radius: 1rem;
-  font-size: 14px;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* ---- Assistant answers (see ChatMarkdown) ---- */
+.chat-answer {
+  line-height: 1.5;
 }
-.chat-bubble-user {
-  background: var(--color-accent-600);
-  color: #fff;
-  border-bottom-right-radius: 0.35rem;
+.chat-answer p + *,
+.chat-answer ul + *,
+.chat-answer ol + * {
+  margin-top: 0.6em;
 }
-.chat-bubble-assistant {
-  background: var(--color-surface-elevated);
-  color: var(--color-ink-900);
-  border: 1px solid var(--color-border);
-  border-bottom-left-radius: 0.35rem;
-}
-/* Markdown subset rendered inside assistant bubbles. */
-.chat-bubble-assistant p + p,
-.chat-bubble-assistant p + ul,
-.chat-bubble-assistant p + ol,
-.chat-bubble-assistant ul + p,
-.chat-bubble-assistant ol + p {
-  margin-top: 0.55rem;
-}
-.chat-bubble-assistant strong {
+.chat-answer strong {
   font-weight: 600;
 }
-.chat-bubble-assistant em {
-  font-style: italic;
-}
-.chat-bubble-assistant code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+.chat-answer code {
+  font-family: var(--font-mono);
   font-size: 0.9em;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--color-ink-50) 80%, transparent);
 }
 .chat-md-list {
-  list-style: disc;
-  padding-left: 1.25rem;
-}
-.chat-md-list li + li {
-  margin-top: 0.2rem;
+  padding-left: 1.2em;
+  list-style: square;
 }
 ol.chat-md-list {
   list-style: decimal;
 }
 
-.chat-bubble--streaming::after {
-  content: "▍";
-  display: inline-block;
-  margin-left: 1px;
-  color: var(--color-accent-600);
-  animation: blink 1s steps(2) infinite;
+/* ---- Running text in legal clauses ---- */
+.clause {
+  line-height: 1.5;
 }
-@keyframes blink {
-  to {
-    opacity: 0;
-  }
+.clause > * + * {
+  margin-top: 1rem;
 }
-.chat-shortcut-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.55rem 0.85rem;
-  border-radius: 9999px;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-ink-900);
-  font-size: 13px;
-  font-weight: 500;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+.clause h3 {
+  font-weight: 600;
 }
-.chat-shortcut-chip:hover {
-  background: var(--color-ink-50);
-  border-color: var(--color-accent-500);
+.clause ul {
+  padding-left: 1.5rem;
+  list-style: square;
 }
-.chat-shortcut-chip:focus-visible {
-  outline: 2px solid var(--color-accent-500);
-  outline-offset: 2px;
+.clause li + li {
+  margin-top: 0.75rem;
+}
+.clause a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.clause code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
 
-/* Desktop chat card slides in from the left. */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Modal entrance animations (skipped under prefers-reduced-motion). */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes popIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+/* Full-screen sheets on phones (menu, day, questions, search). */
+dialog.sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
 }

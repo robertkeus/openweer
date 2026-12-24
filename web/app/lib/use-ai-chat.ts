@@ -6,7 +6,7 @@ interface UseAiChatResult {
   pending: string | null;
   error: string | null;
   isStreaming: boolean;
-  send: (prompt: string, ctx: ChatContext) => Promise<void>;
+  send: (prompt: string, ctx: ChatContext, label?: string) => Promise<void>;
   cancel: () => void;
   reset: () => void;
 }
@@ -40,11 +40,11 @@ export function useAiChat(): UseAiChatResult {
   }, []);
 
   const send = useCallback(
-    async (prompt: string, ctx: ChatContext) => {
+    async (prompt: string, ctx: ChatContext, label?: string) => {
       const trimmed = prompt.trim();
       if (!trimmed || isStreaming) return;
 
-      const userTurn: ChatTurn = { role: "user", content: trimmed };
+      const userTurn: ChatTurn = { role: "user", content: trimmed, label };
       const history = [...messages, userTurn];
       setMessages(history);
       setError(null);
@@ -54,7 +54,10 @@ export function useAiChat(): UseAiChatResult {
       const ctrl = new AbortController();
       abortRef.current = ctrl;
 
-      const body: ChatRequestBody = { messages: history, context: ctx };
+      const body: ChatRequestBody = {
+        messages: history.map(({ role, content }) => ({ role, content })),
+        context: ctx,
+      };
 
       try {
         const res = await fetch("/api/chat", {

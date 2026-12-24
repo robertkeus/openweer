@@ -84,14 +84,31 @@ export const RainResponseSchema = z.object({
 export type RainSample = z.infer<typeof RainSampleSchema>;
 export type RainResponse = z.infer<typeof RainResponseSchema>;
 
+export const PlacesResponseSchema = z.object({
+  analysis_at: z.string(),
+  places: z.array(
+    z.object({
+      name: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+      temperature_c: z.number().nullable(),
+      samples: z.array(RainSampleSchema),
+    }),
+  ),
+});
+
+export type PlacesResponse = z.infer<typeof PlacesResponseSchema>;
+
 const DatasetFreshnessSchema = z.object({
   dataset: z.string(),
   filename: z.string().nullable(),
   ingested_at: z.string().nullable(),
+  stale: z.boolean().optional(),
 });
 
 export const HealthResponseSchema = z.object({
   ok: z.boolean(),
+  data_fresh: z.boolean().optional(),
   version: z.string(),
   datasets: z.array(DatasetFreshnessSchema),
 });
@@ -200,6 +217,39 @@ export type HourlyForecastResponse = z.infer<
   typeof HourlyForecastResponseSchema
 >;
 
+const EventKindSchema = z.enum(["festival", "sport", "cultural", "national"]);
+
+const FaqItemSchema = z.object({
+  question: z.string(),
+  answer: z.string(),
+});
+
+export const EventSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  kind: EventKindSchema,
+  start_date: z.string(),
+  end_date: z.string(),
+  lat: z.number(),
+  lon: z.number(),
+  venue_name: z.string().nullable(),
+  municipality: z.string().nullable(),
+  website: z.string().nullable(),
+  description_nl: z.string().nullable(),
+  faq: z.array(FaqItemSchema),
+  wikidata_id: z.string(),
+  updated_at: z.string(),
+});
+
+export const EventsResponseSchema = z.object({
+  events: z.array(EventSchema),
+});
+
+export type EventKind = z.infer<typeof EventKindSchema>;
+export type FaqItem = z.infer<typeof FaqItemSchema>;
+export type WeatherEvent = z.infer<typeof EventSchema>;
+export type EventsResponse = z.infer<typeof EventsResponseSchema>;
+
 // ---- public API ----
 
 export const api = {
@@ -210,6 +260,7 @@ export const api = {
       `/api/rain/${lat.toFixed(4)}/${lon.toFixed(4)}`,
       RainResponseSchema,
     ),
+  places: () => fetchJson("/api/rain/places", PlacesResponseSchema),
   weather: (lat: number, lon: number) =>
     fetchJson(
       `/api/weather/${lat.toFixed(4)}/${lon.toFixed(4)}`,
@@ -225,4 +276,7 @@ export const api = {
       `/api/forecast/${lat.toFixed(4)}/${lon.toFixed(4)}/hourly`,
       HourlyForecastResponseSchema,
     ),
+  events: () => fetchJson("/api/events", EventsResponseSchema),
+  event: (slug: string) =>
+    fetchJson(`/api/events/${encodeURIComponent(slug)}`, EventSchema),
 };
