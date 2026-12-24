@@ -1,0 +1,1541 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "components/map.elyx" as M
+import "components/android.elyx" as A
+import "icons/partly-cloudy.svg" as partly
+import "icons/rain.svg" as rainy
+import "icons/sun.svg" as sunny
+import "icons/cloudy.svg" as cloudy
+import "icons/thunderstorm.svg" as thunder
+
+// The tablet, and any window at least 840 wide. The right pane is one phone wide: 412, with the phone's 20px margins.
+// One line runs through both panes: the top of the map and of the days, 266 from the top.
+// With 740 or more on the left the answer stands on one line at 76; narrower, it keeps the phone's two lines at 46.
+export androidTablet = frame {
+  title: "Tablet",
+  caption: "From 840 wide the days stand beside the radar",
+  left: 0px,
+  top: 0px,
+  width: 1280px,
+  height: 800px,
+  fill: T.colors.bg,
+  corner-radius: 24px,
+  overflow: .clip,
+  children: [
+    map,
+    bar,
+    says,
+    ruleA,
+    timeline,
+    chartWide,
+    split,
+    now,
+    list,
+    status,
+    gesture
+  ],
+
+  map = frame {
+    left: 0px,
+    top: 267px,
+    width: 867px,
+    height: 302px,
+    fill: T.colors.sea,
+    overflow: .clip,
+    children: [
+      world,
+      haarlemDot,
+      haarlem,
+      utrechtDot,
+      utrecht,
+      denHaagDot,
+      denHaag,
+      alkmaarDot,
+      alkmaar,
+      hoornDot,
+      hoorn,
+      rotterdamDot,
+      rotterdam,
+      amersfoortDot,
+      amersfoort,
+      lelystadDot,
+      lelystad,
+      zwolleDot,
+      zwolle,
+      leidenDot,
+      leiden,
+      you,
+      youLabel,
+      credit,
+      buttons
+    ],
+
+    world = frame : M.radar1420 {
+      title: .nil,
+      caption: .nil,
+      left: -296.7px,
+      top: -549.99px,
+      width: 1742.4px,
+      height: 1478.4px
+    }
+
+    haarlemDot = frame {
+      left: 397.92px,
+      top: 111.21px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    haarlem = frame : A.city {
+      left: 334.78px,
+      top: 103.61px,
+      width: 59.14px,
+
+      w {
+        contents: "Haarlem"
+      }
+    }
+
+    utrechtDot = frame {
+      left: 504.91px,
+      top: 220.3px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    utrecht = frame : A.city {
+      left: 441.77px,
+      top: 212.7px,
+      width: 59.14px,
+
+      w {
+        contents: "Utrecht"
+      }
+    }
+
+    denHaagDot = frame {
+      left: 320.14px,
+      top: 227.7px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    denHaag = frame : A.city {
+      left: 249.98px,
+      top: 220.1px,
+      width: 66.16px,
+
+      w {
+        contents: "Den Haag"
+      }
+    }
+
+    alkmaarDot = frame {
+      left: 422.04px,
+      top: 20.56px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    alkmaar = frame : A.city {
+      left: 358.9px,
+      top: 12.96px,
+      width: 59.14px,
+
+      w {
+        contents: "Alkmaar"
+      }
+    }
+
+    hoornDot = frame {
+      left: 491.15px,
+      top: 16.86px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    hoorn = frame : A.city {
+      left: 500.15px,
+      top: 9.26px,
+      width: 45.1px,
+
+      w {
+        contents: "Hoorn"
+      }
+    }
+
+    rotterdamDot = frame {
+      left: 359.97px,
+      top: 281.12px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    rotterdam = frame : A.city {
+      left: 282.77px,
+      top: 273.52px,
+      width: 73.2px,
+
+      w {
+        contents: "Rotterdam"
+      }
+    }
+
+    amersfoortDot = frame {
+      left: 564.9px,
+      top: 196.31px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 573.9px,
+      top: 188.71px,
+      width: 80.2px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
+    lelystadDot = frame {
+      left: 583.71px,
+      top: 62.76px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    lelystad = frame : A.city {
+      left: 592.71px,
+      top: 55.16px,
+      width: 59.14px,
+
+      w {
+        contents: "Lelystad"
+      }
+    }
+
+    zwolleDot = frame {
+      left: 721.42px,
+      top: 63.39px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    zwolle = frame : A.city {
+      left: 730.42px,
+      top: 55.79px,
+      width: 52.1px,
+
+      w {
+        contents: "Zwolle"
+      }
+    }
+
+    leidenDot = frame {
+      left: 364.33px,
+      top: 194.83px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    leiden = frame : A.city {
+      left: 308.23px,
+      top: 187.23px,
+      width: 52.1px,
+
+      w {
+        contents: "Leiden"
+      }
+    }
+
+    you = frame : P.pin {
+      left: 450.5px,
+      top: 113px
+    }
+
+    youLabel = frame : A.placeTag {
+      left: 474.5px,
+      top: 107px,
+
+      w {
+        contents: "Amsterdam"
+      }
+    }
+
+    credit = frame : A.credit {
+      left: 0px,
+      top: 280px
+    }
+
+    buttons = frame : A.mapButtons {
+      top: 222px,
+      right: 20px
+    }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 32px,
+    width: 867px
+  }
+
+  says = frame : A.says {
+    left: 0px,
+    top: 89px,
+    width: 867px,
+    padding: [24px, 20px],
+
+    head {
+      contents: "Droog tot 14:45.",
+      font-size: Y.size.answer
+    }
+  }
+
+  ruleA = frame : P.rule {
+    left: 0px,
+    top: 266px,
+    width: 867px
+  }
+
+  timeline = frame : A.timeline {
+    left: 0px,
+    top: 569px,
+    width: 867px,
+
+    chart {
+      display: .none
+    }
+  }
+
+  chartWide = frame {
+    left: 20px,
+    top: 648px,
+    width: 827px,
+    height: 116px,
+    children: [g1, g5, a1, a3, a5, live, dry],
+
+    g1 = frame {
+      left: 28px,
+      top: 68.5px,
+      width: 799px,
+      height: 1px,
+      fill: T.colors.line
+    }
+
+    g5 = frame {
+      left: 28px,
+      top: 46.5px,
+      width: 799px,
+      height: 1px,
+      fill: T.colors.line
+    }
+
+    a1 = text : P.labelMuted {
+      left: -6px,
+      top: 77.4px,
+      width: 28px,
+      contents: "0,1",
+      align: .right
+    }
+
+    a3 = text : P.labelMuted {
+      left: -6px,
+      top: 55.4px,
+      width: 28px,
+      contents: "1",
+      align: .right
+    }
+
+    a5 = text : P.labelMuted {
+      left: -6px,
+      top: 33.4px,
+      width: 28px,
+      contents: "5",
+      align: .right
+    }
+
+    live = frame {
+      left: 0px,
+      top: 0px,
+      width: 827px,
+      height: 116px,
+      children: [
+        columns,
+        tick2,
+        tick8,
+        tick14,
+        tick20,
+        tick26,
+        measured,
+        nowLine,
+        nowTag,
+        expected,
+        cursorLine,
+        cursorTag
+      ],
+
+      columns = frame {
+        left: 28px,
+        top: 26px,
+        width: 799px,
+        height: 64px,
+        children: [
+          d0,
+          d1,
+          d2,
+          d3,
+          d4,
+          d5,
+          d6,
+          d7,
+          d8,
+          d9,
+          d10,
+          c11r1,
+          c12r1,
+          c12r2,
+          c12r3,
+          c13r1,
+          c13r2,
+          c13r3,
+          c13r4,
+          c14r1,
+          c14r2,
+          c14r3,
+          c14r4,
+          c14r5,
+          c15r1,
+          c15r2,
+          c15r3,
+          c15r4,
+          c16r1,
+          c16r2,
+          c16r3,
+          c16r4,
+          c17r1,
+          c17r2,
+          c17r3,
+          c18r1,
+          c18r2,
+          c19r1,
+          d20,
+          d21,
+          d22,
+          d23,
+          d24,
+          d25,
+          d26,
+          d27,
+          d28,
+          d29,
+          d30
+        ],
+
+        d0 = frame {
+          left: 0px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d1 = frame {
+          left: 25.84px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d2 = frame {
+          left: 51.68px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d3 = frame {
+          left: 77.52px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d4 = frame {
+          left: 103.35px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d5 = frame {
+          left: 129.19px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d6 = frame {
+          left: 155.03px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d7 = frame {
+          left: 180.87px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d8 = frame {
+          left: 206.71px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d9 = frame {
+          left: 232.55px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d10 = frame {
+          left: 258.39px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        c11r1 = frame {
+          left: 284.23px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c12r1 = frame {
+          left: 310.06px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c12r2 = frame {
+          left: 310.06px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c12r3 = frame {
+          left: 310.06px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c13r1 = frame {
+          left: 335.9px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c13r2 = frame {
+          left: 335.9px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c13r3 = frame {
+          left: 335.9px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c13r4 = frame {
+          left: 335.9px,
+          top: 22px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-4
+        }
+
+        c14r1 = frame {
+          left: 361.74px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c14r2 = frame {
+          left: 361.74px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c14r3 = frame {
+          left: 361.74px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c14r4 = frame {
+          left: 361.74px,
+          top: 22px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-4
+        }
+
+        c14r5 = frame {
+          left: 361.74px,
+          top: 11px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-5
+        }
+
+        c15r1 = frame {
+          left: 387.58px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c15r2 = frame {
+          left: 387.58px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c15r3 = frame {
+          left: 387.58px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c15r4 = frame {
+          left: 387.58px,
+          top: 22px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-4
+        }
+
+        c16r1 = frame {
+          left: 413.42px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c16r2 = frame {
+          left: 413.42px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c16r3 = frame {
+          left: 413.42px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c16r4 = frame {
+          left: 413.42px,
+          top: 22px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-4
+        }
+
+        c17r1 = frame {
+          left: 439.26px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c17r2 = frame {
+          left: 439.26px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c17r3 = frame {
+          left: 439.26px,
+          top: 33px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-3
+        }
+
+        c18r1 = frame {
+          left: 465.1px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        c18r2 = frame {
+          left: 465.1px,
+          top: 44px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-2
+        }
+
+        c19r1 = frame {
+          left: 490.94px,
+          top: 55px,
+          width: 23.84px,
+          height: 9px,
+          fill: T.colors.rain-1
+        }
+
+        d20 = frame {
+          left: 516.77px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d21 = frame {
+          left: 542.61px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d22 = frame {
+          left: 568.45px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d23 = frame {
+          left: 594.29px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d24 = frame {
+          left: 620.13px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d25 = frame {
+          left: 645.97px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d26 = frame {
+          left: 671.81px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d27 = frame {
+          left: 697.65px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d28 = frame {
+          left: 723.48px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d29 = frame {
+          left: 749.32px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+
+        d30 = frame {
+          left: 775.16px,
+          top: 62px,
+          width: 23.84px,
+          height: 2px,
+          fill: T.colors.rain-0
+        }
+      }
+
+      tick2 = text : P.labelMuted {
+        left: 66.6px,
+        top: 98px,
+        width: 50px,
+        contents: "14:00",
+        align: .center
+      }
+
+      tick8 = text : P.labelMuted {
+        left: 221.63px,
+        top: 98px,
+        width: 50px,
+        contents: "14:30",
+        align: .center
+      }
+
+      tick14 = text : P.labelMuted {
+        left: 376.66px,
+        top: 98px,
+        width: 50px,
+        contents: "15:00",
+        align: .center
+      }
+
+      tick20 = text : P.labelMuted {
+        left: 531.69px,
+        top: 98px,
+        width: 50px,
+        contents: "15:30",
+        align: .center
+      }
+
+      tick26 = text : P.labelMuted {
+        left: 686.73px,
+        top: 98px,
+        width: 50px,
+        contents: "16:00",
+        align: .center
+      }
+
+      measured = text : P.labelMuted {
+        left: 73.03px,
+        top: 3px,
+        width: 100px,
+        contents: "Gemeten",
+        align: .right
+      }
+
+      nowLine = frame {
+        left: 181.03px,
+        top: 0px,
+        width: 2px,
+        height: 96px,
+        fill: T.colors.now
+      }
+
+      nowTag = frame {
+        left: 181.03px,
+        top: 0px,
+        height: 22px,
+        layout: {stack: {align-items: .center}},
+        fill: T.colors.now,
+        padding: [0px, 8px],
+        children: w,
+
+        w = text : P.label {
+          contents: "Nu",
+          font-style: Y.weights.medium,
+          fill[0].color: T.colors.on-now
+        }
+      }
+
+      expected = text : P.labelMuted {
+        left: 229.03px,
+        top: 3px,
+        contents: "Verwacht"
+      }
+
+      cursorLine = frame {
+        left: 400.66px,
+        top: 0px,
+        width: 2px,
+        height: 96px,
+        display: .none,
+        fill: T.colors.ink
+      }
+
+      cursorTag = frame {
+        left: 376.66px,
+        top: 0px,
+        width: 50px,
+        height: 22px,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.colors.ink,
+        children: w,
+
+        w = text : P.label {
+          contents: "15:00",
+          font-style: Y.weights.medium,
+          fill[0].color: T.colors.on-ink
+        }
+      }
+    }
+
+    dry = frame {
+      left: 28px,
+      top: 26px,
+      width: 799px,
+      height: 64px,
+      display: .none,
+      children: [
+        d0,
+        d1,
+        d2,
+        d3,
+        d4,
+        d5,
+        d6,
+        d7,
+        d8,
+        d9,
+        d10,
+        d11,
+        d12,
+        d13,
+        d14,
+        d15,
+        d16,
+        d17,
+        d18,
+        d19,
+        d20,
+        d21,
+        d22,
+        d23,
+        d24,
+        d25,
+        d26,
+        d27,
+        d28,
+        d29,
+        d30
+      ],
+
+      d0 = frame {
+        left: 0px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d1 = frame {
+        left: 25.84px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d2 = frame {
+        left: 51.68px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d3 = frame {
+        left: 77.52px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d4 = frame {
+        left: 103.35px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d5 = frame {
+        left: 129.19px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d6 = frame {
+        left: 155.03px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d7 = frame {
+        left: 180.87px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d8 = frame {
+        left: 206.71px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d9 = frame {
+        left: 232.55px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d10 = frame {
+        left: 258.39px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d11 = frame {
+        left: 284.23px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d12 = frame {
+        left: 310.06px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d13 = frame {
+        left: 335.9px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d14 = frame {
+        left: 361.74px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d15 = frame {
+        left: 387.58px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d16 = frame {
+        left: 413.42px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d17 = frame {
+        left: 439.26px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d18 = frame {
+        left: 465.1px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d19 = frame {
+        left: 490.94px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d20 = frame {
+        left: 516.77px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d21 = frame {
+        left: 542.61px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d22 = frame {
+        left: 568.45px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d23 = frame {
+        left: 594.29px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d24 = frame {
+        left: 620.13px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d25 = frame {
+        left: 645.97px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d26 = frame {
+        left: 671.81px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d27 = frame {
+        left: 697.65px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d28 = frame {
+        left: 723.48px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d29 = frame {
+        left: 749.32px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+
+      d30 = frame {
+        left: 775.16px,
+        top: 62px,
+        width: 23.84px,
+        height: 2px,
+        fill: T.colors.rain-0
+      }
+    }
+  }
+
+  split = frame {
+    left: 867px,
+    top: 0px,
+    width: 1px,
+    height: 800px,
+    fill: T.colors.rule
+  }
+
+  now = frame : A.current {
+    left: 888px,
+    top: 80px
+  }
+
+  list = frame {
+    left: 888px,
+    top: 266px,
+    width: 372px,
+    layout: {stack: {direction: .column}},
+    children: [hd, day0, day1, day2, day3, day4, day5, day6, day7],
+
+    hd = frame : A.listHead {}
+
+    day0 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-3
+          }
+
+          mm {
+            contents: "1,7 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        name {
+          contents: "Vandaag"
+        }
+
+        hi {
+          contents: "21°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day1 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        name {
+          contents: "Morgen"
+        }
+
+        hi {
+          contents: "22°"
+        }
+
+        lo {
+          contents: "13°"
+        }
+      }
+    }
+
+    day2 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: sunny
+          }
+        }
+
+        name {
+          contents: "Donderdag"
+        }
+
+        hi {
+          contents: "25°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day3 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: sunny
+          }
+        }
+
+        name {
+          contents: "Vrijdag"
+        }
+
+        hi {
+          contents: "28°"
+        }
+
+        lo {
+          contents: "16°"
+        }
+      }
+    }
+
+    day4 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-5
+          }
+
+          mm {
+            contents: "11,2 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: thunder
+          }
+        }
+
+        name {
+          contents: "Zaterdag"
+        }
+
+        hi {
+          contents: "29°"
+        }
+
+        lo {
+          contents: "18°"
+        }
+      }
+    }
+
+    day5 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-4
+          }
+
+          mm {
+            contents: "4,6 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: rainy
+          }
+        }
+
+        name {
+          contents: "Zondag"
+        }
+
+        hi {
+          contents: "22°"
+        }
+
+        lo {
+          contents: "15°"
+        }
+      }
+    }
+
+    day6 = frame : A.dayRow {
+      r {
+        rain {
+          sq {
+            fill[0].color: T.colors.rain-2
+          }
+
+          mm {
+            contents: "0,4 mm"
+          }
+        }
+
+        sky {
+          glyph {
+            contents: cloudy
+          }
+        }
+
+        name {
+          contents: "Maandag"
+        }
+
+        hi {
+          contents: "20°"
+        }
+
+        lo {
+          contents: "14°"
+        }
+      }
+    }
+
+    day7 = frame : A.dayRow {
+      r {
+        rain {
+          mm {
+            fill[0].color: T.colors.muted,
+            contents: "Droog"
+          }
+
+          sq {
+            fill[0].color: T.colors.rain-0
+          }
+        }
+
+        sky {
+          glyph {
+            contents: partly
+          }
+        }
+
+        name {
+          contents: "Dinsdag"
+        }
+
+        hi {
+          contents: "21°"
+        }
+
+        lo {
+          contents: "13°"
+        }
+      }
+    }
+  }
+
+  status = frame : A.statusBar {
+    left: 0px,
+    top: 0px,
+    width: 1280px,
+    height: 32px,
+
+    clock {
+      top: 5.5px
+    }
+
+    signs {
+      top: 8px
+    }
+
+    camera {
+      display: .none
+    }
+  }
+
+  gesture = frame : A.gestureBar {
+    left: 550px,
+    top: 786px,
+    width: 180px
+  }
+}
