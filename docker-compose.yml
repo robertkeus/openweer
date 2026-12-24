@@ -11,7 +11,16 @@
 # the entrypoint command. data/ is a single host bind-mount used by all
 # services (ingest writes, tiler reads & writes, api+caddy read).
 
+# Docker keeps container logs forever by default; on a small VPS that alone can
+# fill the disk. Every service gets the same cap (30 MB).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-python-base: &python-base
+  logging: *logging
   build:
     context: ./api
     dockerfile: Dockerfile
@@ -51,6 +60,7 @@ services:
       start_period: 10s
 
   web:
+    logging: *logging
     build:
       context: ./web
       dockerfile: Dockerfile
@@ -65,6 +75,7 @@ services:
     restart: unless-stopped
 
   caddy:
+    logging: *logging
     build:
       context: ./caddy
       dockerfile: Dockerfile

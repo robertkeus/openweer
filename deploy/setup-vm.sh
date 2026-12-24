@@ -68,7 +68,10 @@ chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 log "Installing systemd unit"
 install -m 0644 "$APP_DIR/deploy/openweer.service" /etc/systemd/system/openweer.service
+install -m 0755 "$APP_DIR/deploy/cleanup.sh" /usr/local/sbin/openweer-cleanup
+install -m 0644 "$APP_DIR/deploy/openweer-cleanup.service" "$APP_DIR/deploy/openweer-cleanup.timer" /etc/systemd/system/
 systemctl daemon-reload
+systemctl enable --now openweer-cleanup.timer
 
 log
 log "VM bootstrap complete."
