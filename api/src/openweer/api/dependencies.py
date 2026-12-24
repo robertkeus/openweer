@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import Request
 
 from openweer.devices.repository import DeviceRepository
+from openweer.events.repository import EventRepository
 from openweer.ingest.storage import IngestStorage
 from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings, get_settings
@@ -26,6 +27,7 @@ class AppState:
     ingest: IngestStorage
     frames_manifest: ManifestStore
     devices: DeviceRepository
+    events: EventRepository
 
     @classmethod
     def build(cls, settings: Settings) -> AppState:
@@ -33,11 +35,13 @@ class AppState:
         ingest = IngestStorage(data_dir)
         frames_manifest = ManifestStore(data_dir / "manifests" / "frames.json")
         devices = DeviceRepository.open(data_dir / "devices.db")
+        events = EventRepository.open(data_dir / "events.db")
         return cls(
             settings=settings,
             ingest=ingest,
             frames_manifest=frames_manifest,
             devices=devices,
+            events=events,
         )
 
 
