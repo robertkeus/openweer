@@ -1,0 +1,553 @@
+{
+ "version": 8,
+ "name": "OpenWeer",
+ "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+ "sources": {
+  "omt": {
+   "type": "vector",
+   "url": "https://tiles.openfreemap.org/planet",
+   "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+  },
+  "graticule": {
+   "type": "geojson",
+   "data": {
+    "type": "Feature",
+    "properties": {},
+    "geometry": {
+     "type": "MultiLineString",
+     "coordinates": [
+      [
+       [
+        1,
+        49.0
+       ],
+       [
+        1,
+        55.0
+       ]
+      ],
+      [
+       [
+        2,
+        49.0
+       ],
+       [
+        2,
+        55.0
+       ]
+      ],
+      [
+       [
+        3,
+        49.0
+       ],
+       [
+        3,
+        55.0
+       ]
+      ],
+      [
+       [
+        4,
+        49.0
+       ],
+       [
+        4,
+        55.0
+       ]
+      ],
+      [
+       [
+        5,
+        49.0
+       ],
+       [
+        5,
+        55.0
+       ]
+      ],
+      [
+       [
+        6,
+        49.0
+       ],
+       [
+        6,
+        55.0
+       ]
+      ],
+      [
+       [
+        7,
+        49.0
+       ],
+       [
+        7,
+        55.0
+       ]
+      ],
+      [
+       [
+        8,
+        49.0
+       ],
+       [
+        8,
+        55.0
+       ]
+      ],
+      [
+       [
+        9,
+        49.0
+       ],
+       [
+        9,
+        55.0
+       ]
+      ],
+      [
+       [
+        10,
+        49.0
+       ],
+       [
+        10,
+        55.0
+       ]
+      ],
+      [
+       [
+        0.5,
+        50
+       ],
+       [
+        11.0,
+        50
+       ]
+      ],
+      [
+       [
+        0.5,
+        51
+       ],
+       [
+        11.0,
+        51
+       ]
+      ],
+      [
+       [
+        0.5,
+        52
+       ],
+       [
+        11.0,
+        52
+       ]
+      ],
+      [
+       [
+        0.5,
+        53
+       ],
+       [
+        11.0,
+        53
+       ]
+      ],
+      [
+       [
+        0.5,
+        54
+       ],
+       [
+        11.0,
+        54
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "omt-coarse": {
+   "type": "vector",
+   "url": "https://tiles.openfreemap.org/planet",
+   "maxzoom": 6
+  }
+ },
+ "layers": [
+  {
+   "id": "land",
+   "type": "background",
+   "paint": {
+    "background-color": "#FFFFFF"
+   }
+  },
+  {
+   "id": "graticule",
+   "type": "line",
+   "source": "graticule",
+   "paint": {
+    "line-color": "#DEDEDB",
+    "line-width": 1
+   }
+  },
+  {
+   "id": "roads",
+   "type": "line",
+   "source": "omt",
+   "source-layer": "transportation",
+   "minzoom": 8.5,
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "motorway"
+   ],
+   "paint": {
+    "line-color": "#ECECE9",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8.5,
+     1,
+     11,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "rivers",
+   "type": "line",
+   "source": "omt",
+   "source-layer": "waterway",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "river"
+   ],
+   "paint": {
+    "line-color": "#D3D3CF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.8,
+     10,
+     2
+    ]
+   }
+  },
+  {
+   "id": "water",
+   "type": "fill",
+   "source": "omt",
+   "source-layer": "water",
+   "filter": [
+    "!=",
+    [
+     "get",
+     "class"
+    ],
+    "swimming_pool"
+   ],
+   "paint": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "class"
+     ],
+     "river",
+     "#D3D3CF",
+     "#ECECE9"
+    ]
+   }
+  },
+  {
+   "id": "coast",
+   "type": "line",
+   "source": "omt",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "ocean"
+   ],
+   "paint": {
+    "line-color": "#0B0B0B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.6,
+     8,
+     1,
+     11,
+     1.4
+    ]
+   }
+  },
+  {
+   "id": "lakeshore",
+   "type": "line",
+   "source": "omt-coarse",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "lake"
+   ],
+   "paint": {
+    "line-color": "#0B0B0B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.6,
+     8,
+     1,
+     11,
+     1.4
+    ]
+   },
+   "maxzoom": 9.5
+  },
+  {
+   "id": "lakeshore-near",
+   "type": "line",
+   "source": "omt",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "lake"
+   ],
+   "paint": {
+    "line-color": "#0B0B0B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.6,
+     8,
+     1,
+     11,
+     1.4
+    ]
+   },
+   "minzoom": 9.5
+  },
+  {
+   "id": "borders",
+   "type": "line",
+   "source": "omt",
+   "source-layer": "boundary",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "admin_level"
+     ],
+     2
+    ],
+    [
+     "!=",
+     [
+      "get",
+      "maritime"
+     ],
+     1
+    ]
+   ],
+   "paint": {
+    "line-color": "#0B0B0B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.8,
+     10,
+     1.4
+    ]
+   }
+  },
+  {
+   "id": "towns",
+   "type": "symbol",
+   "source": "omt",
+   "source-layer": "place",
+   "minzoom": 8.6,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "town"
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:nl"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": 12,
+    "text-variable-anchor": [
+     "left",
+     "right",
+     "top",
+     "bottom"
+    ],
+    "text-radial-offset": 0.7,
+    "text-justify": "auto",
+    "icon-image": "dot",
+    "icon-allow-overlap": false,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ],
+    "text-padding": 6
+   },
+   "paint": {
+    "text-color": "#0B0B0B",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 3
+   }
+  },
+  {
+   "id": "cities",
+   "type": "symbol",
+   "source": "omt",
+   "source-layer": "place",
+   "minzoom": 5.5,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "city"
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:nl"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5.5,
+     12,
+     9,
+     14
+    ],
+    "text-variable-anchor": [
+     "left",
+     "right",
+     "top",
+     "bottom"
+    ],
+    "text-radial-offset": 0.7,
+    "text-justify": "auto",
+    "icon-image": "dot",
+    "icon-allow-overlap": false,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ],
+    "text-padding": 6
+   },
+   "paint": {
+    "text-color": "#0B0B0B",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 3
+   }
+  }
+ ]
+}

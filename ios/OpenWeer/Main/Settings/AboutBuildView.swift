@@ -1,47 +1,33 @@
 import SwiftUI
 
-/// "Hoe is dit gebouwd" — credits the data source, the stack, and the
-/// open-source nature of the project. Pushed onto the settings nav stack.
+/// "Hoe is dit gebouwd": where the data comes from, the stack, and the source.
 struct AboutBuildView: View {
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("about_build.intro", bundle: .main)
-                    .font(.system(size: 16))
-                    .foregroundStyle(Color.owInkSecondary)
+    @Environment(\.dismiss) private var dismiss
 
-                section(
-                    title: "about_build.data_heading",
-                    body: "about_build.data_body"
-                )
-                section(
-                    title: "about_build.stack_heading",
-                    body: "about_build.stack_body"
-                )
-                section(
-                    title: "about_build.opensource_heading",
-                    body: "about_build.opensource_body"
-                )
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetHeader(title: L("about_build.title"), action: L("Sluit")) { dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(L("about_build.intro")).copy(16)
+                    section(L("about_build.data_heading"), L("about_build.data_body"))
+                    section(L("Kaart en letters"), L("about_build.credits_body"))
+                    section(L("about_build.stack_heading"), L("about_build.stack_body"))
+                    section(L("about_build.opensource_heading"), L("about_build.opensource_body"))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color.owSurface.ignoresSafeArea())
-        .navigationTitle(Text("about_build.title", bundle: .main))
-        .navigationBarTitleDisplayMode(.inline)
+        .foregroundStyle(Color.owInk)
+        .squareSheet()
     }
 
-    @ViewBuilder
-    private func section(title: String.LocalizationValue, body: String.LocalizationValue) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: title, bundle: .main))
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Color.owInkPrimary)
-            Text(String(localized: body, bundle: .main))
-                .font(.system(size: 15))
-                .foregroundStyle(Color.owInkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private func section(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rule.hairline
+            Text(title).display(20).accessibilityAddTraits(.isHeader)
+            Text(text).copy(16).lineSpacing(4)
         }
     }
 }

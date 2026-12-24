@@ -38,16 +38,26 @@ class TilerWorker:
 
     async def run(self) -> None:
         log.info("tiler.start", datasets=[d.key for d in self.datasets])
-        # Process whatever's already on disk at boot.
-        for dataset in self.datasets:
-            self._maybe_render(dataset)
+        # Free space before rendering: a full disk must be able to heal itself.
+        self._prune(at_boot=True)
         while True:
-            await asyncio.sleep(self.poll_interval_s)
             for dataset in self.datasets:
                 try:
                     self._maybe_render(dataset)
                 except Exception:
                     log.exception("tiler.poll_failed", dataset=dataset.key)
+            await asyncio.sleep(self.poll_interval_s)
+
+    def _prune(self, *, at_boot: bool = False) -> None:
+        try:
+            if at_boot:
+                self.pipeline.clear_staging()
+            removed = self.pipeline.prune(observed_keep=self.observed_keep)
+        except Exception:
+            log.exception("tiler.prune_failed")
+            return
+        if removed:
+            log.info("tiler.pruned", tile_dirs=removed)
 
     def _maybe_render(self, dataset: Dataset) -> None:
         manifest = self.ingest_storage.read_manifest(dataset)
@@ -69,7 +79,7 @@ class TilerWorker:
             bytes=manifest.bytes_written,
         )
         frames = self.pipeline.render_file(path)
-        self.pipeline.manifest.prune_observed_to(self.observed_keep)
+        self._prune()
         log.info(
             "tiler.render_done",
             dataset=dataset.key,

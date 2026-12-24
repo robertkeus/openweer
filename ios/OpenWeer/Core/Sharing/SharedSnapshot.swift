@@ -7,21 +7,21 @@ struct SharedSnapshot: Codable, Sendable {
     let weather: WeatherResponse?
     let rain: RainResponse?
     let forecast: ForecastResponse?
-    /// Optional composited radar PNG used by the rain-map widget.
-    let mapImageData: Data?
+    /// Radar cells for the rain-map widget.
+    let radar: RadarSnapshot?
     let cachedAt: Date
 
     init(location: SharedLocation,
          weather: WeatherResponse? = nil,
          rain: RainResponse? = nil,
          forecast: ForecastResponse? = nil,
-         mapImageData: Data? = nil,
+         radar: RadarSnapshot? = nil,
          cachedAt: Date) {
         self.location = location
         self.weather = weather
         self.rain = rain
         self.forecast = forecast
-        self.mapImageData = mapImageData
+        self.radar = radar
         self.cachedAt = cachedAt
     }
 }

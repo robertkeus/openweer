@@ -1,0 +1,41 @@
+import "screens/ios-app.elyx" as A
+
+@with-context(theme="dark")
+file {}
+
+// The iPhone app in dark.
+iosWelcomeDark = frame : A.iosWelcome {
+  caption: .nil,
+  left: 0px,
+  top: 0px
+}
+
+iosMainDark = frame : A.iosMain {
+  caption: .nil,
+  left: 482px,
+  top: 0px
+}
+
+iosScrubDark = frame : A.iosScrub {
+  caption: .nil,
+  left: 964px,
+  top: 0px
+}
+
+iosDaysDark = frame : A.iosDays {
+  caption: .nil,
+  left: 1446px,
+  top: 0px
+}
+
+iosDayDark = frame : A.iosDay {
+  caption: .nil,
+  left: 1928px,
+  top: 0px
+}
+
+iosFavEditDark = frame : A.iosFavEdit {
+  caption: .nil,
+  left: 2410px,
+  top: 0px
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Rasterize OpenWeer icons from branding/icon.svg + favicon.svg.
-# Requires: rsvg-convert, sips (macOS), npx.
+# Rasterize the web icons from branding/icon.svg + favicon.svg.
+# The iPhone app keeps its own light, dark and tinted set in AppIcon.appiconset.
+# Requires: rsvg-convert, npx.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -9,17 +10,10 @@ REPO_ROOT="$(cd .. && pwd)"
 SRC_ICON="icon.svg"
 SRC_FAV="favicon.svg"
 
-IOS_ICON="$REPO_ROOT/ios/OpenWeer/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 WEB_PUB="$REPO_ROOT/web/public"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-
-echo "→ iOS icon 1024 (opaque)"
-rsvg-convert -w 1024 -h 1024 -b "#1f56cc" "$SRC_ICON" -o "$TMP/icon-1024-rgba.png"
-# Strip alpha channel: PNG → JPEG → PNG round-trip via sips. iOS rejects icons that have an alpha channel.
-sips -s format jpeg "$TMP/icon-1024-rgba.png" --out "$TMP/icon-1024.jpg" >/dev/null
-sips -s format png  "$TMP/icon-1024.jpg"      --out "$IOS_ICON"        >/dev/null
 
 echo "→ Web PWA icons 192/512"
 rsvg-convert -w 192 -h 192 "$SRC_ICON" -o "$WEB_PUB/icon-192.png"

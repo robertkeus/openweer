@@ -3,7 +3,7 @@ import ActivityKit
 import os
 
 /// Manages the lifecycle of the rain Live Activity. The main app calls
-/// `ensure(rain:weather:location:)` after every successful rain fetch; this
+/// `ensure(rain:location:)` after every successful rain fetch; this
 /// type decides whether to start, update, or end the activity.
 @MainActor
 final class RainLiveActivityController {
@@ -24,7 +24,6 @@ final class RainLiveActivityController {
 
     /// Public entry point. Idempotent — safe to call after every rain poll.
     func ensure(rain: RainResponse,
-                weather: WeatherResponse?,
                 location: String) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             log.debug("activities disabled by user")
@@ -32,7 +31,6 @@ final class RainLiveActivityController {
         }
 
         let plan = RainActivityPlan.from(rain: rain,
-                                         weather: weather,
                                          thresholdMmPerHour: rainThreshold,
                                          horizonMinutes: horizonMinutes)
 

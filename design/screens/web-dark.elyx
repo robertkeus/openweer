@@ -1,0 +1,48 @@
+import "screens/web-home.elyx" as H
+import "screens/web-event.elyx" as E
+import "screens/web-mobile.elyx" as B
+
+@with-context(theme="dark")
+file {}
+
+// Dark theme, web. Same files, other tokens: heavy rain becomes the brightest thing on the page.
+homeDark = frame : H.webHome {
+  title: "Radar home, dark",
+  left: 0px,
+  top: 0px
+}
+
+eventDark = frame : E.webEvent {
+  title: "Event page, dark",
+  caption: .nil,
+  left: 1540px,
+  top: 0px
+}
+
+phoneHomeDark = frame : B.mobHome {
+  title: "Phone, dark",
+  caption: .nil,
+  left: 3080px,
+  top: 0px
+}
+
+phoneScrubDark = frame : B.mobScrub {
+  title: "Phone, scrubbing, dark",
+  caption: .nil,
+  left: 3550px,
+  top: 0px
+}
+
+phoneDaysDark = frame : B.mobDays {
+  title: "Phone, days, dark",
+  caption: .nil,
+  left: 4020px,
+  top: 0px
+}
+
+phoneDayDark = frame : B.mobDay {
+  title: "Phone, hours, dark",
+  caption: .nil,
+  left: 4490px,
+  top: 0px
+}

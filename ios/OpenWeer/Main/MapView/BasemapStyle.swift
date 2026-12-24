@@ -1,20 +1,11 @@
-import Foundation
 import SwiftUI
 
-enum BasemapStyle {
-    case positron
-    case darkMatter
+/// The bundled basemap: paper, ink coastline, cities as squares. One file per theme.
+enum BasemapStyle: String {
+    case light, dark
 
-    var url: URL {
-        switch self {
-        case .positron:
-            return URL(string: "https://tiles.openfreemap.org/styles/positron")!
-        case .darkMatter:
-            return URL(string: "https://tiles.openfreemap.org/styles/dark")!
-        }
-    }
+    init(_ scheme: ColorScheme) { self = scheme == .dark ? .dark : .light }
 
-    static func resolve(for colorScheme: ColorScheme) -> BasemapStyle {
-        colorScheme == .dark ? .darkMatter : .positron
-    }
+    var url: URL { Bundle.main.url(forResource: "basemap-\(rawValue)", withExtension: "json")! }
+    var interfaceStyle: UIUserInterfaceStyle { self == .dark ? .dark : .light }
 }

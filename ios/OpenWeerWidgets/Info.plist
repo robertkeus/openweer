@@ -41,5 +41,10 @@
 	<string>OpenWeer gebruikt je locatie om het weer voor jouw plek op het widget te tonen.</string>
 	<key>OPENWEER_API_BASE</key>
 	<string>$(OPENWEER_API_BASE)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Archivo-Variable.ttf</string>
+		<string>GeistMono-Variable.ttf</string>
+	</array>
 </dict>
 </plist>

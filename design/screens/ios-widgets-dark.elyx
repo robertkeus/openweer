@@ -1,0 +1,53 @@
+import "screens/ios-widgets.elyx" as A
+
+@with-context(theme="dark")
+file {}
+
+// The same widgets in dark.
+wRainSDark = frame : A.wRainS {
+  caption: .nil,
+  left: 0px,
+  top: 0px
+}
+
+wRainMDark = frame : A.wRainM {
+  caption: .nil,
+  left: 218px,
+  top: 0px
+}
+
+wNowSDark = frame : A.wNowS {
+  caption: .nil,
+  left: 630px,
+  top: 0px
+}
+
+wNowMDark = frame : A.wNowM {
+  caption: .nil,
+  left: 848px,
+  top: 0px
+}
+
+wDaysMDark = frame : A.wDaysM {
+  caption: .nil,
+  left: 0px,
+  top: 250px
+}
+
+wDaysLDark = frame : A.wDaysL {
+  caption: .nil,
+  left: 412px,
+  top: 250px
+}
+
+wMapSDark = frame : A.wMapS {
+  caption: .nil,
+  left: 824px,
+  top: 250px
+}
+
+wMapLDark = frame : A.wMapL {
+  caption: .nil,
+  left: 1042px,
+  top: 250px
+}

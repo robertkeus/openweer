@@ -93,7 +93,7 @@ final class LocationService: NSObject {
         do {
             let placemarks = try await geocoder.reverseGeocodeLocation(location)
             if let p = placemarks.first {
-                let name = p.locality ?? p.subAdministrativeArea ?? p.administrativeArea ?? "Mijn locatie"
+                let name = p.locality ?? p.subAdministrativeArea ?? p.administrativeArea ?? L("Mijn locatie")
                 lastPlaceName = name
             }
         } catch {
@@ -124,7 +124,7 @@ extension LocationService: CLLocationManagerDelegate {
                 self.log.debug("got coord \(coord.latitude),\(coord.longitude)")
                 await self.reverseGeocode(coord)
                 SharedLocation.save(coordinate: coord,
-                                    name: self.lastPlaceName ?? "Mijn locatie")
+                                    name: self.lastPlaceName ?? L("Mijn locatie"))
                 self.pendingContinuation?.resume(returning: coord)
             } else {
                 self.log.info("coord outside NL bbox; ignored")

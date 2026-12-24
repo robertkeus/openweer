@@ -44,14 +44,7 @@ struct ChatContext: Encodable {
 struct ChatStreamClient {
     let baseURL: URL
 
-    init(baseURL: URL? = nil) {
-        if let baseURL { self.baseURL = baseURL }
-        else {
-            let str = (Bundle.main.object(forInfoDictionaryKey: "OPENWEER_API_BASE") as? String)
-                ?? "https://openweer.nl"
-            self.baseURL = URL(string: str) ?? URL(string: "https://openweer.nl")!
-        }
-    }
+    init(baseURL: URL = APIClient.resolveBaseURL()) { self.baseURL = baseURL }
 
     func stream(
         messages: [ChatMessage],

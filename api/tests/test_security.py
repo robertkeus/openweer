@@ -8,6 +8,7 @@ from openweer.knmi._security import (
     UrlNotAllowedError,
     assert_download_url,
     assert_knmi_api_url,
+    assert_wikidata_url,
 )
 
 
@@ -50,3 +51,17 @@ class TestDownloadUrl:
     def test_rejects_http_download(self) -> None:
         with pytest.raises(UrlNotAllowedError):
             assert_download_url("http://knmi-data.s3.amazonaws.com/file.h5")
+
+
+class TestWikidataUrl:
+    def test_accepts_query_service(self) -> None:
+        url = "https://query.wikidata.org/sparql"
+        assert assert_wikidata_url(url) == url
+
+    def test_rejects_other_wikimedia_hosts(self) -> None:
+        with pytest.raises(UrlNotAllowedError, match="not in the Wikidata allowlist"):
+            assert_wikidata_url("https://www.wikidata.org/sparql")
+
+    def test_rejects_http_scheme(self) -> None:
+        with pytest.raises(UrlNotAllowedError, match="non-https"):
+            assert_wikidata_url("http://query.wikidata.org/sparql")

@@ -39,7 +39,7 @@ describe("Timeline", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens with the cursor at nowIndex via aria-valuenow", () => {
+  it("opens with the cursor at nowIndex", () => {
     render(
       <Timeline
         frames={FRAMES}
@@ -50,7 +50,7 @@ describe("Timeline", () => {
         onTogglePlay={() => {}}
       />,
     );
-    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "2");
+    expect(screen.getByRole("slider")).toHaveValue("2");
   });
 
   it("calls onSeek when the slider is dragged", () => {
@@ -142,8 +142,8 @@ describe("Timeline", () => {
     expect(valueText).toContain("08:30");
   });
 
-  it("renders intensity bars when rain samples are provided", () => {
-    const { container } = render(
+  it("draws one column per frame, in the class of its own rain", () => {
+    render(
       <Timeline
         frames={FRAMES}
         currentIndex={1}
@@ -154,11 +154,29 @@ describe("Timeline", () => {
         onTogglePlay={() => {}}
       />,
     );
-    // One bar per frame.
-    const bars = container.querySelectorAll(
-      "[data-testid='intensity-bars'] > span",
+    const levels = screen
+      .getAllByTestId("rain-column")
+      .map((c) => c.dataset.level);
+    // No sample for 06:25; 0.4 mm/h is class 1, 1.2 mm/h is class 3.
+    expect(levels).toEqual(["none", "1", "3"]);
+  });
+
+  it("tells screen readers the time, the distance from now and the rain", () => {
+    render(
+      <Timeline
+        frames={FRAMES}
+        currentIndex={2}
+        nowIndex={1}
+        isPlaying={false}
+        rainSamples={SAMPLES}
+        onSeek={() => {}}
+        onTogglePlay={() => {}}
+      />,
     );
-    expect(bars.length).toBe(FRAMES.length);
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      "08:35, over 5 minuten, 1,2 mm per uur, verwachting",
+    );
   });
 
   it("handles empty rain-sample arrays without crashing", () => {
@@ -176,7 +194,7 @@ describe("Timeline", () => {
     expect(screen.getByRole("slider")).toBeInTheDocument();
   });
 
-  it("omits the horizon button unless both horizon props are passed", () => {
+  it("omits the horizon picker unless both horizon props are passed", () => {
     render(
       <Timeline
         frames={FRAMES}
@@ -187,12 +205,11 @@ describe("Timeline", () => {
         onTogglePlay={() => {}}
       />,
     );
-    expect(
-      screen.queryByRole("button", { name: /Voorspelling-horizon/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("renders the horizon button and switches on selection", async () => {
+  it("changes the horizon from the wide and from the phone picker", async () => {
     const onHorizonChange = vi.fn();
     const user = userEvent.setup();
     render(
@@ -207,9 +224,9 @@ describe("Timeline", () => {
         onTogglePlay={() => {}}
       />,
     );
-    const btn = screen.getByRole("button", { name: /Voorspelling-horizon/ });
-    await user.click(btn);
-    await user.click(screen.getByRole("option", { name: "+6 uur" }));
-    expect(onHorizonChange).toHaveBeenCalledWith(6);
+    await user.click(screen.getByRole("radio", { name: "6 uur vooruit" }));
+    expect(onHorizonChange).toHaveBeenLastCalledWith(6);
+    await user.selectOptions(screen.getByRole("combobox"), "12");
+    expect(onHorizonChange).toHaveBeenLastCalledWith(12);
   });
 });

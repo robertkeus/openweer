@@ -1,19 +1,32 @@
+import { useMemo } from "react";
+import { data, Link } from "react-router";
 import type { Route } from "./+types/locatie";
-import { data } from "react-router";
-import { api, ApiError } from "~/lib/api";
-import { RainForecastCard } from "~/components/RainForecastCard";
+import { AnswerUnavailable } from "~/components/AnswerBlock";
+import { CurrentConditions } from "~/components/CurrentConditions";
+import { Days } from "~/components/Days";
+import { Icon } from "~/components/icons";
+import { MomentLabel, nowText } from "~/components/parts";
+import { PlacesGrid } from "~/components/PlacesGrid";
+import { RainColumns } from "~/components/RainColumns";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
-import { WeatherNowCard } from "~/components/WeatherNowCard";
+import { StaticRadar } from "~/components/StaticRadar";
+import { buildTicks } from "~/components/timeline-model";
+import { api, type RainSample } from "~/lib/api";
+import { answerNow, nowcastOf } from "~/lib/answer";
 import { findLocationBySlug } from "~/lib/locations";
+import { rainLevel } from "~/lib/rain-scale";
+import { useLiveFrames } from "~/lib/use-live-frames";
+import { usePlaceWeather } from "~/lib/use-place-weather";
+import { useRadarTimeline } from "~/lib/use-radar-timeline";
 
 export function meta({ params, data: loaderData }: Route.MetaArgs) {
   const name = loaderData?.location.name ?? params.slug;
   return [
-    { title: `OpenWeer — regen in ${name}` },
+    { title: `Regen in ${name}: tot hoe laat blijft het droog? | OpenWeer` },
     {
       name: "description",
-      content: `Live regenradar en de minutenvoorspelling voor ${name}, op basis van KNMI open data.`,
+      content: `Live regenradar, de regen per vijf minuten en de komende dagen voor ${name}, op basis van KNMI open data.`,
     },
   ];
 }
@@ -23,39 +36,109 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!location) {
     throw data("Locatie onbekend", { status: 404 });
   }
-
-  const rain = await api.rain(location.lat, location.lon).catch((err) => {
-    if (err instanceof ApiError) return null;
-    throw err;
-  });
-
-  return { location, rain };
+  const { lat, lon } = location;
+  const [frames, rain, weather, forecast, places] = await Promise.all([
+    api.frames().catch(() => ({ frames: [], generated_at: "" })),
+    api.rain(lat, lon).catch(() => null),
+    api.weather(lat, lon).catch(() => null),
+    api.forecast(lat, lon).catch(() => null),
+    api.places().catch(() => null),
+  ]);
+  return { location, frames, rain, weather, forecast, places };
 }
 
 export default function Locatie({ loaderData }: Route.ComponentProps) {
-  const { location, rain } = loaderData;
+  const { location, places } = loaderData;
+  const { rain, weather, forecast, hourly, retry } = usePlaceWeather(
+    location,
+    loaderData,
+  );
+  const timeline = useRadarTimeline(useLiveFrames(loaderData.frames));
+  const samples = useMemo(() => nowcastOf(rain?.samples ?? []), [rain]);
+  const answer = answerNow(samples);
+
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
-        <section className="mx-auto max-w-3xl px-4 sm:px-6 py-12">
-          <p className="text-sm font-medium uppercase tracking-wider text-[--color-accent-600]">
-            Locatie
-          </p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-            Weer in {location.name}
-          </h1>
-          <p className="mt-3 text-[--color-ink-700]">
-            Coördinaten: {location.lat.toFixed(2)}°N, {location.lon.toFixed(2)}
-            °O
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <WeatherNowCard locationName={location.name} rain={rain} />
-            <RainForecastCard locationName={location.name} rain={rain} />
+      <main className="pb-12 lg:pb-[120px]">
+        <div className="wrap grid gap-6 pb-6 pt-5 lg:grid-cols-[1fr_432px] lg:items-end lg:pb-14 lg:pt-14">
+          {answer ? (
+            <>
+              <div className="grid gap-3.5 lg:gap-6">
+                <MomentLabel>{nowText(samples[0].valid_at)}</MomentLabel>
+                <h1 className="display text-[56px] lg:text-[104px]">
+                  <span className="block">{location.name}, </span>
+                  {lowerFirst(answer.headline.join(" "))}
+                </h1>
+              </div>
+              <div className="grid gap-6 lg:pb-3">
+                <p className="max-w-[60ch]">{answer.detail}</p>
+                <Link to={`/?plaats=${location.slug}`} className="btn">
+                  Open op de radar
+                  <Icon name="ArrowRight" className="size-[18px]" />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="display text-[56px] lg:text-[104px]">
+                {location.name}
+              </p>
+              <AnswerUnavailable
+                since={rain?.analysis_at ?? null}
+                onRetry={retry}
+              />
+            </>
+          )}
+        </div>
+
+        <div className="grid border-y border-ink lg:h-[562px] lg:grid-cols-[minmax(0,1fr)_calc(var(--gutter)+480px)]">
+          <StaticRadar
+            frames={timeline.frames}
+            currentIndex={timeline.currentIndex}
+            place={location}
+            className="h-[300px] lg:h-full"
+          />
+          <div className="border-t border-ink px-5 pb-6 pt-4 lg:border-l lg:border-t-0 lg:pl-12 lg:pr-[var(--gutter)] lg:pt-8">
+            {samples.length ? (
+              <>
+                <h2 className="label">Komende 2 uur, mm/u</h2>
+                <div className="pb-6 pt-2">
+                  <RainColumns
+                    columns={samples.map(toColumn)}
+                    ticks={buildTicks(samples.map((s) => s.valid_at))}
+                    nowIndex={0}
+                    showSpans={false}
+                  />
+                </div>
+              </>
+            ) : null}
+            <CurrentConditions weather={weather} detailed />
           </div>
-        </section>
+        </div>
+
+        <Days
+          forecast={forecast}
+          hourly={hourly}
+          placeName={location.name}
+          index="01"
+        />
+        <PlacesGrid places={places} except={location.slug} index="02" />
       </main>
       <SiteFooter />
     </>
   );
+}
+
+function toColumn(s: RainSample) {
+  return {
+    key: s.valid_at,
+    mm: s.mm_per_h,
+    level: rainLevel(s.mm_per_h),
+    kind: "nowcast" as const,
+  };
+}
+
+function lowerFirst(s: string): string {
+  return s.charAt(0).toLowerCase() + s.slice(1);
 }

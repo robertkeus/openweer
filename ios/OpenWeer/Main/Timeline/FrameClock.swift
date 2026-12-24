@@ -6,7 +6,7 @@ final class FrameClock {
     var isPlaying = false
     private var task: Task<Void, Never>?
 
-    func start(framesCount: Int, advance: @escaping @MainActor () -> Void, intervalMs: Int = 220) {
+    func start(framesCount: Int, advance: @escaping @MainActor () -> Void, intervalMs: Int = 167) {
         stop()
         guard framesCount > 0 else { return }
         isPlaying = true

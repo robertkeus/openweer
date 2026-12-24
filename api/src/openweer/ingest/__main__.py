@@ -13,6 +13,8 @@ from openweer._logging import configure_logging, get_logger
 from openweer.devices.apns import APNsClient, APNsConfig
 from openweer.devices.repository import DeviceRepository
 from openweer.devices.worker import PusherLoop
+from openweer.events.repository import EventRepository
+from openweer.events.worker import EventsResearchLoop
 from openweer.ingest.storage import IngestStorage
 from openweer.ingest.worker import IngestWorker, build_subscriber
 from openweer.knmi.client import KnmiClient
@@ -43,6 +45,12 @@ async def amain() -> None:
         dedupe_window_minutes=settings.pusher_dedupe_window_minutes,
     )
 
+    events_repository: EventRepository | None = None
+    events_research: EventsResearchLoop | None = None
+    if settings.events_enabled:
+        events_repository = EventRepository.open(settings.data_dir / "events.db")
+        events_research = EventsResearchLoop(repository=events_repository, settings=settings)
+
     async with KnmiClient.create(open_data_key).session() as client:
         worker = IngestWorker(
             client=client,
@@ -50,6 +58,7 @@ async def amain() -> None:
             storage=storage,
             datasets=datasets,
             pusher=pusher,
+            events_research=events_research,
         )
         log.info(
             "openweer.ingest.boot",
@@ -60,6 +69,8 @@ async def amain() -> None:
             await worker.run()
         finally:
             repository.close()
+            if events_repository is not None:
+                events_repository.close()
 
 
 def _apns_config(settings: Settings) -> APNsConfig | None:

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = PushService.shared
+        RadarTileRecolorer.shared.install()
         // BGTaskScheduler.register must run before app launch finishes.
         WidgetBackgroundRefresh.shared.register()
         // Ask the system for our first refresh slot — it picks the real time.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -12,7 +12,7 @@ from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
 from openweer.ingest.storage import IngestStorage, ManifestEntry
-from openweer.knmi.datasets import get_dataset
+from openweer.knmi.datasets import DATASETS, get_dataset
 from openweer.settings import Settings
 
 
@@ -60,3 +60,42 @@ async def test_health_reflects_ingested_radar_forecast(
     radar_entry = next(ds for ds in body["datasets"] if ds["dataset"] == "radar_forecast")
     assert radar_entry["filename"] == "RAD_NL25_RAC_FM_test.h5"
     assert radar_entry["ingested_at"].startswith("2026-05-03T06:30")
+
+
+def _ingest_all(tmp_path: Path, *, radar_age: timedelta) -> None:
+    storage = IngestStorage(tmp_path)
+    for ds in DATASETS.values():
+        age = radar_age if ds.key == "radar_forecast" else timedelta(minutes=1)
+        storage.write_manifest(
+            ds,
+            ManifestEntry(
+                dataset_name=ds.name,
+                dataset_version=ds.version,
+                filename=f"{ds.key}.bin",
+                bytes_written=1,
+                ingested_at=datetime.now(UTC) - age,
+            ),
+        )
+
+
+async def test_data_health_is_green_while_every_feed_runs(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_all(tmp_path, radar_age=timedelta(minutes=10))
+    r = await client.get("/api/health/data")
+    assert r.status_code == 200
+    assert r.json()["data_fresh"] is True
+
+
+async def test_one_stale_feed_raises_the_alarm_but_not_liveness(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_all(tmp_path, radar_age=timedelta(hours=1))
+    alarm = await client.get("/api/health/data")
+    assert alarm.status_code == 503
+    assert [d["dataset"] for d in alarm.json()["datasets"] if d["stale"]] == ["radar_forecast"]
+
+    alive = await client.get("/api/health")
+    assert alive.status_code == 200
+    assert alive.json()["ok"] is True
+    assert alive.json()["data_fresh"] is False

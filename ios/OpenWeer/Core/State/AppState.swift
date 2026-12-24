@@ -16,32 +16,20 @@ enum ThemePreference: String, CaseIterable, Identifiable {
     }
 }
 
-enum LanguagePreference: String, CaseIterable, Identifiable {
-    case nl, en
-    var id: String { rawValue }
-
-    static var systemDefault: LanguagePreference {
-        Locale.current.language.languageCode?.identifier == "nl" ? .nl : .en
-    }
-}
-
-/// User-selectable forecast horizon. +2h is the radar-only nowcast horizon;
-/// longer values bring in HARMONIE-AROME hourly forecast frames.
-enum ForecastHorizon: Int, CaseIterable, Identifiable, Codable {
-    case h2 = 2, h3 = 3, h6 = 6, h8 = 8, h12 = 12, h24 = 24
-    var id: Int { rawValue }
-    var hours: Int { rawValue }
-
-    static let `default`: ForecastHorizon = .h2
-}
-
 @Observable
 final class AppState {
     var theme: ThemePreference {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
     }
+    /// Lives in `AppLanguage`, so text outside the view tree and the widgets follow it too.
     var language: LanguagePreference {
-        didSet { UserDefaults.standard.set(language.rawValue, forKey: "language") }
+        get { AppLanguage.shared.current }
+        set {
+            AppLanguage.shared.current = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: AppLanguage.storageKey)
+            AppGroup.userDefaults.set(newValue.rawValue, forKey: AppLanguage.storageKey)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
     /// User-facing toggle for rain push notifications. Mirrors but is
     /// independent of the iOS system permission — turning this off triggers
@@ -65,13 +53,37 @@ final class AppState {
     }
 
     var frames: [Frame] = []
-    var selectedFrameIndex: Int = 0
+    /// The frame under the timeline cursor; nil follows now.
+    var cursorFrameId: String?
     var forecastHorizon: ForecastHorizon {
         didSet { UserDefaults.standard.set(forecastHorizon.rawValue, forKey: "forecastHorizon") }
     }
 
+    /// Frames on the timeline for the chosen horizon.
+    var playableFrames: [Frame] { PlayableFrames.filter(frames, horizon: forecastHorizon) }
+
+    var nowIndex: Int { PlayableFrames.currentIndex(in: playableFrames) }
+
+    /// The cursor as an index into `playableFrames`. A frame that is no longer there means now.
+    var selectedIndex: Int {
+        get {
+            guard let cursorFrameId else { return nowIndex }
+            return playableFrames.firstIndex { $0.id == cursorFrameId } ?? nowIndex
+        }
+        set {
+            let frames = playableFrames
+            cursorFrameId = newValue == nowIndex || !frames.indices.contains(newValue) ? nil : frames[newValue].id
+        }
+    }
+
+    var currentFrame: Frame? {
+        let frames = playableFrames
+        return frames.isEmpty ? nil : frames[selectedIndex]
+    }
+
     var rain: RainResponse? {
         didSet {
+            guard rain != nil else { return }
             cacheSnapshot(.rain)
             onRainUpdated()
             WidgetCenter.shared.reloadTimelines(ofKind: "nl.openweer.widget.rain")
@@ -79,12 +91,14 @@ final class AppState {
     }
     var weather: WeatherResponse? {
         didSet {
+            guard weather != nil else { return }
             cacheSnapshot(.current)
             WidgetCenter.shared.reloadTimelines(ofKind: "nl.openweer.widget.current")
         }
     }
     var forecast: ForecastResponse? {
         didSet {
+            guard forecast != nil else { return }
             cacheSnapshot(.forecast)
             WidgetCenter.shared.reloadTimelines(ofKind: "nl.openweer.widget.forecast")
         }
@@ -99,8 +113,12 @@ final class AppState {
         let storedTheme = UserDefaults.standard.string(forKey: "theme").flatMap(ThemePreference.init(rawValue:))
         self.theme = storedTheme ?? .system
 
-        let storedLang = UserDefaults.standard.string(forKey: "language").flatMap(LanguagePreference.init(rawValue:))
-        self.language = storedLang ?? .systemDefault
+        // Versions before 2.0 kept the language in the app's own defaults only.
+        if let stored = UserDefaults.standard.string(forKey: AppLanguage.storageKey)
+            .flatMap(LanguagePreference.init(rawValue:)) {
+            AppLanguage.shared.current = stored
+            AppGroup.userDefaults.set(stored.rawValue, forKey: AppLanguage.storageKey)
+        }
 
         let storedHorizon = ForecastHorizon(rawValue: UserDefaults.standard.integer(forKey: "forecastHorizon"))
         self.forecastHorizon = storedHorizon ?? .default
@@ -142,12 +160,18 @@ final class AppState {
         SharedSnapshot.save(snap, as: kind)
     }
 
+    /// Forget the weather of the previous place: an answer must never be about somewhere else.
+    func clearWeather() {
+        rain = nil
+        weather = nil
+        forecast = nil
+    }
+
     private func onRainUpdated() {
         guard let rain else { return }
         Task { @MainActor in
             await RainLiveActivityController.shared.ensure(
                 rain: rain,
-                weather: weather,
                 location: locationName
             )
         }

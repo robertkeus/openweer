@@ -19,7 +19,5 @@ struct RainActivityAttributes: ActivityAttributes, Sendable {
         /// threshold, or `nil` if rain continues past the horizon.
         let stopsAt: Date?
         let analysisAt: Date
-        let headline: String
-        let conditionRaw: String
     }
 }
