@@ -47,7 +47,7 @@ class Settings(BaseSettings):
         validation_alias="OPENWEER_GREENPT_API_KEY",
     )
     greenpt_model: str = Field(
-        default="gemma4",
+        default="deepseek-v4.1-flash-1214",
         validation_alias="OPENWEER_GREENPT_MODEL",
     )
 
