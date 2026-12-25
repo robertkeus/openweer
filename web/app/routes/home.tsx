@@ -149,7 +149,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <main>
         <div
           id="radar"
-          className="flex h-[calc(100dvh-var(--header))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
+          className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
         >
           <div className="flex flex-col px-5 pb-4 pt-3.5 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-ink lg:pb-5 lg:pl-[var(--gutter)] lg:pr-12 lg:pt-0">
             <div className="hidden lg:block">

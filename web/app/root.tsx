@@ -12,8 +12,10 @@ import "@fontsource-variable/archivo/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import "@fontsource-variable/inter/wght.css";
 import "./app.css";
+import { AppLink } from "./components/AppLink";
 import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
+import { APP_LINK_SCRIPT } from "./lib/app-link";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
 
 const SITE_NAME = "OpenWeer";
@@ -60,8 +62,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             stored preference + prefers-color-scheme. Inline so it runs
             synchronously, ahead of hydration. */}
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: APP_LINK_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <AppLink />
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -94,7 +98,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <>
       <SiteHeader />
-      <main className="wrap flex min-h-[calc(100dvh-var(--header))] flex-col pb-10 pt-12 lg:pt-16">
+      <main className="wrap flex min-h-[calc(100dvh-var(--header)-var(--app-bar))] flex-col pb-10 pt-12 lg:pt-16">
         <h1 className="display text-[clamp(3.4rem,10.8vw,156px)]">
           {notFound ? (
             <>

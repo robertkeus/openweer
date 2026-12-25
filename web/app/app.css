@@ -68,6 +68,11 @@
   /* Content sits on a 1344px grid; on wider screens the gutter grows. */
   --gutter: 20px;
   --header: 56px;
+  /* The app store bar, only on phones and tablets (see lib/app-link). */
+  --app-bar: 0px;
+}
+:root[data-app] {
+  --app-bar: 48px;
 }
 @media (min-width: 1024px) {
   :root {
