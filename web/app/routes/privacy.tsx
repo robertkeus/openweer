@@ -60,9 +60,10 @@ const CLAUSES: Clause[] = [
             server.
           </li>
           <li>
-            <strong>Voorkeuren:</strong> thema (licht/donker) en geselecteerde
-            locatie worden in <code>localStorage</code> van je browser
-            opgeslagen — die data verlaat je apparaat niet.
+            <strong>Voorkeuren:</strong> thema (licht/donker), geselecteerde
+            locatie en of je de app-balk hebt gesloten worden in{" "}
+            <code>localStorage</code> van je browser opgeslagen — die data
+            verlaat je apparaat niet.
           </li>
         </ul>
 
