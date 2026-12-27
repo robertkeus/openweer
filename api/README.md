@@ -31,6 +31,7 @@ src/openweer/
     ├── app.py           lifespan, middleware, CSP, rate limit
     ├── dependencies.py  shared deps
     ├── security.py      input validation, NL bbox check
+    ├── mcp_server.py    the same data as tools for AI assistants (MCP)
     └── routes/          health, frames, rain, weather, forecast, chat
 ```
 
@@ -66,6 +67,7 @@ All endpoints are public, read-only, JSON. Rate-limited at the Caddy edge in pro
 | `GET /api/weather` | current observations for a coordinate |
 | `GET /api/forecast` | short-range hourly forecast (HARMONIE +48h) |
 | `POST /api/chat` | AI chat over weather context (Anthropic) |
+| `POST /api/mcp` | MCP server (Streamable HTTP, stateless); see the [root README](../README.md#mcp-server) |
 | `GET /tiles/{layer}/{z}/{x}/{y}.png` | XYZ tiles, served by Caddy directly |
 
 Coordinates must fall inside the NL bbox; filenames are validated against path traversal. See [`api/security.py`](src/openweer/api/security.py) and the OWASP commitments in [`../CLAUDE.md`](../CLAUDE.md).
