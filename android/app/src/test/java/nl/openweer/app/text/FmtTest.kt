@@ -13,7 +13,6 @@ class FmtTest {
 
     @Test fun `times are Dutch local time`() {
         assertEquals("14:20", Fmt.time(now))
-        assertEquals("dinsdag 20 juli", Fmt.fullDay(now))
     }
 
     @Test fun `days have names`() {
@@ -34,7 +33,6 @@ class FmtTest {
         assertEquals("Droog", Fmt.rainAmount(0.04))
         AppLanguage.current = Language.EN
         assertEquals("5.2 mm/h", Fmt.rate(5.2))
-        assertEquals("Tuesday 20 July", Fmt.fullDay(now))
     }
 
     @Test fun `temperatures have a real minus and never a negative zero`() {

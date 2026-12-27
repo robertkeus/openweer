@@ -56,7 +56,7 @@ phone() {
   start "$lang"
   shot "main-$lang"
   adb shell input swipe 385 2050 638 2050 700
-  shot "ahead-$lang"
+  shot "ahead-$lang" 4 # the other radar images load now
   tap "$days"; shot "days-$lang"; adb shell input keyevent BACK; sleep 1
   tap "$ask"; tap "$question"; shot "ask-$lang" 3.5
   # A favourite makes the alert come by itself, as soon as the app opens.
@@ -93,7 +93,7 @@ tablet() {
   start "$lang" "" 12
   shot "tab-main-$lang"
   adb shell input swipe 420 1390 1001 1390 700
-  shot "tab-ahead-$lang"
+  shot "tab-ahead-$lang" 4
   tap "$ask"; tap "$question"; shot "tab-ask-$lang" 3.5
 }
 

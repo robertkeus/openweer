@@ -57,7 +57,7 @@ class RainAnswerTest {
     }
 
     @Test fun `moments are relative to now`() = answer(shower).run {
-        assertEquals("Nu, dinsdag 20 juli 14:20", moment(now))
+        assertEquals("Nu, 14:20", moment(now))
         assertEquals("Over 40 minuten, 15:00", moment(minutes(40)))
         assertEquals("10 minuten geleden, 14:10", moment(minutes(-10)))
         assertEquals("Over 11 uur, wo 01:20", moment(minutes(660)))

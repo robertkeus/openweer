@@ -32,6 +32,7 @@ import nl.openweer.app.settings.Prefs
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.main.MainModel
+import nl.openweer.app.ui.main.PlayerControls
 import nl.openweer.app.ui.parts.Copy
 import nl.openweer.app.ui.parts.Dot
 import nl.openweer.app.ui.parts.Glyph
@@ -44,12 +45,13 @@ private val leading = 40.dp
 private val buttons = 80.dp
 
 /**
- * The map with everything that floats on it: your pin, two buttons, and the credit.
+ * The map with everything that floats on it: your pin, the moment, the player, and the credit.
  *
+ * @param onAsk null where the drawer already holds the question
  * @param still for a page that scrolls: there a finger on the map moves the page, not the map
  */
 @Composable
-fun MapPanel(model: MainModel, covered: Dp, still: Boolean, onAsk: () -> Unit, onRecenter: () -> Unit, modifier: Modifier = Modifier) {
+fun MapPanel(model: MainModel, covered: Dp, still: Boolean, onAsk: (() -> Unit)?, onRecenter: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().background(palette.sea).clipToBounds()) {
         val bottom = (covered + buttons).coerceAtMost(maxHeight * 0.8f)
         val shown = model.failure == null
@@ -62,9 +64,12 @@ fun MapPanel(model: MainModel, covered: Dp, still: Boolean, onAsk: () -> Unit, o
         RadarMap(content, model::panTo, Modifier.fillMaxSize())
         if (still) Spacer(Modifier.fillMaxSize().pointerInput(Unit) {})
         Pin(model.placeName, x = (maxWidth + leading) / 2, y = (maxHeight - bottom) / 2)
+        MapMoment(model)
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = covered), Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.align(Alignment.End).padding(end = 20.dp), Arrangement.spacedBy(8.dp)) {
-                AskButton(onAsk)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp)) {
+                PlayerControls(model)
+                Spacer(Modifier.weight(1f))
+                if (onAsk != null) AskButton(onAsk, Modifier.inkBox().padding(horizontal = 14.dp))
                 GlyphButton(R.drawable.ic_location_current, tr("Mijn locatie", "My location"), Modifier.inkBox(), onClick = onRecenter)
             }
             Credit()
@@ -72,9 +77,10 @@ fun MapPanel(model: MainModel, covered: Dp, still: Boolean, onAsk: () -> Unit, o
     }
 }
 
+/** "Vraag het": in the drawer on a phone, on the map where there is no drawer. */
 @Composable
-private fun AskButton(onClick: () -> Unit) = Row(
-    Modifier.inkBox().clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 14.dp),
+fun AskButton(onClick: () -> Unit, modifier: Modifier = Modifier) = Row(
+    Modifier.clickable(role = Role.Button, onClick = onClick).then(modifier).heightIn(min = 48.dp),
     Arrangement.spacedBy(8.dp),
     Alignment.CenterVertically,
 ) {

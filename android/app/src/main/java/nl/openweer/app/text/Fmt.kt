@@ -16,9 +16,6 @@ object Fmt {
 
     fun time(at: Instant): String = at.atZone(zone).print("HH:mm")
 
-    /** "dinsdag 20 juli" */
-    fun fullDay(at: Instant): String = at.atZone(zone).print("EEEE d MMMM")
-
     /** "Vandaag", "Morgen", "Donderdag" */
     fun dayName(date: LocalDate, now: Instant = Instant.now()): String = when (date) {
         day(now) -> tr("Vandaag", "Today")
