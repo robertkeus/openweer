@@ -18,9 +18,10 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          OpenWeer is een open-source weerplatform zonder accounts, zonder
-          advertenties en zonder trackers. We verzamelen geen persoonlijke
-          gegevens. Weerdata komt van het KNMI (open data, CC&nbsp;BY&nbsp;4.0).
+          OpenWeer is een open-source weerplatform zonder accounts en zonder
+          advertenties. De website meet met Google Analytics welke pagina&apos;s
+          worden bekeken, maar alleen als jij dat goedvindt. De apps meten
+          niets. Weerdata komt van het KNMI (open data, CC&nbsp;BY&nbsp;4.0).
         </p>
       </>
     ),
@@ -33,10 +34,9 @@ const CLAUSES: Clause[] = [
           <li>Geen gebruikersaccounts, geen inlog, geen e-mailadressen.</li>
           <li>Geen advertenties en geen advertentienetwerken.</li>
           <li>
-            Geen analytics-cookies, geen tracking-pixels, geen
-            derde-partij-scripts die je over websites volgen.
+            Geen analytics-cookies of scripts van Google zonder je toestemming.
           </li>
-          <li>Geen verkoop of deling van gegevens met derden.</li>
+          <li>Geen verkoop van gegevens en geen gebruik voor advertenties.</li>
         </ul>
       </>
     ),
@@ -61,9 +61,28 @@ const CLAUSES: Clause[] = [
           </li>
           <li>
             <strong>Voorkeuren:</strong> thema (licht/donker), geselecteerde
-            locatie en of je de app-balk hebt gesloten worden in{" "}
+            locatie, je cookiekeuze en of je de app-balk hebt gesloten worden in{" "}
             <code>localStorage</code> van je browser opgeslagen — die data
             verlaat je apparaat niet.
+          </li>
+          <li>
+            <strong>Google Analytics (alleen met je toestemming):</strong> kies
+            je <em>Toestaan</em>, dan laadt de site een script van Google en
+            plaatst die twee cookies: <code>_ga</code> en{" "}
+            <code>_ga_44XHTQJQE4</code>. Daarmee herkent Google je browser bij
+            een volgend bezoek. Google verwerkt voor ons welke pagina&apos;s je
+            bekijkt, via welke site je kwam, je type apparaat en browser, en je
+            locatie bij benadering op basis van je IP-adres. We gebruiken dat
+            alleen om OpenWeer te verbeteren; de advertentiefuncties staan uit.
+            Google kan gegevens ook buiten de EU verwerken.{" "}
+            <a
+              href="https://policies.google.com/technologies/partner-sites?hl=nl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Zo gaat Google met de gegevens om
+            </a>
+            .
           </li>
         </ul>
 
@@ -129,6 +148,11 @@ const CLAUSES: Clause[] = [
         <ul>
           <li>Serverlogs: maximaal 14 dagen, daarna automatisch verwijderd.</li>
           <li>
+            Google Analytics: de cookies verlopen een jaar na je laatste bezoek.
+            Google bewaart bekeken pagina&apos;s twee maanden en gegevens over
+            je browser veertien maanden; daarna blijven alleen totalen over.
+          </li>
+          <li>
             Push device-tokens: zolang je notificaties hebt aanstaan en de app
             geïnstalleerd is. Verwijder je de app of zet je push uit in de app,
             dan wordt de token verwijderd uit onze database.
@@ -142,11 +166,28 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          Zet pushmeldingen uit via{" "}
+          <strong>Google Analytics:</strong> klik onderaan elke pagina op{" "}
+          <em>Cookies</em> en kies <em>Weigeren</em>. De cookies worden dan
+          verwijderd en het meten stopt.
+        </p>
+        <p>
+          <strong>Apps:</strong> zet pushmeldingen uit via{" "}
           <em>Instellingen → Meldingen → Regennotificaties</em> in de app, of
           verwijder de app. In beide gevallen wordt je device-token bij ons
           verwijderd. De toegang tot je locatie trek je in via de instellingen
           van je toestel.
+        </p>
+        <p>
+          Wil je gegevens inzien of laten verwijderen? Mail ons. Je kunt ook een
+          klacht indienen bij de{" "}
+          <a
+            href="https://www.autoriteitpersoonsgegevens.nl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Autoriteit Persoonsgegevens
+          </a>
+          .
         </p>
       </>
     ),
@@ -193,18 +234,22 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          OpenWeer is an open-source weather platform with no accounts, no ads
-          and no third-party trackers. The website keeps short-lived nginx
-          access logs only for rate-limiting. The iOS app stores an anonymous
-          APNs device token plus your favourite coordinates on our server{" "}
-          <em>only</em> when you opt in to rain push notifications; turning push
-          off or deleting the app removes the token. The Android app asks for
-          your approximate location only and sends it rounded to about a
-          kilometre; your phone checks for rain itself, so favourites and
-          settings never leave it. Place searches go to OpenStreetMap&apos;s
-          Nominatim, and questions to the AI assistant go through our server to
-          GreenPT; we do not keep them. Weather data is © KNMI,
-          CC&nbsp;BY&nbsp;4.0. Questions: privacy@openweer.nl.
+          OpenWeer is an open-source weather platform with no accounts and no
+          ads. The website uses Google Analytics to count page views{" "}
+          <em>only</em> if you allow it; until then nothing is loaded from
+          Google and no analytics cookies are set. Change your mind any time via{" "}
+          <em>Cookies</em> at the bottom of each page. The apps contain no
+          analytics. The website keeps short-lived nginx access logs only for
+          rate-limiting. The iOS app stores an anonymous APNs device token plus
+          your favourite coordinates on our server <em>only</em> when you opt in
+          to rain push notifications; turning push off or deleting the app
+          removes the token. The Android app asks for your approximate location
+          only and sends it rounded to about a kilometre; your phone checks for
+          rain itself, so favourites and settings never leave it. Place searches
+          go to OpenStreetMap&apos;s Nominatim, and questions to the AI
+          assistant go through our server to GreenPT; we do not keep them.
+          Weather data is © KNMI, CC&nbsp;BY&nbsp;4.0. Questions:
+          privacy@openweer.nl.
         </p>
       </>
     ),
@@ -215,8 +260,8 @@ export default function Privacy() {
   return (
     <LegalPage
       title={<>Privacy.</>}
-      lead="Geen accounts, geen advertenties, geen trackers."
-      updated="24 december 2026"
+      lead="Geen accounts, geen advertenties. Meten alleen als jij het goedvindt."
+      updated="27 december 2026"
       clauses={CLAUSES}
     />
   );

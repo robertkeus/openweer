@@ -40,7 +40,7 @@ export function meta() {
     {
       name: "description",
       content:
-        "Live regenradar en neerslagverwachting voor heel Nederland, op basis van KNMI open data. Zonder advertenties, zonder trackers.",
+        "Live regenradar en neerslagverwachting voor heel Nederland, op basis van KNMI open data. Zonder advertenties, zonder account.",
     },
   ];
 }

@@ -13,8 +13,10 @@ import "@fontsource-variable/geist-mono/wght.css";
 import "@fontsource-variable/inter/wght.css";
 import "./app.css";
 import { AppLink } from "./components/AppLink";
+import { CookieBanner } from "./components/CookieBanner";
 import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
+import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
 
@@ -63,8 +65,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             synchronously, ahead of hydration. */}
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: APP_LINK_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <CookieBanner />
         <AppLink />
         {children}
         <ScrollRestoration />
