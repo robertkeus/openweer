@@ -3,6 +3,7 @@ import "tokens/type.elyx" as Y
 import "components/parts.elyx" as P
 import "components/map.elyx" as M
 import "components/android.elyx" as A
+import "components/phone.elyx" as H
 import "icons/partly-cloudy.svg" as partly
 import "icons/rain.svg" as rainy
 import "icons/sun.svg" as sunny
@@ -38,9 +39,9 @@ export androidTablet = frame {
 
   map = frame {
     left: 0px,
-    top: 267px,
+    top: 227px,
     width: 867px,
-    height: 302px,
+    height: 408px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -68,21 +69,23 @@ export androidTablet = frame {
       you,
       youLabel,
       credit,
-      buttons
+      buttons,
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -296.7px,
-      top: -549.99px,
+      top: -496.49px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     haarlemDot = frame {
       left: 397.92px,
-      top: 111.21px,
+      top: 164.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -90,7 +93,7 @@ export androidTablet = frame {
 
     haarlem = frame : A.city {
       left: 334.78px,
-      top: 103.61px,
+      top: 157.11px,
       width: 59.14px,
 
       w {
@@ -100,7 +103,7 @@ export androidTablet = frame {
 
     utrechtDot = frame {
       left: 504.91px,
-      top: 220.3px,
+      top: 273.8px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -108,7 +111,7 @@ export androidTablet = frame {
 
     utrecht = frame : A.city {
       left: 441.77px,
-      top: 212.7px,
+      top: 266.2px,
       width: 59.14px,
 
       w {
@@ -118,7 +121,7 @@ export androidTablet = frame {
 
     denHaagDot = frame {
       left: 320.14px,
-      top: 227.7px,
+      top: 281.2px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -126,7 +129,7 @@ export androidTablet = frame {
 
     denHaag = frame : A.city {
       left: 249.98px,
-      top: 220.1px,
+      top: 273.6px,
       width: 66.16px,
 
       w {
@@ -136,7 +139,7 @@ export androidTablet = frame {
 
     alkmaarDot = frame {
       left: 422.04px,
-      top: 20.56px,
+      top: 74.06px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -144,7 +147,7 @@ export androidTablet = frame {
 
     alkmaar = frame : A.city {
       left: 358.9px,
-      top: 12.96px,
+      top: 66.46px,
       width: 59.14px,
 
       w {
@@ -154,7 +157,7 @@ export androidTablet = frame {
 
     hoornDot = frame {
       left: 491.15px,
-      top: 16.86px,
+      top: 70.36px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -162,7 +165,7 @@ export androidTablet = frame {
 
     hoorn = frame : A.city {
       left: 500.15px,
-      top: 9.26px,
+      top: 62.76px,
       width: 45.1px,
 
       w {
@@ -172,7 +175,7 @@ export androidTablet = frame {
 
     rotterdamDot = frame {
       left: 359.97px,
-      top: 281.12px,
+      top: 334.62px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -180,7 +183,7 @@ export androidTablet = frame {
 
     rotterdam = frame : A.city {
       left: 282.77px,
-      top: 273.52px,
+      top: 327.02px,
       width: 73.2px,
 
       w {
@@ -190,7 +193,7 @@ export androidTablet = frame {
 
     amersfoortDot = frame {
       left: 564.9px,
-      top: 196.31px,
+      top: 249.81px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -198,7 +201,7 @@ export androidTablet = frame {
 
     amersfoort = frame : A.city {
       left: 573.9px,
-      top: 188.71px,
+      top: 242.21px,
       width: 80.2px,
 
       w {
@@ -208,7 +211,7 @@ export androidTablet = frame {
 
     lelystadDot = frame {
       left: 583.71px,
-      top: 62.76px,
+      top: 116.26px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -216,7 +219,7 @@ export androidTablet = frame {
 
     lelystad = frame : A.city {
       left: 592.71px,
-      top: 55.16px,
+      top: 108.66px,
       width: 59.14px,
 
       w {
@@ -226,7 +229,7 @@ export androidTablet = frame {
 
     zwolleDot = frame {
       left: 721.42px,
-      top: 63.39px,
+      top: 116.89px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -234,7 +237,7 @@ export androidTablet = frame {
 
     zwolle = frame : A.city {
       left: 730.42px,
-      top: 55.79px,
+      top: 109.29px,
       width: 52.1px,
 
       w {
@@ -244,7 +247,7 @@ export androidTablet = frame {
 
     leidenDot = frame {
       left: 364.33px,
-      top: 194.83px,
+      top: 248.33px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -252,7 +255,7 @@ export androidTablet = frame {
 
     leiden = frame : A.city {
       left: 308.23px,
-      top: 187.23px,
+      top: 240.73px,
       width: 52.1px,
 
       w {
@@ -262,12 +265,12 @@ export androidTablet = frame {
 
     you = frame : P.pin {
       left: 450.5px,
-      top: 113px
+      top: 166.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 474.5px,
-      top: 107px,
+      top: 160.5px,
 
       w {
         contents: "Amsterdam"
@@ -276,42 +279,55 @@ export androidTablet = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 280px
+      top: 386px
     }
 
     buttons = frame : A.mapButtons {
-      top: 222px,
+      top: 328px,
       right: 20px
+    }
+
+    player = frame : H.player {
+      left: 20px,
+      top: 328px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
     top: 32px,
-    width: 867px
+    width: 867px,
+
+    line {
+      display: .none
+    }
   }
 
-  says = frame : A.says {
+  says = frame : H.says {
     left: 0px,
-    top: 89px,
+    top: 86px,
     width: 867px,
-    padding: [24px, 20px],
+    padding: [8px, 20px, 29px],
 
     head {
-      contents: "Droog tot 14:45.",
       font-size: Y.size.answer
     }
   }
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 266px,
+    top: 226px,
     width: 867px
   }
 
   timeline = frame : A.timeline {
     left: 0px,
-    top: 569px,
+    top: 635px,
     width: 867px,
 
     chart {
@@ -1241,12 +1257,12 @@ export androidTablet = frame {
 
   now = frame : A.current {
     left: 888px,
-    top: 80px
+    top: 40px
   }
 
   list = frame {
     left: 888px,
-    top: 266px,
+    top: 226px,
     width: 372px,
     layout: {stack: {direction: .column}},
     children: [hd, day0, day1, day2, day3, day4, day5, day6, day7],

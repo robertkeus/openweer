@@ -4,7 +4,7 @@ The Elyx source of the OpenWeer redesign: web, iPhone and Android. Open this fol
 
 ## The idea
 
-- **The answer first.** Every screen opens with one sentence: "Droog tot 14:45." The map proves it, the timeline lets you check it. Scrub, and the sentence rewrites itself.
+- **The answer first.** Every screen opens with one sentence: "Droog tot 14:45." On a phone it is one line, and the map gets more than half of the screen. The map proves it, the timeline lets you check it. Scrub, and the sentence rewrites itself.
 - **Rood, wit, blauw.** Blue is rain and nothing else. Red is now, and your place in it. The rest is ink on white.
 - **Rain is a cell.** The radar is a raster, so it is drawn as one. The same cells stack into the timeline, lie sideways in the hour list, and make up the mark.
 - **One ramp.** Six classes of one blue (0,1 / 0,5 / 1 / 2 / 5 / 10 mm/u) replace the blue-yellow-red-purple scale. In dark the ramp flips, so heavy rain is the brightest thing on the map.
@@ -18,7 +18,7 @@ Android keeps the same words, order and measures. Its own are the back arrow ins
 | Folder | What |
 | --- | --- |
 | `tokens/` | Colours (light and dark), type, grid, the dark rain ramp for store artwork |
-| `components/` | `parts` (type styles, mark, buttons, nav, footer), `map`, `timeline`, `ios`, `android` |
+| `components/` | `parts` (type styles, mark, buttons, nav, footer), `phone` (the radar on every phone: answer, moment, player, two doors), `map`, `timeline`, `ios`, `android` |
 | `screens/web-*` | Home, location, events, event, legal, states, dark, phone |
 | `screens/ios-*` | App, dark, widgets with lock screen, Live Activity and icon |
 | `screens/android-*` | App with its states, dark, tablet, widgets with alerts, home screen and launcher icon |

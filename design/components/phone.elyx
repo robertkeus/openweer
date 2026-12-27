@@ -1,0 +1,165 @@
+import "tokens/colors.elyx" as T
+import "tokens/type.elyx" as Y
+import "components/parts.elyx" as P
+import "icons/play-filled-alt.svg" as playSvg
+import "icons/chat.svg" as chatSvg
+import "icons/chevron-down.svg" as chevDown
+import "icons/chevron-up.svg" as chevUp
+
+// The radar on a phone is mostly map. These pieces sit around it and on it, the same on web, iPhone and Android:
+// one line of answer above, the moment and the player on the map, two doors below.
+
+// The answer on one line, straight under the place name: no rule in between.
+export says = frame {
+  left: 0px,
+  top: 0px,
+  width: 402px,
+  layout: {stack: {direction: .column, item-gap: 6px}},
+  fill: T.colors.bg,
+  padding: [8px, 20px, 14px],
+  children: [head, more],
+
+  head = text : P.answer {
+    contents: "Droog tot 14:45.",
+    font-size: Y.size.answer-line,
+    line-height: 1
+  }
+
+  more = text : P.small {
+    width: 100%,
+    contents: "Een bui van drie kwartier, weer droog vanaf 15:30."
+  }
+}
+
+// Hangs from the top left corner of the map: the moment the picture shows, and where it comes from.
+export moment = frame {
+  left: 0px,
+  top: 140px,
+  height: 28px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  fill: T.colors.bg,
+  padding: [0px, 10px, 0px, 20px],
+  children: [dot, words, kind],
+
+  dot = frame {
+    width: 10px,
+    height: 10px,
+    fill: T.colors.now
+  }
+
+  words = text : P.label {
+    contents: "Nu, 14:20"
+  }
+
+  kind = text : P.labelMuted {
+    contents: "Radarmeting"
+  }
+}
+
+// Play, and how many hours to play. One control in two cells, bottom left on the map.
+@variants(playerOff)
+export player = frame {
+  left: 0px,
+  top: 220px,
+  height: 48px,
+  layout: {stack: {align-items: .center}},
+  fill: T.colors.bg,
+  border: T.colors.ink,
+  children: [play, hours],
+
+  play = frame : P.squareInk {
+    glyph {
+      contents: playSvg
+    }
+  }
+
+  hours = frame {
+    height: 48px,
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    padding: [0px, 12px, 0px, 14px],
+    children: [w, pick],
+
+    w = text : P.small {
+      contents: "2 uur",
+      font-style: Y.weights.medium
+    }
+
+    pick = asset {
+      width: 16px,
+      height: 16px,
+      fill: T.colors.ink,
+      contents: chevDown
+    }
+  }
+}
+
+// No radar image: nothing to play or choose.
+export playerOff = frame : player {
+  left: 200px,
+  top: 220px,
+  border[0].color: T.colors.rain-0,
+
+  play {
+    fill[0].color: T.colors.rain-0,
+    border[0].color: T.colors.rain-0,
+
+    glyph {
+      fill[0].color: T.colors.muted
+    }
+  }
+
+  hours {
+    w {
+      fill[0].color: T.colors.muted
+    }
+
+    pick {
+      fill[0].color: T.colors.muted
+    }
+  }
+}
+
+// Two doors under the timeline: the coming days, and a question.
+export foot = frame {
+  left: 0px,
+  top: 320px,
+  width: 402px,
+  height: 48px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  padding: [0px, 20px],
+  children: [days, ask],
+
+  days = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [w, up],
+
+    w = text : P.small {
+      contents: "Komende dagen",
+      font-style: Y.weights.medium
+    }
+
+    up = asset {
+      width: 18px,
+      height: 18px,
+      fill: T.colors.ink,
+      contents: chevUp
+    }
+  }
+
+  ask = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [glyph, w],
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: T.colors.ink,
+      contents: chatSvg
+    }
+
+    w = text : P.small {
+      contents: "Vraag het",
+      font-style: Y.weights.medium
+    }
+  }
+}

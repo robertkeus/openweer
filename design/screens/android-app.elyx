@@ -5,6 +5,7 @@ import "icons/search.svg" as searchSvg
 import "icons/location-current.svg" as locateSvg
 import "components/map.elyx" as M
 import "components/android.elyx" as A
+import "components/phone.elyx" as H
 import "icons/partly-cloudy.svg" as partly
 import "icons/rain.svg" as rainy
 import "icons/arrow-up.svg" as arrowUp
@@ -268,9 +269,9 @@ export androidMain = frame {
 
   map = frame {
     left: 0px,
-    top: 287px,
+    top: 196px,
     width: 412px,
-    height: 349px,
+    height: 511px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -287,24 +288,28 @@ export androidMain = frame {
       hoorn,
       rotterdamDot,
       rotterdam,
+      amersfoortDot,
+      amersfoort,
       you,
       youLabel,
       credit,
-      buttons
+      loc,
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -536.49px,
+      top: -455.49px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 124.71px,
+      top: 205.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -312,7 +317,7 @@ export androidMain = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 117.11px,
+      top: 198.11px,
       width: 59.14px,
 
       w {
@@ -322,7 +327,7 @@ export androidMain = frame {
 
     utrechtDot = frame {
       left: 272.41px,
-      top: 233.8px,
+      top: 314.8px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -330,7 +335,7 @@ export androidMain = frame {
 
     utrecht = frame : A.city {
       left: 209.27px,
-      top: 226.2px,
+      top: 307.2px,
       width: 59.14px,
 
       w {
@@ -340,7 +345,7 @@ export androidMain = frame {
 
     denHaagDot = frame {
       left: 87.64px,
-      top: 241.2px,
+      top: 322.2px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -348,7 +353,7 @@ export androidMain = frame {
 
     denHaag = frame : A.city {
       left: 17.48px,
-      top: 233.6px,
+      top: 314.6px,
       width: 66.16px,
 
       w {
@@ -358,7 +363,7 @@ export androidMain = frame {
 
     alkmaarDot = frame {
       left: 189.54px,
-      top: 34.06px,
+      top: 115.06px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -366,7 +371,7 @@ export androidMain = frame {
 
     alkmaar = frame : A.city {
       left: 126.4px,
-      top: 26.46px,
+      top: 107.46px,
       width: 59.14px,
 
       w {
@@ -376,7 +381,7 @@ export androidMain = frame {
 
     hoornDot = frame {
       left: 258.65px,
-      top: 30.36px,
+      top: 111.36px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -384,7 +389,7 @@ export androidMain = frame {
 
     hoorn = frame : A.city {
       left: 267.65px,
-      top: 22.76px,
+      top: 103.76px,
       width: 45.1px,
 
       w {
@@ -394,7 +399,7 @@ export androidMain = frame {
 
     rotterdamDot = frame {
       left: 127.47px,
-      top: 294.62px,
+      top: 375.62px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -402,7 +407,7 @@ export androidMain = frame {
 
     rotterdam = frame : A.city {
       left: 50.27px,
-      top: 287.02px,
+      top: 368.02px,
       width: 73.2px,
 
       w {
@@ -410,14 +415,32 @@ export androidMain = frame {
       }
     }
 
+    amersfoortDot = frame {
+      left: 332.40px,
+      top: 290.81px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 254.40px,
+      top: 283.21px,
+      width: 74px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
     you = frame : P.pin {
       left: 218px,
-      top: 126.5px
+      top: 207.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 120.5px,
+      top: 201.5px,
 
       w {
         contents: "Amsterdam"
@@ -426,34 +449,49 @@ export androidMain = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 327px
+      top: 489px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 269px,
+    loc = frame : P.square {
+      top: 431px,
       right: 20px
+    }
+
+    player = frame : H.player {
+      left: 20px,
+      top: 431px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
-    top: 52px
+    top: 52px,
+
+    line {
+      display: .none
+    }
   }
 
-  says = frame : A.says {
+  says = frame : H.says {
     left: 0px,
-    top: 109px
+    top: 106px,
+    width: 412px
   }
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 286px,
+    top: 195px,
     width: 100%
   }
 
   timeline = frame : A.timeline {
     left: 0px,
-    top: 636px
+    top: 707px
   }
 
   days = frame : A.daysPeek {
@@ -486,9 +524,9 @@ export androidScrub = frame {
 
   map = frame {
     left: 0px,
-    top: 287px,
+    top: 196px,
     width: 412px,
-    height: 349px,
+    height: 511px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -505,24 +543,28 @@ export androidScrub = frame {
       hoorn,
       rotterdamDot,
       rotterdam,
+      amersfoortDot,
+      amersfoort,
       you,
       youLabel,
       credit,
-      buttons
+      loc,
+      player,
+      moment
     ],
 
     world = frame : M.radar1500 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -536.49px,
+      top: -455.49px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 124.71px,
+      top: 205.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -530,7 +572,7 @@ export androidScrub = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 117.11px,
+      top: 198.11px,
       width: 59.14px,
 
       w {
@@ -540,7 +582,7 @@ export androidScrub = frame {
 
     utrechtDot = frame {
       left: 272.41px,
-      top: 233.8px,
+      top: 314.8px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -548,7 +590,7 @@ export androidScrub = frame {
 
     utrecht = frame : A.city {
       left: 209.27px,
-      top: 226.2px,
+      top: 307.2px,
       width: 59.14px,
 
       w {
@@ -558,7 +600,7 @@ export androidScrub = frame {
 
     denHaagDot = frame {
       left: 87.64px,
-      top: 241.2px,
+      top: 322.2px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -566,7 +608,7 @@ export androidScrub = frame {
 
     denHaag = frame : A.city {
       left: 17.48px,
-      top: 233.6px,
+      top: 314.6px,
       width: 66.16px,
 
       w {
@@ -576,7 +618,7 @@ export androidScrub = frame {
 
     alkmaarDot = frame {
       left: 189.54px,
-      top: 34.06px,
+      top: 115.06px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -584,7 +626,7 @@ export androidScrub = frame {
 
     alkmaar = frame : A.city {
       left: 126.4px,
-      top: 26.46px,
+      top: 107.46px,
       width: 59.14px,
 
       w {
@@ -594,7 +636,7 @@ export androidScrub = frame {
 
     hoornDot = frame {
       left: 258.65px,
-      top: 30.36px,
+      top: 111.36px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -602,7 +644,7 @@ export androidScrub = frame {
 
     hoorn = frame : A.city {
       left: 267.65px,
-      top: 22.76px,
+      top: 103.76px,
       width: 45.1px,
 
       w {
@@ -612,7 +654,7 @@ export androidScrub = frame {
 
     rotterdamDot = frame {
       left: 127.47px,
-      top: 294.62px,
+      top: 375.62px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -620,7 +662,7 @@ export androidScrub = frame {
 
     rotterdam = frame : A.city {
       left: 50.27px,
-      top: 287.02px,
+      top: 368.02px,
       width: 73.2px,
 
       w {
@@ -628,14 +670,32 @@ export androidScrub = frame {
       }
     }
 
+    amersfoortDot = frame {
+      left: 332.40px,
+      top: 290.81px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 254.40px,
+      top: 283.21px,
+      width: 74px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
     you = frame : P.pin {
       left: 218px,
-      top: 126.5px
+      top: 207.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 120.5px,
+      top: 201.5px,
 
       w {
         contents: "Amsterdam"
@@ -644,25 +704,29 @@ export androidScrub = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 327px
+      top: 489px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 269px,
+    loc = frame : P.square {
+      top: 431px,
       right: 20px
     }
-  }
 
-  bar = frame : A.mainBar {
-    left: 0px,
-    top: 52px
-  }
+    player = frame : H.player {
+      left: 20px,
+      top: 431px,
 
-  says = frame : A.says {
-    left: 0px,
-    top: 109px,
+      play {
+        glyph {
+          contents: pauseSvg
+        }
+      }
+    }
 
-    moment {
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
       dot {
         fill[0].color: T.colors.ink
       }
@@ -670,10 +734,29 @@ export androidScrub = frame {
       words {
         contents: "Over 40 minuten, 15:00"
       }
+
+      kind {
+        contents: "Verwachting"
+      }
     }
+  }
+
+  bar = frame : A.mainBar {
+    left: 0px,
+    top: 52px,
+
+    line {
+      display: .none
+    }
+  }
+
+  says = frame : H.says {
+    left: 0px,
+    top: 106px,
+    width: 412px,
 
     head {
-      contents: "Zware bui,\n5,2 mm/u."
+      contents: "Zware bui, 5,2 mm/u."
     }
 
     more {
@@ -683,13 +766,13 @@ export androidScrub = frame {
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 286px,
+    top: 195px,
     width: 100%
   }
 
   timeline = frame : A.timeline {
     left: 0px,
-    top: 636px,
+    top: 707px,
 
     chart {
       live {
@@ -709,20 +792,6 @@ export androidScrub = frame {
           display: .visible
         }
       }
-    }
-
-    play {
-      glyph {
-        contents: pauseSvg
-      }
-    }
-
-    clock {
-      contents: "15:00"
-    }
-
-    kind {
-      contents: "Verwachting"
     }
   }
 
@@ -2861,9 +2930,9 @@ export androidHorizon = frame {
 
   map = frame {
     left: 0px,
-    top: 287px,
+    top: 196px,
     width: 412px,
-    height: 349px,
+    height: 511px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -2880,24 +2949,28 @@ export androidHorizon = frame {
       hoorn,
       rotterdamDot,
       rotterdam,
+      amersfoortDot,
+      amersfoort,
       you,
       youLabel,
       credit,
-      buttons
+      loc,
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -536.49px,
+      top: -455.49px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 124.71px,
+      top: 205.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2905,7 +2978,7 @@ export androidHorizon = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 117.11px,
+      top: 198.11px,
       width: 59.14px,
 
       w {
@@ -2915,7 +2988,7 @@ export androidHorizon = frame {
 
     utrechtDot = frame {
       left: 272.41px,
-      top: 233.8px,
+      top: 314.8px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2923,7 +2996,7 @@ export androidHorizon = frame {
 
     utrecht = frame : A.city {
       left: 209.27px,
-      top: 226.2px,
+      top: 307.2px,
       width: 59.14px,
 
       w {
@@ -2933,7 +3006,7 @@ export androidHorizon = frame {
 
     denHaagDot = frame {
       left: 87.64px,
-      top: 241.2px,
+      top: 322.2px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2941,7 +3014,7 @@ export androidHorizon = frame {
 
     denHaag = frame : A.city {
       left: 17.48px,
-      top: 233.6px,
+      top: 314.6px,
       width: 66.16px,
 
       w {
@@ -2951,7 +3024,7 @@ export androidHorizon = frame {
 
     alkmaarDot = frame {
       left: 189.54px,
-      top: 34.06px,
+      top: 115.06px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2959,7 +3032,7 @@ export androidHorizon = frame {
 
     alkmaar = frame : A.city {
       left: 126.4px,
-      top: 26.46px,
+      top: 107.46px,
       width: 59.14px,
 
       w {
@@ -2969,7 +3042,7 @@ export androidHorizon = frame {
 
     hoornDot = frame {
       left: 258.65px,
-      top: 30.36px,
+      top: 111.36px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2977,7 +3050,7 @@ export androidHorizon = frame {
 
     hoorn = frame : A.city {
       left: 267.65px,
-      top: 22.76px,
+      top: 103.76px,
       width: 45.1px,
 
       w {
@@ -2987,7 +3060,7 @@ export androidHorizon = frame {
 
     rotterdamDot = frame {
       left: 127.47px,
-      top: 294.62px,
+      top: 375.62px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -2995,7 +3068,7 @@ export androidHorizon = frame {
 
     rotterdam = frame : A.city {
       left: 50.27px,
-      top: 287.02px,
+      top: 368.02px,
       width: 73.2px,
 
       w {
@@ -3003,14 +3076,32 @@ export androidHorizon = frame {
       }
     }
 
+    amersfoortDot = frame {
+      left: 332.40px,
+      top: 290.81px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 254.40px,
+      top: 283.21px,
+      width: 74px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
     you = frame : P.pin {
       left: 218px,
-      top: 126.5px
+      top: 207.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 120.5px,
+      top: 201.5px,
 
       w {
         contents: "Amsterdam"
@@ -3019,34 +3110,49 @@ export androidHorizon = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 327px
+      top: 489px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 269px,
+    loc = frame : P.square {
+      top: 431px,
       right: 20px
+    }
+
+    player = frame : H.player {
+      left: 20px,
+      top: 431px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
-    top: 52px
+    top: 52px,
+
+    line {
+      display: .none
+    }
   }
 
-  says = frame : A.says {
+  says = frame : H.says {
     left: 0px,
-    top: 109px
+    top: 106px,
+    width: 412px
   }
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 286px,
+    top: 195px,
     width: 100%
   }
 
   timeline = frame : A.timeline {
     left: 0px,
-    top: 636px
+    top: 707px
   }
 
   days = frame : A.daysPeek {
@@ -3055,8 +3161,8 @@ export androidHorizon = frame {
   }
 
   menu = frame : A.menu {
-    left: 208px,
-    top: 359px
+    left: 68px,
+    top: 338px
   }
 
   status = frame : A.statusBar {
@@ -3084,9 +3190,9 @@ export androidLoading = frame {
 
   map = frame {
     left: 0px,
-    top: 287px,
+    top: 196px,
     width: 412px,
-    height: 349px,
+    height: 511px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -3103,17 +3209,21 @@ export androidLoading = frame {
       hoorn,
       rotterdamDot,
       rotterdam,
+      amersfoortDot,
+      amersfoort,
       you,
       youLabel,
       credit,
-      buttons
+      loc,
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -536.49px,
+      top: -455.49px,
       width: 1742.4px,
       height: 1478.4px,
 
@@ -3144,7 +3254,7 @@ export androidLoading = frame {
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 124.71px,
+      top: 205.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3152,7 +3262,7 @@ export androidLoading = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 117.11px,
+      top: 198.11px,
       width: 59.14px,
 
       w {
@@ -3162,7 +3272,7 @@ export androidLoading = frame {
 
     utrechtDot = frame {
       left: 272.41px,
-      top: 233.8px,
+      top: 314.8px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3170,7 +3280,7 @@ export androidLoading = frame {
 
     utrecht = frame : A.city {
       left: 209.27px,
-      top: 226.2px,
+      top: 307.2px,
       width: 59.14px,
 
       w {
@@ -3180,7 +3290,7 @@ export androidLoading = frame {
 
     denHaagDot = frame {
       left: 87.64px,
-      top: 241.2px,
+      top: 322.2px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3188,7 +3298,7 @@ export androidLoading = frame {
 
     denHaag = frame : A.city {
       left: 17.48px,
-      top: 233.6px,
+      top: 314.6px,
       width: 66.16px,
 
       w {
@@ -3198,7 +3308,7 @@ export androidLoading = frame {
 
     alkmaarDot = frame {
       left: 189.54px,
-      top: 34.06px,
+      top: 115.06px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3206,7 +3316,7 @@ export androidLoading = frame {
 
     alkmaar = frame : A.city {
       left: 126.4px,
-      top: 26.46px,
+      top: 107.46px,
       width: 59.14px,
 
       w {
@@ -3216,7 +3326,7 @@ export androidLoading = frame {
 
     hoornDot = frame {
       left: 258.65px,
-      top: 30.36px,
+      top: 111.36px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3224,7 +3334,7 @@ export androidLoading = frame {
 
     hoorn = frame : A.city {
       left: 267.65px,
-      top: 22.76px,
+      top: 103.76px,
       width: 45.1px,
 
       w {
@@ -3234,7 +3344,7 @@ export androidLoading = frame {
 
     rotterdamDot = frame {
       left: 127.47px,
-      top: 294.62px,
+      top: 375.62px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3242,7 +3352,7 @@ export androidLoading = frame {
 
     rotterdam = frame : A.city {
       left: 50.27px,
-      top: 287.02px,
+      top: 368.02px,
       width: 73.2px,
 
       w {
@@ -3250,14 +3360,32 @@ export androidLoading = frame {
       }
     }
 
+    amersfoortDot = frame {
+      left: 332.40px,
+      top: 290.81px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 254.40px,
+      top: 283.21px,
+      width: 74px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
     you = frame : P.pin {
       left: 218px,
-      top: 126.5px
+      top: 207.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 120.5px,
+      top: 201.5px,
 
       w {
         contents: "Amsterdam"
@@ -3266,45 +3394,55 @@ export androidLoading = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 327px
+      top: 489px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 269px,
+    loc = frame : P.square {
+      top: 431px,
       right: 20px
+    }
+
+    player = frame : H.playerOff {
+      left: 20px,
+      top: 431px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
+      words {
+        contents: "Radar laden"
+      }
+
+      kind {
+        display: .none
+      }
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
-    top: 52px
+    top: 52px,
+
+    line {
+      display: .none
+    }
   }
 
   says = frame {
     left: 0px,
-    top: 109px,
+    top: 106px,
     width: 412px,
-    height: 177px,
+    height: 89px,
     layout: {stack: {direction: .column, item-gap: 8px}},
     fill: T.colors.bg,
-    padding: [16px, 20px],
-    children: [a, b, c, d],
-
-    a = frame {
-      width: 210px,
-      height: 16px,
-      fill: T.colors.rain-0
-    }
+    padding: [10px, 20px, 14px],
+    children: [b, d],
 
     b = frame {
-      width: 250px,
-      height: 43px,
-      fill: T.colors.rain-0
-    }
-
-    c = frame {
-      width: 180px,
-      height: 43px,
+      width: 290px,
+      height: 36px,
       fill: T.colors.rain-0
     }
 
@@ -3317,25 +3455,13 @@ export androidLoading = frame {
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 286px,
+    top: 195px,
     width: 100%
   }
 
   timeline = frame : A.timelineOff {
     left: 0px,
-    top: 636px,
-
-    clock {
-      display: .none
-    }
-
-    wait {
-      display: .visible
-    }
-
-    kind {
-      contents: "Radar laden"
-    }
+    top: 707px
   }
 
   days = frame : A.daysPeek {
@@ -3368,9 +3494,9 @@ export androidOffline = frame {
 
   map = frame {
     left: 0px,
-    top: 380px,
+    top: 287px,
     width: 412px,
-    height: 256px,
+    height: 420px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -3383,17 +3509,21 @@ export androidOffline = frame {
       alkmaar,
       hoornDot,
       hoorn,
+      amersfoortDot,
+      amersfoort,
       you,
       youLabel,
       credit,
-      buttons
+      loc,
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -582.99px,
+      top: -500.99px,
       width: 1742.4px,
       height: 1478.4px,
 
@@ -3424,7 +3554,7 @@ export androidOffline = frame {
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 78.21px,
+      top: 160.21px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3432,7 +3562,7 @@ export androidOffline = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 70.61px,
+      top: 152.61px,
       width: 59.14px,
 
       w {
@@ -3442,7 +3572,7 @@ export androidOffline = frame {
 
     utrechtDot = frame {
       left: 272.41px,
-      top: 187.3px,
+      top: 269.3px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3450,7 +3580,7 @@ export androidOffline = frame {
 
     utrecht = frame : A.city {
       left: 209.27px,
-      top: 179.7px,
+      top: 261.7px,
       width: 59.14px,
 
       w {
@@ -3460,7 +3590,7 @@ export androidOffline = frame {
 
     alkmaarDot = frame {
       left: 189.54px,
-      top: -12.44px,
+      top: 69.56px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3468,7 +3598,7 @@ export androidOffline = frame {
 
     alkmaar = frame : A.city {
       left: 126.4px,
-      top: -20.04px,
+      top: 61.96px,
       width: 59.14px,
 
       w {
@@ -3478,7 +3608,7 @@ export androidOffline = frame {
 
     hoornDot = frame {
       left: 258.65px,
-      top: -16.14px,
+      top: 65.86px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3486,7 +3616,7 @@ export androidOffline = frame {
 
     hoorn = frame : A.city {
       left: 267.65px,
-      top: -23.74px,
+      top: 58.26px,
       width: 45.1px,
 
       w {
@@ -3494,14 +3624,32 @@ export androidOffline = frame {
       }
     }
 
+    amersfoortDot = frame {
+      left: 332.40px,
+      top: 245.31px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    amersfoort = frame : A.city {
+      left: 254.40px,
+      top: 237.71px,
+      width: 74px,
+
+      w {
+        contents: "Amersfoort"
+      }
+    }
+
     you = frame : P.pin {
       left: 218px,
-      top: 80px
+      top: 162px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 74px,
+      top: 156px,
 
       w {
         contents: "Amsterdam"
@@ -3510,38 +3658,54 @@ export androidOffline = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 234px
+      top: 398px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 176px,
+    loc = frame : P.square {
+      top: 340px,
       right: 20px
+    }
+
+    player = frame : H.playerOff {
+      left: 20px,
+      top: 340px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
+      words {
+        contents: "Geen internet"
+      }
+
+      kind {
+        display: .none
+      }
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
-    top: 52px
+    top: 52px,
+
+    line {
+      display: .none
+    }
   }
 
   says = frame {
     left: 0px,
-    top: 109px,
+    top: 106px,
     width: 412px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
+    layout: {stack: {direction: .column, item-gap: 6px}},
     fill: T.colors.bg,
-    padding: [16px, 20px],
-    children: [moment, head, more, does],
-
-    moment = frame : P.nowLabel {
-      words {
-        contents: "Geen internet"
-      }
-    }
+    padding: [8px, 20px, 14px],
+    children: [head, more, does],
 
     head = text : P.answer {
-      contents: "Geen\nverbinding.",
-      font-size: Y.size.answer-phone,
+      contents: "Geen verbinding.",
+      font-size: Y.size.answer-line,
       line-height: 1
     }
 
@@ -3574,13 +3738,13 @@ export androidOffline = frame {
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 379px,
+    top: 286px,
     width: 100%
   }
 
   timeline = frame : A.timelineOff {
     left: 0px,
-    top: 636px
+    top: 707px
   }
 
   days = frame : A.daysPeek {
@@ -3613,18 +3777,18 @@ export androidSilent = frame {
 
   map = frame {
     left: 0px,
-    top: 465px,
+    top: 308px,
     width: 412px,
-    height: 171px,
+    height: 399px,
     fill: T.colors.sea,
     overflow: .clip,
-    children: [world, haarlemDot, haarlem, you, youLabel, credit, buttons],
+    children: [world, haarlemDot, haarlem, you, youLabel, credit, loc, player, moment],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -529.2px,
-      top: -625.49px,
+      top: -511.49px,
       width: 1742.4px,
       height: 1478.4px,
 
@@ -3655,7 +3819,7 @@ export androidSilent = frame {
 
     haarlemDot = frame {
       left: 165.42px,
-      top: 35.71px,
+      top: 149.71px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -3663,7 +3827,7 @@ export androidSilent = frame {
 
     haarlem = frame : A.city {
       left: 102.28px,
-      top: 28.11px,
+      top: 142.11px,
       width: 59.14px,
 
       w {
@@ -3673,12 +3837,12 @@ export androidSilent = frame {
 
     you = frame : P.pin {
       left: 218px,
-      top: 37.5px
+      top: 151.5px
     }
 
     youLabel = frame : A.placeTag {
       left: 242px,
-      top: 31.5px,
+      top: 145.5px,
 
       w {
         contents: "Amsterdam"
@@ -3687,38 +3851,54 @@ export androidSilent = frame {
 
     credit = frame : A.credit {
       left: 0px,
-      top: 149px
+      top: 377px
     }
 
-    buttons = frame : A.mapButtons {
-      top: 91px,
+    loc = frame : P.square {
+      top: 319px,
       right: 20px
+    }
+
+    player = frame : H.playerOff {
+      left: 20px,
+      top: 319px
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
+      words {
+        contents: "Geen nieuw radarbeeld sinds 13:55"
+      }
+
+      kind {
+        display: .none
+      }
     }
   }
 
   bar = frame : A.mainBar {
     left: 0px,
-    top: 52px
+    top: 52px,
+
+    line {
+      display: .none
+    }
   }
 
   says = frame {
     left: 0px,
-    top: 109px,
+    top: 106px,
     width: 412px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
+    layout: {stack: {direction: .column, item-gap: 6px}},
     fill: T.colors.bg,
-    padding: [16px, 20px],
-    children: [moment, head, more, does],
-
-    moment = frame : P.nowLabel {
-      words {
-        contents: "Geen nieuw radarbeeld sinds 13:55"
-      }
-    }
+    padding: [8px, 20px, 14px],
+    children: [head, more, does],
 
     head = text : P.answer {
-      contents: "De radar\nligt stil.",
-      font-size: Y.size.answer-phone,
+      contents: "De radar ligt stil.",
+      font-size: Y.size.answer-line,
       line-height: 1
     }
 
@@ -3731,7 +3911,7 @@ export androidSilent = frame {
       width: 100%,
       layout: {stack: {direction: .column, item-gap: 8px}},
       padding: [8px, 0px, 0px],
-      children: [b0, b1],
+      children: b0,
 
       b0 = frame : P.button {
         width: 372px,
@@ -3746,36 +3926,18 @@ export androidSilent = frame {
           contents: "Nu opnieuw proberen"
         }
       }
-
-      b1 = frame : P.buttonGhost {
-        width: 372px,
-        height: 56px,
-        layout.stack.justify-content: .space-between,
-
-        words {
-          contents: "Bekijk de komende dagen"
-        }
-      }
     }
   }
 
   ruleA = frame : P.rule {
     left: 0px,
-    top: 464px,
+    top: 307px,
     width: 100%
   }
 
   timeline = frame : A.timelineOff {
     left: 0px,
-    top: 636px,
-
-    clock {
-      contents: "13:55"
-    }
-
-    kind {
-      contents: "Laatste beeld"
-    }
+    top: 707px
   }
 
   days = frame : A.daysPeek {

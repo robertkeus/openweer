@@ -162,7 +162,7 @@ export tablet = frame {
 }
 
 // The app's own timeline in front of the phone, almost at full size. It shows rows 1875 to 2221 of a 1080 x 2424 capture:
-// the chart with its times, between the play button and the days. Give `shot` the same capture as the phone.
+// the chart with its times, between the map and the days. Give `shot` the same capture as the phone.
 export timelineUp = frame {
   title: "Timeline, enlarged",
   left: 2914px,
