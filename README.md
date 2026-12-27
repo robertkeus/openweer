@@ -38,6 +38,28 @@ A single VPS, four Docker services, no database. See the [implementation plan](h
 | iPhone and iPad | SwiftUI · MapLibre Native, see [ios/](./ios) |
 | Android | Kotlin · Jetpack Compose · MapLibre Native, see [android/](./android) |
 
+## MCP server
+
+OpenWeer has a free, public MCP server, so AI assistants can read the Dutch weather themselves. It is read-only and needs no account or key. More at [openweer.nl/docs](https://openweer.nl/docs).
+
+```
+https://openweer.nl/api/mcp
+```
+
+- **Claude:** in the settings, open Connectors, add a custom connector and paste the address.
+- **Claude Code:** `claude mcp add --transport http openweer https://openweer.nl/api/mcp`
+- **Other apps:** add it as a remote MCP server (Streamable HTTP, no authentication).
+
+| Tool | Gives |
+|---|---|
+| `get_rain` | rain at a place: every 5 minutes for 2 hours, then per hour for about a day |
+| `get_rain_in_cities` | rain in 12 cities for the next 2 hours |
+| `get_current_weather` | the latest measurements from the nearest KNMI station |
+| `get_daily_forecast` | the forecast per day, 8 days |
+| `get_hourly_forecast` | the forecast per hour, up to 8 days |
+
+Meant for personal, non-commercial use. Credit KNMI (CC-BY-4.0) when you share the data.
+
 ## Quickstart
 
 ```bash

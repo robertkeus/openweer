@@ -16,7 +16,7 @@ const COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
     title: "Project",
     links: [
       { label: "GitHub", to: REPO },
-      { label: "API", to: "/api/docs" },
+      { label: "API en MCP", to: "/docs" },
       { label: "MIT-licentie", to: `${REPO}/blob/main/LICENSE` },
     ],
   },
@@ -101,12 +101,10 @@ export function SiteFooter() {
 
 function FooterLink({ label, to }: { label: string; to: string }) {
   const className = `flex ${LINK}`;
-  // The API docs are served by the backend, outside the router.
-  const external = to.startsWith("http") || to.startsWith("/api");
-  return external ? (
+  return to.startsWith("http") ? (
     <a
       href={to}
-      target={to.startsWith("http") ? "_blank" : undefined}
+      target="_blank"
       rel="noopener noreferrer"
       className={className}
     >

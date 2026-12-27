@@ -13,6 +13,7 @@ import { FirstVisit } from "~/components/FirstVisit";
 import { Icon } from "~/components/icons";
 import { MapFrame } from "~/components/MapFrame";
 import { MapMoment, MapPlayer } from "~/components/MapOverlays";
+import { McpSection } from "~/components/Mcp";
 import { PlaceSearch, type SelectedPlace } from "~/components/PlaceSearch";
 import { Sheet } from "~/components/Sheet";
 import { SiteFooter } from "~/components/SiteFooter";
@@ -290,6 +291,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         ) : null}
         <AskSection chat={chat} context={context} index={place ? "02" : "01"} />
         <div className="h-12 lg:hidden" />
+        <McpSection index={place ? "03" : "02"} />
       </main>
       <SiteFooter />
 
