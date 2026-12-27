@@ -1,5 +1,6 @@
 """A stand-in for openweer.nl with weather that is always the same: a shower
-that reaches Amsterdam in 25 minutes. For developing, testing and screenshots.
+that reaches Amsterdam in 25 minutes. For developing, testing and screenshots
+of the Android and iPhone apps, and of the website.
 
     uv run --project ../api python fixtures/server.py       (from android/)
     ./gradlew installDebug -PapiBase=http://10.0.2.2:8099   (10.0.2.2 is this Mac, seen from the emulator)
@@ -75,7 +76,7 @@ def frames() -> list[dict]:
     hour = start.replace(minute=0) + timedelta(hours=3)
     hourly = [(hour + timedelta(hours=i), "hourly") for i in range(24)]
     return [
-        {"id": at.strftime("%Y%m%dT%H%MZ"), "ts": iso(at), "kind": kind, "cadence_minutes": 5, "max_zoom": 10}
+        {"id": at.strftime("%Y%m%dT%H%MZ"), "ts": iso(at), "kind": kind, "cadence_minutes": 60 if kind == "hourly" else 5, "max_zoom": 10}
         for at, kind in radar + hourly
     ]
 
@@ -151,22 +152,24 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(5)
         match parts:
             case ["api", "frames"]:
-                self.send({"frames": frames()})
+                self.send({"generated_at": iso(now()), "frames": frames()})
             case ["api", "rain", "places"]:
-                places = [{"name": n, "temperature_c": t, "samples": samples(la, lo)} for n, (la, lo, t) in CITIES.items()]
-                self.send({"places": places})
+                places = [{"name": n, "lat": la, "lon": lo, "temperature_c": t, "samples": samples(la, lo)} for n, (la, lo, t) in CITIES.items()]
+                self.send({"analysis_at": iso(now()), "places": places})
             case ["api", "rain", lat, lon]:
-                self.send({"samples": samples(float(lat), float(lon))})
+                self.send({"lat": float(lat), "lon": float(lon), "analysis_at": iso(now()), "samples": samples(float(lat), float(lon))})
             case ["api", "weather", _, _]:
                 current = {
+                    "observed_at": iso(now()), "condition_label": "Half bewolkt",
                     "temperature_c": 8.1, "feels_like_c": 5.2, "condition": "partly-cloudy", "wind_speed_bft": 4,
                     "wind_direction_deg": 225, "humidity_pct": 72, "rainfall_24h_mm": 1.8,
                 }  # fmt: skip
-                self.send({"current": current})
-            case ["api", "forecast", _, _]:
-                self.send({"days": forecast()})
-            case ["api", "forecast", _, _, "hourly"]:
-                self.send({"hours": hours()})
+                station = {"name": "Schiphol", "id": "06240", "lat": 52.32, "lon": 4.79, "distance_km": 9.5}
+                self.send({"station": station, "current": current})
+            case ["api", "forecast", lat, lon]:
+                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "days": forecast()})
+            case ["api", "forecast", lat, lon, "hourly"]:
+                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "timezone": "Europe/Amsterdam", "hours": hours()})
             case ["tiles", frame, z, x, y]:
                 png = tile(frame, int(z), int(x), int(y.removesuffix(".png")))
                 self.send(png, "image/png") if png else self.send_error(404)
