@@ -6,6 +6,7 @@
 import type { PlacesResponse } from "~/lib/api";
 import { shortAnswer } from "~/lib/answer";
 import { useGeolocation } from "~/lib/use-geolocation";
+import { HEADLINE } from "./AnswerBlock";
 import { Icon } from "./icons";
 import type { SelectedPlace } from "./PlaceSearch";
 
@@ -23,17 +24,16 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
     (name) => places?.places.find((p) => p.name === name) ?? [],
   );
   return (
-    <div className="grid gap-3 lg:gap-[18px]">
-      <h1 className="display text-[46px] lg:text-[76px]">
-        Waar is
-        <br />
+    <div className="grid gap-2 lg:gap-[18px]">
+      <h1 className={HEADLINE}>
+        Waar is <br className="max-lg:hidden" />
         het droog?
       </h1>
       <p className="max-w-[380px] text-sm leading-normal lg:text-base">
         Kies je plek, dan zeggen we tot hoe laat. We gebruiken je locatie alleen
         om het weer op te halen.
       </p>
-      <div className="grid gap-3 lg:pt-1.5">
+      <div className="grid grid-cols-[1fr_auto] gap-2 pt-1 lg:grid-cols-1 lg:gap-3 lg:pt-1.5">
         <button
           type="button"
           className="btn"
@@ -44,7 +44,7 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
           <Icon name="ArrowRight" className="size-[18px]" />
         </button>
         <button type="button" className="btn btn-ghost" onClick={onSearch}>
-          Zoek een plaats
+          <span className="max-lg:sr-only">Zoek een plaats</span>
           <Icon name="Search" className="size-[18px]" />
         </button>
       </div>

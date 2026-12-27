@@ -3,6 +3,8 @@ import type { Frame, RainSample } from "~/lib/api";
 import {
   buildColumns,
   buildTicks,
+  minutesFrom,
+  momentText,
   relativeTime,
   sampleForFrame,
 } from "./timeline-model";
@@ -74,5 +76,18 @@ describe("relativeTime", () => {
     [180, "over 3 uur"],
   ])("%i minutes reads as %s", (m, text) => {
     expect(relativeTime(m)).toBe(text);
+  });
+});
+
+describe("the moment on the map", () => {
+  it("counts from the now frame, back and ahead", () => {
+    expect(minutesFrom(frame(60), frame(100))).toBe(40);
+    expect(minutesFrom(frame(60), frame(40))).toBe(-20);
+  });
+
+  it("says it as a sentence with the clock", () => {
+    expect(momentText(0, iso(60))).toBe("Nu, 14:20");
+    expect(momentText(40, iso(100))).toBe("Over 40 minuten, 15:00");
+    expect(momentText(-20, iso(40))).toBe("20 minuten geleden, 14:00");
   });
 });
