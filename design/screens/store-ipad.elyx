@@ -156,7 +156,7 @@ export ipadC = frame {
 
   // Zoomed in on the right half: the days are the point here.
   device = frame : S.pad {
-    left: -279.5px,
+    left: -365.5px,
     top: 250px,
     width: 1505px,
     height: 1139px,

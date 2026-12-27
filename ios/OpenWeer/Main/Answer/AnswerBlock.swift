@@ -56,7 +56,12 @@ private struct LineHeadline: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Headline(typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\n", with: " "), size: 40)
+        let large = typeSize.isAccessibilitySize
+        // A long line shrinks to fit; the hidden one keeps its height, so the map never jumps.
+        ZStack(alignment: .leading) {
+            Headline(large ? "X\nX" : "X", size: 40).hidden()
+            Headline(large ? text : text.replacingOccurrences(of: "\n", with: " "), size: 40)
+        }
     }
 }
 
