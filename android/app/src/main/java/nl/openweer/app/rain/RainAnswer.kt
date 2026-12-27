@@ -110,9 +110,9 @@ class RainAnswer private constructor(
         else tr("Om %s begon het te regenen.", "Rain started at %s.", Fmt.time(next))
     }
 
-    /** "Nu, dinsdag 20 juli 14:20", "Over 40 minuten, 15:00" */
+    /** "Nu, 14:20", "Over 40 minuten, 15:00" */
     fun moment(cursor: Instant): String {
-        if (cursor == now) return tr("Nu, %s %s", "Now, %s %s", Fmt.fullDay(now), Fmt.time(now))
+        if (cursor == now) return tr("Nu, %s", "Now, %s", Fmt.time(now))
         val minutes = (Duration.between(now, cursor).seconds / 60.0).roundToInt()
         val clock = Fmt.timeOrDay(cursor, now)
         return when {

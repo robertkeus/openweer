@@ -1,34 +1,31 @@
 import SwiftUI
 
-/// Mark, place, and the three ways out of the radar.
+/// Mark, place, and the three ways out of the radar. No rule: the answer follows at once.
 struct MainBar: View {
     @Environment(AppState.self) private var appState
     let open: (MainRoute) -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                Mark(side: 22)
-                Text(appState.locationName)
-                    .display(20)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                    .onTapGesture { open(.search) }
-                Spacer(minLength: 0)
-                HStack(spacing: 2) {
-                    button("magnifyingglass", L("Zoek een plaats"), "location.search.open", .search)
-                    button("star.fill", L("Favorieten"), "favorites.open", .favorites)
-                    button("gearshape", L("Instellingen"), "settings.open", .settings)
-                }
-                .padding(.trailing, -11)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        HStack(spacing: 14) {
+            Mark(side: 22)
+            Text(appState.locationName)
+                .display(20)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+                .onTapGesture { open(.search) }
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                button("magnifyingglass", L("Zoek een plaats"), "location.search.open", .search)
+                button("star.fill", L("Favorieten"), "favorites.open", .favorites)
+                button("gearshape", L("Instellingen"), "settings.open", .settings)
             }
-            .foregroundStyle(Color.owInk)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 47)
-            Rule()
+            .padding(.trailing, -11)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+        .foregroundStyle(Color.owInk)
+        .padding(.horizontal, 20)
+        .frame(minHeight: 48)
         .background(Color.owPaper)
     }
 

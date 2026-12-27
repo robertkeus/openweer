@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,6 +43,7 @@ import kotlinx.coroutines.launch
 import nl.openweer.app.R
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
+import nl.openweer.app.ui.map.AskButton
 import nl.openweer.app.ui.parts.Copy
 import nl.openweer.app.ui.parts.Display
 import nl.openweer.app.ui.parts.Dot
@@ -91,6 +94,7 @@ fun DaysDrawer(
     /** The answer, for when the drawer covers it. */
     status: String,
     onStop: (DrawerStop) -> Unit,
+    onAsk: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -109,16 +113,15 @@ fun DaysDrawer(
     Column(modifier.fillMaxWidth().height(state.height.value).background(palette.paper).clipToBounds()) {
         Rule()
         Header(
-            open, status,
-            Modifier
-                .clickable(role = Role.Button, onClickLabel = if (open) tr("Terug naar de radar", "Back to the radar") else null) {
-                    settle(if (state.stop == DrawerStop.PEEK) DrawerStop.FULL else DrawerStop.PEEK)
-                }
-                .draggable(drag, Orientation.Vertical, onDragStopped = { velocity ->
-                    // Where it would come to rest if it kept rolling for a moment.
-                    val target = state.height.value - with(density) { (velocity * 0.15f).toDp() }
-                    settle(DrawerStop.entries.minBy { abs((heights[it] - target).value) })
-                }),
+            open, status, onAsk,
+            Modifier.draggable(drag, Orientation.Vertical, onDragStopped = { velocity ->
+                // Where it would come to rest if it kept rolling for a moment.
+                val target = state.height.value - with(density) { (velocity * 0.15f).toDp() }
+                settle(DrawerStop.entries.minBy { abs((heights[it] - target).value) })
+            }),
+            Modifier.clickable(role = Role.Button, onClickLabel = if (open) tr("Terug naar de radar", "Back to the radar") else null) {
+                settle(if (state.stop == DrawerStop.PEEK) DrawerStop.FULL else DrawerStop.PEEK)
+            },
         )
         if (open) Rule()
         // Closed, nothing of it shows between the header and the edge of the screen.
@@ -127,20 +130,28 @@ fun DaysDrawer(
     }
 }
 
+/** Closed there are two doors in it: the days, and a question. Open it is the answer. */
 @Composable
-private fun Header(open: Boolean, status: String, modifier: Modifier) = Box(modifier.fillMaxWidth().height(if (open) 56.dp else 47.dp)) {
-    if (!open) Spacer(Modifier.align(Alignment.TopCenter).padding(top = 7.dp).size(40.dp, 4.dp).background(palette.faint))
-    Row(
-        Modifier.align(Alignment.Center).padding(horizontal = 20.dp).padding(top = if (open) 0.dp else 8.dp),
-        Arrangement.spacedBy(10.dp),
-        Alignment.CenterVertically,
-    ) {
+private fun Header(open: Boolean, status: String, onAsk: () -> Unit, modifier: Modifier, toggle: Modifier) =
+    Box(modifier.fillMaxWidth().height(if (open) 56.dp else 47.dp)) {
         if (open) {
-            Dot(palette.now, 10.dp)
-            Display(status, 20, Modifier.weight(1f))
+            Row(toggle.fillMaxSize().padding(horizontal = 20.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Dot(palette.now, 10.dp)
+                Display(status, 20, Modifier.weight(1f))
+                Glyph(R.drawable.ic_chevron_down, 18.dp)
+            }
         } else {
-            Copy(tr("Komende dagen", "Coming days"), Modifier.weight(1f), size = 14, medium = true)
+            Spacer(Modifier.align(Alignment.TopCenter).padding(top = 7.dp).size(40.dp, 4.dp).background(palette.faint))
+            Row(Modifier.fillMaxSize()) {
+                Row(
+                    toggle.weight(1f).fillMaxHeight().padding(start = 20.dp, top = 8.dp),
+                    Arrangement.spacedBy(8.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    Copy(tr("Komende dagen", "Coming days"), size = 14, medium = true)
+                    Glyph(R.drawable.ic_chevron_up, 18.dp)
+                }
+                AskButton(onAsk, Modifier.fillMaxHeight().padding(top = 8.dp, end = 20.dp))
+            }
         }
-        Glyph(if (open) R.drawable.ic_chevron_down else R.drawable.ic_chevron_up, 18.dp)
     }
-}

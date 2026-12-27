@@ -20,6 +20,7 @@ import "icons/chevron-up.svg" as chevUp
 import "icons/chevron-right.svg" as chevRight
 import "icons/close.svg" as closeSvg
 import "components/ios.elyx" as I
+import "components/phone.elyx" as H
 import "icons/star-filled.svg" as starOn
 import "icons/settings.svg" as setSvg
 import "icons/add.svg" as addSvg
@@ -920,9 +921,9 @@ export iosMain = frame {
 
   map = frame {
     left: 0px,
-    top: 288px,
+    top: 198px,
     width: 402px,
-    height: 304px,
+    height: 462px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -937,25 +938,30 @@ export iosMain = frame {
       talkmaar,
       thoorndot,
       thoorn,
+      trotterdamdot,
+      trotterdam,
+      tamersfoortdot,
+      tamersfoort,
       you,
       youLabel,
       credit,
       loc,
-      ask
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -533.17px,
-      top: -551.31px,
+      top: -480.01px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     thaarlemdot = frame {
       left: 160.06px,
-      top: 112.61px,
+      top: 183.91px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -963,7 +969,7 @@ export iosMain = frame {
 
     thaarlem = frame {
       left: 96.42px,
-      top: 105.01px,
+      top: 176.31px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -980,7 +986,7 @@ export iosMain = frame {
 
     tutrechtdot = frame {
       left: 268.13px,
-      top: 219.23px,
+      top: 290.53px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -988,7 +994,7 @@ export iosMain = frame {
 
     tutrecht = frame {
       left: 204.49px,
-      top: 211.63px,
+      top: 282.93px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1005,7 +1011,7 @@ export iosMain = frame {
 
     tdenhaagdot = frame {
       left: 83.51px,
-      top: 226.56px,
+      top: 297.86px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1013,7 +1019,7 @@ export iosMain = frame {
 
     tdenhaag = frame {
       left: 12.85px,
-      top: 218.96px,
+      top: 290.26px,
       width: 66.16px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1030,7 +1036,7 @@ export iosMain = frame {
 
     talkmaardot = frame {
       left: 184.83px,
-      top: 20.14px,
+      top: 91.44px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1038,7 +1044,7 @@ export iosMain = frame {
 
     talkmaar = frame {
       left: 121.19px,
-      top: 12.54px,
+      top: 83.84px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1055,7 +1061,7 @@ export iosMain = frame {
 
     thoorndot = frame {
       left: 254.62px,
-      top: 16.43px,
+      top: 87.73px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1063,7 +1069,7 @@ export iosMain = frame {
 
     thoorn = frame {
       left: 264.12px,
-      top: 8.83px,
+      top: 80.13px,
       width: 45.1px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1078,14 +1084,64 @@ export iosMain = frame {
       }
     }
 
+    trotterdamdot = frame {
+      left: 123.53px,
+      top: 351.09px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    trotterdam = frame {
+      left: 46.33px,
+      top: 343.49px,
+      width: 73.2px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Rotterdam",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
+    tamersfoortdot = frame {
+      left: 328.43px,
+      top: 266.29px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    tamersfoort = frame {
+      left: 250.43px,
+      top: 258.69px,
+      width: 74px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Amersfoort",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
     you = frame : P.pin {
       left: 213.1px,
-      top: 110.8px
+      top: 182.1px
     }
 
     youLabel = frame {
       left: 237.1px,
-      top: 104.8px,
+      top: 176.1px,
       height: 28px,
       layout: {stack: {align-items: .center}},
       fill: T.colors.ink,
@@ -1103,7 +1159,7 @@ export iosMain = frame {
 
     credit = frame {
       left: 0px,
-      top: 282px,
+      top: 440px,
       width: 169.25px,
       height: 22px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1118,7 +1174,7 @@ export iosMain = frame {
 
     loc = frame : P.square {
       left: 334px,
-      top: 240px,
+      top: 382px,
       width: 48px,
       height: 48px,
 
@@ -1129,29 +1185,14 @@ export iosMain = frame {
       }
     }
 
-    ask = frame {
-      left: 206px,
-      top: 240px,
-      width: 120px,
-      height: 48px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 8px}
-      },
-      fill: T.colors.bg,
-      border: T.colors.ink,
-      children: [glyph, w],
+    player = frame : H.player {
+      left: 20px,
+      top: 382px
+    }
 
-      glyph = asset {
-        width: 20px,
-        height: 20px,
-        fill: T.colors.ink,
-        contents: chatSvg
-      }
-
-      w = text : P.small {
-        contents: "Vraag het",
-        font-style: Y.weights.medium
-      }
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px
     }
   }
 
@@ -1161,7 +1202,7 @@ export iosMain = frame {
     width: 402px,
     height: 48px,
     fill: T.colors.bg,
-    children: [sign, place, find, fav, more, line],
+    children: [sign, place, find, fav, more],
 
     sign = frame : P.mark {
       left: 20px,
@@ -1202,44 +1243,16 @@ export iosMain = frame {
       fill: T.colors.ink,
       contents: setSvg
     }
-
-    line = frame : P.rule {
-      left: 0px,
-      top: 47px,
-      width: 402px
-    }
   }
 
-  says = frame {
+  says = frame : H.says {
     left: 0px,
-    top: 110px,
-    width: 402px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    fill: T.colors.bg,
-    padding: [16px, 20px, 16px],
-    children: [moment, head, more],
-
-    moment = frame : P.nowLabel {
-      words {
-        contents: "Nu, dinsdag 20 juli 14:20"
-      }
-    }
-
-    head = text : P.answer {
-      contents: "Droog tot\n14:45.",
-      font-size: Y.size.answer-phone,
-      line-height: 1
-    }
-
-    more = text : P.small {
-      width: 100%,
-      contents: "Een bui van drie kwartier, weer droog vanaf 15:30."
-    }
+    top: 108px
   }
 
   ruleA = frame {
     left: 0px,
-    top: 287px,
+    top: 197px,
     width: 402px,
     height: 1px,
     fill: T.colors.rule
@@ -1247,11 +1260,11 @@ export iosMain = frame {
 
   controls = frame {
     left: 0px,
-    top: 592px,
+    top: 660px,
     width: 402px,
-    height: 282px,
+    height: 214px,
     fill: T.colors.bg,
-    children: [line, play, clock, kind, ahead, chart, peek, peekLine],
+    children: [line, chart, foot, footLine],
 
     line = frame : P.rule {
       left: 0px,
@@ -1259,91 +1272,21 @@ export iosMain = frame {
       width: 402px
     }
 
-    play = frame : P.squareInk {
-      left: 20px,
-      top: 16px,
-      width: 44px,
-      height: 44px,
-
-      glyph {
-        width: 20px,
-        height: 20px,
-        contents: playSvg
-      }
-    }
-
-    clock = text : P.answer {
-      left: 78px,
-      top: 16px,
-      contents: "14:20",
-      font-size: 28,
-      line-height: 1,
-      font-features: .tabular-figures
-    }
-
-    kind = text : P.labelMuted {
-      left: 78px,
-      top: 44px,
-      contents: "Radarmeting",
-      font-size: 12
-    }
-
-    ahead = frame {
-      left: 250px,
-      top: 16px,
-      width: 132px,
-      height: 44px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
-      },
-      border: T.colors.ink,
-      children: [w, pick],
-
-      w = text : P.small {
-        contents: "2 uur vooruit",
-        font-style: Y.weights.medium
-      }
-
-      pick = asset {
-        width: 16px,
-        height: 16px,
-        fill: T.colors.ink,
-        contents: chevDown
-      }
-    }
-
     chart = frame : L.timelineApp {
       title: .nil,
       caption: .nil,
       left: 20px,
-      top: 76px
+      top: 13px
     }
 
-    peek = frame {
+    foot = frame : H.foot {
       left: 0px,
-      top: 214px,
-      width: 402px,
-      height: 48px,
-      layout: {stack: {justify-content: .space-between, align-items: .center}},
-      padding: [0px, 17px, 0px, 20px],
-      children: [w, up],
-
-      w = text : P.small {
-        contents: "Komende dagen",
-        font-style: Y.weights.medium
-      }
-
-      up = asset {
-        width: 18px,
-        height: 18px,
-        fill: T.colors.ink,
-        contents: chevUp
-      }
+      top: 146px
     }
 
-    peekLine = frame : P.rule {
+    footLine = frame : P.rule {
       left: 0px,
-      top: 204px,
+      top: 136px,
       width: 402px
     }
   }
@@ -1378,9 +1321,9 @@ export iosScrub = frame {
 
   map = frame {
     left: 0px,
-    top: 288px,
+    top: 198px,
     width: 402px,
-    height: 304px,
+    height: 462px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -1395,25 +1338,30 @@ export iosScrub = frame {
       talkmaar,
       thoorndot,
       thoorn,
+      trotterdamdot,
+      trotterdam,
+      tamersfoortdot,
+      tamersfoort,
       you,
       youLabel,
       credit,
       loc,
-      ask
+      player,
+      moment
     ],
 
     world = frame : M.radar1500 {
       title: .nil,
       caption: .nil,
       left: -533.17px,
-      top: -551.31px,
+      top: -480.01px,
       width: 1742.4px,
       height: 1478.4px
     }
 
     thaarlemdot = frame {
       left: 160.06px,
-      top: 112.61px,
+      top: 183.91px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1421,7 +1369,7 @@ export iosScrub = frame {
 
     thaarlem = frame {
       left: 96.42px,
-      top: 105.01px,
+      top: 176.31px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1438,7 +1386,7 @@ export iosScrub = frame {
 
     tutrechtdot = frame {
       left: 268.13px,
-      top: 219.23px,
+      top: 290.53px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1446,7 +1394,7 @@ export iosScrub = frame {
 
     tutrecht = frame {
       left: 204.49px,
-      top: 211.63px,
+      top: 282.93px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1463,7 +1411,7 @@ export iosScrub = frame {
 
     tdenhaagdot = frame {
       left: 83.51px,
-      top: 226.56px,
+      top: 297.86px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1471,7 +1419,7 @@ export iosScrub = frame {
 
     tdenhaag = frame {
       left: 12.85px,
-      top: 218.96px,
+      top: 290.26px,
       width: 66.16px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1488,7 +1436,7 @@ export iosScrub = frame {
 
     talkmaardot = frame {
       left: 184.83px,
-      top: 20.14px,
+      top: 91.44px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1496,7 +1444,7 @@ export iosScrub = frame {
 
     talkmaar = frame {
       left: 121.19px,
-      top: 12.54px,
+      top: 83.84px,
       width: 59.14px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1513,7 +1461,7 @@ export iosScrub = frame {
 
     thoorndot = frame {
       left: 254.62px,
-      top: 16.43px,
+      top: 87.73px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink
@@ -1521,7 +1469,7 @@ export iosScrub = frame {
 
     thoorn = frame {
       left: 264.12px,
-      top: 8.83px,
+      top: 80.13px,
       width: 45.1px,
       height: 20.2px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1536,14 +1484,64 @@ export iosScrub = frame {
       }
     }
 
+    trotterdamdot = frame {
+      left: 123.53px,
+      top: 351.09px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    trotterdam = frame {
+      left: 46.33px,
+      top: 343.49px,
+      width: 73.2px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Rotterdam",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
+    tamersfoortdot = frame {
+      left: 328.43px,
+      top: 266.29px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink
+    }
+
+    tamersfoort = frame {
+      left: 250.43px,
+      top: 258.69px,
+      width: 74px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Amersfoort",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
     you = frame : P.pin {
       left: 213.1px,
-      top: 110.8px
+      top: 182.1px
     }
 
     youLabel = frame {
       left: 237.1px,
-      top: 104.8px,
+      top: 176.1px,
       height: 28px,
       layout: {stack: {align-items: .center}},
       fill: T.colors.ink,
@@ -1561,7 +1559,7 @@ export iosScrub = frame {
 
     credit = frame {
       left: 0px,
-      top: 282px,
+      top: 440px,
       width: 169.25px,
       height: 22px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -1576,7 +1574,7 @@ export iosScrub = frame {
 
     loc = frame : P.square {
       left: 334px,
-      top: 240px,
+      top: 382px,
       width: 48px,
       height: 48px,
 
@@ -1587,28 +1585,31 @@ export iosScrub = frame {
       }
     }
 
-    ask = frame {
-      left: 206px,
-      top: 240px,
-      width: 120px,
-      height: 48px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 8px}
-      },
-      fill: T.colors.bg,
-      border: T.colors.ink,
-      children: [glyph, w],
+    player = frame : H.player {
+      left: 20px,
+      top: 382px,
 
-      glyph = asset {
-        width: 20px,
-        height: 20px,
-        fill: T.colors.ink,
-        contents: chatSvg
+      play {
+        glyph {
+          contents: pauseSvg
+        }
+      }
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
+      dot {
+        fill[0].color: T.colors.ink
       }
 
-      w = text : P.small {
-        contents: "Vraag het",
-        font-style: Y.weights.medium
+      words {
+        contents: "Over 40 minuten, 15:00"
+      }
+
+      kind {
+        contents: "Verwachting"
       }
     }
   }
@@ -1619,7 +1620,7 @@ export iosScrub = frame {
     width: 402px,
     height: 48px,
     fill: T.colors.bg,
-    children: [sign, place, find, fav, more, line],
+    children: [sign, place, find, fav, more],
 
     sign = frame : P.mark {
       left: 20px,
@@ -1660,48 +1661,24 @@ export iosScrub = frame {
       fill: T.colors.ink,
       contents: setSvg
     }
-
-    line = frame : P.rule {
-      left: 0px,
-      top: 47px,
-      width: 402px
-    }
   }
 
-  says = frame {
+  says = frame : H.says {
     left: 0px,
-    top: 110px,
-    width: 402px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    fill: T.colors.bg,
-    padding: [16px, 20px, 16px],
-    children: [moment, head, more],
+    top: 108px,
 
-    moment = frame : P.nowLabel {
-      dot {
-        fill[0].color: T.colors.ink
-      }
-
-      words {
-        contents: "Over 40 minuten, 15:00"
-      }
+    head {
+      contents: "Zware bui, 5,2 mm/u."
     }
 
-    head = text : P.answer {
-      contents: "Zware bui,\n5,2 mm/u.",
-      font-size: Y.size.answer-phone,
-      line-height: 1
-    }
-
-    more = text : P.small {
-      width: 100%,
+    more {
       contents: "Dit is het hardste moment. Om 15:30 is het droog."
     }
   }
 
   ruleA = frame {
     left: 0px,
-    top: 287px,
+    top: 197px,
     width: 402px,
     height: 1px,
     fill: T.colors.rule
@@ -1709,11 +1686,11 @@ export iosScrub = frame {
 
   controls = frame {
     left: 0px,
-    top: 592px,
+    top: 660px,
     width: 402px,
-    height: 282px,
+    height: 214px,
     fill: T.colors.bg,
-    children: [line, play, clock, kind, ahead, chart, peek, peekLine],
+    children: [line, chart, foot, footLine],
 
     line = frame : P.rule {
       left: 0px,
@@ -1721,91 +1698,21 @@ export iosScrub = frame {
       width: 402px
     }
 
-    play = frame : P.squareInk {
-      left: 20px,
-      top: 16px,
-      width: 44px,
-      height: 44px,
-
-      glyph {
-        width: 20px,
-        height: 20px,
-        contents: pauseSvg
-      }
-    }
-
-    clock = text : P.answer {
-      left: 78px,
-      top: 16px,
-      contents: "15:00",
-      font-size: 28,
-      line-height: 1,
-      font-features: .tabular-figures
-    }
-
-    kind = text : P.labelMuted {
-      left: 78px,
-      top: 44px,
-      contents: "Verwachting",
-      font-size: 12
-    }
-
-    ahead = frame {
-      left: 250px,
-      top: 16px,
-      width: 132px,
-      height: 44px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
-      },
-      border: T.colors.ink,
-      children: [w, pick],
-
-      w = text : P.small {
-        contents: "2 uur vooruit",
-        font-style: Y.weights.medium
-      }
-
-      pick = asset {
-        width: 16px,
-        height: 16px,
-        fill: T.colors.ink,
-        contents: chevDown
-      }
-    }
-
     chart = frame : L.timelineAppScrub {
       title: .nil,
       caption: .nil,
       left: 20px,
-      top: 76px
+      top: 13px
     }
 
-    peek = frame {
+    foot = frame : H.foot {
       left: 0px,
-      top: 214px,
-      width: 402px,
-      height: 48px,
-      layout: {stack: {justify-content: .space-between, align-items: .center}},
-      padding: [0px, 17px, 0px, 20px],
-      children: [w, up],
-
-      w = text : P.small {
-        contents: "Komende dagen",
-        font-style: Y.weights.medium
-      }
-
-      up = asset {
-        width: 18px,
-        height: 18px,
-        fill: T.colors.ink,
-        contents: chevUp
-      }
+      top: 146px
     }
 
-    peekLine = frame : P.rule {
+    footLine = frame : P.rule {
       left: 0px,
-      top: 204px,
+      top: 136px,
       width: 402px
     }
   }

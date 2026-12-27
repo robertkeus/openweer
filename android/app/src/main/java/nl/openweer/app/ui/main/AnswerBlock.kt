@@ -2,109 +2,71 @@ package nl.openweer.app.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import nl.openweer.app.R
-import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.parts.Copy
-import nl.openweer.app.ui.parts.Dot
 import nl.openweer.app.ui.parts.Headline
-import nl.openweer.app.ui.parts.Label
 import nl.openweer.app.ui.parts.Skeleton
 import nl.openweer.app.ui.parts.WideButton
-import java.time.Instant
+import nl.openweer.app.ui.parts.isLargeText
 
 /**
- * The first thing you read: one sentence about rain at your place, now or under
- * the timeline cursor. Where it is [roomy] it is one large line.
+ * The first thing you read: one line about rain at your place, now or under the
+ * timeline cursor. The map says which, see [nl.openweer.app.ui.map.MapMoment].
+ * Where it is [roomy] the line is large.
  */
 @Composable
-fun AnswerBlock(model: MainModel, roomy: Boolean, onShowDays: () -> Unit) {
-    Box(Modifier.fillMaxWidth().background(palette.paper).padding(horizontal = 20.dp, vertical = if (roomy) 24.dp else 16.dp)) {
+fun AnswerBlock(model: MainModel, roomy: Boolean) {
+    Column(
+        Modifier.fillMaxWidth().background(palette.paper).padding(horizontal = 20.dp).padding(top = 6.dp, bottom = if (roomy) 29.dp else 14.dp),
+        Arrangement.spacedBy(6.dp),
+    ) {
         val failure = model.failure
         val answer = model.answer
         when {
-            failure != null -> FailureText(failure, model::reload, onShowDays)
+            failure != null -> {
+                LineHeadline(failure.title, roomy)
+                Copy(failure.explanation, size = 14)
+                if (failure != Failure.OutsideNetherlands) {
+                    Spacer(Modifier.height(2.dp))
+                    WideButton(tr("Nu opnieuw proberen", "Try again now"), R.drawable.ic_renew, onClick = model::reload)
+                }
+            }
             answer == null -> Loading()
             else -> {
-                val atNow = model.selected == model.nowIndex
-                val cursor = if (atNow) answer.now else model.frame?.at ?: answer.now
-                // "Droog." is one line; the block keeps the height of two, so the map never jumps.
-                Box(Modifier.alpha(0f).clearAndSetSemantics {}) { Sentence("X", "X\nX", "X", Color.Transparent, roomy) }
-                Sentence(answer.moment(cursor), answer.headline(cursor), answer.detail(cursor), if (atNow) palette.now else palette.ink, roomy)
+                val cursor = if (model.selected == model.nowIndex) answer.now else model.frame?.at ?: answer.now
+                LineHeadline(answer.headline(cursor), roomy)
+                Copy(answer.detail(cursor), Modifier.heightIn(min = 21.dp), size = 14)
             }
         }
     }
 }
 
+/** The headline on one line, so the map gets the room. Large text keeps two. */
 @Composable
-private fun Sentence(moment: String, headline: String, detail: String, dot: Color, roomy: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MomentLine(moment, dot)
-        if (roomy) Headline(headline.replace("\n", " "), size = 76) else Headline(headline)
-        Copy(detail, Modifier.heightIn(min = 21.dp), size = 14)
-    }
-}
-
-/** A coloured square and a small label: when the answer is about. */
-@Composable
-private fun MomentLine(text: String, dot: Color) =
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Dot(dot, 10.dp)
-        Label(text)
-    }
+private fun LineHeadline(text: String, roomy: Boolean) =
+    Headline(if (isLargeText) text else text.replace("\n", " "), size = if (roomy) 76 else 40)
 
 @Composable
 private fun Loading() {
     val label = tr("Radar laden", "Loading radar")
     Column(Modifier.clearAndSetSemantics { contentDescription = label }, Arrangement.spacedBy(8.dp)) {
-        Skeleton(210.dp, 16.dp)
-        Skeleton(250.dp, 42.dp)
-        Skeleton(180.dp, 42.dp)
+        Skeleton(290.dp, 38.dp)
         Skeleton(320.dp, 21.dp)
     }
 }
-
-/** Says what is wrong, what still works, and what happens next. */
-@Composable
-private fun FailureText(failure: Failure, onRetry: () -> Unit, onShowDays: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MomentLine(failure.moment, palette.now)
-        Headline(failure.title)
-        Copy(failure.explanation, size = 14)
-        if (failure != Failure.OutsideNetherlands) {
-            Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-                WideButton(tr("Nu opnieuw proberen", "Try again now"), R.drawable.ic_renew, onClick = onRetry)
-                if (failure is Failure.Silent) {
-                    WideButton(tr("Bekijk de komende dagen", "See the coming days"), R.drawable.ic_arrow_right, solid = false, onClick = onShowDays)
-                }
-            }
-        }
-    }
-}
-
-private val Failure.moment: String
-    get() = when (this) {
-        is Failure.Silent ->
-            if (since == null) tr("Geen radarbeeld", "No radar image")
-            else tr("Geen nieuw radarbeeld sinds %s", "No new radar image since %s", Fmt.timeOrDay(since, Instant.now()))
-        Failure.Offline -> tr("Geen internet", "No internet")
-        Failure.OutsideNetherlands -> tr("Buiten Nederland", "Outside the Netherlands")
-    }
 
 private val Failure.title: String
     get() = when (this) {

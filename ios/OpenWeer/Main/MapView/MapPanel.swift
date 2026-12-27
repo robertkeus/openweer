@@ -1,24 +1,24 @@
 import CoreLocation
 import SwiftUI
 
-/// The map with everything that floats on it: your pin, the credit, and two buttons.
+/// The map with everything that floats on it: your pin, the moment, the player, and the credit.
 struct MapPanel: View {
     @Environment(AppState.self) private var appState
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let showsRadar: Bool
+    let model: MainModel
     /// How much of the bottom the sheet covers.
     let covered: CGFloat
-    let onPan: (CLLocationCoordinate2D) -> Void
-    let onAsk: () -> Void
-    let onRecenter: () -> Void
+    /// nil where the drawer already holds the question.
+    let onAsk: (() -> Void)?
 
     /// Room on the left, so the label right of the pin stays in the picture.
     private static let leading: CGFloat = 40
     private static let buttons: CGFloat = 80
 
     var body: some View {
+        let showsRadar = model.failure == nil
         GeometryReader { geo in
             let bottom = min(covered + Self.buttons, geo.size.height * 0.8)
             RadarMapView(
@@ -30,7 +30,7 @@ struct MapPanel: View {
                 tileBaseURL: APIClient.resolveBaseURL(),
                 insets: UIEdgeInsets(top: 0, left: Self.leading, bottom: bottom, right: 0),
                 animated: !reduceMotion,
-                onUserCenterChanged: onPan
+                onUserCenterChanged: model.mapPanned
             )
             PlacePin(name: appState.locationName)
                 .position(x: (geo.size.width + Self.leading) / 2, y: (geo.size.height - bottom) / 2)
@@ -39,27 +39,24 @@ struct MapPanel: View {
         .overlay(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Button(action: onAsk) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "text.bubble").copy(17)
-                            Text(L("Vraag het")).copy(14, .medium)
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 48)
-                        .inkBox()
+                    PlayerControls(model: model)
+                    Spacer(minLength: 0)
+                    if let onAsk {
+                        AskButton(action: onAsk)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 48)
+                            .inkBox()
                     }
-                    .accessibilityIdentifier("chat.open")
-                    Button(action: onRecenter) {
+                    Button { Task { await model.recenter() } } label: {
                         Image(systemName: "location.fill").copy(17).frame(width: 48).frame(maxHeight: .infinity)
                             .inkBox()
                     }
                     .accessibilityLabel(L("Mijn locatie"))
                     .accessibilityIdentifier("location.recenter")
                 }
-                .fixedSize()
+                .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.trailing, 20)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.horizontal, 20)
                 // Its own line: beside the buttons it is too wide for a phone.
                 Text(verbatim: "© KNMI, OpenMapTiles, OpenStreetMap")
                     .label(11)
@@ -74,8 +71,27 @@ struct MapPanel: View {
             .foregroundStyle(Color.owInk)
             .padding(.bottom, covered)
         }
+        .overlay(alignment: .topLeading) { MapMoment(failure: model.failure) }
         .clipped()
         .background(Color.owSea)
+    }
+}
+
+/// "Vraag het": in the drawer on a phone, on the map where there is no drawer.
+struct AskButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: "text.bubble").copy(17)
+                Text(L("Vraag het")).copy(14, .medium)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("chat.open")
     }
 }
 

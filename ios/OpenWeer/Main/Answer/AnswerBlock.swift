@@ -1,17 +1,16 @@
 import SwiftUI
 
-/// The first thing you read: one sentence about rain at your place. It
-/// describes now, or the moment under the timeline cursor.
+/// The first thing you read: one line about rain at your place. It describes
+/// now, or the moment under the timeline cursor. The map says which: `MapMoment`.
 struct AnswerBlock: View {
     @Environment(AppState.self) private var appState
     let failure: LoadFailure?
     let onRetry: () -> Void
-    let onShowDays: () -> Void
 
     var body: some View {
         Group {
             if let failure {
-                FailureBlock(failure: failure, onRetry: onRetry, onShowDays: onShowDays)
+                FailureBlock(failure: failure, onRetry: onRetry)
             } else if let answer = appState.rain.flatMap({ RainAnswer(rain: $0) }) {
                 sentence(answer)
             } else {
@@ -19,7 +18,8 @@ struct AnswerBlock: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .padding(.top, 7)
+        .padding(.bottom, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true) // the map gives way, not the words
         .background(Color.owPaper)
@@ -28,19 +28,9 @@ struct AnswerBlock: View {
     private func sentence(_ answer: RainAnswer) -> some View {
         let atNow = appState.selectedIndex == appState.nowIndex
         let cursor = atNow ? answer.now : appState.currentFrame?.ts ?? answer.now
-        // "Droog." is one line; the block keeps the height of two, so the map never jumps.
-        return ZStack(alignment: .topLeading) {
-            sentence("X", "X\nX", "X", .clear).hidden()
-            sentence(answer.moment(at: cursor), answer.headline(at: cursor), answer.detail(at: cursor),
-                     atNow ? .owNow : .owInk)
-        }
-    }
-
-    private func sentence(_ moment: String, _ headline: String, _ detail: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Moment(text: moment, color: color)
-            Headline(headline).accessibilityIdentifier("answer")
-            Text(detail)
+        return VStack(alignment: .leading, spacing: 6) {
+            LineHeadline(answer.headline(at: cursor)).accessibilityIdentifier("answer")
+            Text(answer.detail(at: cursor))
                 .copy(14)
                 .foregroundStyle(Color.owInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -50,27 +40,23 @@ struct AnswerBlock: View {
 
     private var loading: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Skeleton(width: 210, height: 16)
-            Skeleton(width: 250, height: 43)
-            Skeleton(width: 180, height: 43)
-            Skeleton(width: 320, height: 19)
+            Skeleton(width: 290, height: 38)
+            Skeleton(width: 320, height: 21)
         }
         .accessibilityElement()
         .accessibilityLabel(L("Radar laden"))
     }
 }
 
-/// A coloured square and a small label: when the answer is about.
-private struct Moment: View {
+/// The headline on one line, so the map gets the room. The largest text sizes keep two.
+private struct LineHeadline: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
-    let color: Color
+
+    init(_ text: String) { self.text = text }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Dot(color: color, side: 10)
-            Text(text).label().foregroundStyle(Color.owInk).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+        Headline(typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\n", with: " "), size: 40)
     }
 }
 
@@ -78,37 +64,19 @@ private struct Moment: View {
 private struct FailureBlock: View {
     let failure: LoadFailure
     let onRetry: () -> Void
-    let onShowDays: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Moment(text: moment, color: .owNow)
-            Headline(title)
+        VStack(alignment: .leading, spacing: 6) {
+            LineHeadline(title)
             Text(explanation)
                 .copy(14)
                 .foregroundStyle(Color.owInk)
                 .fixedSize(horizontal: false, vertical: true)
             if failure != .outsideNL {
-                VStack(spacing: 8) {
-                    WideButton(title: L("Nu opnieuw proberen"), symbol: "arrow.clockwise", action: onRetry)
-                        .accessibilityIdentifier("answer.retry")
-                    if failure != .offline {
-                        WideButton(title: L("Bekijk de komende dagen"), symbol: "arrow.right", kind: .ghost,
-                                   action: onShowDays)
-                    }
-                }
-                .padding(.top, 8)
+                WideButton(title: L("Nu opnieuw proberen"), symbol: "arrow.clockwise", action: onRetry)
+                    .accessibilityIdentifier("answer.retry")
+                    .padding(.top, 8)
             }
-        }
-    }
-
-    private var moment: String {
-        switch failure {
-        case .silent(let since?):
-            return L("Geen nieuw radarbeeld sinds \(Fmt.timeOrDay(since, now: Date()))")
-        case .silent(nil): return L("Geen radarbeeld")
-        case .offline:     return L("Geen internet")
-        case .outsideNL:   return L("Buiten Nederland")
         }
     }
 

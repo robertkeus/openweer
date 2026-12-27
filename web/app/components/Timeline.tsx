@@ -13,7 +13,13 @@ import {
 import { formatHm, formatMm } from "~/lib/format";
 import { Icon } from "./icons";
 import { RainColumns } from "./RainColumns";
-import { buildColumns, buildTicks, relativeTime } from "./timeline-model";
+import {
+  buildColumns,
+  buildTicks,
+  KIND_LABEL,
+  minutesFrom,
+  relativeTime,
+} from "./timeline-model";
 
 interface Props {
   frames: Frame[];
@@ -29,13 +35,9 @@ interface Props {
   onTogglePlay: () => void;
   /** Shown in place of the horizon picker, e.g. while no place is chosen. */
   hint?: string;
+  /** On phones only the chart: the map carries the player (see MapOverlays). */
+  playerOnMap?: boolean;
 }
-
-const KIND_LABEL: Record<Frame["kind"], string> = {
-  observed: "Radarmeting",
-  nowcast: "Verwachting",
-  hourly: "Weermodel",
-};
 
 export function Timeline({
   frames,
@@ -48,6 +50,7 @@ export function Timeline({
   onSeek,
   onTogglePlay,
   hint,
+  playerOnMap = false,
 }: Props) {
   const plotRef = useRef<HTMLDivElement>(null);
   const columns = useMemo(
@@ -73,10 +76,7 @@ export function Timeline({
   const current = frames[currentIndex];
   if (!current) return null;
 
-  const minutes = Math.round(
-    (Date.parse(current.ts) - Date.parse((frames[nowIndex] ?? current).ts)) /
-      60_000,
-  );
+  const minutes = minutesFrom(frames[nowIndex] ?? current, current);
   const mm = columns[currentIndex].mm;
   const time = formatHm(current.ts);
   const valueText = [
@@ -92,9 +92,11 @@ export function Timeline({
     <div
       role="group"
       aria-label="Regenradar tijdlijn"
-      className="wrap grid grid-cols-[auto_1fr] items-start gap-x-6 gap-y-3.5 border-t border-ink bg-bg py-3.5 lg:grid-cols-[204px_1fr_204px] lg:pb-6 lg:pt-[18px]"
+      className={`wrap grid grid-cols-[auto_1fr] items-start gap-x-6 border-t border-ink bg-bg lg:grid-cols-[204px_1fr_204px] lg:pb-6 lg:pt-[18px] ${playerOnMap ? "pb-2 pt-3" : "gap-y-3.5 py-3.5"}`}
     >
-      <div className="flex items-center gap-3.5 lg:gap-4 lg:pt-2.5">
+      <div
+        className={`items-center gap-3.5 lg:flex lg:gap-4 lg:pt-2.5 ${playerOnMap ? "hidden" : "flex"}`}
+      >
         <button
           type="button"
           onClick={onTogglePlay}
@@ -155,9 +157,9 @@ export function Timeline({
         />
       </div>
 
-      <div className="justify-self-end lg:col-start-3 lg:justify-self-stretch lg:pt-1">
+      <div className="hidden lg:col-start-3 lg:block lg:pt-1">
         {hint ? (
-          <p className="hidden pt-6 text-sm text-muted lg:block">{hint}</p>
+          <p className="pt-6 text-sm text-muted">{hint}</p>
         ) : horizonHours !== undefined && onHorizonChange ? (
           <Horizon
             value={horizonHours}
@@ -180,53 +182,30 @@ function Horizon({
   until: string;
 }) {
   return (
-    <>
-      <label className="relative flex h-11 items-center border border-ink lg:hidden">
-        <span className="sr-only">Hoe ver vooruit</span>
-        <select
-          value={value}
-          onChange={(e) =>
-            onChange(Number(e.target.value) as ForecastHorizonHours)
-          }
-          className="h-full appearance-none bg-bg pl-3 pr-8 text-sm font-medium"
-        >
-          {FORECAST_HORIZON_HOURS.map((h) => (
-            <option key={h} value={h}>
-              {h} uur vooruit
-            </option>
-          ))}
-        </select>
-        <Icon
-          name="ChevronDown"
-          className="pointer-events-none absolute right-2.5 size-4"
-        />
-      </label>
-
-      <fieldset className="hidden lg:block">
-        <legend className="label mb-3 text-muted">Uren vooruit</legend>
-        <div className="flex border border-ink">
-          {FORECAST_HORIZON_HOURS.map((h) => (
-            <label
-              key={h}
-              className="grid h-11 flex-1 cursor-pointer place-items-center text-sm font-medium tabular-nums has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
-            >
-              <input
-                type="radio"
-                name="horizon"
-                value={h}
-                checked={h === value}
-                onChange={() => onChange(h)}
-                aria-label={`${h} uur vooruit`}
-                className="sr-only"
-              />
-              {h}
-            </label>
-          ))}
-        </div>
-        <p className="label mt-3 text-muted">
-          {value === 2 ? "Radar" : "Radar en weermodel"}, tot {formatHm(until)}
-        </p>
-      </fieldset>
-    </>
+    <fieldset>
+      <legend className="label mb-3 text-muted">Uren vooruit</legend>
+      <div className="flex border border-ink">
+        {FORECAST_HORIZON_HOURS.map((h) => (
+          <label
+            key={h}
+            className="grid h-11 flex-1 cursor-pointer place-items-center text-sm font-medium tabular-nums has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+          >
+            <input
+              type="radio"
+              name="horizon"
+              value={h}
+              checked={h === value}
+              onChange={() => onChange(h)}
+              aria-label={`${h} uur vooruit`}
+              className="sr-only"
+            />
+            {h}
+          </label>
+        ))}
+      </div>
+      <p className="label mt-3 text-muted">
+        {value === 2 ? "Radar" : "Radar en weermodel"}, tot {formatHm(until)}
+      </p>
+    </fieldset>
   );
 }

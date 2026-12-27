@@ -8,9 +8,10 @@ import { answerAt, answerNow } from "~/lib/answer";
 import { formatHm } from "~/lib/format";
 import { Icon } from "./icons";
 import { Block, MomentLabel, nowText } from "./parts";
-import { relativeTime } from "./timeline-model";
+import { momentText } from "./timeline-model";
 
-const HEADLINE = "display text-[46px] lg:text-[76px]";
+/** One line on phones, so the map gets the room; two large ones beside it. */
+export const HEADLINE = "display text-[min(40px,9.6vw)] lg:text-[76px]";
 
 interface Props {
   samples: readonly RainSample[];
@@ -24,20 +25,26 @@ export function AnswerBlock({ samples, cursor }: Props) {
   if (!answer || !now) return null;
   return (
     <Frame>
-      <MomentLabel now={!cursor}>
+      <Moment now={!cursor}>
         {cursor
-          ? `${capitalize(relativeTime(cursor.minutes_ahead))}, ${formatHm(cursor.valid_at)}`
+          ? momentText(cursor.minutes_ahead, cursor.valid_at)
           : nowText(now.valid_at)}
-      </MomentLabel>
+      </Moment>
       <h1 className={HEADLINE}>
         {answer.headline.map((line) => (
-          <span key={line} className="block">
+          <span key={line} className="lg:block">
             {line}{" "}
           </span>
         ))}
       </h1>
-      <p className="min-h-[1.5em] max-w-[410px] text-sm leading-normal lg:min-h-[3em] lg:text-base">
-        {answer.detail}
+      <p className="grid max-w-[410px] text-sm leading-normal lg:min-h-[3em] lg:text-base">
+        <span className="[grid-area:1/1]">{answer.detail}</span>
+        {cursor ? (
+          // Keeps the height of the answer for now, so scrubbing never moves the map.
+          <span aria-hidden="true" className="invisible [grid-area:1/1]">
+            {answerNow(samples)?.detail}
+          </span>
+        ) : null}
       </p>
     </Frame>
   );
@@ -49,12 +56,10 @@ export function AnswerLoading() {
       <p className="sr-only" role="status">
         Voorspelling laden
       </p>
-      <Block className="my-px h-3.5 w-[220px]" />
-      <div className="grid gap-2 lg:gap-4">
-        <Block className="h-10 w-[180px] lg:h-[60px] lg:w-[296px]" />
-        <Block className="h-10 w-[125px] lg:h-[60px] lg:w-[200px]" />
-      </div>
-      <Block className="mt-1 h-3.5 w-full max-w-[400px]" />
+      <Block className="my-px hidden h-3.5 w-[220px] lg:block" />
+      <Block className="h-10 w-[290px] max-w-full lg:h-[60px] lg:w-[296px]" />
+      <Block className="hidden h-[60px] w-[200px] lg:block" />
+      <Block className="my-[3.5px] h-3.5 w-full max-w-[400px]" />
     </Frame>
   );
 }
@@ -69,14 +74,14 @@ export function AnswerUnavailable({
 }) {
   return (
     <Frame>
-      <MomentLabel>
+      <Moment>
         {since
           ? `Geen nieuw radarbeeld sinds ${formatHm(since)}`
           : "Geen radarbeeld"}
-      </MomentLabel>
+      </Moment>
       <h1 className={HEADLINE}>
-        <span className="block">De radar </span>
-        <span className="block">ligt stil.</span>
+        <span className="lg:block">De radar </span>
+        <span className="lg:block">ligt stil.</span>
       </h1>
       <p className="max-w-[410px] text-sm leading-normal lg:text-base">
         Er komen even geen nieuwe beelden binnen. We proberen het elke minuut
@@ -87,7 +92,7 @@ export function AnswerUnavailable({
           Nu opnieuw proberen
           <Icon name="Renew" className="size-[18px]" />
         </button>
-        <a href="#dagen" className="btn btn-ghost">
+        <a href="#dagen" className="btn btn-ghost max-lg:hidden">
           Bekijk de komende dagen
           <Icon name="ArrowRight" className="size-[18px]" />
         </a>
@@ -96,10 +101,15 @@ export function AnswerUnavailable({
   );
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-2 lg:gap-[18px]">{children}</div>;
+/** Phones say this on the map (see MapOverlays). */
+function Moment(props: { now?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="hidden lg:block">
+      <MomentLabel {...props} />
+    </div>
+  );
 }
 
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="grid gap-1.5 lg:gap-[18px]">{children}</div>;
 }

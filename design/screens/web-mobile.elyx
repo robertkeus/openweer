@@ -1,6 +1,7 @@
 import "tokens/colors.elyx" as T
 import "tokens/type.elyx" as Y
 import "components/parts.elyx" as P
+import "components/phone.elyx" as H
 import "icons/arrow-right.svg" as arrowRight
 import "icons/search.svg" as searchSvg
 import "components/map.elyx" as M
@@ -34,9 +35,9 @@ export mobHome = frame {
 
   map = frame {
     left: 0px,
-    top: 231px,
+    top: 144px,
     width: 390px,
-    height: 381px,
+    height: 520px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -53,24 +54,29 @@ export mobHome = frame {
       talkmaar,
       thoorndot,
       thoorn,
+      tamersfoortdot,
+      tamersfoort,
+      tdordrechtdot,
+      tdordrecht,
       you,
       youLabel,
       credit,
-      ask
+      player,
+      moment
     ],
 
     world = frame : M.radar1420 {
       title: .nil,
       caption: .nil,
       left: -581.58px,
-      top: -535.46px,
+      top: -451.66px,
       width: 1848px,
       height: 1568px
     }
 
     thaarlemdot = frame {
       left: 153.81px,
-      top: 168.85px,
+      top: 252.65px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -79,7 +85,7 @@ export mobHome = frame {
 
     thaarlem = frame {
       left: 138.81px,
-      top: 149.85px,
+      top: 233.65px,
       width: 59px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -96,7 +102,7 @@ export mobHome = frame {
 
     tutrechtdot = frame {
       left: 268.44px,
-      top: 281.93px,
+      top: 365.73px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -105,7 +111,7 @@ export mobHome = frame {
 
     tutrecht = frame {
       left: 275.44px,
-      top: 276.43px,
+      top: 360.23px,
       width: 53px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -122,7 +128,7 @@ export mobHome = frame {
 
     trotterdamdot = frame {
       left: 115.6px,
-      top: 347.87px,
+      top: 431.67px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -131,7 +137,7 @@ export mobHome = frame {
 
     trotterdam = frame {
       left: 43.6px,
-      top: 342.37px,
+      top: 426.17px,
       width: 70px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -148,7 +154,7 @@ export mobHome = frame {
 
     tdenhaagdot = frame {
       left: 72.62px,
-      top: 289.7px,
+      top: 373.5px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -157,7 +163,7 @@ export mobHome = frame {
 
     tdenhaag = frame {
       left: 3.62px,
-      top: 284.2px,
+      top: 368px,
       width: 67px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -174,7 +180,7 @@ export mobHome = frame {
 
     talkmaardot = frame {
       left: 180.08px,
-      top: 70.77px,
+      top: 154.57px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -183,7 +189,7 @@ export mobHome = frame {
 
     talkmaar = frame {
       left: 155.58px,
-      top: 78.77px,
+      top: 162.57px,
       width: 58px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -200,7 +206,7 @@ export mobHome = frame {
 
     thoorndot = frame {
       left: 254.11px,
-      top: 66.83px,
+      top: 150.63px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -209,7 +215,7 @@ export mobHome = frame {
 
     thoorn = frame {
       left: 206.11px,
-      top: 61.33px,
+      top: 145.13px,
       width: 46px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -224,14 +230,66 @@ export mobHome = frame {
       }
     }
 
+    tamersfoortdot = frame {
+      left: 332.39px,
+      top: 340.02px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink,
+      border: {color: T.colors.bg, position: .outside}
+    }
+
+    tamersfoort = frame {
+      left: 254.39px,
+      top: 332.42px,
+      width: 74px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Amersfoort",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
+    tdordrechtdot = frame {
+      left: 165.77px,
+      top: 472.92px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink,
+      border: {color: T.colors.bg, position: .outside}
+    }
+
+    tdordrecht = frame {
+      left: 174.77px,
+      top: 465.32px,
+      width: 66px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Dordrecht",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
     you = frame : P.pin {
       left: 210.4px,
-      top: 167.26px
+      top: 251.06px
     }
 
     youLabel = frame {
       left: 210.4px,
-      top: 198px,
+      top: 281.8px,
       height: 28px,
       layout: {stack: {align-items: .center}},
       fill: T.colors.ink,
@@ -249,7 +307,7 @@ export mobHome = frame {
 
     credit = frame {
       left: 0px,
-      top: 359px,
+      top: 498px,
       width: 184px,
       height: 22px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -261,29 +319,14 @@ export mobHome = frame {
       }
     }
 
-    ask = frame {
-      left: 246px,
-      top: 317px,
-      width: 124px,
-      height: 48px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 8px}
-      },
-      fill: T.colors.bg,
-      border: T.colors.ink,
-      children: [glyph, w],
+    player = frame : H.player {
+      left: 20px,
+      top: 440px
+    }
 
-      glyph = asset {
-        width: 20px,
-        height: 20px,
-        fill: T.colors.ink,
-        contents: chatSvg
-      }
-
-      w = text : P.small {
-        contents: "Vraag het",
-        font-style: Y.weights.medium
-      }
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px
     }
   }
 
@@ -293,7 +336,7 @@ export mobHome = frame {
     width: 390px,
     height: 56px,
     fill: T.colors.bg,
-    children: [sign, place, find, more, line],
+    children: [sign, place, find, more],
 
     sign = frame : P.mark {
       left: 20px,
@@ -339,44 +382,17 @@ export mobHome = frame {
         contents: menuSvg
       }
     }
-
-    line = frame : P.rule {
-      left: 0px,
-      top: 55px,
-      width: 390px
-    }
   }
 
-  says = frame {
+  says = frame : H.says {
     left: 0px,
-    top: 56px,
-    width: 390px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    fill: T.colors.bg,
-    padding: [14px, 20px, 16px],
-    children: [moment, head, more],
-
-    moment = frame : P.nowLabel {
-      words {
-        contents: "Nu, dinsdag 20 juli 14:20"
-      }
-    }
-
-    head = text : P.answer {
-      contents: "Droog tot\n14:45.",
-      font-size: Y.size.answer-phone,
-      line-height: 1
-    }
-
-    more = text : P.small {
-      width: 100%,
-      contents: "Een bui van drie kwartier, weer droog vanaf 15:30."
-    }
+    top: 54px,
+    width: 390px
   }
 
   ruleA = frame {
     left: 0px,
-    top: 230px,
+    top: 143px,
     width: 390px,
     height: 1px,
     fill: T.colors.rule
@@ -384,11 +400,11 @@ export mobHome = frame {
 
   controls = frame {
     left: 0px,
-    top: 612px,
+    top: 664px,
     width: 390px,
-    height: 232px,
+    height: 180px,
     fill: T.colors.bg,
-    children: [line, play, clock, kind, ahead, chart, peek, peekLine],
+    children: [line, chart, foot, footLine],
 
     line = frame : P.rule {
       left: 0px,
@@ -396,100 +412,23 @@ export mobHome = frame {
       width: 390px
     }
 
-    play = frame : P.squareInk {
-      left: 20px,
-      top: 14px,
-      width: 44px,
-      height: 44px,
-
-      glyph {
-        width: 20px,
-        height: 20px,
-        contents: playSvg
-      }
-    }
-
-    clock = text : P.answer {
-      left: 78px,
-      top: 13px,
-      contents: "14:20",
-      font-size: 30,
-      line-height: 1,
-      font-features: .tabular-figures
-    }
-
-    kind = text : P.labelMuted {
-      left: 78px,
-      top: 43px,
-      contents: "Radarmeting"
-    }
-
-    ahead = frame {
-      left: 238px,
-      top: 14px,
-      width: 132px,
-      height: 44px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
-      },
-      border: T.colors.ink,
-      children: [w, dn],
-
-      w = text : P.small {
-        contents: "2 uur vooruit",
-        font-style: Y.weights.medium
-      }
-
-      dn = asset {
-        width: 16px,
-        height: 16px,
-        fill: T.colors.ink,
-        contents: chevDown
-      }
-    }
-
     chart = frame : L.timelinePhone {
       title: .nil,
       caption: .nil,
       left: 20px,
-      top: 72px
+      top: 13px
     }
 
-    peek = frame {
+    foot = frame : H.foot {
       left: 0px,
-      top: 188px,
+      top: 135px,
       width: 390px,
-      height: 44px,
-      layout: {stack: {justify-content: .space-between, align-items: .center}},
-      padding: [0px, 20px],
-      children: [w, next],
-
-      w = text : P.small {
-        contents: "Komende dagen",
-        font-style: Y.weights.medium
-      }
-
-      next = frame {
-        layout: {stack: {align-items: .center, item-gap: 10px}},
-        children: [w, up],
-
-        w = text : P.small {
-          contents: "Morgen 22°, droog",
-          fill[0].color: T.colors.muted
-        }
-
-        up = asset {
-          width: 18px,
-          height: 18px,
-          fill: T.colors.ink,
-          contents: chevUp
-        }
-      }
+      height: 45px
     }
 
-    peekLine = frame : P.hairline {
+    footLine = frame : P.rule {
       left: 0px,
-      top: 187px,
+      top: 135px,
       width: 390px
     }
   }
@@ -508,9 +447,9 @@ export mobScrub = frame {
 
   map = frame {
     left: 0px,
-    top: 231px,
+    top: 144px,
     width: 390px,
-    height: 381px,
+    height: 520px,
     fill: T.colors.sea,
     overflow: .clip,
     children: [
@@ -527,24 +466,29 @@ export mobScrub = frame {
       talkmaar,
       thoorndot,
       thoorn,
+      tamersfoortdot,
+      tamersfoort,
+      tdordrechtdot,
+      tdordrecht,
       you,
       youLabel,
       credit,
-      ask
+      player,
+      moment
     ],
 
     world = frame : M.radar1500 {
       title: .nil,
       caption: .nil,
       left: -581.58px,
-      top: -535.46px,
+      top: -451.66px,
       width: 1848px,
       height: 1568px
     }
 
     thaarlemdot = frame {
       left: 153.81px,
-      top: 168.85px,
+      top: 252.65px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -553,7 +497,7 @@ export mobScrub = frame {
 
     thaarlem = frame {
       left: 138.81px,
-      top: 149.85px,
+      top: 233.65px,
       width: 59px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -570,7 +514,7 @@ export mobScrub = frame {
 
     tutrechtdot = frame {
       left: 268.44px,
-      top: 281.93px,
+      top: 365.73px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -579,7 +523,7 @@ export mobScrub = frame {
 
     tutrecht = frame {
       left: 275.44px,
-      top: 276.43px,
+      top: 360.23px,
       width: 53px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -596,7 +540,7 @@ export mobScrub = frame {
 
     trotterdamdot = frame {
       left: 115.6px,
-      top: 347.87px,
+      top: 431.67px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -605,7 +549,7 @@ export mobScrub = frame {
 
     trotterdam = frame {
       left: 43.6px,
-      top: 342.37px,
+      top: 426.17px,
       width: 70px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -622,7 +566,7 @@ export mobScrub = frame {
 
     tdenhaagdot = frame {
       left: 72.62px,
-      top: 289.7px,
+      top: 373.5px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -631,7 +575,7 @@ export mobScrub = frame {
 
     tdenhaag = frame {
       left: 3.62px,
-      top: 284.2px,
+      top: 368px,
       width: 67px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -648,7 +592,7 @@ export mobScrub = frame {
 
     talkmaardot = frame {
       left: 180.08px,
-      top: 70.77px,
+      top: 154.57px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -657,7 +601,7 @@ export mobScrub = frame {
 
     talkmaar = frame {
       left: 155.58px,
-      top: 78.77px,
+      top: 162.57px,
       width: 58px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -674,7 +618,7 @@ export mobScrub = frame {
 
     thoorndot = frame {
       left: 254.11px,
-      top: 66.83px,
+      top: 150.63px,
       width: 5px,
       height: 5px,
       fill: T.colors.ink,
@@ -683,7 +627,7 @@ export mobScrub = frame {
 
     thoorn = frame {
       left: 206.11px,
-      top: 61.33px,
+      top: 145.13px,
       width: 46px,
       height: 16px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -698,14 +642,66 @@ export mobScrub = frame {
       }
     }
 
+    tamersfoortdot = frame {
+      left: 332.39px,
+      top: 340.02px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink,
+      border: {color: T.colors.bg, position: .outside}
+    }
+
+    tamersfoort = frame {
+      left: 254.39px,
+      top: 332.42px,
+      width: 74px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Amersfoort",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
+    tdordrechtdot = frame {
+      left: 165.77px,
+      top: 472.92px,
+      width: 5px,
+      height: 5px,
+      fill: T.colors.ink,
+      border: {color: T.colors.bg, position: .outside}
+    }
+
+    tdordrecht = frame {
+      left: 174.77px,
+      top: 465.32px,
+      width: 66px,
+      height: 20.2px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.colors.plate,
+      children: w,
+
+      w = text : P.small {
+        contents: "Dordrecht",
+        font-size: 12,
+        font-style: Y.weights.medium,
+        line-height: 1.35
+      }
+    }
+
     you = frame : P.pin {
       left: 210.4px,
-      top: 167.26px
+      top: 251.06px
     }
 
     youLabel = frame {
       left: 210.4px,
-      top: 198px,
+      top: 281.8px,
       height: 28px,
       layout: {stack: {align-items: .center}},
       fill: T.colors.ink,
@@ -723,7 +719,7 @@ export mobScrub = frame {
 
     credit = frame {
       left: 0px,
-      top: 359px,
+      top: 498px,
       width: 184px,
       height: 22px,
       layout: {stack: {justify-content: .center, align-items: .center}},
@@ -735,29 +731,34 @@ export mobScrub = frame {
       }
     }
 
-    ask = frame {
-      left: 246px,
-      top: 317px,
-      width: 124px,
-      height: 48px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 8px}
-      },
-      fill: T.colors.bg,
-      border: T.colors.ink,
-      children: [glyph, w],
+    player = frame : H.player {
+      left: 20px,
+      top: 440px,
 
-      glyph = asset {
-        width: 20px,
-        height: 20px,
-        fill: T.colors.ink,
-        contents: chatSvg
+      play {
+        glyph {
+          contents: pauseSvg
+        }
       }
 
-      w = text : P.small {
-        contents: "Vraag het",
-        font-style: Y.weights.medium
+    }
+
+    moment = frame : H.moment {
+      left: 0px,
+      top: 0px,
+
+      dot {
+        fill[0].color: T.colors.ink
       }
+
+      words {
+        contents: "Over 40 minuten, 15:00"
+      }
+
+      kind {
+        contents: "Verwachting"
+      }
+
     }
   }
 
@@ -767,7 +768,7 @@ export mobScrub = frame {
     width: 390px,
     height: 56px,
     fill: T.colors.bg,
-    children: [sign, place, find, more, line],
+    children: [sign, place, find, more],
 
     sign = frame : P.mark {
       left: 20px,
@@ -813,48 +814,25 @@ export mobScrub = frame {
         contents: menuSvg
       }
     }
-
-    line = frame : P.rule {
-      left: 0px,
-      top: 55px,
-      width: 390px
-    }
   }
 
-  says = frame {
+  says = frame : H.says {
     left: 0px,
-    top: 56px,
+    top: 54px,
     width: 390px,
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    fill: T.colors.bg,
-    padding: [14px, 20px, 16px],
-    children: [moment, head, more],
 
-    moment = frame : P.nowLabel {
-      dot {
-        fill[0].color: T.colors.ink
-      }
-
-      words {
-        contents: "Over 40 minuten, 15:00"
-      }
+    head {
+      contents: "Zware bui, 5,2 mm/u."
     }
 
-    head = text : P.answer {
-      contents: "Zware bui,\n5,2 mm/u.",
-      font-size: Y.size.answer-phone,
-      line-height: 1
-    }
-
-    more = text : P.small {
-      width: 100%,
+    more {
       contents: "Dit is het hardste moment. Om 15:30 is het droog."
     }
   }
 
   ruleA = frame {
     left: 0px,
-    top: 230px,
+    top: 143px,
     width: 390px,
     height: 1px,
     fill: T.colors.rule
@@ -862,11 +840,11 @@ export mobScrub = frame {
 
   controls = frame {
     left: 0px,
-    top: 612px,
+    top: 664px,
     width: 390px,
-    height: 232px,
+    height: 180px,
     fill: T.colors.bg,
-    children: [line, play, clock, kind, ahead, chart, peek, peekLine],
+    children: [line, chart, foot, footLine],
 
     line = frame : P.rule {
       left: 0px,
@@ -874,100 +852,23 @@ export mobScrub = frame {
       width: 390px
     }
 
-    play = frame : P.squareInk {
-      left: 20px,
-      top: 14px,
-      width: 44px,
-      height: 44px,
-
-      glyph {
-        width: 20px,
-        height: 20px,
-        contents: pauseSvg
-      }
-    }
-
-    clock = text : P.answer {
-      left: 78px,
-      top: 13px,
-      contents: "15:00",
-      font-size: 30,
-      line-height: 1,
-      font-features: .tabular-figures
-    }
-
-    kind = text : P.labelMuted {
-      left: 78px,
-      top: 43px,
-      contents: "Verwachting"
-    }
-
-    ahead = frame {
-      left: 238px,
-      top: 14px,
-      width: 132px,
-      height: 44px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
-      },
-      border: T.colors.ink,
-      children: [w, dn],
-
-      w = text : P.small {
-        contents: "2 uur vooruit",
-        font-style: Y.weights.medium
-      }
-
-      dn = asset {
-        width: 16px,
-        height: 16px,
-        fill: T.colors.ink,
-        contents: chevDown
-      }
-    }
-
     chart = frame : L.timelinePhoneScrub {
       title: .nil,
       caption: .nil,
       left: 20px,
-      top: 72px
+      top: 13px
     }
 
-    peek = frame {
+    foot = frame : H.foot {
       left: 0px,
-      top: 188px,
+      top: 135px,
       width: 390px,
-      height: 44px,
-      layout: {stack: {justify-content: .space-between, align-items: .center}},
-      padding: [0px, 20px],
-      children: [w, next],
-
-      w = text : P.small {
-        contents: "Komende dagen",
-        font-style: Y.weights.medium
-      }
-
-      next = frame {
-        layout: {stack: {align-items: .center, item-gap: 10px}},
-        children: [w, up],
-
-        w = text : P.small {
-          contents: "Morgen 22°, droog",
-          fill[0].color: T.colors.muted
-        }
-
-        up = asset {
-          width: 18px,
-          height: 18px,
-          fill: T.colors.ink,
-          contents: chevUp
-        }
-      }
+      height: 45px
     }
 
-    peekLine = frame : P.hairline {
+    footLine = frame : P.rule {
       left: 0px,
-      top: 187px,
+      top: 135px,
       width: 390px
     }
   }

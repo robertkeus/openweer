@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -78,11 +77,11 @@ fun MainScreen(model: MainModel, onRecenter: () -> Unit, open: (Route) -> Unit) 
             val height = maxHeight - top - bottom
             val isRoomy = maxWidth - daysWidth - start - end >= roomy
             Row {
-                Radar(model, height, isRoomy, 0.dp, onRecenter, {}, open, Modifier.weight(1f).padding(start = start, top = top, bottom = bottom))
+                Radar(model, height, isRoomy, 0.dp, onRecenter, { open(Route.Ask) }, open, Modifier.weight(1f).padding(start = start, top = top, bottom = bottom))
                 Spacer(Modifier.fillMaxHeight().width(1.dp).background(palette.ink))
                 Box(Modifier.width(daysWidth + end)) {
-                    // Low enough for the line above the days to continue the top edge of the map.
-                    DaysPanel(model, PaddingValues(top = top + 40.dp, end = end, bottom = bottom)) { open(Route.Day(it)) }
+                    // The line above the days continues the top edge of the map: see the padding in `AnswerBlock`.
+                    DaysPanel(model, PaddingValues(top = top, end = end, bottom = bottom)) { open(Route.Day(it)) }
                 }
             }
         } else {
@@ -97,12 +96,11 @@ fun MainScreen(model: MainModel, onRecenter: () -> Unit, open: (Route) -> Unit) 
             // What the drawer covers is not there for a screen reader either.
             val hidden = if (isFull) Modifier.clearAndSetSemantics {} else Modifier
             Radar(
-                model, maxHeight - top - heights.peek, false, covered, onRecenter,
-                { isFull = true; scope.launch { drawer.settle(DrawerStop.FULL) } },
-                open, Modifier.padding(start = start, end = end, top = top, bottom = heights.peek), hidden,
+                model, maxHeight - top - heights.peek, false, covered, onRecenter, null, open,
+                Modifier.padding(start = start, end = end, top = top, bottom = heights.peek), hidden,
             )
             DaysDrawer(
-                drawer, model.answer?.status ?: model.placeName, { isFull = it == DrawerStop.FULL },
+                drawer, model.answer?.status ?: model.placeName, { isFull = it == DrawerStop.FULL }, { open(Route.Ask) },
                 Modifier.align(Alignment.BottomCenter).padding(start = start, end = end),
             ) { DaysPanel(model, PaddingValues(bottom = bottom)) { open(Route.Day(it)) } }
         }
@@ -116,29 +114,29 @@ private fun Radar(
     isRoomy: Boolean,
     covered: Dp,
     onRecenter: () -> Unit,
-    onShowDays: () -> Unit,
+    onAsk: (() -> Unit)?,
     open: (Route) -> Unit,
     modifier: Modifier,
     below: Modifier = Modifier,
 ) = Column(modifier) {
     MainBar(model.placeName, open)
     // Large text, or a small window: scroll, instead of squeezing the map away.
-    val tight = isLargeText || height < 560.dp || model.failure != null && height < 700.dp
+    val tight = isLargeText || height < if (model.failure == null) 460.dp else 560.dp
     Column(if (tight) below.verticalScroll(rememberScrollState()) else below) {
-        AnswerBlock(model, isRoomy, onShowDays)
+        AnswerBlock(model, isRoomy)
         Rule()
         MapPanel(
-            model, if (tight) 0.dp else covered, tight, { open(Route.Ask) }, onRecenter,
+            model, if (tight) 0.dp else covered, tight, onAsk, onRecenter,
             if (tight) Modifier.height(320.dp) else Modifier.weight(1f),
         )
         TimelinePanel(model)
     }
 }
 
-/** Mark, place, and the three ways out of the radar. */
+/** Mark, place, and the three ways out of the radar. No rule: the answer follows at once. */
 @Composable
 private fun MainBar(place: String, open: (Route) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = barHeight - 1.dp).padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = barHeight).padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Mark(22.dp)
         Box(
             Modifier.weight(1f).clickable(onClickLabel = tr("Kies een plek", "Choose a place"), role = Role.Button) { open(Route.Search) }
@@ -149,5 +147,4 @@ private fun MainBar(place: String, open: (Route) -> Unit) {
         GlyphButton(R.drawable.ic_star_filled, tr("Favorieten", "Favorites")) { open(Route.Favorites) }
         GlyphButton(R.drawable.ic_settings, tr("Instellingen", "Settings")) { open(Route.Settings) }
     }
-    Rule()
 }

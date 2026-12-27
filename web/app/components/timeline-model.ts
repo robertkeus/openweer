@@ -4,6 +4,13 @@ import type { Frame, RainSample } from "~/lib/api";
 import { formatHm } from "~/lib/format";
 import { type RainLevel, rainLevel } from "~/lib/rain-scale";
 
+/** Where a frame comes from. */
+export const KIND_LABEL: Record<Frame["kind"], string> = {
+  observed: "Radarmeting",
+  nowcast: "Verwachting",
+  hourly: "Weermodel",
+};
+
 const MINUTE = 60_000;
 const MAX_TICKS = 7;
 const TICK_STEPS_MIN = [30, 60, 120, 180, 360];
@@ -71,4 +78,15 @@ export function relativeTime(minutes: number): string {
   if (abs === 0) return "nu";
   const amount = abs < 90 ? `${abs} minuten` : `${Math.round(abs / 60)} uur`;
   return minutes > 0 ? `over ${amount}` : `${amount} geleden`;
+}
+
+/** "Nu, 14:20", "Over 40 minuten, 15:00". */
+export function momentText(minutes: number, iso: string): string {
+  const relative = relativeTime(minutes);
+  return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso)}`;
+}
+
+/** Minutes from the "now" frame to this one. */
+export function minutesFrom(now: Frame, frame: Frame): number {
+  return Math.round((Date.parse(frame.ts) - Date.parse(now.ts)) / MINUTE);
 }

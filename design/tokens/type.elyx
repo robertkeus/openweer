@@ -15,6 +15,7 @@ export size = tokens {
   hero: 132,
   display-phone: 54,
   answer-phone: 46,
+  answer-line: 40,
   mega: 156,
   display: 104,
   answer: 76,

@@ -12,12 +12,18 @@ import { Days } from "~/components/Days";
 import { FirstVisit } from "~/components/FirstVisit";
 import { Icon } from "~/components/icons";
 import { MapFrame } from "~/components/MapFrame";
+import { MapMoment, MapPlayer } from "~/components/MapOverlays";
 import { PlaceSearch, type SelectedPlace } from "~/components/PlaceSearch";
 import { Sheet } from "~/components/Sheet";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { Timeline } from "~/components/Timeline";
-import { sampleForFrame } from "~/components/timeline-model";
+import {
+  KIND_LABEL,
+  minutesFrom,
+  momentText,
+  sampleForFrame,
+} from "~/components/timeline-model";
 import { api } from "~/lib/api";
 import { buildContext } from "~/lib/ai-chat";
 import { answerNow, shortAnswer } from "~/lib/answer";
@@ -29,10 +35,10 @@ import { DEFAULT_LOCATION, findLocationBySlug } from "~/lib/locations";
 import { getStoredLocation, setStoredLocation } from "~/lib/location-store";
 import { useTheme } from "~/lib/theme";
 import { useAiChat } from "~/lib/use-ai-chat";
+import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
-import { dayName, fmtTemp } from "~/lib/day";
 
 export function meta() {
   return [
@@ -137,7 +143,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     theme,
   });
   const summary = shortAnswer(samples);
-  const tomorrow = forecast?.days[1];
+  const nowFrame = timeline.frames[timeline.nowIndex];
 
   return (
     <>
@@ -151,7 +157,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           id="radar"
           className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
         >
-          <div className="flex flex-col px-5 pb-4 pt-3.5 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-ink lg:pb-5 lg:pl-[var(--gutter)] lg:pr-12 lg:pt-0">
+          <div className="flex flex-col px-5 pb-3.5 pt-1.5 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-ink lg:pb-5 lg:pl-[var(--gutter)] lg:pr-12 lg:pt-0">
             <div className="hidden lg:block">
               <PlaceSearch
                 current={place ?? null}
@@ -190,15 +196,33 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               onPlacePick={choose}
               legend="responsive"
             >
-              <button
-                type="button"
-                onClick={() => askSheet.current?.showModal()}
-                aria-haspopup="dialog"
-                className="absolute bottom-4 right-5 flex h-12 items-center gap-2.5 border border-ink bg-bg px-4 text-sm font-medium lg:hidden"
-              >
-                <Icon name="Chat" className="size-5" />
-                Vraag het
-              </button>
+              {place && outage ? (
+                <MapMoment
+                  now
+                  text={
+                    lastRadar
+                      ? `Geen nieuw radarbeeld sinds ${formatHm(lastRadar)}`
+                      : "Geen radarbeeld"
+                  }
+                />
+              ) : timeline.current && nowFrame ? (
+                <MapMoment
+                  now={!scrubbing}
+                  text={momentText(
+                    minutesFrom(nowFrame, timeline.current),
+                    timeline.current.ts,
+                  )}
+                  kind={KIND_LABEL[timeline.current.kind]}
+                />
+              ) : null}
+              {timeline.current ? (
+                <MapPlayer
+                  isPlaying={timeline.isPlaying}
+                  onTogglePlay={timeline.togglePlay}
+                  horizonHours={horizon}
+                  onHorizonChange={setHorizon}
+                />
+              ) : null}
             </MapFrame>
           </div>
 
@@ -213,6 +237,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               onHorizonChange={setHorizon}
               onSeek={timeline.seek}
               onTogglePlay={timeline.togglePlay}
+              playerOnMap
               hint={
                 place === null
                   ? "Kies een plek om de regen per vijf minuten te zien."
@@ -221,20 +246,23 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             />
           </div>
 
-          {place ? (
-            <a
-              href="#weer"
-              className="flex h-11 flex-none items-center justify-between border-t border-line px-5 text-sm font-medium lg:hidden"
+          <div className="flex h-12 flex-none border-t border-ink px-5 text-sm font-medium lg:hidden">
+            {place ? (
+              <a href="#weer" className="flex items-center gap-2">
+                Komende dagen
+                <Icon name="ChevronDown" className="size-[18px]" />
+              </a>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => askSheet.current?.showModal()}
+              aria-haspopup="dialog"
+              className="ml-auto flex items-center gap-2"
             >
-              Komende dagen
-              <span className="flex items-center gap-3 font-normal text-muted">
-                {tomorrow
-                  ? `${dayName(tomorrow)} ${fmtTemp(tomorrow.temperature_max_c)}`
-                  : ""}
-                <Icon name="ChevronDown" className="size-[18px] text-ink" />
-              </span>
-            </a>
-          ) : null}
+              <Icon name="Chat" className="size-5" />
+              Vraag het
+            </button>
+          </div>
         </div>
 
         {place ? (

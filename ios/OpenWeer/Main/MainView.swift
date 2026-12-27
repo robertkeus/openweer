@@ -15,7 +15,6 @@ struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var widthClass
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: MainModel
     @State private var stop: DaysStop = .peek
     @State private var route: MainRoute?
@@ -34,7 +33,8 @@ struct MainView: View {
                 }
             } else {
                 radar(in: geo).overlay(alignment: .bottom) {
-                    DaysDrawer(stop: $stop, status: status, height: { $0.height(in: geo) }) { days }
+                    DaysDrawer(stop: $stop, status: status, onAsk: { route = .chat },
+                               height: { $0.height(in: geo) }) { days }
                 }
             }
         }
@@ -53,7 +53,7 @@ struct MainView: View {
         VStack(spacing: 0) {
             MainBar { route = $0 }
             Group {
-                if typeSize.isAccessibilitySize || model.failure != nil && geo.size.height < 700 {
+                if typeSize.isAccessibilitySize {
                     ScrollView { column(in: geo, mapHeight: 320) }
                 } else {
                     column(in: geo, mapHeight: nil)
@@ -66,14 +66,12 @@ struct MainView: View {
 
     private func column(in geo: GeometryProxy, mapHeight: CGFloat?) -> some View {
         VStack(spacing: 0) {
-            AnswerBlock(failure: model.failure, onRetry: model.retry, onShowDays: showDays)
+            AnswerBlock(failure: model.failure, onRetry: model.retry)
             Rule()
             GeometryReader { map in
-                MapPanel(showsRadar: model.failure == nil,
+                MapPanel(model: model,
                          covered: covered(map.frame(in: .global), in: geo),
-                         onPan: model.mapPanned,
-                         onAsk: { route = .chat },
-                         onRecenter: { Task { await model.recenter() } })
+                         onAsk: widthClass == .regular ? { route = .chat } : nil)
             }
             .frame(height: mapHeight)
             .frame(minHeight: 100)
@@ -92,10 +90,6 @@ struct MainView: View {
 
     private var days: some View {
         DaysPanel(forecastFailed: model.forecastFailed, onRetry: model.retry) { route = .day($0) }
-    }
-
-    private func showDays() {
-        withAnimation(reduceMotion ? nil : .snappy) { stop = .full }
     }
 
     /// What the drawer says when it covers the answer.

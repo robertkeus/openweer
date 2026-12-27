@@ -4,6 +4,7 @@ import "components/parts.elyx" as P
 import "icons/arrow-right.svg" as arrowRight
 import "icons/search.svg" as searchSvg
 import "components/ios.elyx" as I
+import "components/phone.elyx" as H
 import "icons/arrow-left.svg" as arrowLeft
 import "icons/star-filled.svg" as starOn
 import "icons/settings.svg" as setSvg
@@ -269,34 +270,6 @@ export editBar = frame : subBar {
   }
 }
 
-// The answer: when it is about, the sentence, why.
-export says = frame {
-  left: 0px,
-  top: 590px,
-  width: 412px,
-  layout: {stack: {direction: .column, item-gap: 8px}},
-  fill: T.colors.bg,
-  padding: [16px, 20px],
-  children: [moment, head, more],
-
-  moment = frame : P.nowLabel {
-    words {
-      contents: "Nu, dinsdag 20 juli 14:20"
-    }
-  }
-
-  head = text : P.answer {
-    contents: "Droog tot\n14:45.",
-    font-size: Y.size.answer-phone,
-    line-height: 1
-  }
-
-  more = text : P.small {
-    width: 100%,
-    contents: "Een bui van drie kwartier, weer droog vanaf 15:30."
-  }
-}
-
 export city = frame {
   left: 460px,
   top: 0px,
@@ -345,6 +318,7 @@ export credit = frame {
   }
 }
 
+// Only beside the days, on a tablet: there is no drawer to hold the question.
 export mapButtons = frame {
   left: 460px,
   top: 120px,
@@ -376,15 +350,15 @@ export mapButtons = frame {
   here = frame : P.square {}
 }
 
-// Play, the clock, how far ahead, and the chart. Dragging snaps to a column with a light tick.
+// The chart. Dragging snaps to a column with a light tick.
 @variants(timelineOff)
 export timeline = frame {
   left: 460px,
   top: 220px,
   width: 412px,
-  height: 207px,
+  height: 136px,
   fill: T.colors.bg,
-  children: [line, play, clock, wait, kind, ahead, chart],
+  children: [line, chart],
 
   line = frame : P.rule {
     left: 0px,
@@ -392,64 +366,9 @@ export timeline = frame {
     width: 100%
   }
 
-  play = frame : P.squareInk {
-    left: 20px,
-    top: 17px,
-
-    glyph {
-      contents: playSvg
-    }
-  }
-
-  clock = text : P.answer {
-    left: 82px,
-    top: 19px,
-    contents: "14:20",
-    font-size: 28,
-    line-height: 1,
-    font-features: .tabular-figures
-  }
-
-  wait = frame {
-    left: 82px,
-    top: 19px,
-    width: 68px,
-    height: 24px,
-    display: .none,
-    fill: T.colors.rain-0
-  }
-
-  kind = text : P.labelMuted {
-    left: 82px,
-    top: 47px,
-    contents: "Radarmeting"
-  }
-
-  ahead = frame {
-    top: 17px,
-    right: 20px,
-    height: 48px,
-    layout: {stack: {align-items: .center, item-gap: 6px}},
-    border: T.colors.ink,
-    padding: [0px, 12px, 0px, 14px],
-    children: [w, pick],
-
-    w = text : P.small {
-      contents: "2 uur vooruit",
-      font-style: Y.weights.medium
-    }
-
-    pick = asset {
-      width: 16px,
-      height: 16px,
-      fill: T.colors.ink,
-      contents: chevDown
-    }
-  }
-
   chart = frame {
     left: 20px,
-    top: 79px,
+    top: 13px,
     width: 372px,
     height: 116px,
     children: [g1, g5, a1, a3, a5, live],
@@ -1071,41 +990,10 @@ export timeline = frame {
   }
 }
 
-// No radar image: nothing to play or choose. Off is muted on the lightest grey, for both controls.
-// While it loads, a block holds the place of the clock (wait).
+// No radar image: an empty chart.
 export timelineOff = frame : timeline {
   left: 460px,
   top: 700px,
-
-  play {
-    fill[0].color: T.colors.rain-0,
-    border[0].color: T.colors.rain-0,
-
-    glyph {
-      fill[0].color: T.colors.muted
-    }
-  }
-
-  clock {
-    fill[0].color: T.colors.muted,
-    contents: "--:--"
-  }
-
-  kind {
-    contents: "Geen beeld"
-  }
-
-  ahead {
-    border[0].color: T.colors.rain-0,
-
-    w {
-      fill[0].color: T.colors.muted
-    }
-
-    pick {
-      fill[0].color: T.colors.muted
-    }
-  }
 
   // No line at the bottom either: that would say "dry".
   chart {
@@ -1115,14 +1003,14 @@ export timelineOff = frame : timeline {
   }
 }
 
-// The days wait below. Drag or tap: half, full.
+// The days and a question wait below. Drag or tap the days: half, full.
 export daysPeek = frame {
   left: 460px,
   top: 480px,
   width: 412px,
   height: 72px,
   fill: T.colors.bg,
-  children: [line, grab, w, up],
+  children: [line, grab, doors],
 
   line = frame : P.rule {
     left: 0px,
@@ -1135,20 +1023,10 @@ export daysPeek = frame {
     top: 8px
   }
 
-  w = text : P.small {
-    left: 20px,
-    top: 20px,
-    contents: "Komende dagen",
-    font-style: Y.weights.medium
-  }
-
-  up = asset {
-    top: 21px,
-    right: 19px,
-    width: 18px,
-    height: 18px,
-    fill: T.colors.ink,
-    contents: chevUp
+  doors = frame : H.foot {
+    left: 0px,
+    top: 8px,
+    width: 412px
   }
 }
 

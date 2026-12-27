@@ -226,7 +226,5 @@ describe("Timeline", () => {
     );
     await user.click(screen.getByRole("radio", { name: "6 uur vooruit" }));
     expect(onHorizonChange).toHaveBeenLastCalledWith(6);
-    await user.selectOptions(screen.getByRole("combobox"), "12");
-    expect(onHorizonChange).toHaveBeenLastCalledWith(12);
   });
 });

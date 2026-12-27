@@ -1,8 +1,6 @@
-OpenWeer 2.0 is a complete redesign.
+The map gets the room.
 
-• One sentence tells you what you want to know: "Dry until 14:45."
-• Slide along the timeline and the sentence changes with it, up to 2 or 24 hours ahead.
-• The radar draws rain as squares, in a single blue. The darker, the heavier.
-• Eight days in one list. Tap a day for the weather by the hour.
-• New widgets, a new Live Activity and a new icon, also in dark and tinted.
-• On iPad, radar, timeline and days sit side by side.
+• The radar now fills more than half of the screen.
+• The answer sits above it on one line: "Dry until 14:45."
+• Play and the number of hours ahead are on the map, and so is the moment you are looking at.
+• Coming days and Ask are together at the bottom.

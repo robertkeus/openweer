@@ -95,13 +95,14 @@ fun ColumnScope.Page(spacing: Int = 0, content: @Composable ColumnScope.() -> Un
     content = content,
 )
 
-/** Right-aligned with what was pressed: below it, or above it when there is no room below. */
+/** Right-aligned with what was pressed, or left-aligned when that does not fit: below it, or above it when there is no room below. */
 private class NextToAnchor(private val gap: Int) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val below = anchorBounds.bottom + gap
         val fits = below + popupContentSize.height <= windowSize.height
         val y = if (fits) below else (anchorBounds.top - gap - popupContentSize.height).coerceAtLeast(0)
-        return IntOffset((anchorBounds.right - popupContentSize.width).coerceAtLeast(0), y)
+        val right = anchorBounds.right - popupContentSize.width
+        return IntOffset(if (right >= 0) right else anchorBounds.left, y)
     }
 }
 

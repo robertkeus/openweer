@@ -33,7 +33,10 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
   const { mode, resolved, setMode } = useTheme();
 
   return (
-    <header className="wrap flex h-[var(--header)] items-center border-b border-ink bg-bg lg:gap-6">
+    // On the phone's radar the answer follows the place name without a line.
+    <header
+      className={`wrap flex h-[var(--header)] items-center border-b border-ink bg-bg lg:gap-6 ${active === "radar" ? "max-lg:border-transparent" : ""}`}
+    >
       <Link to="/" className="flex items-center gap-3 lg:w-[204px]">
         <Mark className="size-[22px] lg:size-6" />
         <span className="title text-xl">

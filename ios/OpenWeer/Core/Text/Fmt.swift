@@ -14,9 +14,6 @@ enum Fmt {
 
     static func time(_ date: Date) -> String { string(date, "HH:mm") }
 
-    /// "dinsdag 20 juli"
-    static func fullDay(_ date: Date) -> String { string(date, "EEEE d MMMM") }
-
     /// "Dinsdag 20 juli" for a `yyyy-MM-dd` date.
     static func fullDay(iso: String) -> String { day(iso, "EEEE d MMMM") }
 

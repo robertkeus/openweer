@@ -16,7 +16,7 @@ final class RainAnswerTests: LanguageTestCase {
         XCTAssertEqual(a.detail, "Een bui van drie kwartier, weer droog vanaf 15:30.")
         XCTAssertEqual(a.status, "Droog tot 14:45")
         XCTAssertEqual(a.title, "Droog tot\n14:45")
-        XCTAssertEqual(a.moment(at: a.now), "Nu, dinsdag 20 juli 14:20")
+        XCTAssertEqual(a.moment(at: a.now), "Nu, 14:20")
         XCTAssertEqual(a.change?.at, F.at(25))
         XCTAssertEqual(a.change?.toRain, true)
         XCTAssertEqual(a.levelNow, 0)
@@ -127,6 +127,6 @@ final class RainAnswerTests: LanguageTestCase {
         XCTAssertEqual(a.headline, "Dry until\n14:45.")
         XCTAssertEqual(a.detail, "A shower of three quarters of an hour, dry again from 15:30.")
         XCTAssertEqual(a.headline(at: F.at(40)), "Heavy shower,\n5.2 mm/h.")
-        XCTAssertEqual(a.moment(at: a.now), "Now, Tuesday 20 July 14:20")
+        XCTAssertEqual(a.moment(at: a.now), "Now, 14:20")
     }
 }
