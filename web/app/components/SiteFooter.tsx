@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CookieSettings } from "./CookieBanner";
 
 const REPO = "https://github.com/robertkeus/openweer";
 
@@ -29,6 +30,9 @@ const COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
   },
 ];
 
+const LINK =
+  "min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
+
 /** Black in both themes. Credits first (KNMI requires them), name last. */
 export function SiteFooter() {
   return (
@@ -55,7 +59,7 @@ export function SiteFooter() {
             >
               CC BY 4.0
             </a>
-            . Zonder advertenties, zonder trackers, zonder account.
+            . Zonder advertenties, zonder account.
           </p>
         </div>
         <nav
@@ -73,6 +77,11 @@ export function SiteFooter() {
                     <FooterLink {...l} />
                   </li>
                 ))}
+                {c.title === "Juridisch" && (
+                  <li>
+                    <CookieSettings className={LINK} />
+                  </li>
+                )}
               </ul>
             </div>
           ))}
@@ -91,8 +100,7 @@ export function SiteFooter() {
 }
 
 function FooterLink({ label, to }: { label: string; to: string }) {
-  const className =
-    "flex min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
+  const className = `flex ${LINK}`;
   // The API docs are served by the backend, outside the router.
   const external = to.startsWith("http") || to.startsWith("/api");
   return external ? (

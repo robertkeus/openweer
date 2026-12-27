@@ -74,6 +74,15 @@
 :root[data-app] {
   --app-bar: 48px;
 }
+/* Keeps focused elements clear of the cookie banner (see lib/analytics). */
+:root[data-consent="ask"] {
+  scroll-padding-bottom: 220px;
+}
+@media (min-width: 1024px) {
+  :root[data-consent="ask"] {
+    scroll-padding-block: 280px 0;
+  }
+}
 @media (min-width: 1024px) {
   :root {
     --gutter: max(48px, calc(50vw - 672px));
