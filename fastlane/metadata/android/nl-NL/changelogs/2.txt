@@ -1,0 +1,6 @@
+De kaart krijgt de ruimte.
+
+• De radar vult nu ruim de helft van het scherm.
+• Het antwoord staat op één regel erboven: "Droog tot 14:45."
+• Afspelen en het aantal uren vooruit staan op de kaart, net als het moment dat je ziet.
+• Komende dagen en Vraag het staan samen onderaan.

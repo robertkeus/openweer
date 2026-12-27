@@ -1,8 +1,6 @@
-OpenWeer 2.0 is helemaal opnieuw ontworpen.
+De kaart krijgt de ruimte.
 
-• Eén zin vertelt wat je wilt weten: "Droog tot 14:45."
-• Schuif over de tijdlijn en de zin verandert mee, tot 2 of 24 uur vooruit.
-• De radar tekent regen in vakjes, in één blauw. Hoe donkerder, hoe harder.
-• Acht dagen in één lijst. Tik op een dag voor het weer per uur.
-• Nieuwe widgets, een nieuwe Live Activity en een nieuw icoon, ook donker en getint.
-• Op de iPad staan radar, tijdlijn en dagen naast elkaar.
+• De radar vult nu ruim de helft van het scherm.
+• Het antwoord staat op één regel erboven: "Droog tot 14:45."
+• Afspelen en het aantal uren vooruit staan op de kaart, net als het moment dat je ziet.
+• Komende dagen en Vraag het staan samen onderaan.
