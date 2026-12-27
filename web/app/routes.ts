@@ -6,6 +6,7 @@ export default [
   route("evenementen", "routes/evenementen.tsx"),
   route("evenement/:slug", "routes/evenement.tsx"),
   route("sitemap.xml", "routes/sitemap[.]xml.ts"),
+  route("docs", "routes/docs.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
 ] satisfies RouteConfig;

@@ -12,6 +12,7 @@ export async function loader() {
   const urls = [
     `${SITE_URL}/`,
     `${SITE_URL}/evenementen`,
+    `${SITE_URL}/docs`,
     ...KNOWN_LOCATIONS.map((l) => `${SITE_URL}/locatie/${l.slug}`),
     ...events.map((e) => `${SITE_URL}/evenement/${e.slug}`),
   ];

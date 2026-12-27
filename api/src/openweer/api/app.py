@@ -13,6 +13,7 @@ from starlette.middleware.gzip import GZipMiddleware
 
 from openweer import __version__
 from openweer.api.dependencies import AppState
+from openweer.api.mcp_server import build_mcp, mcp_routes
 from openweer.api.routes import (
     chat,
     devices,
@@ -39,7 +40,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.openweer = state
         warm = asyncio.create_task(rain.keep_warm(state))
         try:
-            yield
+            async with mcp.session_manager.run():
+                yield
         finally:
             warm.cancel()
             state.devices.close()
@@ -82,6 +84,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat.router)
     app.include_router(devices.router)
     app.include_router(events.router)
+
+    mcp = build_mcp(lambda: app.state.openweer)
+    app.router.routes.extend(mcp_routes(mcp))
 
     # ---- /tiles/* static files (dev convenience; Caddy bypasses this in prod) ----
     tiles_dir = cfg.data_dir / "tiles"

@@ -13,7 +13,7 @@ interface Props {
   clauses: readonly Clause[];
 }
 
-/** Privacy and terms: an index on the left, numbered clauses on the right. */
+/** Privacy, terms and docs: an index on the left, numbered clauses on the right. */
 export function LegalPage({ title, lead, updated, clauses }: Props) {
   return (
     <>

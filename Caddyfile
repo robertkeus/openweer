@@ -45,7 +45,20 @@
 	@api path /api/*
 	handle @api {
 		rate_limit {
+			# AI assistants call from a few shared addresses, so they get their
+			# own budget and can't use up that of website visitors.
+			zone mcp_per_ip {
+				match {
+					path /api/mcp
+				}
+				key {client_ip}
+				events 120
+				window 1m
+			}
 			zone api_per_ip {
+				match {
+					not path /api/mcp
+				}
 				key {client_ip}
 				events 120
 				window 1m
