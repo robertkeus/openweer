@@ -8,6 +8,7 @@ struct DaysDrawer<Content: View>: View {
     @Binding var stop: DaysStop
     /// The answer, for when the drawer covers it.
     let status: String
+    let onAsk: () -> Void
     let height: (DaysStop) -> CGFloat
     @ViewBuilder let content: Content
 
@@ -34,6 +35,23 @@ struct DaysDrawer<Content: View>: View {
     }
 
     private var header: some View {
+        HStack(spacing: 0) {
+            toggle
+            if !isOpen {
+                AskButton(action: onAsk)
+                    .foregroundStyle(Color.owInk)
+                    .padding(.top, 11)
+                    .padding(.trailing, 20)
+            }
+        }
+        .frame(height: 56)
+        .overlay(alignment: .top) {
+            if !isOpen { Color.owFaint.frame(width: 40, height: 4).padding(.top, 7) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var toggle: some View {
         Button { settle(at: stop == .peek ? .full : .peek) } label: {
             HStack(spacing: 10) {
                 if isOpen {
@@ -42,8 +60,9 @@ struct DaysDrawer<Content: View>: View {
                 } else {
                     Text(L("Komende dagen")).copy(14, .medium)
                 }
-                Spacer(minLength: 0)
+                if isOpen { Spacer(minLength: 0) }
                 Image(systemName: isOpen ? "chevron.down" : "chevron.up").copy(14)
+                if !isOpen { Spacer(minLength: 0) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -51,13 +70,9 @@ struct DaysDrawer<Content: View>: View {
             .padding(.horizontal, 20)
             .padding(.top, isOpen ? 0 : 11)
             .frame(height: 56)
-            .overlay(alignment: .top) {
-                if !isOpen { Color.owFaint.frame(width: 40, height: 4).padding(.top, 7) }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHint(isOpen ? L("Terug naar de radar") : "")
         .accessibilityIdentifier("days.toggle")
     }

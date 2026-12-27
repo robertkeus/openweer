@@ -188,6 +188,23 @@
         }
       }
     },
+    "%lld uur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hours"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld uur"
+          }
+        }
+      }
+    },
     "%lld uur vooruit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -269,23 +286,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antwoord laden"
-          }
-        }
-      }
-    },
-    "Bekijk de komende dagen" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the coming days"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bekijk de komende dagen"
           }
         }
       }
@@ -749,23 +749,6 @@
         }
       }
     },
-    "Geen beeld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No image"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen beeld"
-          }
-        }
-      }
-    },
     "Geen internet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1170,23 +1153,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laag"
-          }
-        }
-      }
-    },
-    "Laatste beeld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last image"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laatste beeld"
           }
         }
       }
@@ -1633,19 +1599,19 @@
         }
       }
     },
-    "Nu, %@ %@" : {
+    "Nu, %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now, %1$@ %2$@"
+            "value" : "Now, %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu, %@ %@"
+            "value" : "Nu, %@"
           }
         }
       }

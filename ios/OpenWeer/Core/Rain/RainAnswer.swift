@@ -102,9 +102,9 @@ struct RainAnswer {
                           : L("Om \(Fmt.time(next)) begon het te regenen.")
     }
 
-    /// "Nu, dinsdag 20 juli 14:20", "Over 40 minuten, 15:00"
+    /// "Nu, 14:20", "Over 40 minuten, 15:00"
     func moment(at cursor: Date) -> String {
-        guard cursor != now else { return L("Nu, \(Fmt.fullDay(now)) \(Fmt.time(now))") }
+        guard cursor != now else { return L("Nu, \(Fmt.time(now))") }
         let minutes = Int((cursor.timeIntervalSince(now) / 60).rounded())
         let clock = Fmt.timeOrDay(cursor, now: now)
         if minutes < 0 { return L("\(-minutes) minuten geleden, \(clock)") }
