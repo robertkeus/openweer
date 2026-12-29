@@ -12,6 +12,7 @@
 
 import { crawl } from "./crawl.mjs";
 import { checkPage } from "./page.mjs";
+import { checkMarkdown } from "./markdown.mjs";
 import {
   checkDoubles,
   checkFiles,
@@ -35,6 +36,7 @@ const found = [
   ...copies,
   ...(await checkSitemap(base, pages)),
   ...(await checkFiles(base)),
+  ...(await checkMarkdown(base, pages)),
   ...(args.includes("--buiten") ? await checkOutside(pages) : []),
 ];
 

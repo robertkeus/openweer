@@ -6,15 +6,18 @@ import { JsonLd } from "~/components/JsonLd";
 import { ArticleBlock } from "~/components/RichText";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
-import { findArticle } from "~/content/kennis.server";
+import { findArticle, relatedArticles } from "~/content/kennis.server";
 import type { Article } from "~/content/kennis.server/article";
 import { formatFullDate } from "~/lib/format";
+import { knowledgeMarkdown } from "~/lib/kennis-response.server";
 import {
   articleMeta,
   articleNodes,
   articlePath,
   crumbsTo,
 } from "~/lib/kennis-seo";
+
+export const middleware = [knowledgeMarkdown];
 
 export function meta({ data: loaderData }: Route.MetaArgs) {
   return loaderData
@@ -25,10 +28,10 @@ export function meta({ data: loaderData }: Route.MetaArgs) {
 export function loader({ params }: Route.LoaderArgs) {
   const article = findArticle(params.slug);
   if (!article) throw data("Artikel onbekend", { status: 404 });
-  const related = article.related.flatMap((slug) => {
-    const other = findArticle(slug);
-    return other ? [{ path: articlePath(slug), heading: other.heading }] : [];
-  });
+  const related = relatedArticles(article).map(({ slug, heading }) => ({
+    path: articlePath(slug),
+    heading,
+  }));
   return { article, related };
 }
 
@@ -45,7 +48,7 @@ export default function KennisArtikel({ loaderData }: Route.ComponentProps) {
           />
         </div>
         <div className="grid gap-6 pb-10 pt-6 lg:grid-cols-[1fr_648px] lg:gap-6 lg:pb-20 lg:pt-10">
-          <h1 className="display text-balance text-[clamp(2.4rem,11vw,48px)] hyphens-auto lg:text-[64px]">
+          <h1 className="display text-balance text-[clamp(2.25rem,11vw,48px)] hyphens-auto lg:text-[64px]">
             {article.heading}
           </h1>
           <div className="grid content-start gap-4">

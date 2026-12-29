@@ -7,7 +7,6 @@ December 2026. Move an article up when its season starts within six weeks.
 
 | Subject                   | Searches     | When      | Angle                                                          |
 | ------------------------- | ------------ | --------- | -------------------------------------------------------------- |
-| Gevoelstemperatuur        | 12,100       | January   | How KNMI calculates it, with a table                           |
 | Elfstedentocht            | 14,800       | January   | How much ice it takes and how often it froze enough since 1901 |
 | Noorderlicht              | 40,500       | February  | When you can see it in the Netherlands, what the Kp index says |
 | Sneeuw                    | 12,100       | February  | Snow days per year, measured                                   |

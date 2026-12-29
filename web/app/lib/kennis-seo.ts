@@ -26,6 +26,15 @@ export function crumbsTo(name: string, path: string): Crumb[] {
   return [HOME, KENNIS, { name, path }];
 }
 
+export function markdownAlternate(path: string): MetaDescriptor {
+  return {
+    tagName: "link",
+    rel: "alternate",
+    type: "text/markdown",
+    href: `${SITE_URL}${path}.md`,
+  };
+}
+
 export function articleMeta(article: Article): MetaDescriptor[] {
   return [
     ...pageMeta({
@@ -34,6 +43,7 @@ export function articleMeta(article: Article): MetaDescriptor[] {
       path: articlePath(article.slug),
       type: "article",
     }),
+    markdownAlternate(articlePath(article.slug)),
     { property: "article:published_time", content: article.published },
     { property: "article:modified_time", content: article.updated },
   ];

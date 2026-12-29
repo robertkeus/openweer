@@ -11,6 +11,7 @@ import { CurrentConditions } from "~/components/CurrentConditions";
 import { Days } from "~/components/Days";
 import { FirstVisit } from "~/components/FirstVisit";
 import { Icon } from "~/components/icons";
+import { JsonLd } from "~/components/JsonLd";
 import { MapFrame } from "~/components/MapFrame";
 import { MapMoment, MapPlayer } from "~/components/MapOverlays";
 import { McpSection } from "~/components/Mcp";
@@ -40,7 +41,11 @@ import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
-import { pageMeta } from "~/lib/seo";
+import { pageMeta, SITE_URL, siteNodes } from "~/lib/seo";
+
+export const headers: Route.HeadersFunction = () => ({
+  Link: `<${SITE_URL}/sitemap.xml>; rel="sitemap", <${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
+});
 
 export function meta() {
   return pageMeta({
@@ -153,6 +158,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         onSearch={openSearch}
       />
       <main>
+        <JsonLd nodes={siteNodes()} />
         <div
           id="radar"
           className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"

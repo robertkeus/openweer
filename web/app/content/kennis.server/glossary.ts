@@ -30,6 +30,7 @@ export const TERMS: readonly Term[] = [
   },
   {
     id: "gevoelstemperatuur",
+    article: "gevoelstemperatuur",
     name: "Gevoelstemperatuur",
     text: "Hoe koud het aanvoelt op je huid als je de wind meetelt. Hoe harder het waait, hoe sneller je warmte verliest.",
   },
