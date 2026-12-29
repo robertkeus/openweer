@@ -7,7 +7,11 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     globals: true,
-    include: ["app/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    include: [
+      "app/**/*.test.{ts,tsx}",
+      "tests/**/*.test.{ts,tsx}",
+      "scripts/seo-check/**/*.test.mjs",
+    ],
     css: false,
   },
 });
