@@ -1,5 +1,7 @@
 /** Checks across pages and on the files next to them. */
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { get, inBatches, open } from "./crawl.mjs";
 import { descriptionOf, titleOf, visibleText } from "./page.mjs";
 
@@ -76,16 +78,62 @@ export async function checkSitemap(base, pages) {
   return found;
 }
 
-export async function checkFiles(base) {
+const origin = readFileSync(
+  join(import.meta.dirname, "../../public/robots.txt"),
+  "utf8",
+);
+const managed = readFileSync(
+  join(import.meta.dirname, "./cloudflare-robots.txt"),
+  "utf8",
+);
+
+// Cloudflare prepends a policy on the live domain only. Compare every directive
+// (including group boundaries) and both markers, ignoring only explanatory prose.
+function policy(text) {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .filter(
+      (line) => !line.startsWith("#") || /^# (BEGIN|END) Cloudflare/.test(line),
+    )
+    .join("\n")
+    .trim();
+}
+
+export function checkRobots(base, body) {
   const found = [];
-  const robots = await (await get(`${base}/robots.txt`)).text();
+  const live = base.replace(/\/$/, "") === SITE;
+  let robots = policy(body);
+  if (live) {
+    const prefix = policy(managed) + "\n\n";
+    if (!robots.startsWith(prefix))
+      found.push(["high", "/robots.txt", "Cloudflare policy changed"]);
+    else robots = robots.slice(prefix.length);
+  }
+
+  // Check the served origin separately so a managed group can never satisfy
+  // a missing bot name. Any new origin directive also needs review.
+  if (robots !== policy(origin))
+    found.push(["high", "/robots.txt", "differs from public/robots.txt"]);
   for (const bot of BOTS)
     if (!robots.includes(bot))
       found.push(["medium", "/robots.txt", `doesn't name ${bot}`]);
-  if (/^Disallow: *\S/m.test(robots))
+  if (/^[ \t]*Disallow[ \t]*:[ \t]*\S/im.test(robots))
     found.push(["high", "/robots.txt", "keeps someone out"]);
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
     found.push(["high", "/robots.txt", "doesn't name the sitemap"]);
+  return found;
+}
+
+export async function checkFiles(base) {
+  const reply = await get(`${base}/robots.txt`);
+  const found = checkRobots(base, await reply.text());
+  if (reply.status !== 200)
+    found.push(["high", "/robots.txt", `status ${reply.status}`]);
+  if (base.replace(/\/$/, "") === SITE && !found.length)
+    console.log(
+      "/robots.txt  Cloudflare policy verified (search=yes, ai-train=no, use=reference), site rules match",
+    );
   for (const [path, wanted] of [
     ["/llms.txt", 200],
     ["/llms-full.txt", 200],
