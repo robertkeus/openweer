@@ -101,9 +101,9 @@ docker system df
 du -sh /var/lib/docker/volumes/*openweer-data/_data/*
 ```
 
-As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, and container logs over 200 MB are emptied. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
+As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, container logs over 200 MB are emptied, Docker's build layers are kept under 10 GB and the system journal under 500 MB. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
 
-Each deploy removes the images it replaced and keeps at most 10 GB of build layers. `docker builder prune -f` removes the rest.
+Each deploy also removes the images it replaced. Images you tag yourself as a way back (`before-...`) are never removed automatically: `docker image rm <name>` once you no longer need them.
 
 ### Data alarm
 

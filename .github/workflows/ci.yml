@@ -23,8 +23,11 @@ jobs:
       - name: Lint (shellcheck)
         run: shellcheck --severity=warning deploy/*.sh
 
-      - name: Run tests
+      - name: Test auto-deploy
         run: bash deploy/auto-deploy.test.sh
+
+      - name: Test cleanup
+        run: bash deploy/cleanup.test.sh
 
   api:
     name: api · ruff + mypy + pytest
