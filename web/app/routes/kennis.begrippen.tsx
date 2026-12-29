@@ -7,19 +7,31 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { findArticle, GLOSSARY_UPDATED } from "~/content/kennis.server";
 import { TERMS } from "~/content/kennis.server/glossary";
 import { formatFullDate } from "~/lib/format";
-import { articlePath, crumbsTo, glossaryNodes, KENNIS } from "~/lib/kennis-seo";
+import { knowledgeMarkdown } from "~/lib/kennis-response.server";
+import {
+  articlePath,
+  crumbsTo,
+  glossaryNodes,
+  KENNIS,
+  markdownAlternate,
+} from "~/lib/kennis-seo";
 import { pageMeta } from "~/lib/seo";
 
 const PATH = `${KENNIS.path}/begrippen`;
 const CRUMBS = crumbsTo("Begrippen", PATH);
 
+export const middleware = [knowledgeMarkdown];
+
 export function meta() {
-  return pageMeta({
-    title: "Weerbegrippen: van Beaufort tot witte kerst | OpenWeer",
-    description:
-      "Weerwoorden kort uitgelegd: wat is een nowcast, een ijsdag, een hoosbui, het neerslagtekort of een tropische dag? Elk begrip in een of twee zinnen.",
-    path: PATH,
-  });
+  return [
+    ...pageMeta({
+      title: "Weerbegrippen: van Beaufort tot witte kerst | OpenWeer",
+      description:
+        "Weerwoorden kort uitgelegd: wat is een nowcast, een ijsdag, een hoosbui, het neerslagtekort of een tropische dag? Elk begrip in een of twee zinnen.",
+      path: PATH,
+    }),
+    markdownAlternate(PATH),
+  ];
 }
 
 export function loader() {

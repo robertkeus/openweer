@@ -3,6 +3,7 @@
 import type { Article } from "./article";
 import { broeikaseffect } from "./broeikaseffect";
 import { codeGeelOranjeRood } from "./code-geel-oranje-rood";
+import { gevoelstemperatuur } from "./gevoelstemperatuur";
 import { hittegolf } from "./hittegolf";
 import { ijzel } from "./ijzel";
 import { klimaatNederland } from "./klimaat-nederland";
@@ -22,6 +23,7 @@ export const ARTICLES: readonly Article[] = [
   ijzel,
   codeGeelOranjeRood,
   windkracht,
+  gevoelstemperatuur,
   regenradar,
 ];
 
@@ -30,6 +32,11 @@ export const GLOSSARY_UPDATED = "2026-12-29";
 
 export function findArticle(slug: string): Article | undefined {
   return ARTICLES.find((a) => a.slug === slug);
+}
+
+/** Read-next links, in the same order in HTML and Markdown. */
+export function relatedArticles(article: Article): Article[] {
+  return article.related.flatMap((slug) => findArticle(slug) ?? []);
 }
 
 /** The newest change of all articles, as yyyy-MM-dd. */

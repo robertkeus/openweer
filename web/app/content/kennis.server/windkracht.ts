@@ -89,7 +89,12 @@ export const windkracht: Article = {
       url: "https://www.knmi.nl/nederland-nu/klimatologie/lijsten/zwarestormen",
     },
   ],
-  related: ["code-geel-oranje-rood", "onweer", "klimaat-nederland"],
+  related: [
+    "gevoelstemperatuur",
+    "code-geel-oranje-rood",
+    "onweer",
+    "klimaat-nederland",
+  ],
   published: "2026-12-29",
   updated: "2026-12-29",
 };
