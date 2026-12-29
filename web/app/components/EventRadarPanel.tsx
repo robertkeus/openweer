@@ -26,7 +26,7 @@ export function EventRadarPanel({ initialFrames, place, rain }: Props) {
         frames={timeline.frames}
         currentIndex={timeline.currentIndex}
         place={place}
-        className="h-[330px] lg:h-[520px]"
+        className="event-radar h-[330px] lg:h-[520px]"
       />
       <Timeline
         frames={timeline.frames}
