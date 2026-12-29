@@ -24,6 +24,9 @@ log = get_logger(__name__)
 #: festivals as soon as their dates land on Wikidata.
 RESEARCH_WINDOW_DAYS = 548
 
+#: A longer "event" is a season or a cycling team that Wikidata files under sport.
+_MAX_DURATION_DAYS = 90
+
 # Wikidata classes we accept, mapped to our EventKind. Deliberately narrow
 # (P31/P279* over broad classes like "event" times out on WDQS).
 _CLASS_KINDS: tuple[tuple[str, EventKind], ...] = (
@@ -39,6 +42,9 @@ def build_sparql_query(today: date) -> str:
 
     Written in the order it must run: dates and country first, then the class
     tree. The optimizer's own order takes about 56 s of WDQS' 60 s limit.
+
+    Only dates that are exact to the day (precision 11) count: Wikidata stores
+    "2028" as 2028-01-01, and that is not when the event is.
     """
     values = " ".join(f'(wd:{qid} "{kind}")' for qid, kind in _CLASS_KINDS)
     start = today.isoformat()
@@ -51,9 +57,9 @@ def build_sparql_query(today: date) -> str:
 SELECT DISTINCT ?item ?itemLabel ?kind ?start ?end ?coord ?venueCoord
                 ?venueLabel ?adminLabel ?website WHERE {{
   hint:Query hint:optimizer "None" .
-  {{ ?item wdt:P580 ?start . {in_window} }}
+  {{ ?item wdt:P580 ?start . {in_window} {_exact_day("P580")} }}
   UNION
-  {{ ?item wdt:P585 ?start . {in_window} }}
+  {{ ?item wdt:P585 ?start . {in_window} {_exact_day("P585")} }}
   {{ ?item wdt:P17 wd:Q55 . }} UNION {{ ?item wdt:P276/wdt:P17 wd:Q55 . }}
   ?item wdt:P31/wdt:P279* ?class .
   VALUES (?class ?kind) {{ {values} }}
@@ -72,6 +78,13 @@ SELECT DISTINCT ?item ?itemLabel ?kind ?start ?end ?coord ?venueCoord
 }}
 LIMIT 1000
 """
+
+
+def _exact_day(prop: str) -> str:
+    return (
+        f"?item p:{prop}/psv:{prop} "
+        "[ wikibase:timeValue ?start ; wikibase:timePrecision 11 ] ."
+    )
 
 
 @dataclass(slots=True, frozen=True)
@@ -155,8 +168,8 @@ def validate(
 ) -> list[Event]:
     """Apply publication rules; dedupe by QID and slug; return storable Events.
 
-    Rules: coordinates present and inside the NL bbox, event not ended,
-    multi-row QIDs collapse to the earliest upcoming start.
+    Rules: coordinates present and inside the NL bbox, event not ended, not a
+    whole season, multi-row QIDs collapse to the earliest upcoming start.
     """
     now = now or datetime.now(UTC)
     by_qid: dict[str, Candidate] = {}
@@ -174,6 +187,8 @@ def validate(
             continue
         end = c.end or c.start
         if end < c.start or end < today:
+            continue
+        if (end - c.start).days > _MAX_DURATION_DAYS:
             continue
         slug = _unique_slug(slugify(c.name), c, taken_slugs)
         if slug is None:

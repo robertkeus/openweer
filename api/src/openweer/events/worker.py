@@ -68,6 +68,10 @@ class EventsResearchLoop:
         pruned = await self.repository.prune_ended_before(
             today - timedelta(days=_PRUNE_AFTER_DAYS)
         )
+        if events:  # an empty answer is more likely a fault than an empty calendar
+            pruned += await self.repository.prune_upcoming_except(
+                {e.wikidata_id for e in events}, today=today
+            )
         enriched = await self._enrich_missing()
         await self.repository.set_last_research_at(now)
         log.info(

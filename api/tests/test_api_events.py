@@ -13,7 +13,8 @@ from fastapi import FastAPI
 
 from openweer.api.app import create_app
 from openweer.api.dependencies import AppState
-from openweer.events.models import Event
+from openweer.events.curated import curated_events
+from openweer.events.models import CuratedEvent, Event
 from openweer.settings import Settings
 
 
@@ -21,6 +22,7 @@ from openweer.settings import Settings
 async def app(tmp_path: Path) -> AsyncIterator[FastAPI]:
     settings = Settings(_env_file=None, OPENWEER_DATA_DIR=tmp_path)  # type: ignore[call-arg]
     app = create_app(settings=settings)
+    app.dependency_overrides[curated_events] = lambda: ()
     async with LifespanManager(app):
         yield app
 
@@ -99,3 +101,21 @@ async def test_excludes_ended_events(app: FastAPI, client: httpx.AsyncClient) ->
     await _seed(app, past)
     r = await client.get("/api/events")
     assert r.json() == {"events": []}
+
+
+async def test_curated_event_in_list_and_detail(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    fields = _upcoming_event().model_dump(exclude={"wikidata_id"})
+    ours = CuratedEvent(
+        **{**fields, "slug": "pinkpop"},
+        source_url="https://www.pinkpop.nl",
+        checked_at=datetime.now(UTC).date(),
+    )
+    app.dependency_overrides[curated_events] = lambda: (ours,)
+    await _seed(app, _upcoming_event())
+    listed = (await client.get("/api/events")).json()["events"]
+    assert [e["slug"] for e in listed] == ["pinkpop", "pinkpop-2026"]
+    detail = (await client.get("/api/events/pinkpop")).json()
+    assert detail["source_url"] == "https://www.pinkpop.nl"
+    assert detail["wikidata_id"] is None

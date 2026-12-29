@@ -1,0 +1,4076 @@
+[
+  {
+    "slug": "oud-en-nieuw",
+    "name": "Oud en nieuw 2026-2027",
+    "kind": "national",
+    "start_date": "2026-12-31",
+    "end_date": "2027-01-01",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "De jaarwisseling van 2026 op 2027 is in de nacht van donderdag 31 december op vrijdag 1 januari. Voor vuurwerk en de reis naar huis tellen vooral wind, mist en gladheid.\n\nBij weinig wind blijft de rook van vuurwerk hangen. Het KNMI zag bij een eerdere jaarwisseling dat er vlak na middernacht mist ontstond door snelle afkoeling en vuurwerk samen. Met meer wind is de lucht snel weer schoon.",
+    "faq": [
+      {
+        "question": "Op welke dag valt oud en nieuw?",
+        "answer": "Oudejaarsavond 2026 is op donderdag 31 december. Nieuwjaarsdag is vrijdag 1 januari 2027."
+      },
+      {
+        "question": "Wat doet het weer met vuurwerkrook?",
+        "answer": "Het RIVM ziet elk jaar kort na middernacht veel fijnstof door vuurwerk. Wind blaast dat snel weg. Bij windstil weer blijft de rook hangen en kan dichte mist ontstaan. Mensen met een longziekte of hartziekte hebben daar het meeste last van."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "De Bilt",
+      "basis": "date",
+      "avg_max_c": 8.8,
+      "dry_days_pct": 50,
+      "years": [
+        {
+          "year": 2025,
+          "max_c": 6.7,
+          "rain_mm": 7.1
+        },
+        {
+          "year": 2024,
+          "max_c": 9.9,
+          "rain_mm": 15.0
+        },
+        {
+          "year": 2023,
+          "max_c": 9.5,
+          "rain_mm": 13.1
+        },
+        {
+          "year": 2022,
+          "max_c": 15.9,
+          "rain_mm": 27.3
+        },
+        {
+          "year": 2021,
+          "max_c": 14.4,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2020,
+          "max_c": 5.7,
+          "rain_mm": 2.9
+        },
+        {
+          "year": 2019,
+          "max_c": 8.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 10.0,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2017,
+          "max_c": 13.7,
+          "rain_mm": 44.0
+        },
+        {
+          "year": 2016,
+          "max_c": 3.3,
+          "rain_mm": 2.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "eurosonic-noorderslag",
+    "name": "Eurosonic Noorderslag 2027",
+    "kind": "festival",
+    "start_date": "2027-01-13",
+    "end_date": "2027-01-16",
+    "lat": 53.2142,
+    "lon": 6.5759,
+    "venue_name": "De Oosterpoort",
+    "municipality": "Groningen",
+    "website": "https://esns.nl/",
+    "description_nl": "Eurosonic Noorderslag (ESNS) 2027 is van woensdag 13 tot en met zaterdag 16 januari in Groningen. De optredens zijn op veel plekken in de stad en in De Oosterpoort.\n\nJe bent vaak binnen, maar loopt of fietst 's avonds van zaal naar zaal. Midden in de winter telt daarom vooral of het glad wordt.",
+    "faq": [
+      {
+        "question": "Wanneer is Eurosonic Noorderslag 2027?",
+        "answer": "Van woensdag 13 tot en met zaterdag 16 januari 2027 in Groningen."
+      },
+      {
+        "question": "Kan het glad zijn tijdens Eurosonic?",
+        "answer": "Ja, januari is een van de koudste maanden. Regen op een bevroren weg geeft ijzel, en die is lastig te voorspellen. Kijk 's middags nog een keer naar de waarschuwingen van het KNMI."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://esns.nl/en/esns/about-esns/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Eelde",
+      "basis": "date",
+      "avg_max_c": 6.5,
+      "dry_days_pct": 50,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 10.7,
+          "rain_mm": 11.3
+        },
+        {
+          "year": 2025,
+          "max_c": 7.0,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2024,
+          "max_c": 5.8,
+          "rain_mm": 10.9
+        },
+        {
+          "year": 2023,
+          "max_c": 10.6,
+          "rain_mm": 31.9
+        },
+        {
+          "year": 2022,
+          "max_c": 7.7,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2021,
+          "max_c": 6.7,
+          "rain_mm": 3.4
+        },
+        {
+          "year": 2020,
+          "max_c": 12.6,
+          "rain_mm": 15.1
+        },
+        {
+          "year": 2019,
+          "max_c": 9.7,
+          "rain_mm": 14.7
+        },
+        {
+          "year": 2018,
+          "max_c": 7.0,
+          "rain_mm": 9.6
+        },
+        {
+          "year": 2017,
+          "max_c": 5.4,
+          "rain_mm": 18.7
+        }
+      ]
+    }
+  },
+  {
+    "slug": "veldrijden-hoogerheide",
+    "name": "Wereldbeker veldrijden Hoogerheide 2027",
+    "kind": "sport",
+    "start_date": "2027-01-24",
+    "end_date": "2027-01-24",
+    "lat": 51.4307,
+    "lon": 4.3187,
+    "venue_name": "Hoogerheide",
+    "municipality": "Woensdrecht",
+    "website": "https://www.ucicyclocrossworldcup.com/",
+    "description_nl": "De wereldbeker veldrijden in Hoogerheide is op zondag 24 januari 2027. Het is de laatste wedstrijd van de wereldbeker 2026-2027.\n\nBij veldrijden maakt het weer het parcours. Regen geeft modder, vorst maakt de sporen hard en glad. Als toeschouwer sta je lang stil in de kou, dus kleed je warmer dan voor een wandeling.",
+    "faq": [
+      {
+        "question": "Wanneer is de wereldbeker veldrijden in Hoogerheide?",
+        "answer": "Op zondag 24 januari 2027, in Hoogerheide in Noord-Brabant."
+      },
+      {
+        "question": "Gaat veldrijden door bij regen of vorst?",
+        "answer": "Meestal wel: modder en bevroren grond horen erbij. Bij gevaarlijk weer, zoals een storm, kan de organisatie of gemeente anders besluiten."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.ucicyclocrossworldcup.com/en/calendar/2026-2027/hoogerheide-6",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Westdorpe",
+      "basis": "date",
+      "avg_max_c": 6.6,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 9.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 10.3,
+          "rain_mm": 1.7
+        },
+        {
+          "year": 2024,
+          "max_c": 13.5,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2023,
+          "max_c": 2.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 5.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 3.0,
+          "rain_mm": 2.5
+        },
+        {
+          "year": 2020,
+          "max_c": 2.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 2.3,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2018,
+          "max_c": 14.4,
+          "rain_mm": 3.0
+        },
+        {
+          "year": 2017,
+          "max_c": 1.1,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "carnaval",
+    "name": "Carnaval 2027",
+    "kind": "national",
+    "start_date": "2027-02-07",
+    "end_date": "2027-02-09",
+    "lat": 51.6878,
+    "lon": 5.3047,
+    "venue_name": "'s-Hertogenbosch",
+    "description_nl": "Carnaval 2027 is van zondag 7 tot en met dinsdag 9 februari. De radar en de verwachting op deze pagina zijn voor 's-Hertogenbosch, dat dan Oeteldonk heet.\n\nCarnaval valt altijd zeven weken voor Pasen, dus soms begin februari en soms in maart. Hoe vroeger het valt, hoe groter de kans op winterkou. Een optocht kan ook door harde wind worden aangepast of afgelast.",
+    "faq": [
+      {
+        "question": "Wanneer is carnaval in 2027?",
+        "answer": "Carnaval is van zondag 7 februari tot en met dinsdag 9 februari 2027. Aswoensdag is op 10 februari. Op veel plaatsen begint het feest al op vrijdag of zaterdag."
+      },
+      {
+        "question": "Waarom valt carnaval elk jaar op een andere datum?",
+        "answer": "Carnaval hangt vast aan Pasen: carnavalszondag is precies zeven weken voor eerste paasdag. In 2027 is Pasen op 28 maart."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://oeteldonk.org/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": -49,
+    "history": {
+      "station": "Herwijnen",
+      "basis": "easter",
+      "avg_max_c": 9.1,
+      "dry_days_pct": 43,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 7.5,
+          "rain_mm": 18.2
+        },
+        {
+          "year": 2025,
+          "max_c": 12.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 10.4,
+          "rain_mm": 4.2
+        },
+        {
+          "year": 2023,
+          "max_c": 9.8,
+          "rain_mm": 2.2
+        },
+        {
+          "year": 2022,
+          "max_c": 9.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 10.9,
+          "rain_mm": 6.0
+        },
+        {
+          "year": 2020,
+          "max_c": 12.3,
+          "rain_mm": 34.8
+        },
+        {
+          "year": 2019,
+          "max_c": 13.0,
+          "rain_mm": 8.7
+        },
+        {
+          "year": 2018,
+          "max_c": 7.5,
+          "rain_mm": 10.0
+        },
+        {
+          "year": 2017,
+          "max_c": 10.9,
+          "rain_mm": 14.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "cpc-loop",
+    "name": "CPC Loop Den Haag 2027",
+    "kind": "sport",
+    "start_date": "2027-03-14",
+    "end_date": "2027-03-14",
+    "lat": 52.0857,
+    "lon": 4.3197,
+    "venue_name": "Malieveld",
+    "municipality": "Den Haag",
+    "website": "https://nncpcloopdenhaag.nl/",
+    "description_nl": "De CPC Loop is op zondag 14 maart 2027 in Den Haag, met een halve marathon, een 10 en 5 kilometer en jeugdlopen.\n\nHet parcours komt langs de kust, en daar waait het harder dan in de stad. In 2026 verwachtte de organisatie windkracht 5 op de route en 6 tot 7 aan zee.",
+    "faq": [
+      {
+        "question": "Wanneer is de CPC Loop 2027?",
+        "answer": "De CPC Loop is op zondag 14 maart 2027. De halve marathon start om 11.00 uur. Op vrijdagavond 12 maart is er een wandeltocht."
+      },
+      {
+        "question": "Waait het hard bij de CPC Loop?",
+        "answer": "Dat kan, want het is maart en de zee is dichtbij. Kijk een dag van tevoren naar de windkracht en verdeel je krachten als je langs zee tegen de wind in loopt."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://nncpcloopdenhaag.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Rotterdam",
+      "basis": "date",
+      "avg_max_c": 11.7,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 10.0,
+          "rain_mm": 0.9
+        },
+        {
+          "year": 2025,
+          "max_c": 7.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 16.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 10.7,
+          "rain_mm": 7.5
+        },
+        {
+          "year": 2022,
+          "max_c": 12.9,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2021,
+          "max_c": 9.0,
+          "rain_mm": 2.5
+        },
+        {
+          "year": 2020,
+          "max_c": 11.6,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2019,
+          "max_c": 12.4,
+          "rain_mm": 8.7
+        },
+        {
+          "year": 2018,
+          "max_c": 12.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 13.0,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "keukenhof",
+    "name": "Keukenhof 2027",
+    "kind": "cultural",
+    "start_date": "2027-03-18",
+    "end_date": "2027-05-09",
+    "lat": 52.2699,
+    "lon": 4.5473,
+    "venue_name": "Keukenhof",
+    "municipality": "Lisse",
+    "website": "https://www.keukenhof.nl/en/",
+    "description_nl": "De Keukenhof is in 2027 open van donderdag 18 maart tot en met zondag 9 mei, elke dag van 8.00 tot 19.00 uur. Het park is grotendeels buiten.\n\nHet weer bepaalt ook wat er bloeit. Na een zachte winter staan de bollen vroeger in bloei, na een koud voorjaar later. Krokussen en narcissen komen eerst, andere soorten volgen.",
+    "faq": [
+      {
+        "question": "Wanneer is de Keukenhof open in 2027?",
+        "answer": "Van donderdag 18 maart tot en met zondag 9 mei 2027, elke dag van 8.00 tot 19.00 uur, ook op zondagen en feestdagen."
+      },
+      {
+        "question": "Wanneer is de Keukenhof op zijn mooist?",
+        "answer": "Dat hangt van het weer in de maanden ervoor af, dus een vaste dag is er niet. Kijk voor je gaat op de site van de Keukenhof wat er bloeit, en hier of het droog blijft."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.keukenhof.nl/en/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 14.4,
+      "dry_days_pct": 74,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 23.4,
+          "rain_mm": 50.3
+        },
+        {
+          "year": 2025,
+          "max_c": 26.9,
+          "rain_mm": 16.9
+        },
+        {
+          "year": 2024,
+          "max_c": 24.8,
+          "rain_mm": 145.8
+        },
+        {
+          "year": 2023,
+          "max_c": 21.9,
+          "rain_mm": 145.8
+        },
+        {
+          "year": 2022,
+          "max_c": 21.7,
+          "rain_mm": 61.0
+        },
+        {
+          "year": 2021,
+          "max_c": 24.0,
+          "rain_mm": 72.3
+        },
+        {
+          "year": 2020,
+          "max_c": 23.4,
+          "rain_mm": 21.2
+        },
+        {
+          "year": 2019,
+          "max_c": 24.6,
+          "rain_mm": 55.8
+        },
+        {
+          "year": 2018,
+          "max_c": 27.3,
+          "rain_mm": 85.6
+        },
+        {
+          "year": 2017,
+          "max_c": 21.9,
+          "rain_mm": 46.6
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dgtl-amsterdam",
+    "name": "DGTL Amsterdam 2027",
+    "kind": "festival",
+    "start_date": "2027-03-26",
+    "end_date": "2027-03-28",
+    "lat": 52.4004,
+    "lon": 4.893,
+    "venue_name": "NDSM-werf",
+    "municipality": "Amsterdam",
+    "website": "https://dgtl-festival.com/",
+    "description_nl": "DGTL Amsterdam 2027 is op vrijdag 26, zaterdag 27 en zondag 28 maart op de NDSM-werf in Amsterdam-Noord, aan het IJ.\n\nEen deel is binnen, in de NDSM-loods. De rest is buiten op een open werf aan het water, waar het eind maart kil kan aanvoelen.",
+    "faq": [
+      {
+        "question": "Wanneer is DGTL Amsterdam 2027?",
+        "answer": "DGTL Amsterdam 2027 is van vrijdag 26 tot en met zondag 28 maart, in het paasweekend."
+      },
+      {
+        "question": "Mag je een paraplu meenemen naar DGTL?",
+        "answer": "Nee, paraplu's zijn niet toegestaan. Neem een regenjas mee, ook voor de overtocht met de pont."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://dgtl-festival.com/en/dgtl-amsterdam",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": -2,
+    "history": {
+      "station": "Schiphol",
+      "basis": "easter",
+      "avg_max_c": 14.6,
+      "dry_days_pct": 73,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 15.3,
+          "rain_mm": 1.7
+        },
+        {
+          "year": 2025,
+          "max_c": 16.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 16.2,
+          "rain_mm": 14.8
+        },
+        {
+          "year": 2023,
+          "max_c": 15.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 18.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 10.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 22.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 22.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 13.5,
+          "rain_mm": 5.3
+        },
+        {
+          "year": 2017,
+          "max_c": 13.4,
+          "rain_mm": 9.7
+        }
+      ]
+    }
+  },
+  {
+    "slug": "paaspop",
+    "name": "Paaspop 2027",
+    "kind": "festival",
+    "start_date": "2027-03-26",
+    "end_date": "2027-03-28",
+    "lat": 51.6408,
+    "lon": 5.4174,
+    "venue_name": "Festivalterrein Paaspop",
+    "municipality": "Schijndel",
+    "website": "https://www.paaspop.nl/",
+    "description_nl": "Paaspop 2027 is in het paasweekend, van vrijdag 26 tot en met zondag 28 maart in Schijndel. Het is een van de eerste grote festivals van het jaar.\n\nDe optredens zijn op meerdere podia en in tenten, dus je staat vaak droog. Buiten en op de camping kan het eind maart nog flink koud zijn. In 2027 bestaat Paaspop vijftig jaar.",
+    "faq": [
+      {
+        "question": "Wanneer is Paaspop 2027?",
+        "answer": "Paaspop 2027 is op vrijdag 26, zaterdag 27 en zondag 28 maart in Schijndel. De zondag is eerste paasdag."
+      },
+      {
+        "question": "Is Paaspop binnen of buiten?",
+        "answer": "Allebei. Veel optredens zijn in tenten, maar je loopt buiten van podium naar podium. Als een tent vol is, moet je wachten."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.paaspop.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": -2,
+    "history": {
+      "station": "Volkel",
+      "basis": "easter",
+      "avg_max_c": 15.4,
+      "dry_days_pct": 73,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 16.5,
+          "rain_mm": 1.1
+        },
+        {
+          "year": 2025,
+          "max_c": 18.4,
+          "rain_mm": 8.8
+        },
+        {
+          "year": 2024,
+          "max_c": 16.8,
+          "rain_mm": 6.0
+        },
+        {
+          "year": 2023,
+          "max_c": 15.0,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2022,
+          "max_c": 18.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 11.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 23.9,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2019,
+          "max_c": 25.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 14.2,
+          "rain_mm": 12.0
+        },
+        {
+          "year": 2017,
+          "max_c": 13.1,
+          "rain_mm": 4.3
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pasen",
+    "name": "Pasen 2027",
+    "kind": "national",
+    "start_date": "2027-03-28",
+    "end_date": "2027-03-29",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "Pasen 2027 is op zondag 28 en maandag 29 maart. Dat is vroeg: in 2026 was eerste paasdag op 5 april en in 2028 is het 16 april.\n\nOmdat Pasen tussen 22 maart en 25 april kan vallen, verschilt het paasweer sterk per jaar. In de tabel op deze pagina staan daarom de paasdagen van eerdere jaren, niet steeds dezelfde datum. In de nacht naar eerste paasdag 2027 gaat ook de zomertijd in.",
+    "faq": [
+      {
+        "question": "Wanneer is Pasen in 2027?",
+        "answer": "Eerste paasdag is zondag 28 maart 2027 en tweede paasdag is maandag 29 maart. Goede Vrijdag is 26 maart."
+      },
+      {
+        "question": "Hoe ver vooruit kun je het paasweer voorspellen?",
+        "answer": "Vanaf acht dagen van tevoren staat de verwachting op deze pagina. Verder vooruit is een weerbericht voor één bepaalde dag niet betrouwbaar."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": 0,
+    "history": {
+      "station": "De Bilt",
+      "basis": "easter",
+      "avg_max_c": 15.1,
+      "dry_days_pct": 60,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 15.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 17.0,
+          "rain_mm": 18.2
+        },
+        {
+          "year": 2024,
+          "max_c": 16.6,
+          "rain_mm": 9.7
+        },
+        {
+          "year": 2023,
+          "max_c": 15.6,
+          "rain_mm": 6.2
+        },
+        {
+          "year": 2022,
+          "max_c": 19.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 9.6,
+          "rain_mm": 1.6
+        },
+        {
+          "year": 2020,
+          "max_c": 23.0,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2019,
+          "max_c": 24.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 12.1,
+          "rain_mm": 1.8
+        },
+        {
+          "year": 2017,
+          "max_c": 10.9,
+          "rain_mm": 11.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "marathon-rotterdam",
+    "name": "Marathon Rotterdam 2027",
+    "kind": "sport",
+    "start_date": "2027-04-10",
+    "end_date": "2027-04-11",
+    "lat": 51.9182,
+    "lon": 4.481,
+    "venue_name": "Coolsingel",
+    "municipality": "Rotterdam",
+    "website": "https://nnmarathonrotterdam.nl/",
+    "description_nl": "De marathon van Rotterdam is op zondag 11 april 2027. Op zaterdag 10 april zijn de wandeltochten, de Kids Runs en de City Run.\n\nDe marathon start in groepen tussen 9.30 en 10.30 uur en eindigt op de Coolsingel. Het parcours is vlak, waardoor wind op de open stukken meer uitmaakt dan hoogteverschil.",
+    "faq": [
+      {
+        "question": "Wanneer is de marathon van Rotterdam in 2027?",
+        "answer": "De marathon is op zondag 11 april 2027. De kortere afstanden en wandeltochten zijn op zaterdag 10 april."
+      },
+      {
+        "question": "Hoe laat start de marathon van Rotterdam?",
+        "answer": "De startgroepen vertrekken tussen 9.30 en 10.30 uur vanaf de Schiedamsedijk. Voor de meeste lopers telt dus het weer van halverwege de ochtend tot in de middag."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://nnmarathonrotterdam.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Rotterdam",
+      "basis": "date",
+      "avg_max_c": 14.1,
+      "dry_days_pct": 80,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 18.1,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2025,
+          "max_c": 16.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 14.7,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2023,
+          "max_c": 14.7,
+          "rain_mm": 10.0
+        },
+        {
+          "year": 2022,
+          "max_c": 14.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 9.0,
+          "rain_mm": 10.9
+        },
+        {
+          "year": 2020,
+          "max_c": 20.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 10.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 18.8,
+          "rain_mm": 18.3
+        },
+        {
+          "year": 2017,
+          "max_c": 14.4,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "enschede-marathon",
+    "name": "Enschede Marathon 2027",
+    "kind": "sport",
+    "start_date": "2027-04-11",
+    "end_date": "2027-04-11",
+    "lat": 52.2174,
+    "lon": 6.8957,
+    "venue_name": "Boulevard 1945",
+    "municipality": "Enschede",
+    "website": "https://www.enschedemarathon.nl/",
+    "description_nl": "De Enschede Marathon 2027 is op zondag 11 april. Er is een hele en halve marathon, een 10 en 5 kilometer en een KidsRun.\n\nEnschede ligt ver van zee. In april kan het er 's ochtends nog rond het vriespunt zijn en 's middags lenteachtig, dus kleed je voor de start én voor de finish.",
+    "faq": [
+      {
+        "question": "Wanneer is de Enschede Marathon 2027?",
+        "answer": "De Enschede Marathon is op zondag 11 april 2027, dezelfde dag als de marathon van Rotterdam."
+      },
+      {
+        "question": "Is er onderweg water bij de Enschede Marathon?",
+        "answer": "Ja, er zijn water- en verzorgingsposten. Wil je eigen bidons gebruiken, dan lever je die op zaterdag 10 april in."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.enschedemarathon.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Twente",
+      "basis": "date",
+      "avg_max_c": 15.5,
+      "dry_days_pct": 80,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 19.9,
+          "rain_mm": 6.9
+        },
+        {
+          "year": 2025,
+          "max_c": 19.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 14.6,
+          "rain_mm": 1.1
+        },
+        {
+          "year": 2023,
+          "max_c": 14.1,
+          "rain_mm": 0.9
+        },
+        {
+          "year": 2022,
+          "max_c": 14.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 8.0,
+          "rain_mm": 0.7
+        },
+        {
+          "year": 2020,
+          "max_c": 20.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 10.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 18.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 14.3,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "bloemencorso-bollenstreek",
+    "name": "Bloemencorso Bollenstreek 2027",
+    "kind": "cultural",
+    "start_date": "2027-04-14",
+    "end_date": "2027-04-18",
+    "lat": 52.2343,
+    "lon": 4.4499,
+    "venue_name": "Route Noordwijk-Haarlem",
+    "municipality": "Noordwijk",
+    "website": "https://www.bloemencorso-bollenstreek.nl/en",
+    "description_nl": "Het Bloemencorso van de Bollenstreek is van woensdag 14 tot en met zondag 18 april 2027. De grote optocht rijdt op zaterdag 17 april, 42 kilometer van Noordwijk naar Haarlem.\n\nDe route loopt vlak achter de duinen. Het corso gaat in principe ook bij regen door. Alleen in uitzonderlijke omstandigheden verandert er iets.",
+    "faq": [
+      {
+        "question": "Op welke dag rijdt het Bloemencorso in 2027?",
+        "answer": "De optocht is op zaterdag 17 april 2027. Het hele programma duurt van 14 tot en met 18 april."
+      },
+      {
+        "question": "Gaat het Bloemencorso door als het regent?",
+        "answer": "In principe wel, zegt de organisatie. Alleen in uitzonderlijke omstandigheden wordt er iets aangepast."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.bloemencorso-bollenstreek.nl/en",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 14.7,
+      "dry_days_pct": 80,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 19.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 21.5,
+          "rain_mm": 1.5
+        },
+        {
+          "year": 2024,
+          "max_c": 13.6,
+          "rain_mm": 40.7
+        },
+        {
+          "year": 2023,
+          "max_c": 14.9,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2022,
+          "max_c": 19.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 14.4,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2020,
+          "max_c": 19.0,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2019,
+          "max_c": 21.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 23.4,
+          "rain_mm": 3.4
+        },
+        {
+          "year": 2017,
+          "max_c": 13.4,
+          "rain_mm": 17.6
+        }
+      ]
+    }
+  },
+  {
+    "slug": "amstel-gold-race",
+    "name": "Amstel Gold Race 2027",
+    "kind": "sport",
+    "start_date": "2027-04-18",
+    "end_date": "2027-04-18",
+    "lat": 50.8613,
+    "lon": 5.8246,
+    "venue_name": "Cauberg",
+    "municipality": "Valkenburg",
+    "website": "https://www.amstelgoldrace.nl/nl",
+    "description_nl": "De Amstel Gold Race 2027 is op zondag 18 april in Zuid-Limburg. De mannen en de vrouwen rijden op dezelfde dag.\n\nOp natte, smalle Limburgse wegen is dalen lastiger dan klimmen. Let daarom op buien, ook als er in totaal weinig regen valt. De radar op deze pagina staat op de Cauberg in Valkenburg.",
+    "faq": [
+      {
+        "question": "Wanneer is de Amstel Gold Race 2027?",
+        "answer": "De Amstel Gold Race is op zondag 18 april 2027, voor mannen en vrouwen."
+      },
+      {
+        "question": "Voor welke plek is dit weerbericht?",
+        "answer": "Voor de Cauberg in Valkenburg. De koers gaat door heel Zuid-Limburg, dus een paar kilometer verder kan een bui wel of niet vallen."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.amstelgoldrace.nl/nl",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [
+      "Q141895667",
+      "Q141743459"
+    ],
+    "history": {
+      "station": "Maastricht",
+      "basis": "date",
+      "avg_max_c": 16.8,
+      "dry_days_pct": 80,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 19.5,
+          "rain_mm": 11.0
+        },
+        {
+          "year": 2025,
+          "max_c": 14.1,
+          "rain_mm": 5.1
+        },
+        {
+          "year": 2024,
+          "max_c": 11.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 14.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 19.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 14.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 17.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 21.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 24.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 10.8,
+          "rain_mm": 0.3
+        }
+      ]
+    }
+  },
+  {
+    "slug": "koningsdag",
+    "name": "Koningsdag 2027",
+    "kind": "national",
+    "start_date": "2027-04-27",
+    "end_date": "2027-04-27",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "website": "https://www.koninklijkhuis.nl/",
+    "description_nl": "Koningsdag 2027 is op dinsdag 27 april. De koning viert zijn verjaardag dat jaar in Lelystad.\n\nEind april kan het alle kanten op: van een warme lentedag tot hagelbuien. Voor de vrijmarkt telt vooral wanneer de buien vallen. Vanaf twee uur van tevoren zie je dat per vijf minuten op de radar.",
+    "faq": [
+      {
+        "question": "Op welke dag valt Koningsdag in 2027?",
+        "answer": "Koningsdag is op dinsdag 27 april 2027. De koninklijke familie is dan in Lelystad."
+      },
+      {
+        "question": "Hoe weet je of je kleed droog blijft op de vrijmarkt?",
+        "answer": "Bekijk een dag eerder de verwachting per uur en op de dag zelf de regenradar. Die laat voor jouw plek zien wanneer er in de komende twee uur regen valt."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.koninklijkhuis.nl/actueel/nieuws/2026/07/06/koningsdag-2027-in-lelystad",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "De Bilt",
+      "basis": "date",
+      "avg_max_c": 15.7,
+      "dry_days_pct": 90,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 16.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 20.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 16.4,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2023,
+          "max_c": 13.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 13.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 15.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 20.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 13.6,
+          "rain_mm": 8.9
+        },
+        {
+          "year": 2018,
+          "max_c": 15.1,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2017,
+          "max_c": 10.9,
+          "rain_mm": 0.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "bevrijdingsdag",
+    "name": "Bevrijdingsdag 2027",
+    "kind": "national",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-05",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "Bevrijdingsdag 2027 is op woensdag 5 mei. Op veel plaatsen zijn dan bevrijdingsfestivals in de open lucht.\n\nEen dag later, op donderdag 6 mei, is het Hemelvaartsdag. Begin mei is het in De Bilt gemiddeld minder nat dan in de zomer, maar de avonden zijn nog fris.",
+    "faq": [
+      {
+        "question": "Op welke dag valt Bevrijdingsdag in 2027?",
+        "answer": "Bevrijdingsdag is op woensdag 5 mei 2027. Hemelvaartsdag is de dag erna."
+      },
+      {
+        "question": "Welk weer kun je begin mei verwachten?",
+        "answer": "In mei is de gemiddelde maximumtemperatuur in De Bilt ruim 18 graden. Begin mei ligt dat meestal lager dan aan het eind van de maand. Een warme dag en een koude dag komen allebei voor."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "De Bilt",
+      "basis": "date",
+      "avg_max_c": 15.6,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 15.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 15.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 17.0,
+          "rain_mm": 1.4
+        },
+        {
+          "year": 2023,
+          "max_c": 18.8,
+          "rain_mm": 10.6
+        },
+        {
+          "year": 2022,
+          "max_c": 19.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 10.8,
+          "rain_mm": 4.2
+        },
+        {
+          "year": 2020,
+          "max_c": 14.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 11.7,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2018,
+          "max_c": 22.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 11.1,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hemelvaart",
+    "name": "Hemelvaart 2027",
+    "kind": "national",
+    "start_date": "2027-05-06",
+    "end_date": "2027-05-09",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "Hemelvaartsdag 2027 is op donderdag 6 mei. Met een vrije vrijdag erbij duurt het lange weekend tot en met zondag 9 mei.\n\nVoor een kort uitstapje of een nacht kamperen tellen ook de nachten. Begin mei kan het bij helder weer nog tot dicht bij het vriespunt afkoelen, vooral in het binnenland.",
+    "faq": [
+      {
+        "question": "Wanneer is Hemelvaart in 2027?",
+        "answer": "Hemelvaartsdag is op donderdag 6 mei 2027, een dag na Bevrijdingsdag."
+      },
+      {
+        "question": "Kan het met Hemelvaart nog vriezen aan de grond?",
+        "answer": "Ja. Halverwege mei vallen de ijsheiligen, die volgens de weerspreuk de laatste nachtvorst brengen. Haal kwetsbare planten bij een heldere, windstille nacht naar binnen."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": 39,
+    "history": {
+      "station": "De Bilt",
+      "basis": "easter",
+      "avg_max_c": 20.0,
+      "dry_days_pct": 80,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 15.5,
+          "rain_mm": 10.4
+        },
+        {
+          "year": 2025,
+          "max_c": 25.5,
+          "rain_mm": 0.8
+        },
+        {
+          "year": 2024,
+          "max_c": 25.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 21.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 19.0,
+          "rain_mm": 1.3
+        },
+        {
+          "year": 2021,
+          "max_c": 19.1,
+          "rain_mm": 19.5
+        },
+        {
+          "year": 2020,
+          "max_c": 26.7,
+          "rain_mm": 2.9
+        },
+        {
+          "year": 2019,
+          "max_c": 30.4,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2018,
+          "max_c": 23.3,
+          "rain_mm": 4.1
+        },
+        {
+          "year": 2017,
+          "max_c": 31.9,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pinksteren",
+    "name": "Pinksteren 2027",
+    "kind": "national",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-17",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "Pinksteren 2027 is op zondag 16 en maandag 17 mei, zeven weken na Pasen.\n\nHet pinksterweekend is vaak het eerste lange weekend met kans op zomers weer. Warme lucht in mei brengt ook de eerste stevige onweersbuien, dus kijk op een drukkende dag op de radar voordat je vertrekt.",
+    "faq": [
+      {
+        "question": "Wanneer is Pinksteren in 2027?",
+        "answer": "Eerste pinksterdag is zondag 16 mei 2027, tweede pinksterdag is maandag 17 mei."
+      },
+      {
+        "question": "Wat is het verschil tussen het weer met Pasen en met Pinksteren?",
+        "answer": "Er zitten altijd zeven weken tussen. In die tijd wordt het snel warmer: in De Bilt stijgt het gemiddelde maximum van ruim 10 graden in maart naar ruim 18 graden in mei."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "easter_offset": 49,
+    "history": {
+      "station": "De Bilt",
+      "basis": "easter",
+      "avg_max_c": 21.2,
+      "dry_days_pct": 75,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 28.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 19.3,
+          "rain_mm": 11.9
+        },
+        {
+          "year": 2024,
+          "max_c": 22.8,
+          "rain_mm": 2.0
+        },
+        {
+          "year": 2023,
+          "max_c": 21.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 21.4,
+          "rain_mm": 37.3
+        },
+        {
+          "year": 2021,
+          "max_c": 14.9,
+          "rain_mm": 17.1
+        },
+        {
+          "year": 2020,
+          "max_c": 25.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 22.4,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2018,
+          "max_c": 25.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 22.9,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dauwpop",
+    "name": "Dauwpop 2027",
+    "kind": "festival",
+    "start_date": "2027-05-28",
+    "end_date": "2027-05-29",
+    "lat": 52.3867,
+    "lon": 6.4131,
+    "venue_name": "Festivalterrein Luttenbergerweg",
+    "municipality": "Hellendoorn",
+    "website": "https://www.dauwpop.nl/",
+    "description_nl": "Dauwpop 2027 is op vrijdag 28 en zaterdag 29 mei in de bossen van Hellendoorn, in Overijssel.\n\nKamperen kan op camping Waud, naast een groot bos. Eind mei zijn de nachten nog fris, zeker na een heldere avond.",
+    "faq": [
+      {
+        "question": "Wanneer is Dauwpop 2027?",
+        "answer": "Dauwpop 2027 is op vrijdag 28 en zaterdag 29 mei in Hellendoorn."
+      },
+      {
+        "question": "Mag je barbecueën op de camping van Dauwpop?",
+        "answer": "Nee, open vuur en barbecues zijn verboden op de camping. Die ligt naast een groot bos."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.dauwpop.nl/informatie",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Heino",
+      "basis": "date",
+      "avg_max_c": 21.5,
+      "dry_days_pct": 55,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 31.2,
+          "rain_mm": 6.3
+        },
+        {
+          "year": 2025,
+          "max_c": 19.0,
+          "rain_mm": 5.5
+        },
+        {
+          "year": 2024,
+          "max_c": 19.4,
+          "rain_mm": 30.0
+        },
+        {
+          "year": 2023,
+          "max_c": 22.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 16.0,
+          "rain_mm": 3.1
+        },
+        {
+          "year": 2021,
+          "max_c": 18.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 22.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 18.7,
+          "rain_mm": 9.8
+        },
+        {
+          "year": 2018,
+          "max_c": 31.5,
+          "rain_mm": 17.6
+        },
+        {
+          "year": 2017,
+          "max_c": 30.7,
+          "rain_mm": 9.3
+        }
+      ]
+    }
+  },
+  {
+    "slug": "vestrock",
+    "name": "Vestrock 2027",
+    "kind": "festival",
+    "start_date": "2027-05-28",
+    "end_date": "2027-05-30",
+    "lat": 51.2774,
+    "lon": 4.0582,
+    "venue_name": "Eiland Buitenvest",
+    "municipality": "Hulst",
+    "website": "https://www.vestrock.nl/nl",
+    "description_nl": "Vestrock 2027 is op vrijdag 28, zaterdag 29 en zondag 30 mei in Hulst, in Zeeuws-Vlaanderen. Het festival is op een eiland in de stadsgracht.\n\nDe camping ligt in het stadspark en is alleen voor tenten. Vestrock bestaat sinds 2010.",
+    "faq": [
+      {
+        "question": "Wanneer is Vestrock 2027?",
+        "answer": "Vestrock 2027 is van vrijdag 28 tot en met zondag 30 mei in Hulst."
+      },
+      {
+        "question": "Kun je met een camper naar de camping van Vestrock?",
+        "answer": "Nee, camping Het Vossenhol is alleen voor tenten. Je slaapt dus onder tentdoek, ook als het regent."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.vestrock.nl/nl",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Westdorpe",
+      "basis": "date",
+      "avg_max_c": 22.1,
+      "dry_days_pct": 87,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 30.4,
+          "rain_mm": 1.0
+        },
+        {
+          "year": 2025,
+          "max_c": 25.1,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2024,
+          "max_c": 19.5,
+          "rain_mm": 11.4
+        },
+        {
+          "year": 2023,
+          "max_c": 22.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 16.8,
+          "rain_mm": 0.7
+        },
+        {
+          "year": 2021,
+          "max_c": 22.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 24.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 22.0,
+          "rain_mm": 7.1
+        },
+        {
+          "year": 2018,
+          "max_c": 29.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 30.2,
+          "rain_mm": 0.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "intents-festival",
+    "name": "Intents Festival 2027",
+    "kind": "festival",
+    "start_date": "2027-06-04",
+    "end_date": "2027-06-06",
+    "lat": 51.5704,
+    "lon": 5.1783,
+    "venue_name": "Sportpark d'n Donk",
+    "municipality": "Oisterwijk",
+    "website": "https://www.intentsfestival.nl/",
+    "description_nl": "Intents Festival 2027 is op vrijdag 4, zaterdag 5 en zondag 6 juni in Oisterwijk. Het harderstylesfestival bestaat sinds 2004.\n\nBij het festival hoort een eigen camping, IntentsCity. Begin juni begint ook de tijd van de zware onweersbuien, dus houd de radar in de gaten.",
+    "faq": [
+      {
+        "question": "Wanneer is Intents Festival 2027?",
+        "answer": "Intents Festival 2027 is van vrijdag 4 tot en met zondag 6 juni in Oisterwijk."
+      },
+      {
+        "question": "Wat doe je bij onweer op het festivalterrein?",
+        "answer": "Volg de aanwijzingen van de organisatie. Ga niet onder een boom staan. In een gebouw of een dichte auto ben je veilig."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.intentsfestival.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Gilze-Rijen",
+      "basis": "date",
+      "avg_max_c": 21.3,
+      "dry_days_pct": 53,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 20.6,
+          "rain_mm": 11.0
+        },
+        {
+          "year": 2025,
+          "max_c": 20.6,
+          "rain_mm": 8.9
+        },
+        {
+          "year": 2024,
+          "max_c": 22.2,
+          "rain_mm": 0.4
+        },
+        {
+          "year": 2023,
+          "max_c": 25.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 24.6,
+          "rain_mm": 27.1
+        },
+        {
+          "year": 2021,
+          "max_c": 27.4,
+          "rain_mm": 5.4
+        },
+        {
+          "year": 2020,
+          "max_c": 17.2,
+          "rain_mm": 14.4
+        },
+        {
+          "year": 2019,
+          "max_c": 27.0,
+          "rain_mm": 43.6
+        },
+        {
+          "year": 2018,
+          "max_c": 29.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 24.0,
+          "rain_mm": 4.7
+        }
+      ]
+    }
+  },
+  {
+    "slug": "best-kept-secret",
+    "name": "Best Kept Secret 2027",
+    "kind": "festival",
+    "start_date": "2027-06-11",
+    "end_date": "2027-06-13",
+    "lat": 51.53,
+    "lon": 5.1286,
+    "venue_name": "Beekse Bergen",
+    "municipality": "Hilvarenbeek",
+    "website": "https://www.bestkeptsecret.nl/",
+    "description_nl": "Best Kept Secret 2027 is op vrijdag 11, zaterdag 12 en zondag 13 juni bij de Beekse Bergen in Hilvarenbeek, aan een meer.\n\nDe ondergrond is deels zand en bos, deels gras. De camping ligt tussen de bomen en aan de oever.",
+    "faq": [
+      {
+        "question": "Wanneer is Best Kept Secret 2027?",
+        "answer": "Best Kept Secret 2027 is op 11, 12 en 13 juni in Hilvarenbeek."
+      },
+      {
+        "question": "Wordt het terrein van Best Kept Secret modderig bij regen?",
+        "answer": "Delen van het terrein zijn zand en bos, en zand laat water sneller door dan klei. Op de grasvelden van de camping kan het wel nat worden. Neem dichte schoenen mee."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.bestkeptsecret.nl/faq",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Gilze-Rijen",
+      "basis": "date",
+      "avg_max_c": 23.0,
+      "dry_days_pct": 77,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 20.5,
+          "rain_mm": 14.7
+        },
+        {
+          "year": 2025,
+          "max_c": 33.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 19.8,
+          "rain_mm": 2.1
+        },
+        {
+          "year": 2023,
+          "max_c": 32.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 23.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 25.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 27.0,
+          "rain_mm": 9.9
+        },
+        {
+          "year": 2019,
+          "max_c": 20.1,
+          "rain_mm": 34.2
+        },
+        {
+          "year": 2018,
+          "max_c": 25.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 28.3,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "oerol",
+    "name": "Oerol 2027",
+    "kind": "cultural",
+    "start_date": "2027-06-11",
+    "end_date": "2027-06-20",
+    "lat": 53.399,
+    "lon": 5.2599,
+    "venue_name": "Terschelling",
+    "municipality": "Terschelling",
+    "website": "https://oerol.nl/",
+    "description_nl": "Oerol 2027 is van vrijdag 11 tot en met zondag 20 juni op Terschelling. De voorstellingen zijn door het hele eiland, ook in de duinen, in het bos en op het strand.\n\nJe fietst tien dagen lang van plek naar plek en zit vaak buiten. De organisatie raadt laagjes kleding en zonnebrandcrème aan.",
+    "faq": [
+      {
+        "question": "Wanneer is Oerol 2027?",
+        "answer": "Oerol 2027 is van 11 tot en met 20 juni op Terschelling."
+      },
+      {
+        "question": "Wat trek je aan naar Oerol?",
+        "answer": "Laagjes. Je zit op het strand, in de duinen en in het bos, en op een eiland verandert de wind snel. Neem ook zonnebrandcrème mee."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://oerol.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Hoorn op Terschelling",
+      "basis": "date",
+      "avg_max_c": 20.0,
+      "dry_days_pct": 76,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 29.0,
+          "rain_mm": 10.6
+        },
+        {
+          "year": 2025,
+          "max_c": 27.7,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2024,
+          "max_c": 19.2,
+          "rain_mm": 27.6
+        },
+        {
+          "year": 2023,
+          "max_c": 27.9,
+          "rain_mm": 5.9
+        },
+        {
+          "year": 2022,
+          "max_c": 24.6,
+          "rain_mm": 12.0
+        },
+        {
+          "year": 2021,
+          "max_c": 26.6,
+          "rain_mm": 59.4
+        },
+        {
+          "year": 2020,
+          "max_c": 21.9,
+          "rain_mm": 13.8
+        },
+        {
+          "year": 2019,
+          "max_c": 23.5,
+          "rain_mm": 38.6
+        },
+        {
+          "year": 2018,
+          "max_c": 21.1,
+          "rain_mm": 4.1
+        },
+        {
+          "year": 2017,
+          "max_c": 27.4,
+          "rain_mm": 0.8
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pinkpop",
+    "name": "Pinkpop 2027",
+    "kind": "festival",
+    "start_date": "2027-06-18",
+    "end_date": "2027-06-20",
+    "lat": 50.8799,
+    "lon": 6.0227,
+    "venue_name": "Megaland",
+    "municipality": "Landgraaf",
+    "website": "https://www.pinkpop.nl/",
+    "description_nl": "Pinkpop 2027 is op vrijdag 18, zaterdag 19 en zondag 20 juni op Megaland in Landgraaf. Het festival is in de open lucht, dus het weer bepaalt mee wat je inpakt.\n\nJe staat drie dagen op een open festivalweide en wie een weekendticket heeft, kan ook op de festivalcamping slapen. Op donderdagavond 17 juni is er al een openingsavond.",
+    "faq": [
+      {
+        "question": "Wanneer is Pinkpop 2027?",
+        "answer": "Pinkpop 2027 is van vrijdag 18 tot en met zondag 20 juni in Landgraaf. De openingsavond is op donderdag 17 juni."
+      },
+      {
+        "question": "Mag je een paraplu meenemen naar Pinkpop?",
+        "answer": "Nee. In de huisregels van Pinkpop staan paraplu's op de lijst van verboden voorwerpen. Neem bij kans op regen een regenjas of poncho mee."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.pinkpop.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Maastricht",
+      "basis": "date",
+      "avg_max_c": 26.5,
+      "dry_days_pct": 67,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 33.6,
+          "rain_mm": 39.7
+        },
+        {
+          "year": 2025,
+          "max_c": 27.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 21.3,
+          "rain_mm": 26.0
+        },
+        {
+          "year": 2023,
+          "max_c": 30.8,
+          "rain_mm": 5.3
+        },
+        {
+          "year": 2022,
+          "max_c": 33.1,
+          "rain_mm": 4.7
+        },
+        {
+          "year": 2021,
+          "max_c": 33.0,
+          "rain_mm": 12.4
+        },
+        {
+          "year": 2020,
+          "max_c": 23.1,
+          "rain_mm": 1.5
+        },
+        {
+          "year": 2019,
+          "max_c": 28.5,
+          "rain_mm": 3.2
+        },
+        {
+          "year": 2018,
+          "max_c": 27.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 32.2,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "vlaggetjesdag-scheveningen",
+    "name": "Vlaggetjesdag Scheveningen 2027",
+    "kind": "cultural",
+    "start_date": "2027-06-19",
+    "end_date": "2027-06-19",
+    "lat": 52.0959,
+    "lon": 4.266,
+    "venue_name": "Haven van Scheveningen",
+    "municipality": "Den Haag",
+    "website": "https://vlaggetjesdag.com/",
+    "description_nl": "Vlaggetjesdag 2027 is op zaterdag 19 juni in de haven van Scheveningen. Het is de tachtigste verjaardag van het feest rond de nieuwe haring.\n\nIn de haven staat bijna altijd wind van zee. Daardoor voelt het er frisser dan in de stad, terwijl je huid net zo snel verbrandt.",
+    "faq": [
+      {
+        "question": "Wanneer is Vlaggetjesdag in 2027?",
+        "answer": "Vlaggetjesdag is op zaterdag 19 juni 2027 in Scheveningen."
+      },
+      {
+        "question": "Is het in Scheveningen kouder dan in Den Haag?",
+        "answer": "In juni vaak wel, als de wind van zee komt. Het zeewater is dan nog koel. Bij wind uit het oosten is het verschil klein."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://vlaggetjesdag.com/nieuw-in-2027/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Hoek van Holland",
+      "basis": "date",
+      "avg_max_c": 22.8,
+      "dry_days_pct": 60,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 33.6,
+          "rain_mm": 1.5
+        },
+        {
+          "year": 2025,
+          "max_c": 23.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 18.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 23.3,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2022,
+          "max_c": 16.9,
+          "rain_mm": 1.4
+        },
+        {
+          "year": 2021,
+          "max_c": 19.6,
+          "rain_mm": 24.6
+        },
+        {
+          "year": 2020,
+          "max_c": 21.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 22.5,
+          "rain_mm": 7.4
+        },
+        {
+          "year": 2018,
+          "max_c": 21.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 28.1,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "concert-at-sea",
+    "name": "Concert at Sea 2027",
+    "kind": "festival",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-26",
+    "lat": 51.7419,
+    "lon": 3.8224,
+    "venue_name": "Brouwersdam",
+    "municipality": "Schouwen-Duiveland",
+    "website": "https://www.concertatsea.nl/",
+    "description_nl": "Concert at Sea 2027 is op donderdag 24, vrijdag 25 en zaterdag 26 juni op de Brouwersdam. Je staat daar op het strand, met de Noordzee naast je.\n\nAan zee merk je de wind sneller dan in het binnenland. Kijk daarom niet alleen naar de regen, maar ook naar de windkracht voor de avond.",
+    "faq": [
+      {
+        "question": "Wanneer is Concert at Sea 2027?",
+        "answer": "Concert at Sea 2027 is van donderdag 24 tot en met zaterdag 26 juni op de Brouwersdam in Zeeland."
+      },
+      {
+        "question": "Mag je een paraplu of zonnebrand meenemen naar Concert at Sea?",
+        "answer": "Een paraplu mag niet mee naar binnen. Zonnebrandcrème wel, in een verpakking van hoogstens 250 ml. De organisatie raadt die ook aan bij zonnig weer."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.concertatsea.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Hoek van Holland",
+      "basis": "date",
+      "avg_max_c": 24.3,
+      "dry_days_pct": 83,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 36.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 21.8,
+          "rain_mm": 4.2
+        },
+        {
+          "year": 2024,
+          "max_c": 25.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 30.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 22.7,
+          "rain_mm": 11.4
+        },
+        {
+          "year": 2021,
+          "max_c": 19.8,
+          "rain_mm": 9.6
+        },
+        {
+          "year": 2020,
+          "max_c": 32.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 32.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 19.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 20.6,
+          "rain_mm": 0.6
+        }
+      ]
+    }
+  },
+  {
+    "slug": "defqon-1",
+    "name": "Defqon.1 2027",
+    "kind": "festival",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-27",
+    "lat": 52.44,
+    "lon": 5.7659,
+    "venue_name": "The Holy Grounds",
+    "municipality": "Biddinghuizen",
+    "website": "https://www.q-dance.com/",
+    "description_nl": "Defqon.1 2027 is van donderdag 24 tot en met zondag 27 juni in Biddinghuizen. In 2026 werd het festival afgelast vanwege extreem weer.\n\nDat was in het weekend waarin het KNMI voor het eerst code rood gaf voor hitte. Het laat zien waarom je bij een meerdaags festival ook de waarschuwingen volgt, niet alleen de regen.",
+    "faq": [
+      {
+        "question": "Wanneer is Defqon.1 2027?",
+        "answer": "Defqon.1 2027 is op 24, 25, 26 en 27 juni in Biddinghuizen. De camping opent op donderdag om 12.00 uur en sluit op maandag om 12.00 uur."
+      },
+      {
+        "question": "Waarom ging Defqon.1 in 2026 niet door?",
+        "answer": "Organisator Q-dance en de autoriteiten hebben het festival in 2026 afgelast vanwege extreem weer. Op 26 en 27 juni gold toen code rood voor hitte."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.q-dance.com/l/defqon1-2027-faq",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Lelystad",
+      "basis": "date",
+      "avg_max_c": 24.8,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 36.8,
+          "rain_mm": 39.2
+        },
+        {
+          "year": 2025,
+          "max_c": 24.2,
+          "rain_mm": 8.2
+        },
+        {
+          "year": 2024,
+          "max_c": 29.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 30.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 23.6,
+          "rain_mm": 28.4
+        },
+        {
+          "year": 2021,
+          "max_c": 26.9,
+          "rain_mm": 2.8
+        },
+        {
+          "year": 2020,
+          "max_c": 30.2,
+          "rain_mm": 2.7
+        },
+        {
+          "year": 2019,
+          "max_c": 33.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 24.6,
+          "rain_mm": 0.4
+        },
+        {
+          "year": 2017,
+          "max_c": 22.1,
+          "rain_mm": 9.6
+        }
+      ]
+    }
+  },
+  {
+    "slug": "tt-assen",
+    "name": "TT Assen 2027",
+    "kind": "sport",
+    "start_date": "2027-06-25",
+    "end_date": "2027-06-27",
+    "lat": 52.9595,
+    "lon": 6.5241,
+    "venue_name": "TT Circuit Assen",
+    "municipality": "Assen",
+    "website": "https://www.ttcircuit.com/",
+    "description_nl": "De TT van Assen 2027 is op vrijdag 25, zaterdag 26 en zondag 27 juni op het TT Circuit. De races zijn op zondag het hoogtepunt.\n\nOp vrijdag en zaterdag kies je zelf een plek op de tribunes en de grashellingen. Op zondag zijn de tribuneplaatsen gereserveerd. Een bui verandert niet alleen je dag, maar ook de race: op nat asfalt rijden de coureurs met regenbanden.",
+    "faq": [
+      {
+        "question": "Wanneer is de TT Assen 2027?",
+        "answer": "De TT Assen is van vrijdag 25 tot en met zondag 27 juni 2027."
+      },
+      {
+        "question": "Waar zit je bij de TT als het regent?",
+        "answer": "Dat hangt af van je kaart. De grashellingen langs de baan liggen in de open lucht, dus neem daar regenkleding voor mee."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.ttcircuit.com/evenementen/tt-assen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Eelde",
+      "basis": "date",
+      "avg_max_c": 24.5,
+      "dry_days_pct": 73,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 35.2,
+          "rain_mm": 19.4
+        },
+        {
+          "year": 2025,
+          "max_c": 23.2,
+          "rain_mm": 16.5
+        },
+        {
+          "year": 2024,
+          "max_c": 29.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 31.3,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2022,
+          "max_c": 24.4,
+          "rain_mm": 8.3
+        },
+        {
+          "year": 2021,
+          "max_c": 24.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 30.4,
+          "rain_mm": 5.4
+        },
+        {
+          "year": 2019,
+          "max_c": 33.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 22.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 21.4,
+          "rain_mm": 11.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "deventer-op-stelten",
+    "name": "Deventer op Stelten 2027",
+    "kind": "cultural",
+    "start_date": "2027-07-02",
+    "end_date": "2027-07-04",
+    "lat": 52.2525,
+    "lon": 6.1605,
+    "venue_name": "Binnenstad en Worpplantsoen",
+    "municipality": "Deventer",
+    "website": "https://deventeropstelten.nl/",
+    "description_nl": "Deventer op Stelten 2027 is op vrijdag 2, zaterdag 3 en zondag 4 juli. Het straattheaterfestival is in de binnenstad en daaromheen, sinds 1997.\n\nBijna alles is op straat of in het park. De organisatie vraagt je bij regen een poncho te dragen in plaats van een paraplu, zodat iedereen achter je ook iets ziet.",
+    "faq": [
+      {
+        "question": "Wanneer is Deventer op Stelten in 2027?",
+        "answer": "Op 2, 3 en 4 juli 2027."
+      },
+      {
+        "question": "Mag je een paraplu gebruiken bij Deventer op Stelten?",
+        "answer": "De organisatie vraagt om een poncho in plaats van een paraplu. Met een paraplu zien de mensen achter je niets van de voorstelling."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://deventeropstelten.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Heino",
+      "basis": "date",
+      "avg_max_c": 22.2,
+      "dry_days_pct": 60,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 23.3,
+          "rain_mm": 1.2
+        },
+        {
+          "year": 2025,
+          "max_c": 34.5,
+          "rain_mm": 4.2
+        },
+        {
+          "year": 2024,
+          "max_c": 18.5,
+          "rain_mm": 15.5
+        },
+        {
+          "year": 2023,
+          "max_c": 20.9,
+          "rain_mm": 20.2
+        },
+        {
+          "year": 2022,
+          "max_c": 24.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 25.2,
+          "rain_mm": 48.5
+        },
+        {
+          "year": 2020,
+          "max_c": 21.8,
+          "rain_mm": 9.1
+        },
+        {
+          "year": 2019,
+          "max_c": 22.1,
+          "rain_mm": 1.1
+        },
+        {
+          "year": 2018,
+          "max_c": 26.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 21.9,
+          "rain_mm": 0.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "down-the-rabbit-hole",
+    "name": "Down The Rabbit Hole 2027",
+    "kind": "festival",
+    "start_date": "2027-07-02",
+    "end_date": "2027-07-04",
+    "lat": 51.8442,
+    "lon": 5.6904,
+    "venue_name": "De Groene Heuvels",
+    "municipality": "Beuningen",
+    "website": "https://downtherabbithole.nl/",
+    "description_nl": "Down The Rabbit Hole 2027 is van vrijdag 2 tot en met zondag 4 juli op recreatiegebied De Groene Heuvels in Beuningen, bij Nijmegen.\n\nHet terrein ligt aan een meer waarin je mag zwemmen. De camping is open van donderdag 12.00 uur tot maandag 14.00 uur, dus de verwachting voor vijf dagen telt.",
+    "faq": [
+      {
+        "question": "Wanneer is Down The Rabbit Hole 2027?",
+        "answer": "Down The Rabbit Hole 2027 is op vrijdag 2, zaterdag 3 en zondag 4 juli. De camping gaat op donderdag 1 juli open."
+      },
+      {
+        "question": "Wat mag je bij regen meenemen naar Down The Rabbit Hole?",
+        "answer": "Regenpakken en poncho's mogen mee, paraplu's niet. Zonnebrand is ook toegestaan."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://downtherabbithole.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Volkel",
+      "basis": "date",
+      "avg_max_c": 23.6,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 26.1,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2025,
+          "max_c": 37.6,
+          "rain_mm": 1.2
+        },
+        {
+          "year": 2024,
+          "max_c": 19.6,
+          "rain_mm": 17.7
+        },
+        {
+          "year": 2023,
+          "max_c": 22.5,
+          "rain_mm": 6.2
+        },
+        {
+          "year": 2022,
+          "max_c": 25.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 24.5,
+          "rain_mm": 9.6
+        },
+        {
+          "year": 2020,
+          "max_c": 22.3,
+          "rain_mm": 2.5
+        },
+        {
+          "year": 2019,
+          "max_c": 24.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 29.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 24.3,
+          "rain_mm": 0.6
+        }
+      ]
+    }
+  },
+  {
+    "slug": "awakenings",
+    "name": "Awakenings Festival 2027",
+    "kind": "festival",
+    "start_date": "2027-07-09",
+    "end_date": "2027-07-11",
+    "lat": 51.5288,
+    "lon": 5.1246,
+    "venue_name": "Beekse Bergen",
+    "municipality": "Hilvarenbeek",
+    "website": "https://www.awakenings.com/en/",
+    "description_nl": "Awakenings Festival 2027 is op vrijdag 9, zaterdag 10 en zondag 11 juli bij de Beekse Bergen in Hilvarenbeek.\n\nHet technofestival duurt drie dagen en je kunt er blijven kamperen. Tussen tent en podia ben je dus het hele weekend buiten.",
+    "faq": [
+      {
+        "question": "Wanneer is Awakenings Festival 2027?",
+        "answer": "Awakenings Festival 2027 is van vrijdag 9 tot en met zondag 11 juli in Hilvarenbeek."
+      },
+      {
+        "question": "Waar vind je het weer voor de camping van Awakenings?",
+        "answer": "Op deze pagina. De radar en de verwachting zijn voor het terrein bij de Beekse Bergen, en de camping hoort daarbij."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.awakenings.com/en/events/2027/07/awakenings-festival-2027/399344/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Gilze-Rijen",
+      "basis": "date",
+      "avg_max_c": 24.6,
+      "dry_days_pct": 73,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 30.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 26.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 30.0,
+          "rain_mm": 16.6
+        },
+        {
+          "year": 2023,
+          "max_c": 31.1,
+          "rain_mm": 7.3
+        },
+        {
+          "year": 2022,
+          "max_c": 24.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 23.4,
+          "rain_mm": 7.3
+        },
+        {
+          "year": 2020,
+          "max_c": 20.5,
+          "rain_mm": 4.3
+        },
+        {
+          "year": 2019,
+          "max_c": 25.0,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2018,
+          "max_c": 24.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 27.3,
+          "rain_mm": 7.8
+        }
+      ]
+    }
+  },
+  {
+    "slug": "bospop",
+    "name": "Bospop 2027",
+    "kind": "festival",
+    "start_date": "2027-07-09",
+    "end_date": "2027-07-11",
+    "lat": 51.2733,
+    "lon": 5.6763,
+    "venue_name": "Evenemententerrein Weert-Noord",
+    "municipality": "Weert",
+    "website": "https://bospopfestival.nl/",
+    "description_nl": "Bospop 2027 is op vrijdag 9, zaterdag 10 en zondag 11 juli in Weert. Het is de 45e editie van het festival, dat sinds 1981 bestaat.\n\nDe podia staan op een festivalweide in de open lucht. De camping ernaast is open van donderdag 8 juli 14.00 uur tot maandag 12 juli 12.00 uur.",
+    "faq": [
+      {
+        "question": "Wanneer is Bospop 2027?",
+        "answer": "Bospop 2027 is van vrijdag 9 tot en met zondag 11 juli op het evenemententerrein Weert-Noord."
+      },
+      {
+        "question": "Kun je schuilen op Bospop?",
+        "answer": "Het festival is op een open weide. Reken er dus op dat je bij een bui buiten staat, en kijk vlak voor vertrek op de regenradar."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://bospopfestival.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Ell",
+      "basis": "date",
+      "avg_max_c": 25.1,
+      "dry_days_pct": 83,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 30.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 26.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 32.2,
+          "rain_mm": 5.6
+        },
+        {
+          "year": 2023,
+          "max_c": 33.2,
+          "rain_mm": 1.9
+        },
+        {
+          "year": 2022,
+          "max_c": 24.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 23.6,
+          "rain_mm": 3.9
+        },
+        {
+          "year": 2020,
+          "max_c": 22.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 25.9,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2018,
+          "max_c": 24.8,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2017,
+          "max_c": 28.4,
+          "rain_mm": 2.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "zwarte-cross",
+    "name": "Zwarte Cross 2027",
+    "kind": "festival",
+    "start_date": "2027-07-15",
+    "end_date": "2027-07-18",
+    "lat": 52.0011,
+    "lon": 6.5927,
+    "venue_name": "Festivalterrein Zwarte Cross",
+    "municipality": "Lichtenvoorde",
+    "website": "https://www.zwartecross.nl/",
+    "description_nl": "De Zwarte Cross 2027 is van donderdag 15 tot en met zondag 18 juli bij Lichtenvoorde in de Achterhoek: vier dagen muziek, motorcross en stunts in de open lucht.\n\nHet festival bestaat sinds 1997 en is op grasland, net als de campings. Na veel regen wordt gras modder, dus het weer van de dagen ervoor telt ook mee.",
+    "faq": [
+      {
+        "question": "Wanneer is de Zwarte Cross 2027?",
+        "answer": "De Zwarte Cross 2027 is op 15, 16, 17 en 18 juli, van donderdag tot en met zondag."
+      },
+      {
+        "question": "Waar slaap je op de Zwarte Cross, en wat betekent het weer daar?",
+        "answer": "De campings zijn grasvelden naast het festival. Je slaapt er in je eigen tent, dus reken op een koude nacht na een heldere dag en op een nat veld na regen."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.zwartecross.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Hupsel",
+      "basis": "date",
+      "avg_max_c": 24.1,
+      "dry_days_pct": 82,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 29.5,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2025,
+          "max_c": 26.2,
+          "rain_mm": 11.9
+        },
+        {
+          "year": 2024,
+          "max_c": 27.2,
+          "rain_mm": 2.9
+        },
+        {
+          "year": 2023,
+          "max_c": 26.9,
+          "rain_mm": 5.8
+        },
+        {
+          "year": 2022,
+          "max_c": 33.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 25.9,
+          "rain_mm": 15.3
+        },
+        {
+          "year": 2020,
+          "max_c": 26.1,
+          "rain_mm": 1.5
+        },
+        {
+          "year": 2019,
+          "max_c": 26.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 30.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 25.5,
+          "rain_mm": 3.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "tilburgse-kermis",
+    "name": "Tilburgse Kermis 2027",
+    "kind": "cultural",
+    "start_date": "2027-07-16",
+    "end_date": "2027-07-25",
+    "lat": 51.5596,
+    "lon": 5.0958,
+    "venue_name": "Spoorlaan",
+    "municipality": "Tilburg",
+    "website": "https://detilburgsekermis.nl/",
+    "description_nl": "De Tilburgse Kermis 2027 begint op vrijdag 16 juli en duurt tot en met zondag 25 juli: tien dagen lang attracties door het centrum van de stad.\n\nMet tien dagen kun je kiezen. Bekijk de dagen op deze pagina zodra de verwachting er staat en ga als het droog is. Bij harde windstoten kunnen hoge attracties stilstaan.",
+    "faq": [
+      {
+        "question": "Wanneer is de Tilburgse Kermis in 2027?",
+        "answer": "Van vrijdag 16 juli tot en met zondag 25 juli 2027."
+      },
+      {
+        "question": "Wat is de beste dag voor de kermis?",
+        "answer": "Voor het weer: een droge dag zonder harde wind. Vanaf acht dagen van tevoren zie je hier per dag hoeveel regen er wordt verwacht."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.tilburg.nl/gemeente/stad-en-dorpen/cultuur-vrije-tijd/kermis/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Gilze-Rijen",
+      "basis": "date",
+      "avg_max_c": 25.5,
+      "dry_days_pct": 76,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 29.3,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2025,
+          "max_c": 31.6,
+          "rain_mm": 16.2
+        },
+        {
+          "year": 2024,
+          "max_c": 31.6,
+          "rain_mm": 56.7
+        },
+        {
+          "year": 2023,
+          "max_c": 25.4,
+          "rain_mm": 9.0
+        },
+        {
+          "year": 2022,
+          "max_c": 38.1,
+          "rain_mm": 6.2
+        },
+        {
+          "year": 2021,
+          "max_c": 27.8,
+          "rain_mm": 9.3
+        },
+        {
+          "year": 2020,
+          "max_c": 26.1,
+          "rain_mm": 7.5
+        },
+        {
+          "year": 2019,
+          "max_c": 40.7,
+          "rain_mm": 3.9
+        },
+        {
+          "year": 2018,
+          "max_c": 33.3,
+          "rain_mm": 0.5
+        },
+        {
+          "year": 2017,
+          "max_c": 29.7,
+          "rain_mm": 50.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "nijmeegse-vierdaagse",
+    "name": "Nijmeegse Vierdaagse 2027",
+    "kind": "sport",
+    "start_date": "2027-07-20",
+    "end_date": "2027-07-23",
+    "lat": 51.8409,
+    "lon": 5.8668,
+    "venue_name": "De Wedren",
+    "municipality": "Nijmegen",
+    "website": "https://www.4daagse.nl/",
+    "description_nl": "De Nijmeegse Vierdaagse 2027 is van dinsdag 20 tot en met vrijdag 23 juli. Wandelaars lopen vier dagen achter elkaar 30, 40 of 50 kilometer.\n\nHitte is het grootste weerrisico. In 2006 stopte de Vierdaagse na één dag door extreme hitte, nadat twee wandelaars waren overleden. In 2022 verviel om dezelfde reden de eerste wandeldag.",
+    "faq": [
+      {
+        "question": "Wanneer is de Vierdaagse van Nijmegen in 2027?",
+        "answer": "De 109e Vierdaagse is van dinsdag 20 tot en met vrijdag 23 juli 2027. De Vierdaagsefeesten in de stad zijn van zaterdag 17 tot en met vrijdag 23 juli."
+      },
+      {
+        "question": "Wordt de Vierdaagse afgelast bij hitte?",
+        "answer": "Dat is gebeurd. In 2006 stopte de tocht na de eerste dag en in 2022 is de eerste wandeldag geschrapt, allebei vanwege extreme hitte. De organisatie beslist dat per jaar."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.4daagse.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Volkel",
+      "basis": "date",
+      "avg_max_c": 24.9,
+      "dry_days_pct": 62,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 24.1,
+          "rain_mm": 1.3
+        },
+        {
+          "year": 2025,
+          "max_c": 28.0,
+          "rain_mm": 17.5
+        },
+        {
+          "year": 2024,
+          "max_c": 31.2,
+          "rain_mm": 16.3
+        },
+        {
+          "year": 2023,
+          "max_c": 22.9,
+          "rain_mm": 14.2
+        },
+        {
+          "year": 2022,
+          "max_c": 30.2,
+          "rain_mm": 12.7
+        },
+        {
+          "year": 2021,
+          "max_c": 24.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 25.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 33.8,
+          "rain_mm": 5.4
+        },
+        {
+          "year": 2018,
+          "max_c": 31.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 26.4,
+          "rain_mm": 25.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "zomercarnaval-rotterdam",
+    "name": "Zomercarnaval Rotterdam 2027",
+    "kind": "cultural",
+    "start_date": "2027-07-30",
+    "end_date": "2027-07-31",
+    "lat": 51.9221,
+    "lon": 4.4791,
+    "venue_name": "Coolsingel",
+    "municipality": "Rotterdam",
+    "website": "https://rotterdamunlimited.com/",
+    "description_nl": "Het Zomercarnaval van Rotterdam is op vrijdag 30 en zaterdag 31 juli 2027. De straatparade is ruim vijf kilometer lang en telt meer dan 2.500 dansers.\n\nVoor de dansers in kostuum maakt een bui veel uit, voor het publiek vooral de zon: langs de route door het centrum is weinig schaduw.",
+    "faq": [
+      {
+        "question": "Wanneer is het Zomercarnaval in Rotterdam in 2027?",
+        "answer": "Op vrijdag 30 en zaterdag 31 juli 2027."
+      },
+      {
+        "question": "Hoe warm wordt het in de stad?",
+        "answer": "In een stad met veel steen blijft warmte langer hangen dan op het platteland. De verwachting op deze pagina geeft de temperatuur van de lucht in de schaduw; op straat in de zon voelt het warmer."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://rotterdamunlimited.com/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Rotterdam",
+      "basis": "date",
+      "avg_max_c": 24.4,
+      "dry_days_pct": 60,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 26.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 22.3,
+          "rain_mm": 9.8
+        },
+        {
+          "year": 2024,
+          "max_c": 29.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 21.4,
+          "rain_mm": 29.9
+        },
+        {
+          "year": 2022,
+          "max_c": 25.6,
+          "rain_mm": 1.4
+        },
+        {
+          "year": 2021,
+          "max_c": 21.4,
+          "rain_mm": 10.2
+        },
+        {
+          "year": 2020,
+          "max_c": 32.2,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2019,
+          "max_c": 27.4,
+          "rain_mm": 2.6
+        },
+        {
+          "year": 2018,
+          "max_c": 29.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 22.4,
+          "rain_mm": 2.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pride-amsterdam",
+    "name": "Pride Amsterdam 2027",
+    "kind": "cultural",
+    "start_date": "2027-07-31",
+    "end_date": "2027-08-08",
+    "lat": 52.3752,
+    "lon": 4.8833,
+    "venue_name": "Binnenstad",
+    "municipality": "Amsterdam",
+    "website": "https://pride.amsterdam/",
+    "description_nl": "Pride Amsterdam 2027 is van zaterdag 31 juli tot en met zondag 8 augustus. De Canal Parade vaart op zaterdag 7 augustus van 12.00 tot 18.00 uur door de grachten.\n\nBij de botenparade sta je vaak uren op dezelfde plek op de kade. Zonnebrand en water zijn dan net zo belangrijk als een regenjas.",
+    "faq": [
+      {
+        "question": "Wanneer is de Canal Parade in 2027?",
+        "answer": "De Canal Parade is op zaterdag 7 augustus 2027, van 12.00 tot 18.00 uur."
+      },
+      {
+        "question": "Waar vaart de Canal Parade?",
+        "answer": "Via het Oosterdok, de Nieuwe Herengracht, de Amstel en de Prinsengracht naar het Westerdok. De kades langs de route zijn die dag autovrij."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://pride.amsterdam/en/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 23.5,
+      "dry_days_pct": 64,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 33.5,
+          "rain_mm": 2.5
+        },
+        {
+          "year": 2025,
+          "max_c": 23.7,
+          "rain_mm": 36.7
+        },
+        {
+          "year": 2024,
+          "max_c": 28.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 22.0,
+          "rain_mm": 84.6
+        },
+        {
+          "year": 2022,
+          "max_c": 28.3,
+          "rain_mm": 4.1
+        },
+        {
+          "year": 2021,
+          "max_c": 23.5,
+          "rain_mm": 53.0
+        },
+        {
+          "year": 2020,
+          "max_c": 33.7,
+          "rain_mm": 4.0
+        },
+        {
+          "year": 2019,
+          "max_c": 24.5,
+          "rain_mm": 26.1
+        },
+        {
+          "year": 2018,
+          "max_c": 33.7,
+          "rain_mm": 7.5
+        },
+        {
+          "year": 2017,
+          "max_c": 22.9,
+          "rain_mm": 7.9
+        }
+      ]
+    }
+  },
+  {
+    "slug": "sneekweek",
+    "name": "Sneekweek 2027",
+    "kind": "sport",
+    "start_date": "2027-08-06",
+    "end_date": "2027-08-12",
+    "lat": 53.0324,
+    "lon": 5.661,
+    "venue_name": "Sneek en Sneekermeer",
+    "municipality": "Sneek",
+    "website": "https://www.sneekweek.nl/",
+    "description_nl": "De Sneekweek 2027 is van vrijdag 6 tot en met donderdag 12 augustus. Overdag wordt er gezeild op het Sneekermeer, 's avonds is het feest in de stad.\n\nVoor de zeilers telt de wind meer dan de regen: te weinig is net zo lastig als te veel. Voor de pleinen en de kermis in Sneek is het andersom. De data komen van sneek.nl; de zeilorganisatie toont nu nog het programma van 2026.",
+    "faq": [
+      {
+        "question": "Wanneer is de Sneekweek in 2027?",
+        "answer": "De Sneekweek 2027 begint volgens sneek.nl op vrijdag 6 augustus en duurt tot en met donderdag 12 augustus."
+      },
+      {
+        "question": "Bij hoeveel wind kun je zeilen op het Sneekermeer?",
+        "answer": "Dat verschilt per boot en per ervaring, dus daar is geen vast getal voor. Bij kans op zware windstoten of onweer geeft het KNMI een waarschuwing. Blijf dan van het water."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.sneek.nl/en/activities/sneek-week/109787",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Leeuwarden",
+      "basis": "date",
+      "avg_max_c": 23.4,
+      "dry_days_pct": 74,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 28.0,
+          "rain_mm": 1.0
+        },
+        {
+          "year": 2025,
+          "max_c": 28.2,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2024,
+          "max_c": 29.0,
+          "rain_mm": 4.0
+        },
+        {
+          "year": 2023,
+          "max_c": 25.8,
+          "rain_mm": 12.7
+        },
+        {
+          "year": 2022,
+          "max_c": 29.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 22.9,
+          "rain_mm": 68.7
+        },
+        {
+          "year": 2020,
+          "max_c": 32.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 22.1,
+          "rain_mm": 11.4
+        },
+        {
+          "year": 2018,
+          "max_c": 33.1,
+          "rain_mm": 48.4
+        },
+        {
+          "year": 2017,
+          "max_c": 23.3,
+          "rain_mm": 14.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "noorderzon",
+    "name": "Noorderzon 2027",
+    "kind": "cultural",
+    "start_date": "2027-08-19",
+    "end_date": "2027-08-29",
+    "lat": 53.2235,
+    "lon": 6.5548,
+    "venue_name": "Noorderplantsoen",
+    "municipality": "Groningen",
+    "website": "https://www.noorderzon.nl/",
+    "description_nl": "Noorderzon 2027 is van donderdag 19 tot en met zondag 29 augustus in het Noorderplantsoen in Groningen. Het park is vrij toegankelijk.\n\nEen deel van de voorstellingen is in tenten, een deel op buitenpodia. Eind augustus is de avond om negen uur al donker en snel frisser dan in juli.",
+    "faq": [
+      {
+        "question": "Wanneer is Noorderzon in 2027?",
+        "answer": "Van 19 tot en met 29 augustus 2027 in Groningen."
+      },
+      {
+        "question": "Kun je naar Noorderzon als het regent?",
+        "answer": "Ja, een deel van het programma is in tenten. Bekijk voor een voorstelling buiten de regen per vijf minuten op de radar."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://noorderzon.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Eelde",
+      "basis": "date",
+      "avg_max_c": 23.0,
+      "dry_days_pct": 66,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 29.0,
+          "rain_mm": 34.0
+        },
+        {
+          "year": 2025,
+          "max_c": 26.6,
+          "rain_mm": 11.2
+        },
+        {
+          "year": 2024,
+          "max_c": 28.5,
+          "rain_mm": 27.5
+        },
+        {
+          "year": 2023,
+          "max_c": 26.2,
+          "rain_mm": 21.4
+        },
+        {
+          "year": 2022,
+          "max_c": 30.8,
+          "rain_mm": 10.1
+        },
+        {
+          "year": 2021,
+          "max_c": 23.2,
+          "rain_mm": 35.3
+        },
+        {
+          "year": 2020,
+          "max_c": 30.0,
+          "rain_mm": 38.3
+        },
+        {
+          "year": 2019,
+          "max_c": 33.4,
+          "rain_mm": 0.8
+        },
+        {
+          "year": 2018,
+          "max_c": 27.7,
+          "rain_mm": 18.4
+        },
+        {
+          "year": 2017,
+          "max_c": 27.7,
+          "rain_mm": 18.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lowlands",
+    "name": "Lowlands 2027",
+    "kind": "festival",
+    "start_date": "2027-08-20",
+    "end_date": "2027-08-22",
+    "lat": 52.44,
+    "lon": 5.7659,
+    "venue_name": "Evenemententerrein Walibi Holland",
+    "municipality": "Biddinghuizen",
+    "website": "https://lowlands.nl/",
+    "description_nl": "Lowlands 2027 is op vrijdag 20, zaterdag 21 en zondag 22 augustus in Biddinghuizen. De campings gaan al op donderdag 19 augustus open.\n\nHet terrein ligt open in de Flevopolder. De organisatie raadt aan om vooraf het weerbericht te bekijken: overdag kan het warm zijn, maar bij regen en 's nachts koelt het flink af.",
+    "faq": [
+      {
+        "question": "Wanneer is Lowlands 2027?",
+        "answer": "Lowlands 2027 is op 20, 21 en 22 augustus in Biddinghuizen. De campings zijn open vanaf donderdag 19 augustus om 9.00 uur."
+      },
+      {
+        "question": "Wat neem je mee naar Lowlands voor het weer?",
+        "answer": "De organisatie noemt een petje en zonnebrand voor warme dagen, en waarschuwt dat het bij regen en 's nachts flink kan afkoelen. Pak dus voor allebei."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://lowlands.nl/faq/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Lelystad",
+      "basis": "date",
+      "avg_max_c": 22.9,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 22.9,
+          "rain_mm": 10.7
+        },
+        {
+          "year": 2025,
+          "max_c": 23.1,
+          "rain_mm": 1.6
+        },
+        {
+          "year": 2024,
+          "max_c": 23.7,
+          "rain_mm": 13.5
+        },
+        {
+          "year": 2023,
+          "max_c": 25.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 25.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 23.1,
+          "rain_mm": 25.4
+        },
+        {
+          "year": 2020,
+          "max_c": 28.6,
+          "rain_mm": 3.9
+        },
+        {
+          "year": 2019,
+          "max_c": 24.4,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 25.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 23.0,
+          "rain_mm": 0.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mysteryland",
+    "name": "Mysteryland 2027",
+    "kind": "festival",
+    "start_date": "2027-08-27",
+    "end_date": "2027-08-29",
+    "lat": 52.3348,
+    "lon": 4.6688,
+    "venue_name": "Haarlemmermeerse Bos",
+    "municipality": "Haarlemmermeer",
+    "website": "https://www.mysteryland.nl/",
+    "description_nl": "Mysteryland 2027 is op vrijdag 27, zaterdag 28 en zondag 29 augustus in de Haarlemmermeer, vlak bij Hoofddorp.\n\nDe camping ligt tussen de bomen, bij natuurlijk water. Het weekendticket geldt voor zaterdag en zondag. Voor vrijdag heb je een vrijdagticket of een campingticket nodig.",
+    "faq": [
+      {
+        "question": "Wanneer is Mysteryland 2027?",
+        "answer": "Mysteryland 2027 is op 27, 28 en 29 augustus. Sommige agenda's noemen een week eerder, maar de organisatie zelf noemt deze dagen."
+      },
+      {
+        "question": "Is Mysteryland buiten?",
+        "answer": "Ja, het festival is in een park en je kunt er kamperen. Eind augustus wordt het eerder donker en koelt het 's avonds sneller af dan in juli."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.mysteryland.nl/info",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 22.8,
+      "dry_days_pct": 63,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 27.4,
+          "rain_mm": 53.1
+        },
+        {
+          "year": 2025,
+          "max_c": 23.8,
+          "rain_mm": 3.0
+        },
+        {
+          "year": 2024,
+          "max_c": 28.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 20.7,
+          "rain_mm": 6.6
+        },
+        {
+          "year": 2022,
+          "max_c": 22.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 21.0,
+          "rain_mm": 3.0
+        },
+        {
+          "year": 2020,
+          "max_c": 20.6,
+          "rain_mm": 32.4
+        },
+        {
+          "year": 2019,
+          "max_c": 32.3,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2018,
+          "max_c": 21.8,
+          "rain_mm": 9.4
+        },
+        {
+          "year": 2017,
+          "max_c": 27.6,
+          "rain_mm": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "into-the-great-wide-open",
+    "name": "Into The Great Wide Open 2027",
+    "kind": "festival",
+    "start_date": "2027-09-02",
+    "end_date": "2027-09-05",
+    "lat": 53.2999,
+    "lon": 5.0677,
+    "venue_name": "Festivalterreinen op Vlieland",
+    "municipality": "Vlieland",
+    "website": "https://intothegreatwideopen.nl/",
+    "description_nl": "Into The Great Wide Open 2027 is van donderdag 2 tot en met zondag 5 september op Vlieland. Je komt er alleen met de boot vanuit Harlingen.\n\nHet festival is in de duinen en het bos. De organisatie raadt laagjes, een windjack en stevige schoenen aan, en een warme slaapzak, want 's nachts wordt het fris.",
+    "faq": [
+      {
+        "question": "Wanneer is Into The Great Wide Open 2027?",
+        "answer": "Van donderdag 2 tot en met zondag 5 september 2027 op Vlieland."
+      },
+      {
+        "question": "Wat pak je in voor Into The Great Wide Open?",
+        "answer": "Laagjes, een windjack, stevige schoenen en een warme slaapzak. Dat raadt de organisatie zelf aan, want op een eiland in september wisselt het weer snel."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://intothegreatwideopen.nl/en/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Hoorn op Terschelling",
+      "basis": "date",
+      "avg_max_c": 20.8,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 22.4,
+          "rain_mm": 10.9
+        },
+        {
+          "year": 2025,
+          "max_c": 21.4,
+          "rain_mm": 23.6
+        },
+        {
+          "year": 2024,
+          "max_c": 25.5,
+          "rain_mm": 8.8
+        },
+        {
+          "year": 2023,
+          "max_c": 25.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 27.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 19.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 20.1,
+          "rain_mm": 19.3
+        },
+        {
+          "year": 2019,
+          "max_c": 20.2,
+          "rain_mm": 17.5
+        },
+        {
+          "year": 2018,
+          "max_c": 22.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 20.6,
+          "rain_mm": 5.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "wereldhavendagen",
+    "name": "Wereldhavendagen 2027",
+    "kind": "cultural",
+    "start_date": "2027-09-03",
+    "end_date": "2027-09-05",
+    "lat": 51.909,
+    "lon": 4.482,
+    "venue_name": "Kades in het centrum",
+    "municipality": "Rotterdam",
+    "website": "https://wereldhavendagen.nl/",
+    "description_nl": "De Wereldhavendagen 2027 zijn op vrijdag 3, zaterdag 4 en zondag 5 september in Rotterdam. Het is de vijftigste editie.\n\nSchepen kijken, shows op het water en de avondshow op zaterdag zijn gratis en in de open lucht. Op de kades staat snel wind, en na zonsondergang koelt het bij het water af.",
+    "faq": [
+      {
+        "question": "Wanneer zijn de Wereldhavendagen in 2027?",
+        "answer": "Op 3, 4 en 5 september 2027, van vrijdag tot en met zondag."
+      },
+      {
+        "question": "Zijn de Wereldhavendagen binnen of buiten?",
+        "answer": "Vooral buiten: op de kades en op het water in het centrum van Rotterdam. Neem voor de avondshow op zaterdag een extra laag kleding mee."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://wereldhavendagen.nl/veelgestelde-vragen-lowseason/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Rotterdam",
+      "basis": "date",
+      "avg_max_c": 22.8,
+      "dry_days_pct": 63,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 23.1,
+          "rain_mm": 5.3
+        },
+        {
+          "year": 2025,
+          "max_c": 24.1,
+          "rain_mm": 4.6
+        },
+        {
+          "year": 2024,
+          "max_c": 28.5,
+          "rain_mm": 0.9
+        },
+        {
+          "year": 2023,
+          "max_c": 28.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 30.2,
+          "rain_mm": 23.8
+        },
+        {
+          "year": 2021,
+          "max_c": 23.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 20.6,
+          "rain_mm": 14.4
+        },
+        {
+          "year": 2019,
+          "max_c": 20.5,
+          "rain_mm": 11.3
+        },
+        {
+          "year": 2018,
+          "max_c": 23.0,
+          "rain_mm": 43.5
+        },
+        {
+          "year": 2017,
+          "max_c": 22.2,
+          "rain_mm": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "corso-zundert",
+    "name": "Corso Zundert 2027",
+    "kind": "cultural",
+    "start_date": "2027-09-05",
+    "end_date": "2027-09-06",
+    "lat": 51.4694,
+    "lon": 4.6584,
+    "venue_name": "Corsoroute",
+    "municipality": "Zundert",
+    "website": "https://corsozundert.nl/",
+    "description_nl": "Het Corso Zundert is op zondag 5 en maandag 6 september 2027. De optocht met dahliawagens is op zondag, daarna staan de wagens op het tentoonstellingsterrein.\n\nHet corso is altijd op de eerste zondag van september. Je kijkt langs de straat of vanaf een tribune, dus in de open lucht.",
+    "faq": [
+      {
+        "question": "Wanneer is het Corso Zundert in 2027?",
+        "answer": "De optocht is op zondag 5 september 2027. Op maandag 6 september kun je de wagens nog bekijken aan de Molenstraat."
+      },
+      {
+        "question": "Kun je de wagens ook zien als het zondag regent?",
+        "answer": "Ja. Op zondagavond en op maandag staan ze op het tentoonstellingsterrein aan de Molenstraat. Kies het droogste moment."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://corsozundert.nl/en/home-2/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Gilze-Rijen",
+      "basis": "date",
+      "avg_max_c": 23.8,
+      "dry_days_pct": 75,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 24.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 24.2,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2024,
+          "max_c": 27.1,
+          "rain_mm": 1.2
+        },
+        {
+          "year": 2023,
+          "max_c": 30.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 32.0,
+          "rain_mm": 23.2
+        },
+        {
+          "year": 2021,
+          "max_c": 25.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 19.8,
+          "rain_mm": 0.4
+        },
+        {
+          "year": 2019,
+          "max_c": 19.1,
+          "rain_mm": 0.4
+        },
+        {
+          "year": 2018,
+          "max_c": 25.6,
+          "rain_mm": 5.5
+        },
+        {
+          "year": 2017,
+          "max_c": 23.0,
+          "rain_mm": 5.0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dam-tot-damloop",
+    "name": "Dam tot Damloop 2027",
+    "kind": "sport",
+    "start_date": "2027-09-18",
+    "end_date": "2027-09-19",
+    "lat": 52.3711,
+    "lon": 4.9149,
+    "venue_name": "Prins Hendrikkade",
+    "municipality": "Amsterdam",
+    "website": "https://www.nndamloop.nl/",
+    "description_nl": "De Dam tot Damloop 2027 is op zaterdag 18 en zondag 19 september. Op zondag loop je tien Engelse mijl van Amsterdam naar Zaandam.\n\nOp zaterdagavond is er een loop van vijf mijl in Zaandam. Het is de 41e editie. Half september kan het nog zomers warm zijn, maar ook al herfstachtig nat.",
+    "faq": [
+      {
+        "question": "Wanneer is de Dam tot Damloop 2027?",
+        "answer": "De Dam tot Damloop is op 18 en 19 september 2027. De tien Engelse mijl is op zondag 19 september."
+      },
+      {
+        "question": "Hoe ver is de Dam tot Damloop?",
+        "answer": "Tien Engelse mijl, ruim 16 kilometer, van de Prins Hendrikkade in Amsterdam naar Zaandam. Op zaterdagavond is er een loop van vijf Engelse mijl."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.nndamloop.nl/programma",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 20.0,
+      "dry_days_pct": 75,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 20.5,
+          "rain_mm": 0.1
+        },
+        {
+          "year": 2025,
+          "max_c": 25.3,
+          "rain_mm": 1.8
+        },
+        {
+          "year": 2024,
+          "max_c": 20.7,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2023,
+          "max_c": 23.1,
+          "rain_mm": 18.6
+        },
+        {
+          "year": 2022,
+          "max_c": 16.8,
+          "rain_mm": 20.3
+        },
+        {
+          "year": 2021,
+          "max_c": 22.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 21.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2019,
+          "max_c": 17.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 23.6,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 17.1,
+          "rain_mm": 0.1
+        }
+      ]
+    }
+  },
+  {
+    "slug": "leidens-ontzet",
+    "name": "Leidens Ontzet 2027",
+    "kind": "cultural",
+    "start_date": "2027-10-02",
+    "end_date": "2027-10-04",
+    "lat": 52.1576,
+    "lon": 4.4879,
+    "venue_name": "Binnenstad",
+    "municipality": "Leiden",
+    "website": "https://3october.nl/",
+    "description_nl": "Leidens Ontzet is van zaterdag 2 tot en met maandag 4 oktober 2027. De Grote Optocht is op maandag 4 oktober, van 14.00 tot 17.00 uur.\n\nNormaal is 3 oktober de grote dag, maar in 2027 valt die op een zondag. Op zaterdag en zondag zijn er wel al kermis en markt. Begin oktober hoort bij de nattere tijd van het jaar.",
+    "faq": [
+      {
+        "question": "Wanneer is de Grote Optocht van Leidens Ontzet in 2027?",
+        "answer": "Op maandag 4 oktober 2027, van 14.00 tot 17.00 uur."
+      },
+      {
+        "question": "Is oktober een natte maand?",
+        "answer": "Ja, vergeleken met het voorjaar. In De Bilt valt in oktober gemiddeld 81 millimeter regen, tegen 42 millimeter in april."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://3october.nl/programma/volledig-programma/?date=2027-10-04",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Rotterdam",
+      "basis": "date",
+      "avg_max_c": 17.2,
+      "dry_days_pct": 60,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 20.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 17.8,
+          "rain_mm": 27.6
+        },
+        {
+          "year": 2024,
+          "max_c": 15.6,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2023,
+          "max_c": 24.1,
+          "rain_mm": 3.4
+        },
+        {
+          "year": 2022,
+          "max_c": 18.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 17.8,
+          "rain_mm": 24.1
+        },
+        {
+          "year": 2020,
+          "max_c": 15.6,
+          "rain_mm": 15.2
+        },
+        {
+          "year": 2019,
+          "max_c": 15.8,
+          "rain_mm": 25.0
+        },
+        {
+          "year": 2018,
+          "max_c": 18.9,
+          "rain_mm": 6.9
+        },
+        {
+          "year": 2017,
+          "max_c": 17.8,
+          "rain_mm": 3.5
+        }
+      ]
+    }
+  },
+  {
+    "slug": "marathon-eindhoven",
+    "name": "Marathon Eindhoven 2027",
+    "kind": "sport",
+    "start_date": "2027-10-09",
+    "end_date": "2027-10-10",
+    "lat": 51.4665,
+    "lon": 5.4744,
+    "venue_name": "Montgomerylaan",
+    "municipality": "Eindhoven",
+    "website": "https://asmlmarathoneindhoven.nl/",
+    "description_nl": "De marathon van Eindhoven 2027 is in het weekend van zaterdag 9 en zondag 10 oktober.\n\nOktober geeft vaak goed loopweer: niet te warm meer en nog niet koud. De organisatie plaatst vlak voor het weekend een eigen weerbericht. Onderweg krijg je drinken in bekertjes.",
+    "faq": [
+      {
+        "question": "Wanneer is de marathon van Eindhoven in 2027?",
+        "answer": "De marathon van Eindhoven is op zaterdag 9 en zondag 10 oktober 2027."
+      },
+      {
+        "question": "Wat is goed marathonweer?",
+        "answer": "Droog, bewolkt en fris, met weinig wind. Bij warmte raak je sneller oververhit, en bij harde wind kost elke kilometer tegen de wind in extra kracht."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://asmlmarathoneindhoven.nl/",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Eindhoven",
+      "basis": "date",
+      "avg_max_c": 17.6,
+      "dry_days_pct": 70,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 16.9,
+          "rain_mm": 9.0
+        },
+        {
+          "year": 2025,
+          "max_c": 18.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 16.2,
+          "rain_mm": 26.7
+        },
+        {
+          "year": 2023,
+          "max_c": 23.8,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2022,
+          "max_c": 19.2,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2021,
+          "max_c": 17.8,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2020,
+          "max_c": 16.2,
+          "rain_mm": 4.8
+        },
+        {
+          "year": 2019,
+          "max_c": 16.8,
+          "rain_mm": 3.6
+        },
+        {
+          "year": 2018,
+          "max_c": 24.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 16.6,
+          "rain_mm": 0.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "amsterdam-marathon",
+    "name": "Amsterdam Marathon 2027",
+    "kind": "sport",
+    "start_date": "2027-10-30",
+    "end_date": "2027-10-31",
+    "lat": 52.3434,
+    "lon": 4.8541,
+    "venue_name": "Olympisch Stadion",
+    "municipality": "Amsterdam",
+    "website": "https://www.tcsamsterdammarathon.nl/en/",
+    "description_nl": "De marathon van Amsterdam is op zondag 31 oktober 2027. Op zaterdag 30 oktober zijn de 7,5 kilometer en de Kids Run.\n\nStart en finish zijn in het Olympisch Stadion. De marathon start tussen 9.00 en 9.50 uur en je hebt zes uur de tijd. In dat weekend gaat ook de wintertijd in.",
+    "faq": [
+      {
+        "question": "Wanneer is de marathon van Amsterdam in 2027?",
+        "answer": "De marathon is op zondag 31 oktober 2027. De 7,5 kilometer en de Kids Run zijn op zaterdag 30 oktober."
+      },
+      {
+        "question": "Mag je eigen drinken meenemen tijdens de Amsterdam Marathon?",
+        "answer": "Eigen bidons mogen niet. Onderweg zijn er posten met water, sportdrank en sponzen."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.tcsamsterdammarathon.nl/en/race-week/program",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "Schiphol",
+      "basis": "date",
+      "avg_max_c": 13.3,
+      "dry_days_pct": 65,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 12.9,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2025,
+          "max_c": 13.1,
+          "rain_mm": 0.6
+        },
+        {
+          "year": 2024,
+          "max_c": 15.3,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2023,
+          "max_c": 14.4,
+          "rain_mm": 30.2
+        },
+        {
+          "year": 2022,
+          "max_c": 19.5,
+          "rain_mm": 0.2
+        },
+        {
+          "year": 2021,
+          "max_c": 14.5,
+          "rain_mm": 21.1
+        },
+        {
+          "year": 2020,
+          "max_c": 16.2,
+          "rain_mm": 4.4
+        },
+        {
+          "year": 2019,
+          "max_c": 10.3,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2018,
+          "max_c": 11.2,
+          "rain_mm": 21.5
+        },
+        {
+          "year": 2017,
+          "max_c": 13.0,
+          "rain_mm": 0.2
+        }
+      ]
+    }
+  },
+  {
+    "slug": "kerst",
+    "name": "Kerst 2027",
+    "kind": "national",
+    "start_date": "2027-12-25",
+    "end_date": "2027-12-26",
+    "lat": 52.1,
+    "lon": 5.18,
+    "venue_name": "Midden van Nederland",
+    "description_nl": "Kerst 2027 is op zaterdag 25 en zondag 26 december. Een officiële witte kerst is zeldzaam: sinds 1901 was dat volgens het KNMI acht keer zo.\n\nHet KNMI spreekt van een witte kerst als er op beide kerstdagen om 9 uur 's ochtends een gesloten sneeuwdek ligt in De Bilt. Dat was voor het laatst in 2010. Ergens in het land ligt wel vaker sneeuw.",
+    "faq": [
+      {
+        "question": "Op welke dagen valt kerst in 2027?",
+        "answer": "Eerste kerstdag is zaterdag 25 december 2027 en tweede kerstdag is zondag 26 december."
+      },
+      {
+        "question": "Hoe groot is de kans op een witte kerst?",
+        "answer": "Klein. Sinds 1901 telde het KNMI acht officiële witte kersten: 1906, 1938, 1940, 1950, 1964, 1981, 2009 en 2010. Of het dit jaar lukt, weet je pas een paar dagen van tevoren."
+      }
+    ],
+    "updated_at": "2026-12-29T12:00:00Z",
+    "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
+    "checked_at": "2026-12-29",
+    "wikidata_ids": [],
+    "history": {
+      "station": "De Bilt",
+      "basis": "date",
+      "avg_max_c": 7.6,
+      "dry_days_pct": 65,
+      "years": [
+        {
+          "year": 2026,
+          "max_c": 12.5,
+          "rain_mm": 1.5
+        },
+        {
+          "year": 2025,
+          "max_c": 3.1,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2024,
+          "max_c": 9.6,
+          "rain_mm": 0.3
+        },
+        {
+          "year": 2023,
+          "max_c": 12.5,
+          "rain_mm": 19.4
+        },
+        {
+          "year": 2022,
+          "max_c": 9.8,
+          "rain_mm": 9.5
+        },
+        {
+          "year": 2021,
+          "max_c": 4.0,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2020,
+          "max_c": 6.6,
+          "rain_mm": 1.2
+        },
+        {
+          "year": 2019,
+          "max_c": 9.4,
+          "rain_mm": 2.2
+        },
+        {
+          "year": 2018,
+          "max_c": 7.5,
+          "rain_mm": 0.0
+        },
+        {
+          "year": 2017,
+          "max_c": 9.1,
+          "rain_mm": 1.6
+        }
+      ]
+    }
+  }
+]
