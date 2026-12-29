@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenWeer: remove radar data older than a day
+Description=OpenWeer: remove old radar data, build layers and logs
 
 [Service]
 Type=oneshot
