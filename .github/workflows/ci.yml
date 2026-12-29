@@ -14,6 +14,18 @@ permissions:
   contents: read
 
 jobs:
+  deploy:
+    name: deploy · shellcheck + script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint (shellcheck)
+        run: shellcheck deploy/*.sh
+
+      - name: Run tests
+        run: bash deploy/auto-deploy.test.sh
+
   api:
     name: api · ruff + mypy + pytest
     runs-on: ubuntu-latest
