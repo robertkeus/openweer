@@ -2,6 +2,7 @@
 # Runs auto-deploy.sh against a real git repository, with docker and curl
 # replaced by stand-ins that write down what they were asked to do.
 #   bash deploy/auto-deploy.test.sh
+# shellcheck disable=SC2034  # check runs its argument, so shellcheck misses what that uses
 set -euo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/auto-deploy.sh"
@@ -59,13 +60,9 @@ check() {
         sed 's/^/    call: /' "$CALLS"
     fi
 }
-# shellcheck disable=SC2329  # the helpers below are called through check
 live() { git -C "$APP_DIR" rev-parse HEAD; }
-# shellcheck disable=SC2329
 deploy_ref() { git -C "$APP_DIR" rev-parse -q --verify "refs/deploy/$1" || echo none; }
-# shellcheck disable=SC2329
 built() { sed -n 's/^docker compose build --pull //p' "$CALLS" | xargs; }
-# shellcheck disable=SC2329
 called() { grep -q -- "$1" "$CALLS"; }
 
 start_case "nothing new"
