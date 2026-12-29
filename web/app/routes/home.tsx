@@ -40,16 +40,15 @@ import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
+import { pageMeta } from "~/lib/seo";
 
 export function meta() {
-  return [
-    { title: "OpenWeer: tot hoe laat blijft het droog?" },
-    {
-      name: "description",
-      content:
-        "Live regenradar en neerslagverwachting voor heel Nederland, op basis van KNMI open data. Zonder advertenties, zonder account.",
-    },
-  ];
+  return pageMeta({
+    title: "Regenradar: tot hoe laat blijft het droog? | OpenWeer",
+    description:
+      "Live regenradar voor heel Nederland, met de regen per vijf minuten voor de komende twee uur. Data van het KNMI, zonder advertenties en zonder account.",
+    path: "/",
+  });
 }
 
 export async function loader() {

@@ -3,22 +3,21 @@ import { Link } from "react-router";
 import type { Route } from "./+types/evenementen";
 import { EventWeather } from "~/components/EventWeather";
 import { Icon } from "~/components/icons";
+import { JsonLd } from "~/components/JsonLd";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { api, type ForecastResponse, type WeatherEvent } from "~/lib/api";
-import { formatEventRange, serializeJsonLd, SITE_URL } from "~/lib/event-seo";
+import { formatEventRange } from "~/lib/event-seo";
+import { pageMeta, SITE_URL, siteNodes } from "~/lib/seo";
 import { todayIso } from "~/lib/day";
 
 export function meta() {
-  return [
-    { title: "Weer bij festivals en evenementen in Nederland | OpenWeer" },
-    {
-      name: "description",
-      content:
-        "De weersverwachting en live regenradar voor festivals, sportevenementen en andere grote evenementen in Nederland.",
-    },
-    { tagName: "link", rel: "canonical", href: `${SITE_URL}/evenementen` },
-  ];
+  return pageMeta({
+    title: "Weer bij festivals en evenementen in 2027 | OpenWeer",
+    description:
+      "Het weer bij festivals, sportevenementen en feestdagen in Nederland: live regenradar, de verwachting per dag en de metingen van de afgelopen tien jaar.",
+    path: "/evenementen",
+  });
 }
 
 /** The forecast reaches this far; later events show how long it still takes. */
@@ -44,12 +43,17 @@ const FILTERS = [
   {
     id: "festivals",
     label: "Festivals",
-    match: (e: WeatherEvent) => e.kind !== "sport",
+    match: (e: WeatherEvent) => e.kind === "festival" || e.kind === "cultural",
   },
   {
     id: "sport",
     label: "Sport",
     match: (e: WeatherEvent) => e.kind === "sport",
+  },
+  {
+    id: "feestdagen",
+    label: "Feestdagen",
+    match: (e: WeatherEvent) => e.kind === "national",
   },
 ] as const;
 
@@ -65,30 +69,25 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
     <>
       <SiteHeader active="evenementen" />
       <main className="wrap pb-12 lg:pb-[120px]">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(itemList(events)),
-          }}
-        />
-        <div className="grid gap-[18px] pb-9 pt-6 lg:grid-cols-[1fr_432px] lg:items-end lg:gap-6 lg:pb-20 lg:pt-[72px]">
-          <h1 className="display text-[56px] lg:text-[132px] lg:leading-[0.96]">
+        <JsonLd nodes={[...siteNodes(), itemList(events)]} />
+        <div className="grid gap-[18px] pb-9 pt-6 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_432px] lg:items-end lg:gap-6 lg:pb-20 lg:pt-[72px]">
+          <h1 className="display text-[min(56px,14vw)] lg:text-[min(132px,9.2vw)] lg:leading-[0.96]">
             Weer bij
             <br />
             evenementen.
           </h1>
           <div className="grid justify-items-start gap-[18px] lg:gap-6 lg:pb-3.5">
             <p>
-              Van de Vierdaagse tot Lowlands: de radar op het terrein, de regen
-              per vijf minuten en de verwachting zodra het evenement binnen acht
-              dagen valt.
+              Van carnaval tot Lowlands: de radar op het terrein, het weer op
+              deze dagen in eerdere jaren en de verwachting zodra het evenement
+              binnen acht dagen valt.
             </p>
             <fieldset className="flex border border-ink">
               <legend className="sr-only">Toon</legend>
               {FILTERS.map((f) => (
                 <label
                   key={f.id}
-                  className="flex h-[46px] cursor-pointer items-center px-5 text-sm font-medium has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+                  className="flex h-[46px] cursor-pointer items-center px-2.5 text-sm font-medium sm:px-3 xl:px-5 has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
                 >
                   <input
                     type="radio"
@@ -114,7 +113,7 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
             <section
               key={month}
               aria-label={month}
-              className="lg:grid lg:grid-cols-[90px_1fr] lg:gap-6"
+              className="lg:grid lg:grid-cols-[90px_minmax(0,1fr)] lg:gap-6"
             >
               <h2 className="label pb-2 first-letter:uppercase lg:border-t lg:border-ink lg:pt-3.5">
                 {month}
@@ -127,9 +126,9 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
                   >
                     <Link
                       to={`/evenement/${event.slug}`}
-                      className="group grid gap-1 py-3.5 lg:h-[75px] lg:grid-cols-[432px_204px_204px_1fr_20px] lg:items-center lg:gap-6 lg:py-0"
+                      className="group grid gap-1 py-3.5 lg:min-h-[75px] lg:grid-cols-[minmax(0,1fr)_130px_130px_130px_20px] xl:grid-cols-[432px_204px_204px_1fr_20px] lg:items-center lg:gap-6 lg:py-2"
                     >
-                      <span className="title text-[22px] group-hover:underline lg:text-[28px]">
+                      <span className="title text-[22px] group-hover:underline xl:text-[28px]">
                         {event.name}
                       </span>
                       <span className="text-sm text-muted tabular-nums lg:text-ink">
@@ -158,7 +157,8 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
           ))}
         </div>
         <p className="label pt-10 text-muted lg:pt-14">
-          Evenementen uit Wikidata (CC0), elke week bijgewerkt.
+          Datums van de organisatoren zelf, aangevuld uit Wikidata (CC0). Elke
+          week bijgewerkt.
         </p>
       </main>
       <SiteFooter />
@@ -190,7 +190,6 @@ function groupByMonth(events: WeatherEvent[]): [string, WeatherEvent[]][] {
 
 function itemList(events: WeatherEvent[]): object {
   return {
-    "@context": "https://schema.org",
     "@type": "ItemList",
     itemListElement: events.map((event, i) => ({
       "@type": "ListItem",

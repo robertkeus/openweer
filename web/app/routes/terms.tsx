@@ -1,15 +1,15 @@
-import { type Clause, LegalPage } from "~/components/LegalPage";
+import type { Clause } from "~/components/Clauses";
+import { LegalPage } from "~/components/LegalPage";
 import type { Route } from "./+types/terms";
+import { pageMeta } from "~/lib/seo";
 
 export function meta(_: Route.MetaArgs) {
-  return [
-    { title: "OpenWeer — Voorwaarden" },
-    {
-      name: "description",
-      content:
-        "Gebruiksvoorwaarden van OpenWeer: een gratis open-source weerproject zonder garanties.",
-    },
-  ];
+  return pageMeta({
+    title: "Voorwaarden voor het gebruik | OpenWeer",
+    description:
+      "De voorwaarden van OpenWeer: gratis te gebruiken, zonder garantie op het weer. Met de licentie van de code (MIT) en van de weerdata (CC BY 4.0).",
+    path: "/terms",
+  });
 }
 
 const CLAUSES: Clause[] = [

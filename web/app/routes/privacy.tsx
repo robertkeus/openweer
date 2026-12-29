@@ -1,15 +1,15 @@
-import { type Clause, LegalPage } from "~/components/LegalPage";
+import type { Clause } from "~/components/Clauses";
+import { LegalPage } from "~/components/LegalPage";
 import type { Route } from "./+types/privacy";
+import { pageMeta } from "~/lib/seo";
 
 export function meta(_: Route.MetaArgs) {
-  return [
-    { title: "OpenWeer — Privacy" },
-    {
-      name: "description",
-      content:
-        "Privacybeleid van OpenWeer: welke gegevens we wel en niet verwerken, en waarom.",
-    },
-  ];
+  return pageMeta({
+    title: "Privacy: welke gegevens we verwerken | OpenWeer",
+    description:
+      "Het privacybeleid van OpenWeer: welke gegevens we wel en niet verwerken, hoe lang we die bewaren en hoe je je toestemming weer intrekt.",
+    path: "/privacy",
+  });
 }
 
 const CLAUSES: Clause[] = [

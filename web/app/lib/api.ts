@@ -227,6 +227,15 @@ const FaqItemSchema = z.object({
   answer: z.string(),
 });
 
+const EventHistorySchema = z.object({
+  station: z.string(),
+  basis: z.enum(["date", "easter"]),
+  avg_max_c: z.number(),
+  dry_days_pct: z.number(),
+  years: z.array(
+    z.object({ year: z.number(), max_c: z.number(), rain_mm: z.number() }),
+  ),
+});
 export const EventSchema = z.object({
   slug: z.string(),
   name: z.string(),
@@ -240,8 +249,13 @@ export const EventSchema = z.object({
   website: z.string().nullable(),
   description_nl: z.string().nullable(),
   faq: z.array(FaqItemSchema),
-  wikidata_id: z.string(),
+  wikidata_id: z.string().nullable(),
   updated_at: z.string(),
+  // Only events we looked up ourselves have these. Optional, so the site keeps
+  // working next to an API that doesn't send them yet.
+  source_url: z.string().nullish(),
+  checked_at: z.string().nullish(),
+  history: EventHistorySchema.nullish(),
 });
 
 export const EventsResponseSchema = z.object({
@@ -251,6 +265,7 @@ export const EventsResponseSchema = z.object({
 export type EventKind = z.infer<typeof EventKindSchema>;
 export type FaqItem = z.infer<typeof FaqItemSchema>;
 export type WeatherEvent = z.infer<typeof EventSchema>;
+export type EventHistory = z.infer<typeof EventHistorySchema>;
 export type EventsResponse = z.infer<typeof EventsResponseSchema>;
 
 // ---- public API ----

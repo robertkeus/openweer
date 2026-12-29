@@ -9,6 +9,7 @@ const COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
     links: [
       { label: "Radar", to: "/" },
       { label: "Evenementen", to: "/evenementen" },
+      { label: "Kennis", to: "/kennis" },
       { label: "Alle plaatsen", to: "/locatie/amsterdam#plaatsen" },
     ],
   },
