@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenWeer: put main live once CI is green
+Requires=docker.service
+After=docker.service network-online.target openweer.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=openweer
+Group=openweer
+ExecStart=/opt/openweer/deploy/auto-deploy.sh
+NoNewPrivileges=true
+TimeoutStartSec=30min
+# Enough to put the previous version back when stopped halfway.
+TimeoutStopSec=5min

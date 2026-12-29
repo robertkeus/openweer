@@ -70,6 +70,7 @@ log "Installing systemd unit"
 install -m 0644 "$APP_DIR/deploy/openweer.service" /etc/systemd/system/openweer.service
 install -m 0755 "$APP_DIR/deploy/cleanup.sh" /usr/local/sbin/openweer-cleanup
 install -m 0644 "$APP_DIR/deploy/openweer-cleanup.service" "$APP_DIR/deploy/openweer-cleanup.timer" /etc/systemd/system/
+install -m 0644 "$APP_DIR/deploy/openweer-autodeploy.service" "$APP_DIR/deploy/openweer-autodeploy.timer" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now openweer-cleanup.timer
 
@@ -82,3 +83,4 @@ log "  3.  chmod 600 $APP_DIR/.env"
 log "  4.  systemctl enable --now openweer"
 log "  5.  systemctl status openweer"
 log "  6.  cd $APP_DIR && docker compose logs -f caddy api"
+log "  7.  systemctl enable --now openweer-autodeploy.timer   # from now on, main goes live by itself"

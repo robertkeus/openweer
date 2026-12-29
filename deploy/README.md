@@ -50,6 +50,12 @@ docker compose logs -f caddy
 
 Once green, hit https://openweer.nl in your browser.
 
+### 4. Switch on automatic deploys
+
+```bash
+systemctl enable --now openweer-autodeploy.timer
+```
+
 ---
 
 ## Operations
@@ -65,14 +71,25 @@ docker compose logs -f ingest           # KNMI MQTT subscriber
 docker compose logs -f tiler            # PNG tile renders
 ```
 
-### Manual deploy (pull + rebuild)
+### Deploying
+
+Merge to `main`. `openweer-autodeploy.timer` looks every 5 minutes and, once the `ci` workflow is green on the newest commit, runs [`auto-deploy.sh`](auto-deploy.sh). That builds only the services that changed, swaps them, and checks the site. If the new version does not come up healthy it puts the previous one back and skips that commit. The server asks GitHub, so GitHub needs no key to the server.
 
 ```bash
-systemctl restart openweer
-# or, equivalently:
-sudo -u openweer git -C /opt/openweer pull
-sudo -u openweer docker compose -f /opt/openweer/docker-compose.yml up -d --build
+systemctl start openweer-autodeploy          # look now instead of within 5 minutes
+journalctl -u openweer-autodeploy -n 50      # what it did
+git -C /opt/openweer log -1 --oneline        # what is live
+systemctl disable --now openweer-autodeploy.timer   # pause
 ```
+
+To try a skipped commit again, for example after a network problem during the build:
+
+```bash
+sudo -u openweer git -C /opt/openweer update-ref -d refs/deploy/failed
+systemctl start openweer-autodeploy
+```
+
+Changes to the systemd files in this folder are the exception: copy those to `/etc/systemd/system/` by hand and run `systemctl daemon-reload`.
 
 ### Disk pressure
 
@@ -86,7 +103,7 @@ du -sh /var/lib/docker/volumes/*openweer-data/_data/*
 
 As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, container logs over 200 MB are emptied, Docker's build layers are kept under 10 GB and the system journal under 500 MB. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
 
-Images you tag yourself as a way back (`before-...`) are never removed automatically: `docker image rm <name>` once you no longer need them.
+Each deploy also removes the images it replaced. Images you tag yourself as a way back (`before-...`) are never removed automatically: `docker image rm <name>` once you no longer need them.
 
 ### Data alarm
 
@@ -106,14 +123,18 @@ Hetzner snapshots (the +20% backup option at create time) cover the entire VM da
 
 ### Rolling back
 
-If a deploy breaks things:
+A version that does not start is rolled back by itself. If something else turns out to be wrong, revert the commit on `main`; the revert goes live like any other change. If that takes too long:
 
 ```bash
+systemctl disable --now openweer-autodeploy.timer   # or it deploys main again
 cd /opt/openweer
-git log --oneline -10                   # find the last good commit
+git log --oneline -10                               # find the last good commit
 sudo -u openweer git reset --hard <sha>
-systemctl restart openweer
+sudo -u openweer docker compose up -d --build
+docker compose restart caddy                        # only if Caddyfile changed
 ```
+
+Switch the timer back on once `main` is fixed.
 
 ---
 
