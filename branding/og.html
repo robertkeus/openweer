@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- The card for shared links (web/public/og.png, 1200 × 630). See build-og.sh. -->
+<html lang="nl">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("../web/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2");
+      font-weight: 100 900;
+    }
+    body {
+      margin: 0;
+      box-sizing: border-box;
+      width: 1200px;
+      height: 630px;
+      padding: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      color: #0b0b0b;
+      font: 600 120px/0.98 "Archivo";
+      letter-spacing: -0.045em;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 48px;
+      letter-spacing: -0.015em;
+    }
+    footer {
+      border-top: 2px solid #0b0b0b;
+      padding-top: 22px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+  </style>
+  <header>
+    <img src="icon.svg" width="72" height="72" alt="" /> OpenWeer
+  </header>
+  <div>Tot hoe laat<br />blijft het droog?</div>
+  <footer>Regenradar en weer voor Nederland, met data van het KNMI</footer>
+</html>

@@ -1,7 +1,11 @@
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import type { Route } from "./+types/evenement";
+import { Breadcrumbs } from "~/components/Breadcrumbs";
+import { EventAbout } from "~/components/EventAbout";
+import { EventPastWeather } from "~/components/EventPastWeather";
 import { EventRadarPanel } from "~/components/EventRadarPanel";
 import { WeatherIcon } from "~/components/icons";
+import { JsonLd } from "~/components/JsonLd";
 import { DayRain, MomentLabel, nowText, SectionHead } from "~/components/parts";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
@@ -21,15 +25,14 @@ import {
   wmoToCondition,
 } from "~/lib/day";
 import {
-  eventJsonLd,
+  eventCrumbs,
   eventMeta,
+  eventNodes,
   formatEventDates,
-  serializeJsonLd,
 } from "~/lib/event-seo";
-import { KNOWN_LOCATIONS } from "~/lib/locations";
 
 export function meta({ data: loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "OpenWeer — evenement" }];
+  if (!loaderData) return [{ title: "Evenement niet gevonden | OpenWeer" }];
   return eventMeta(loaderData.event);
 }
 
@@ -63,7 +66,7 @@ const KIND_LABEL: Record<WeatherEvent["kind"], string> = {
   sport: "Sport",
   festival: "Festival",
   cultural: "Cultuur",
-  national: "Nationaal",
+  national: "Hele land",
 };
 
 export default function Evenement({ loaderData }: Route.ComponentProps) {
@@ -72,28 +75,26 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
     forecast?.days.filter(
       (d) => d.date >= event.start_date && d.date <= event.end_date,
     ) ?? [];
-  const nearestCity = findNearestCity(event.lat, event.lon);
   const samples = nowcastOf(rain?.samples ?? []);
   const answer = answerNow(samples);
-  const [lead, ...paragraphs] = event.description_nl?.split("\n\n") ?? [];
   const facts = [
     KIND_LABEL[event.kind],
     formatEventDates(event.start_date, event.end_date),
-    event.venue_name,
-    event.municipality,
+    // A national day is everywhere; its place only says where the radar looks.
+    ...(event.kind === "national"
+      ? []
+      : [event.venue_name, event.municipality]),
   ].filter(Boolean);
 
   return (
     <>
       <SiteHeader active="evenementen" />
       <main className="pb-12 lg:pb-[120px]">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(eventJsonLd(event)),
-          }}
-        />
-        <div className="wrap grid gap-6 pb-6 pt-5 lg:grid-cols-[1fr_432px] lg:items-end lg:pb-16 lg:pt-14">
+        <JsonLd nodes={eventNodes(event)} />
+        <div className="wrap pt-5 lg:pt-10">
+          <Breadcrumbs crumbs={eventCrumbs(event)} />
+        </div>
+        <div className="wrap grid gap-6 pb-6 pt-5 lg:grid-cols-[1fr_432px] lg:items-end lg:pb-16 lg:pt-10">
           <div className="grid gap-3 lg:gap-6">
             <p className="label">{facts.join(", ")}</p>
             <h1 className="display text-balance text-[clamp(2.8rem,14vw,56px)] [overflow-wrap:anywhere] lg:text-[clamp(72px,9vw,132px)] lg:leading-[0.96]">
@@ -142,75 +143,9 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
           )}
         </section>
 
-        <section aria-labelledby="over" className="wrap pt-10 lg:pt-28">
-          <SectionHead
-            id="over"
-            index="02"
-            title="Over het evenement"
-            aside="Wikidata (CC0)"
-          />
-          <div className="grid gap-x-6 gap-y-8 pt-5 lg:grid-cols-[546px_1fr] lg:pt-12">
-            <div>
-              {lead ? (
-                <p className="title max-w-[500px] text-xl lg:text-[28px]">
-                  {lead}
-                </p>
-              ) : null}
-              {paragraphs.map((p) => (
-                <p key={p} className="max-w-[460px] pt-5 text-muted">
-                  {p}
-                </p>
-              ))}
-              <ul className="pt-5">
-                {event.website ? (
-                  <li>
-                    <a
-                      href={event.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link inline-flex min-h-11 items-center"
-                    >
-                      Website van {event.name}
-                    </a>
-                  </li>
-                ) : null}
-                {nearestCity ? (
-                  <li>
-                    <Link
-                      to={`/locatie/${nearestCity.slug}`}
-                      className="link inline-flex min-h-11 items-center"
-                    >
-                      Weer in {nearestCity.name}
-                    </Link>
-                  </li>
-                ) : null}
-                <li>
-                  <Link
-                    to="/evenementen"
-                    className="link inline-flex min-h-11 items-center"
-                  >
-                    Alle evenementen
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            {event.faq.length > 0 ? (
-              <dl className="border-t border-ink">
-                {event.faq.map((item) => (
-                  <div
-                    key={item.question}
-                    className="border-t border-line pb-7 pt-5 first:border-0"
-                  >
-                    <dt className="title text-xl">{item.question}</dt>
-                    <dd className="max-w-[600px] pt-2 text-muted">
-                      {item.answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-          </div>
-        </section>
+        <EventPastWeather event={event} index="02" />
+
+        <EventAbout event={event} index={event.history ? "03" : "02"} />
       </main>
       <SiteFooter />
     </>
@@ -256,17 +191,4 @@ function EventDay({ day }: { day: DailyForecast }) {
       </div>
     </li>
   );
-}
-
-function findNearestCity(lat: number, lon: number) {
-  let best = null;
-  let bestD = Infinity;
-  for (const city of KNOWN_LOCATIONS) {
-    const d = (city.lat - lat) ** 2 + (city.lon - lon) ** 2;
-    if (d < bestD) {
-      bestD = d;
-      best = city;
-    }
-  }
-  return best;
 }

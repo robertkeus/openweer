@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router";
-import { SITE_URL } from "~/lib/event-seo";
+import { SITE_URL } from "~/lib/seo";
 import { SectionHead } from "./parts";
 
 export const MCP_URL = `${SITE_URL}/api/mcp`;

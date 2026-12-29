@@ -53,6 +53,8 @@ export function AnswerBlock({ samples, cursor }: Props) {
 export function AnswerLoading() {
   return (
     <Frame>
+      {/* The server doesn't know your place yet, so this is the page's title. */}
+      <h1 className="sr-only">Regenradar: tot hoe laat blijft het droog?</h1>
       <p className="sr-only" role="status">
         Voorspelling laden
       </p>

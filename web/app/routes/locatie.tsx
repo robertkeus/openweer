@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { data, Link } from "react-router";
 import type { Route } from "./+types/locatie";
 import { AnswerUnavailable } from "~/components/AnswerBlock";
+import { ClimateSection } from "~/components/ClimateSection";
 import { CurrentConditions } from "~/components/CurrentConditions";
 import { Days } from "~/components/Days";
 import { Icon } from "~/components/icons";
@@ -12,23 +13,24 @@ import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { StaticRadar } from "~/components/StaticRadar";
 import { buildTicks } from "~/components/timeline-model";
+import { climateOf } from "~/content/city-climate.server";
 import { api, type RainSample } from "~/lib/api";
 import { answerNow, nowcastOf } from "~/lib/answer";
 import { findLocationBySlug } from "~/lib/locations";
 import { rainLevel } from "~/lib/rain-scale";
+import { brandedTitle, pageMeta } from "~/lib/seo";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
 
-export function meta({ params, data: loaderData }: Route.MetaArgs) {
-  const name = loaderData?.location.name ?? params.slug;
-  return [
-    { title: `Regen in ${name}: tot hoe laat blijft het droog? | OpenWeer` },
-    {
-      name: "description",
-      content: `Live regenradar, de regen per vijf minuten en de komende dagen voor ${name}, op basis van KNMI open data.`,
-    },
-  ];
+export function meta({ data: loaderData }: Route.MetaArgs) {
+  const location = loaderData?.location;
+  if (!location) return [{ title: "Plaats niet gevonden | OpenWeer" }];
+  return pageMeta({
+    title: brandedTitle(`Weer ${location.name}: regenradar en verwachting`),
+    description: `Blijft het droog in ${location.name}? Live regenradar, de regen per vijf minuten en het weer voor de komende dagen, op basis van open data van het KNMI.`,
+    path: `/locatie/${location.slug}`,
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -44,11 +46,12 @@ export async function loader({ params }: Route.LoaderArgs) {
     api.forecast(lat, lon).catch(() => null),
     api.places().catch(() => null),
   ]);
-  return { location, frames, rain, weather, forecast, places };
+  const climate = climateOf(location.slug);
+  return { location, climate, frames, rain, weather, forecast, places };
 }
 
 export default function Locatie({ loaderData }: Route.ComponentProps) {
-  const { location, places } = loaderData;
+  const { location, places, climate } = loaderData;
   const { rain, weather, forecast, hourly, retry } = usePlaceWeather(
     location,
     loaderData,
@@ -123,7 +126,14 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
           placeName={location.name}
           index="01"
         />
-        <PlacesGrid places={places} except={location.slug} index="02" />
+        {climate ? (
+          <ClimateSection
+            climate={climate}
+            placeName={location.name}
+            index="02"
+          />
+        ) : null}
+        <PlacesGrid places={places} except={location.slug} index="03" />
       </main>
       <SiteFooter />
     </>

@@ -3,6 +3,7 @@ import {
   Links,
   Meta,
   Outlet,
+  redirect,
   Scripts,
   ScrollRestoration,
 } from "react-router";
@@ -18,6 +19,7 @@ import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
 import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
+import { withoutTrailingSlash } from "./lib/seo";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
 
 const SITE_NAME = "OpenWeer";
@@ -33,21 +35,22 @@ export const links: Route.LinksFunction = () => [
 export const meta: Route.MetaFunction = () => [
   { title: `${SITE_NAME} — open weerplatform voor Nederland` },
   { name: "description", content: SITE_DESCRIPTION },
-  {
-    name: "theme-color",
-    content: "#ffffff",
-    media: "(prefers-color-scheme: light)",
-  },
-  {
-    name: "theme-color",
-    content: "#0b0b0b",
-    media: "(prefers-color-scheme: dark)",
-  },
   { property: "og:title", content: SITE_NAME },
   { property: "og:description", content: SITE_DESCRIPTION },
   { property: "og:type", content: "website" },
   { property: "og:locale", content: "nl_NL" },
 ];
+
+/** One address per page: /kennis/ goes to /kennis for good. */
+export function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  const path = withoutTrailingSlash(url.pathname);
+  if (path !== url.pathname) throw redirect(`${path}${url.search}`, 301);
+  return null;
+}
+
+// The address of a page opened by a link on the site is always right.
+export const shouldRevalidate = () => false;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -57,6 +60,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta
+          name="theme-color"
+          content="#ffffff"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#0b0b0b"
+          media="(prefers-color-scheme: dark)"
         />
         <Meta />
         <Links />

@@ -5,7 +5,13 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from typing import Any
 
-from openweer.events.research import Candidate, parse_bindings, slugify, validate
+from openweer.events.research import (
+    Candidate,
+    build_sparql_query,
+    parse_bindings,
+    slugify,
+    validate,
+)
 
 TODAY = date(2026, 7, 6)
 NOW = datetime(2026, 7, 6, 12, 0, tzinfo=UTC)
@@ -103,6 +109,10 @@ class TestValidate:
         past = _candidate(start=date(2026, 5, 1), end=date(2026, 5, 3))
         assert validate([past], today=TODAY, now=NOW) == []
 
+    def test_rejects_a_whole_season(self) -> None:
+        season = _candidate(start=date(2027, 1, 1), end=date(2027, 12, 31))
+        assert validate([season], today=TODAY, now=NOW) == []
+
     def test_missing_end_defaults_to_start(self) -> None:
         [event] = validate([_candidate(end=None)], today=TODAY, now=NOW)
         assert event.end_date == event.start_date
@@ -133,3 +143,8 @@ class TestSlugify:
 
     def test_non_ascii_only_name_becomes_empty(self) -> None:
         assert slugify("祭り") == ""
+
+
+def test_query_asks_for_dates_exact_to_the_day() -> None:
+    query = build_sparql_query(TODAY)
+    assert query.count("wikibase:timePrecision 11") == 2

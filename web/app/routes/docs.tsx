@@ -1,16 +1,16 @@
-import { type Clause, LegalPage } from "~/components/LegalPage";
+import type { Clause } from "~/components/Clauses";
+import { LegalPage } from "~/components/LegalPage";
 import { MCP_URL, McpAddress } from "~/components/Mcp";
 import type { Route } from "./+types/docs";
+import { pageMeta } from "~/lib/seo";
 
 export function meta(_: Route.MetaArgs) {
-  return [
-    { title: "OpenWeer — Docs: MCP en API" },
-    {
-      name: "description",
-      content:
-        "Koppel het Nederlandse weer aan je AI-app met de gratis MCP-server van OpenWeer, of gebruik de open API. Zonder account en zonder sleutel.",
-    },
-  ];
+  return pageMeta({
+    title: "Weer-API en MCP-server voor Nederland | OpenWeer",
+    description:
+      "Koppel het Nederlandse weer aan je AI-app met de gratis MCP-server van OpenWeer, of gebruik de open API. Zonder account en zonder sleutel.",
+    path: "/docs",
+  });
 }
 
 const TOOLS = [

@@ -11,6 +11,7 @@ const REPO = "https://github.com/robertkeus/openweer";
 const LINKS = [
   { id: "radar", label: "Radar", to: "/" },
   { id: "evenementen", label: "Evenementen", to: "/evenementen" },
+  { id: "kennis", label: "Kennis", to: "/kennis" },
   { id: "github", label: "GitHub", to: REPO },
 ] as const;
 
@@ -21,7 +22,7 @@ const THEMES: { mode: ThemeMode; label: string }[] = [
 ];
 
 interface Props {
-  active?: "radar" | "evenementen";
+  active?: "radar" | "evenementen" | "kennis";
   /** Phones show the place instead of the site name on the radar page. */
   placeName?: string;
   /** Opens the place search on phones; other pages link to it. */
@@ -58,7 +59,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
             key={link.id}
             link={link}
             current={link.id === active}
-            className={`flex w-[204px] items-center gap-2.5 border-b-4 pt-1 text-sm font-medium hover:border-line ${link.id === active ? "border-ink hover:border-ink" : "border-transparent"}`}
+            className={`flex w-[140px] items-center xl:w-[204px] gap-2.5 border-b-4 pt-1 text-sm font-medium hover:border-line ${link.id === active ? "border-ink hover:border-ink" : "border-transparent"}`}
           >
             <span
               aria-hidden="true"

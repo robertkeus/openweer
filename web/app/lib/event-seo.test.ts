@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { WeatherEvent } from "./api";
 import {
-  eventJsonLd,
+  articlesFor,
   eventMeta,
+  eventNodes,
   formatEventDates,
   formatEventRange,
+  historyQuestion,
+  withoutYear,
 } from "./event-seo";
 
 const EVENT: WeatherEvent = {
@@ -46,39 +49,107 @@ describe("eventMeta", () => {
   it("builds title, description, and canonical", () => {
     const meta = eventMeta(EVENT);
     expect(meta[0]).toEqual({
-      title: "Weer Pinkpop 2026 — verwachting & regenradar | OpenWeer",
+      title: "Weer Pinkpop 2026: verwachting en regenradar | OpenWeer",
     });
     const description = meta.find((m) => m.name === "description");
-    expect(description?.content).toContain("Pinkpop 2026");
-    expect(description?.content).toContain("Megaland");
+    expect(description?.content).toContain("Pinkpop 2026 is op 19 – 21 juni");
+    expect(description?.content).toContain("Landgraaf");
     const canonical = meta.find((m) => m.rel === "canonical");
     expect(canonical?.href).toBe("https://openweer.nl/evenement/pinkpop-2026");
   });
+
+  it("gives a national day no place", () => {
+    const meta = eventMeta({ ...EVENT, kind: "national" });
+    const description = meta.find((m) => m.name === "description");
+    expect(description?.content).not.toContain("Landgraaf");
+  });
+
+  it("keeps the title and description of a long name within bounds", () => {
+    const meta = eventMeta({
+      ...EVENT,
+      name: "Into The Great Wide Open op Vlieland 2027",
+      municipality: "Een gemeente met een bijzonder lange naam aan zee",
+    });
+    expect(meta[0].title.length).toBeLessThanOrEqual(60);
+    const description = meta.find((m) => m.name === "description");
+    expect(description?.content.length).toBeLessThanOrEqual(160);
+  });
 });
 
-describe("eventJsonLd", () => {
+describe("withoutYear", () => {
+  it("drops the year at the end only", () => {
+    expect(withoutYear("Pinkpop 2027")).toBe("Pinkpop");
+    expect(withoutYear("Oud en nieuw 2026-2027")).toBe("Oud en nieuw");
+    expect(withoutYear("4 Mijl van Groningen")).toBe("4 Mijl van Groningen");
+  });
+});
+
+const HISTORY = {
+  station: "Maastricht",
+  basis: "date" as const,
+  avg_max_c: 26.5,
+  dry_days_pct: 67,
+  years: [{ year: 2026, max_c: 33.6, rain_mm: 39.7 }],
+};
+
+describe("historyQuestion", () => {
+  it("says what was measured, and that it isn't a forecast", () => {
+    const past = historyQuestion({ ...EVENT, history: HISTORY });
+    expect(past?.question).toContain("Pinkpop?");
+    expect(past?.answer).toContain("gemiddeld 26,5 graden");
+    expect(past?.answer).toContain("geen verwachting");
+  });
+
+  it("explains that the days move with Easter", () => {
+    const history = { ...HISTORY, basis: "easter" as const };
+    expect(historyQuestion({ ...EVENT, history })?.answer).toContain("Pasen");
+  });
+
+  it("is null without measurements", () => {
+    expect(historyQuestion(EVENT)).toBeNull();
+  });
+});
+
+describe("eventNodes", () => {
+  const nodeOf = (event: WeatherEvent, type: string) =>
+    (eventNodes(event) as Record<string, any>[]).find(
+      (n) => n["@type"] === type,
+    );
+
   it("emits a Festival with geo coordinates", () => {
-    const [event] = eventJsonLd(EVENT) as Record<string, any>[];
-    expect(event["@type"]).toBe("Festival");
-    expect(event.location.geo.latitude).toBe(50.95);
-    expect(event.startDate).toBe("2026-06-19");
-    expect(event.sameAs).toEqual(["https://www.pinkpop.nl"]);
+    const node = nodeOf(EVENT, "Festival");
+    expect(node?.location.geo.latitude).toBe(50.95);
+    expect(node?.startDate).toBe("2026-06-19");
+    expect(node?.sameAs).toEqual(["https://www.pinkpop.nl"]);
   });
 
-  it("uses SportsEvent for sport", () => {
-    const [event] = eventJsonLd({ ...EVENT, kind: "sport" }) as Record<
-      string,
-      any
-    >[];
-    expect(event["@type"]).toBe("SportsEvent");
+  it("uses SportsEvent for sport and no event for a public holiday", () => {
+    expect(nodeOf({ ...EVENT, kind: "sport" }, "SportsEvent")).toBeDefined();
+    const types = eventNodes({ ...EVENT, kind: "national" }).map(
+      (n) => (n as Record<string, any>)["@type"],
+    );
+    expect(types).toEqual([
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "FAQPage",
+    ]);
   });
 
-  it("adds a FAQPage only when FAQ items exist", () => {
-    expect(eventJsonLd(EVENT)).toHaveLength(2);
-    expect(eventJsonLd({ ...EVENT, faq: [] })).toHaveLength(1);
-    const faqPage = eventJsonLd(EVENT)[1] as Record<string, any>;
-    expect(faqPage["@type"]).toBe("FAQPage");
-    expect(faqPage.mainEntity[0].name).toBe("Regent het vaak?");
+  it("adds a FAQPage only when there are questions", () => {
+    const page = nodeOf({ ...EVENT, history: HISTORY }, "FAQPage");
+    expect(page?.mainEntity).toHaveLength(2);
+    expect(page?.mainEntity[0].name).toBe("Regent het vaak?");
+    expect(nodeOf({ ...EVENT, faq: [] }, "FAQPage")).toBeUndefined();
+  });
+});
+
+describe("articlesFor", () => {
+  it("fits the season", () => {
+    const paths = (date: string) => articlesFor(date).map((a) => a.path);
+    expect(paths("2027-06-18")).toContain("/kennis/hittegolf");
+    expect(paths("2027-01-24")).toContain("/kennis/ijzel");
+    expect(paths("2027-04-27")).toContain("/kennis/klimaat-nederland");
   });
 });
 

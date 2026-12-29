@@ -106,3 +106,11 @@ async def test_last_research_at_roundtrip(repo: EventRepository) -> None:
     at = datetime(2026, 7, 6, 8, 30, tzinfo=UTC)
     await repo.set_last_research_at(at)
     assert await repo.last_research_at() == at
+
+
+async def test_prune_upcoming_except_keeps_listed_and_started(repo: EventRepository) -> None:
+    started = _event(slug="nu", wikidata_id="Q3", start_date=TODAY, end_date=TODAY)
+    await repo.upsert_events([_event(), _event(slug="weg", wikidata_id="Q2"), started])
+    assert await repo.prune_upcoming_except({"Q1"}, today=TODAY) == 1
+    assert await repo.get_by_slug("weg") is None
+    assert await repo.get_by_slug("nu") is not None

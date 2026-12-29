@@ -28,6 +28,16 @@ export function formatDay(date: Date): string {
   }).format(date);
 }
 
+/** "29 december 2026" for a yyyy-MM-dd date. */
+export function formatFullDate(isoDate: string): string {
+  return new Intl.DateTimeFormat(NL, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
 /** Verdict matching the convention from popular rain radar companies: dry / light / moderate / heavy. */
 export type RainVerdict = "droog" | "licht" | "matig" | "zwaar";
 

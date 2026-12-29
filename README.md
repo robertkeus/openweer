@@ -96,7 +96,7 @@ cd android
 
 Weather data © [KNMI](https://www.knmi.nl), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md).
 
-Event data (festivals and other major Dutch events, shown on `/evenement/*` pages) comes from [Wikidata](https://www.wikidata.org) (CC0), refreshed weekly by an autonomous research job.
+Event data (festivals and other major Dutch events, shown on `/evenement/*` pages) comes from the organisers' own sites, checked by hand and kept in [curated.json](./api/src/openweer/events/curated.json), and from [Wikidata](https://www.wikidata.org) (CC0), refreshed weekly by a research job. How articles and events are added: [web/app/content/README.md](./web/app/content/README.md).
 
 Base map © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles © [OpenMapTiles](https://www.openmaptiles.org/), served by [OpenFreeMap](https://openfreemap.org). Fonts: Archivo, Geist Mono and Inter (SIL OFL 1.1). Icons: IBM Carbon (Apache-2.0).
 

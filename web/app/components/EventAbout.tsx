@@ -1,0 +1,124 @@
+import { Link } from "react-router";
+import type { WeatherEvent } from "~/lib/api";
+import { articlesFor } from "~/lib/event-seo";
+import { formatFullDate } from "~/lib/format";
+import { KNOWN_LOCATIONS } from "~/lib/locations";
+import { SectionHead } from "./parts";
+
+/** What the event is, where its date comes from, and the questions about it. */
+export function EventAbout({
+  event,
+  index,
+}: {
+  event: WeatherEvent;
+  index: string;
+}) {
+  const [lead, ...paragraphs] = event.description_nl?.split("\n\n") ?? [];
+  const nearestCity = findNearestCity(event.lat, event.lon);
+  return (
+    <section aria-labelledby="over" className="wrap pt-10 lg:pt-28">
+      <SectionHead
+        id="over"
+        index={index}
+        title="Over het evenement"
+        aside={
+          event.checked_at
+            ? `Gecontroleerd op ${formatFullDate(event.checked_at)}`
+            : "Wikidata (CC0)"
+        }
+      />
+      <div className="grid gap-x-6 gap-y-8 pt-5 lg:grid-cols-[546px_1fr] lg:pt-12">
+        <div>
+          {lead ? (
+            <p className="title max-w-[500px] text-xl lg:text-[28px]">{lead}</p>
+          ) : null}
+          {paragraphs.map((p) => (
+            <p key={p} className="max-w-[460px] pt-5 text-muted">
+              {p}
+            </p>
+          ))}
+          <ul className="pt-5">
+            {event.website ? (
+              <OutsideLink
+                href={event.website}
+                label={`Website van ${event.name}`}
+              />
+            ) : null}
+            {event.source_url && event.source_url !== event.website ? (
+              <OutsideLink href={event.source_url} label="Bron van de datum" />
+            ) : null}
+            {articlesFor(event.start_date).map((article) => (
+              <li key={article.path}>
+                <Link
+                  to={article.path}
+                  className="link inline-flex min-h-11 items-center"
+                >
+                  {article.label}
+                </Link>
+              </li>
+            ))}
+            {nearestCity ? (
+              <li>
+                <Link
+                  to={`/locatie/${nearestCity.slug}`}
+                  className="link inline-flex min-h-11 items-center"
+                >
+                  Weer in {nearestCity.name}
+                </Link>
+              </li>
+            ) : null}
+            <li>
+              <Link
+                to="/evenementen"
+                className="link inline-flex min-h-11 items-center"
+              >
+                Alle evenementen
+              </Link>
+            </li>
+          </ul>
+        </div>
+        {event.faq.length > 0 ? (
+          <dl className="border-t border-ink">
+            {event.faq.map((item) => (
+              <div
+                key={item.question}
+                className="border-t border-line pb-7 pt-5 first:border-0"
+              >
+                <dt className="title text-xl">{item.question}</dt>
+                <dd className="max-w-[600px] pt-2 text-muted">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function OutsideLink({ href, label }: { href: string; label: string }) {
+  return (
+    <li>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="link inline-flex min-h-11 items-center"
+      >
+        {label}
+      </a>
+    </li>
+  );
+}
+
+function findNearestCity(lat: number, lon: number) {
+  let best = null;
+  let bestD = Infinity;
+  for (const city of KNOWN_LOCATIONS) {
+    const d = (city.lat - lat) ** 2 + (city.lon - lon) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = city;
+    }
+  }
+  return best;
+}

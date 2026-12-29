@@ -127,6 +127,18 @@ class EventRepository:
                 )
                 return cur.rowcount
 
+    async def prune_upcoming_except(self, keep: set[str], *, today: date) -> int:
+        """Delete events that haven't started and that Wikidata no longer lists.
+
+        They were cancelled, or their date turned out to be wrong.
+        """
+        marks = ",".join("?" * len(keep))
+        async with self._lock:
+            with self._tx() as conn:
+                query = f"DELETE FROM events WHERE start_date > ? AND wikidata_id NOT IN ({marks})"  # noqa: S608
+                cur = conn.execute(query, (today.isoformat(), *sorted(keep)))
+                return cur.rowcount
+
     # ---- reads ----
 
     async def get_by_slug(self, slug: str) -> Event | None:
