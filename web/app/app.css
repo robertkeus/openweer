@@ -238,6 +238,20 @@ body {
   white-space: nowrap;
 }
 
+/* The event map starts centered. Long venue names need both sides of the pin. */
+@media (width < 640px) {
+  .event-radar .radar-pin span {
+    top: 28px;
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+
 /* ---- Assistant answers (see ChatMarkdown) ---- */
 .chat-answer {
   line-height: 1.5;
