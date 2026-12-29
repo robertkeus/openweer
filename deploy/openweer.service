@@ -12,10 +12,9 @@ WorkingDirectory=/opt/openweer
 User=openweer
 Group=openweer
 
-# Pull latest code, rebuild, start (idempotent — safe to repeat).
-ExecStart=/usr/bin/git -C /opt/openweer pull --ff-only
-ExecStart=/usr/bin/docker compose -f /opt/openweer/docker-compose.yml pull --ignore-pull-failures
-ExecStart=/usr/bin/docker compose -f /opt/openweer/docker-compose.yml up -d --build --remove-orphans
+# Starts the version that is already here (and builds it on a new server). New
+# versions come in through openweer-autodeploy, which waits for green CI.
+ExecStart=/usr/bin/docker compose -f /opt/openweer/docker-compose.yml up -d --remove-orphans
 
 # Stop on `systemctl stop openweer`.
 ExecStop=/usr/bin/docker compose -f /opt/openweer/docker-compose.yml down
