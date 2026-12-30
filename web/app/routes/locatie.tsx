@@ -26,9 +26,13 @@ import { useRadarTimeline } from "~/lib/use-radar-timeline";
 export function meta({ data: loaderData }: Route.MetaArgs) {
   const location = loaderData?.location;
   if (!location) return [{ title: "Plaats niet gevonden | OpenWeer" }];
+  const outlook =
+    (loaderData.forecast?.days.length ?? 0) >= 8
+      ? "8 dagen vooruit"
+      : "verwachting";
   return pageMeta({
-    title: brandedTitle(`Weer ${location.name}: regenradar en verwachting`),
-    description: `Blijft het droog in ${location.name}? Live regenradar, de regen per vijf minuten en het weer voor de komende dagen, op basis van open data van het KNMI.`,
+    title: brandedTitle(`Weer ${location.name}: regenradar en ${outlook}`),
+    description: `Hoe laat regent het in ${location.name}? Bekijk de KNMI-regenradar per vijf minuten en de verwachting per dag en per uur via Open-Meteo.`,
     path: `/locatie/${location.slug}`,
   });
 }
@@ -69,22 +73,32 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
             <>
               <div className="grid gap-3.5 lg:gap-6">
                 <MomentLabel>{nowText(samples[0].valid_at)}</MomentLabel>
-                <h1 className="display text-[56px] lg:text-[104px]">
+                <h1 className="display text-[min(15vw,56px)] lg:text-[clamp(72px,8vw,104px)]">
                   <span className="block">{location.name}, </span>
                   {lowerFirst(answer.headline.join(" "))}
                 </h1>
               </div>
               <div className="grid gap-6 lg:pb-3">
                 <p className="max-w-[60ch]">{answer.detail}</p>
-                <Link to={`/?plaats=${location.slug}`} className="btn">
-                  Open op de radar
-                  <Icon name="ArrowRight" className="size-[18px]" />
-                </Link>
+                <div className="grid gap-2">
+                  <Link to={`/?plaats=${location.slug}`} className="btn">
+                    Open op de radar
+                    <Icon name="ArrowRight" className="size-[18px]" />
+                  </Link>
+                  {forecast?.days.length && hourly !== null ? (
+                    <a
+                      href="#dagen"
+                      className="link flex min-h-11 w-fit items-center text-sm font-medium"
+                    >
+                      Naar het weer per dag en uur
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </>
           ) : (
             <>
-              <p className="display text-[56px] lg:text-[104px]">
+              <p className="display text-[min(15vw,56px)] lg:text-[clamp(72px,8vw,104px)]">
                 {location.name}
               </p>
               <AnswerUnavailable
@@ -105,7 +119,7 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
           <div className="border-t border-ink px-5 pb-6 pt-4 lg:border-l lg:border-t-0 lg:pl-12 lg:pr-[var(--gutter)] lg:pt-8">
             {samples.length ? (
               <>
-                <h2 className="label">Komende 2 uur, mm/u</h2>
+                <h2 className="label">Regen komende 2 uur, mm/u</h2>
                 <div className="pb-6 pt-2">
                   <RainColumns
                     columns={samples.map(toColumn)}

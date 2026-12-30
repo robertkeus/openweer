@@ -170,7 +170,10 @@ export function HoursList({ slots, nowHour }: Props) {
             <span className="w-14 text-right font-medium tabular-nums">
               {fmtTemp(s.temperature_c)}
             </span>
-            <span aria-hidden="true" className="flex flex-1 gap-[2px] pl-7">
+            <span
+              aria-hidden="true"
+              className="flex min-w-0 flex-1 gap-[2px] px-2 sm:pl-7"
+            >
               {isWet(s) ? (
                 Array.from(
                   { length: rainLevel(s.precipitation_mm ?? 0) },
@@ -187,7 +190,7 @@ export function HoursList({ slots, nowHour }: Props) {
               )}
             </span>
             <span
-              className={`text-sm tabular-nums ${isWet(s) ? "" : "text-muted"}`}
+              className={`shrink-0 whitespace-nowrap text-sm tabular-nums ${isWet(s) ? "" : "text-muted"}`}
             >
               {isWet(s) ? `${formatMm(s.precipitation_mm ?? 0)} mm` : "Droog"}
             </span>

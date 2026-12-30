@@ -64,6 +64,29 @@ describe("Days", () => {
     };
   });
 
+  it("only promises eight days with a full forecast and dates the phone rows", () => {
+    const days = Array.from({ length: 8 }, (_, i) => day(i, 0));
+    const { rerender } = render(
+      <Days {...props} forecast={{ ...props.forecast, days }} />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "8 dagen in Amsterdam" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Kies een dag voor het weer per uur."),
+    ).toBeInTheDocument();
+    const rows = screen
+      .getAllByRole("button")
+      .filter((el) => el.getAttribute("aria-haspopup") === "dialog");
+    expect(rows.map((row) => row.querySelector("time")?.dateTime)).toEqual(
+      days.map((d) => d.date),
+    );
+    rerender(<Days {...props} />);
+    expect(
+      screen.getByRole("heading", { name: "Komende dagen" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the hours of the chosen day", async () => {
     render(<Days {...props} />);
     expect(screen.queryByText("1,2")).not.toBeInTheDocument();
@@ -91,7 +114,9 @@ describe("Days", () => {
     expect(
       screen.getByText(/verwachting is even niet beschikbaar/),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Kies een dag/)).not.toBeInTheDocument();
     rerender(<Days {...props} hourly={null} />);
+    expect(screen.queryByText(/Kies een dag/)).not.toBeInTheDocument();
     expect(
       screen.getAllByText(/uren zijn even niet beschikbaar/),
     ).not.toHaveLength(0);

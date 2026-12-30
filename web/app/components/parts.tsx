@@ -87,7 +87,7 @@ export function DayRain({
 }) {
   const level = dayRainLevel(mm);
   return (
-    <span className="flex items-center gap-2 text-sm">
+    <span className="flex items-center gap-2 text-sm lg:max-xl:gap-1">
       <RainSquare level={level} />
       <span className={level === 0 ? "text-muted lg:text-ink" : ""}>
         {level === 0 || mm === null

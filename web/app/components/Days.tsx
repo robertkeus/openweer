@@ -54,7 +54,11 @@ export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
       <SectionHead
         id="dagen-kop"
         index={index}
-        title="Komende dagen"
+        title={
+          forecast && forecast.days.length >= 8
+            ? `8 dagen in ${placeName}`
+            : "Komende dagen"
+        }
         aside="Open-Meteo"
       />
       {forecast === null ? (
@@ -64,12 +68,17 @@ export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
       ) : !forecast || !day ? (
         <div className="grid gap-px pt-6 lg:grid-cols-8 lg:gap-6 lg:pt-12">
           {Array.from({ length: 8 }, (_, i) => (
-            <Block key={i} className="h-[53px] lg:h-[190px]" />
+            <Block key={i} className="h-[60px] lg:h-[190px]" />
           ))}
         </div>
       ) : (
         <>
-          <ul className="hidden grid-cols-8 gap-x-6 border-b border-ink pt-10 lg:grid">
+          {hourly !== null ? (
+            <p className="pt-3 text-sm text-muted">
+              Kies een dag voor het weer per uur.
+            </p>
+          ) : null}
+          <ul className="hidden grid-cols-8 gap-x-3 border-b border-ink pt-6 lg:grid xl:gap-x-6">
             {forecast.days.slice(0, 8).map((d, i) => (
               <li key={d.date}>
                 <DayColumn
@@ -95,7 +104,7 @@ export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
           </ul>
 
           <div
-            className="hidden min-h-[290px] grid-cols-[minmax(0,1fr)_318px] gap-6 pt-7 lg:grid"
+            className="hidden min-h-[290px] gap-6 pt-7 lg:grid min-[87.5rem]:grid-cols-[minmax(0,1fr)_318px]"
             aria-live="polite"
           >
             {slots.length ? (
@@ -193,18 +202,23 @@ function DayRow({
       type="button"
       onClick={onSelect}
       aria-haspopup="dialog"
-      className="flex h-[53px] w-full items-center text-left"
+      className="flex min-h-[60px] w-full items-center text-left"
     >
-      <span className="w-[104px] font-medium">{dayName(day)}</span>
+      <span className="grid w-[88px] shrink-0 gap-0.5">
+        <span className="font-medium">{dayName(day)}</span>
+        <time dateTime={day.date} className="label text-muted">
+          {dayDate(day, "short")}
+        </time>
+      </span>
       <WeatherIcon kind={kind} className="size-6" />
       <span className="sr-only">{conditionLabelNl(kind)}</span>
-      <span className="flex-1 pl-5">
+      <span className="flex-1 pl-2 sm:pl-5">
         <DayRain mm={day.precipitation_sum_mm} />
       </span>
-      <span className="title w-[50px] text-right text-xl tabular-nums">
+      <span className="title w-11 text-right text-xl tabular-nums">
         {fmtTemp(day.temperature_max_c)}
       </span>
-      <span className="w-11 text-right text-muted tabular-nums">
+      <span className="w-9 text-right text-muted tabular-nums sm:w-11">
         <span className="sr-only">minimaal </span>
         {fmtTemp(day.temperature_min_c)}
       </span>
@@ -220,7 +234,7 @@ function Facts({
   slots: Parameters<typeof dayFacts>[1];
 }) {
   return (
-    <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-5 lg:gap-x-6 lg:gap-y-6">
+    <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-5 lg:gap-6 lg:max-[87.5rem]:grid-cols-4">
       {dayFacts(day, slots).map((f) => (
         <div key={f.name} className="border-t border-line pt-1.5">
           <dt className="text-sm text-muted">{f.name}</dt>

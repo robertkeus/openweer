@@ -54,14 +54,17 @@ export function navigationTitleFor(day: DailyForecast): string {
   return formatLongDate(day.date);
 }
 
-export function formatLongDate(isoDate: string): string {
+export function formatLongDate(
+  isoDate: string,
+  month: "long" | "short" = "long",
+): string {
   const d = parseIsoDate(isoDate);
   if (!d) return isoDate;
   return new Intl.DateTimeFormat("nl-NL", {
     timeZone: AMS_TZ,
     weekday: "long",
     day: "numeric",
-    month: "long",
+    month,
   })
     .format(d)
     .replace(/^./, (c) => c.toUpperCase());
@@ -165,8 +168,11 @@ export function dayName(day: DailyForecast): string {
 }
 
 /** "22 juli", with the weekday where the name does not already say it. */
-export function dayDate(day: DailyForecast): string {
-  const [weekday, ...date] = formatLongDate(day.date).split(" ");
+export function dayDate(
+  day: DailyForecast,
+  month: "long" | "short" = "long",
+): string {
+  const [weekday, ...date] = formatLongDate(day.date, month).split(" ");
   const named = day.date === todayIso() || day.date === tomorrowIso();
   return `${named ? `${weekday.slice(0, 2).toLowerCase()} ` : ""}${date.join(" ")}`;
 }

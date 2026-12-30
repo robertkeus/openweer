@@ -7,11 +7,11 @@ import { SITE_URL } from "~/lib/seo";
 export function loader() {
   const body = [
     "# OpenWeer",
-    "> Gratis regenradar en weersverwachting voor Nederland, op basis van open data van het KNMI. Zonder advertenties en zonder account. Open source (MIT).",
-    "Weerdata: KNMI, CC BY 4.0. Verwachting per dag en per uur: Open-Meteo. OpenWeer geeft zelf geen waarschuwingen; die staan op knmi.nl.",
+    "> Gratis regenradar en weersverwachting voor Nederland. Zonder reclame en zonder account. Open source (MIT).",
+    "Radargegevens van het KNMI (CC BY 4.0). De verwachting per dag en per uur komt via Open-Meteo en gaat tot acht dagen vooruit. OpenWeer geeft zelf geen waarschuwingen; die staan op knmi.nl.",
     "## Het weer van nu",
     [
-      `- [Radar](${SITE_URL}/): regen van nu en de komende twee uur, voor elke plek in Nederland`,
+      `- [Radar](${SITE_URL}/): kies je plaats en bekijk de regenintensiteit in mm/u per vijf minuten voor de komende twee uur`,
       `- [Evenementen](${SITE_URL}/evenementen): het weer bij festivals, sport en feestdagen, met metingen van eerdere jaren`,
       `- [API en MCP-server](${SITE_URL}/docs): actuele gegevens ophalen, zonder sleutel. MCP-adres: ${SITE_URL}/api/mcp`,
     ].join("\n"),

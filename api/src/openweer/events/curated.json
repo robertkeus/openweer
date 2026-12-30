@@ -1365,7 +1365,7 @@
     "lat": 52.1,
     "lon": 5.18,
     "venue_name": "Midden van Nederland",
-    "description_nl": "Pinksteren 2027 is op zondag 16 en maandag 17 mei, zeven weken na Pasen.\n\nHet pinksterweekend is vaak het eerste lange weekend met kans op zomers weer. Warme lucht in mei brengt ook de eerste stevige onweersbuien, dus kijk op een drukkende dag op de radar voordat je vertrekt.",
+    "description_nl": "Pinksteren 2027 is op zondag 16 en maandag 17 mei, zeven weken na Pasen.\n\nGa je een dag op pad met Pinksteren? Vergelijk de regen op zondag en maandag apart. In 2025 viel er in De Bilt op eerste pinksterdag 11,7 mm en een dag later maar 0,2 mm. In de tabel zie je die twee dagen samen als 11,9 mm.",
     "faq": [
       {
         "question": "Wanneer is Pinksteren in 2027?",
@@ -1376,9 +1376,9 @@
         "answer": "Er zitten altijd zeven weken tussen. In die tijd wordt het snel warmer: in De Bilt stijgt het gemiddelde maximum van ruim 10 graden in maart naar ruim 18 graden in mei."
       }
     ],
-    "updated_at": "2026-12-29T12:00:00Z",
+    "updated_at": "2026-12-30T06:40:00Z",
     "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen",
-    "checked_at": "2026-12-29",
+    "checked_at": "2026-12-30",
     "wikidata_ids": [],
     "easter_offset": 49,
     "history": {

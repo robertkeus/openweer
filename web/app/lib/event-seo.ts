@@ -87,18 +87,17 @@ function eventDescription(event: WeatherEvent): string {
 export function historyQuestion(event: WeatherEvent): Question | null {
   const { history } = event;
   if (!history) return null;
-  const days =
+  const name = withoutYear(event.name);
+  const period =
     history.basis === "easter"
-      ? "op deze dagen, die elk jaar met Pasen meeschuiven,"
-      : event.start_date === event.end_date
-        ? "op deze dag"
-        : "op deze dagen";
+      ? `De meetdagen voor ${name} schuiven elk jaar mee met Pasen.`
+      : `Voor ${name} vergelijken we elk jaar de metingen van ${formatEventRange(event.start_date, event.end_date).replace(/\.$/, "")}.`;
   const warmth = history.avg_max_c.toFixed(1).replace(".", ",");
   return {
-    question: `Wat voor weer is het meestal bij ${withoutYear(event.name)}?`,
+    question: `Wat voor weer is het meestal bij ${name}?`,
     answer:
-      `In de laatste ${history.years.length} jaar werd het ${days} gemiddeld ${warmth} graden, gemeten in ${history.station}. ` +
-      `Op ${history.dry_days_pct} procent van die dagen viel er minder dan 1 millimeter regen. ` +
+      `${period} In ${history.station} was de maximumtemperatuur op die dagen de afgelopen ${history.years.length} jaar gemiddeld ${warmth} graden. ` +
+      `Op ${history.dry_days_pct} procent van de dagen viel er minder dan 1 millimeter regen. ` +
       `Dat zijn metingen van eerdere jaren en geen verwachting voor deze keer.`,
   };
 }
