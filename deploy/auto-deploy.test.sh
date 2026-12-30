@@ -125,6 +125,23 @@ for broken in SITE_BROKEN=openweer.nl/ SITE_BROKEN=/api/health CONTAINER_STATE=r
     check 'called "tag sha-id-web openweer-web:rollback" && called "tag openweer-web:rollback openweer-web:latest"'
 done
 
+start_case "running image is gone"
+push web/a
+run FAIL_ON="tag sha-id-web"
+check '[[ $status == 0 && $(live) == "$latest" ]]'
+check 'called "tag openweer-web:latest openweer-web:rollback"'
+
+start_case "running image is gone and the new version is broken"
+push web/a
+run FAIL_ON="tag sha-id-web" SITE_BROKEN=/api/health
+check '[[ $status == 1 && $(live) == "$first" && $(deploy_ref failed) == "$latest" ]]'
+check 'called "tag openweer-web:rollback openweer-web:latest"'
+
+start_case "no image to go back to"
+push web/a
+run FAIL_ON="openweer-web:rollback"
+check '[[ $status == 1 && -z $(built) && $(live) == "$first" ]]'
+
 start_case "stopped halfway"
 push web/a
 run STOP_ON="compose build"

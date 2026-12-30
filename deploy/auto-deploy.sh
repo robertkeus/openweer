@@ -40,6 +40,14 @@ changed_services() {
     if changed caddy; then echo "caddy"; fi
 }
 
+# Keeps the image a service runs on, to go back to. A container can outlive its
+# image; then the last build is kept, which is what a restart would use as well.
+keep_image() {
+    docker tag "$(docker inspect -f '{{.Image}}' "$2")" "openweer-$1:rollback" && return
+    echo "the image $1 runs on is gone, keeping openweer-$1:latest to go back to"
+    docker tag "openweer-$1:latest" "openweer-$1:rollback"
+}
+
 build() {
     docker compose build --pull "$1" && return
     echo "building $1 failed, trying once more in ${RETRY_SECONDS}s"
@@ -138,7 +146,7 @@ main() {
     for service in $services; do
         container="$(docker compose ps -q "$service")"
         if [[ -n "$container" ]]; then
-            docker tag "$(docker inspect -f '{{.Image}}' "$container")" "openweer-$service:rollback"
+            keep_image "$service" "$container"
             saved="$saved $service"
         fi
     done
