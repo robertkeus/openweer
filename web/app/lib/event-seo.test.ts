@@ -100,9 +100,24 @@ describe("historyQuestion", () => {
     expect(past?.answer).toContain("geen verwachting");
   });
 
+  it("names the calendar dates used for each historical year", () => {
+    const event = { ...EVENT, history: HISTORY };
+    const past = historyQuestion(event);
+    expect(past?.answer).toMatch(
+      /Voor Pinkpop vergelijken we elk jaar de metingen van 19 t\/m 21 jun/,
+    );
+    const oneDay = historyQuestion({ ...event, end_date: event.start_date });
+    expect(oneDay?.answer).toMatch(/van 19 jun.*?\. In Maastricht/);
+    expect(oneDay?.answer).not.toContain("..");
+    expect(oneDay?.answer).not.toContain("t/m");
+  });
+
   it("explains that the days move with Easter", () => {
     const history = { ...HISTORY, basis: "easter" as const };
     expect(historyQuestion({ ...EVENT, history })?.answer).toContain("Pasen");
+    expect(historyQuestion({ ...EVENT, history })?.answer).not.toContain(
+      "19 t/m 21",
+    );
   });
 
   it("is null without measurements", () => {
