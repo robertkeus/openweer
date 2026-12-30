@@ -16,6 +16,7 @@ import { MapFrame } from "~/components/MapFrame";
 import { MapMoment, MapPlayer } from "~/components/MapOverlays";
 import { McpSection } from "~/components/Mcp";
 import { PlaceSearch, type SelectedPlace } from "~/components/PlaceSearch";
+import { RadarGuide } from "~/components/RadarGuide";
 import { Sheet } from "~/components/Sheet";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
@@ -49,9 +50,9 @@ export const headers: Route.HeadersFunction = () => ({
 
 export function meta() {
   return pageMeta({
-    title: "Regenradar: tot hoe laat blijft het droog? | OpenWeer",
+    title: "Gratis regenradar zonder reclame voor Nederland | OpenWeer",
     description:
-      "Live regenradar voor heel Nederland, met de regen per vijf minuten voor de komende twee uur. Data van het KNMI, zonder advertenties en zonder account.",
+      "Bekijk de KNMI-regenradar zonder reclame of account. Kies je plaats en zie per vijf minuten hoe hard het er de komende twee uur kan regenen.",
     path: "/",
   });
 }
@@ -294,9 +295,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <Days forecast={forecast} hourly={hourly} placeName={place.name} />
           </div>
         ) : null}
-        <AskSection chat={chat} context={context} index={place ? "02" : "01"} />
+        <RadarGuide index={place ? "02" : "01"} />
+        <AskSection chat={chat} context={context} index={place ? "03" : "02"} />
         <div className="h-12 lg:hidden" />
-        <McpSection index={place ? "03" : "02"} />
+        <McpSection index={place ? "04" : "03"} />
       </main>
       <SiteFooter />
 
