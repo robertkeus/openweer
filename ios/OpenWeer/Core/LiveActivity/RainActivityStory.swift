@@ -35,6 +35,9 @@ struct RainActivityStory {
         showers.first { ($0.stop ?? .distantFuture) > now }?.stop ?? coveredUntil
     }
 
+    /// When the last shower it knows of is over.
+    var lastsUntil: Date { showers.last?.stop ?? coveredUntil }
+
     /// "Regen om 14:45", "Regen tot 15:30", and "Droog vanaf 15:30" once that has passed.
     var headline: String {
         switch phase {

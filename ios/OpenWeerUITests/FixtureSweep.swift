@@ -26,6 +26,8 @@ final class FixtureSweep: XCTestCase {
         sleep(2) // it fades in
         attach("live-activity")
         XCTAssertTrue(shown, "No Live Activity on the lock screen")
+        let followed = followedActivities()
+        XCTAssertGreaterThan(followed, 0, "The server was not asked to keep the Live Activity up to date")
 
         use("dry")
         launch()
@@ -35,6 +37,7 @@ final class FixtureSweep: XCTestCase {
         sleep(2)
         attach("live-activity-over")
         XCTAssertFalse(rain.exists, "It stays dry, and the lock screen still says rain")
+        XCTAssertEqual(followedActivities(), followed - 1, "The server still follows a Live Activity that is gone")
         use("shower")
     }
 
@@ -78,6 +81,19 @@ final class FixtureSweep: XCTestCase {
         let switched = expectation(description: "The server is in mode \(mode)")
         URLSession.shared.dataTask(with: url) { _, _, error in if error == nil { switched.fulfill() } }.resume()
         wait(for: [switched], timeout: 10)
+    }
+
+    /// How many Live Activities the app has asked the server to keep up to date.
+    private func followedActivities() -> Int {
+        guard let url = server?.appendingPathComponent("live-activities") else { return 0 }
+        var count = 0
+        let answered = expectation(description: "The server lists its Live Activities")
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            count = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?.count ?? 0
+            answered.fulfill()
+        }.resume()
+        wait(for: [answered], timeout: 10)
+        return count
     }
 
     private func openLockScreen() {

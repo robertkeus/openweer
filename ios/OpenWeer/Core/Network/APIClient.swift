@@ -95,6 +95,11 @@ actor APIClient {
         try await request(method: "PUT", path: path, body: body, as: T.self)
     }
 
+    /// For an endpoint that answers without a body.
+    func putInternal<B: Encodable>(_ path: String, body: B) async throws {
+        _ = try await request(method: "PUT", path: path, body: body, as: Empty.self, allowEmptyBody: true)
+    }
+
     func deleteInternal(_ path: String) async throws {
         _ = try await request(method: "DELETE", path: path, body: Optional<Empty>.none, as: Empty.self, allowEmptyBody: true)
     }

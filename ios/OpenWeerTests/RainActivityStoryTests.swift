@@ -51,6 +51,7 @@ final class RainActivityStoryTests: LanguageTestCase {
     func test_aSecondShower_isNotCalledDry() {
         let two: [Double] = [2, 2, 0, 0, 0, 0.3, 0.3] + [Double](repeating: 0, count: 18)
         XCTAssertEqual(story(two).staleAt, RainFixtures.at(10))
+        XCTAssertEqual(story(two).lastsUntil, RainFixtures.at(35))
         let between = story(two, after: 10)
         XCTAssertEqual(between.headline, "Regen om 14:45")
         XCTAssertEqual(between.shower, "Lichte bui om 14:45")
