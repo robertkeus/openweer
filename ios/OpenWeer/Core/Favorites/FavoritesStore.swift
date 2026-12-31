@@ -67,6 +67,12 @@ final class FavoritesStore {
         defaults.set(lastSyncedHash, forKey: Self.storageKey + ".syncHash")
     }
 
+    /// The server no longer has them; the next registration sends them again.
+    func markUnsynced() {
+        lastSyncedHash = 0
+        defaults.set(0, forKey: Self.storageKey + ".syncHash")
+    }
+
     var needsSync: Bool { currentHash() != lastSyncedHash }
 
     // MARK: - Persistence

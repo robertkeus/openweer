@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 out=../fastlane/metadata/android
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-render() { elyx render "screens/$1.elyx" --ref "$2" --scale "$3" -o "$tmp/$4.png" >/dev/null; }
+render() { elyx render --no-annotations "screens/$1.elyx" --ref "$2" --scale "$3" -o "$tmp/$4.png" >/dev/null; }
 
 render store-play-assets playIcon 1 icon
 for lang in nl-NL en-US; do

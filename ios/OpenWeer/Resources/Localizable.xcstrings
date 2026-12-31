@@ -103,23 +103,6 @@
         }
       }
     },
-    "%@, nu %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, now %2$@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, nu %@"
-          }
-        }
-      }
-    },
     "%lld km/u" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1939,6 +1922,23 @@
         }
       }
     },
+    "Radar verouderd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar out of date"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar verouderd"
+          }
+        }
+      }
+    },
     "Radarmeting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2003,23 +2003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regen om %@"
-          }
-        }
-      }
-    },
-    "Regen over %lld min" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain in %lld min"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regen over %lld min"
           }
         }
       }
@@ -2462,6 +2445,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vergelijk met steden in de buurt"
+          }
+        }
+      }
+    },
+    "Verouderd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of date"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verouderd"
           }
         }
       }
@@ -3333,6 +3333,23 @@
         }
       }
     },
+    "om %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "om %@"
+          }
+        }
+      }
+    },
     "push.allow" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3890,6 +3907,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "stoten %lld"
+          }
+        }
+      }
+    },
+    "tot %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tot %@"
           }
         }
       }

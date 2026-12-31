@@ -5,8 +5,8 @@ import WidgetKit
 struct RainLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RainActivityAttributes.self) { context in
-            RainActivityLockScreen(place: context.attributes.locationName,
-                                   story: RainActivityStory(context.state, isStale: context.isStale))
+            RainActivityContent(place: context.attributes.locationName,
+                                story: RainActivityStory(context.state, isStale: context.isStale))
                 .activityBackgroundTint(Color.owPaper)
                 .activitySystemActionForegroundColor(Color.owInk)
         } dynamicIsland: { context in
@@ -38,5 +38,14 @@ struct RainLiveActivity: Widget {
             }
             .widgetURL(URL(string: "openweer://rain"))
         }
+        .ownSmallLayout()
+    }
+}
+
+private extension WidgetConfiguration {
+    /// Without this, Apple Watch and CarPlay glue the two ends of the Dynamic Island together.
+    func ownSmallLayout() -> some WidgetConfiguration {
+        if #available(iOS 18.0, *) { return supplementalActivityFamilies([.small]) }
+        return self
     }
 }

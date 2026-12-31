@@ -41,19 +41,19 @@ actor APIClient {
 
     func rain(at coord: CLLocationCoordinate2D) async throws -> RainResponse {
         try guardNL(coord)
-        return try await get("/api/rain/\(fmt(coord.latitude))/\(fmt(coord.longitude))",
+        return try await get("/api/rain/\(Self.path(coord))",
                              as: RainResponse.self)
     }
 
     func weather(at coord: CLLocationCoordinate2D) async throws -> WeatherResponse {
         try guardNL(coord)
-        return try await get("/api/weather/\(fmt(coord.latitude))/\(fmt(coord.longitude))",
+        return try await get("/api/weather/\(Self.path(coord))",
                              as: WeatherResponse.self)
     }
 
     func forecast(at coord: CLLocationCoordinate2D) async throws -> ForecastResponse {
         try guardNL(coord)
-        return try await get("/api/forecast/\(fmt(coord.latitude))/\(fmt(coord.longitude))",
+        return try await get("/api/forecast/\(Self.path(coord))",
                              as: ForecastResponse.self)
     }
 
@@ -63,8 +63,10 @@ actor APIClient {
 
     // MARK: - Internals
 
-    private func fmt(_ v: Double) -> String {
-        String(format: "%.4f", v)
+    /// Two decimals, about a kilometre: as sharp as the radar, and the
+    /// sharpest position our server ever gets.
+    static func path(_ c: CLLocationCoordinate2D) -> String {
+        String(format: "%.2f/%.2f", c.latitude, c.longitude)
     }
 
     private func guardNL(_ c: CLLocationCoordinate2D) throws {
@@ -91,6 +93,11 @@ actor APIClient {
         _ path: String, body: B, as: T.Type
     ) async throws -> T {
         try await request(method: "PUT", path: path, body: body, as: T.self)
+    }
+
+    /// For an endpoint that answers without a body.
+    func putInternal<B: Encodable>(_ path: String, body: B) async throws {
+        _ = try await request(method: "PUT", path: path, body: body, as: Empty.self, allowEmptyBody: true)
     }
 
     func deleteInternal(_ path: String) async throws {

@@ -72,7 +72,12 @@ final class WidgetBackgroundRefresh {
         do {
             let rain = try await APIClient.shared.rain(at: coord)
             cache(rain: rain)
-            log.info("BGTask refreshed rain @ \(coord.latitude),\(coord.longitude)")
+            await RainLiveActivityController.shared.ensure(
+                rain: rain,
+                location: (SharedLocation.load() ?? .amsterdamFallback).name,
+                mayStart: false
+            )
+            log.info("BGTask refreshed rain")
         } catch {
             log.error("BGTask rain fetch failed: \(String(describing: error))")
         }

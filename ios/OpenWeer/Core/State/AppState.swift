@@ -52,6 +52,12 @@ final class AppState {
         didSet { mirrorLocationToAppGroup() }
     }
 
+    /// True while the map has moved and its new place has no name yet. A Live
+    /// Activity keeps its name for life, so it waits.
+    var isNamingPlace = false {
+        didSet { if oldValue, !isNamingPlace { onRainUpdated() } }
+    }
+
     var frames: [Frame] = []
     /// The frame under the timeline cursor; nil follows now.
     var cursorFrameId: String?
@@ -137,11 +143,13 @@ final class AppState {
         self.locationName = amsterdam.name
 
         // Seed the app-group bridge so widgets have a coord on first launch
-        // even before LocationService resolves.
-        mirrorLocationToAppGroup()
+        // even before LocationService resolves. Only then: iOS also starts the
+        // app in the background, and that must not move the widgets to Amsterdam.
+        if SharedLocation.load() == nil { mirrorLocationToAppGroup() }
     }
 
-    private func mirrorLocationToAppGroup() {
+    /// The place on screen is also the place of the widgets and the Live Activity.
+    func mirrorLocationToAppGroup() {
         SharedLocation.save(coordinate: coordinate, name: locationName)
     }
 
@@ -168,7 +176,7 @@ final class AppState {
     }
 
     private func onRainUpdated() {
-        guard let rain else { return }
+        guard let rain, !isNamingPlace else { return }
         Task { @MainActor in
             await RainLiveActivityController.shared.ensure(
                 rain: rain,

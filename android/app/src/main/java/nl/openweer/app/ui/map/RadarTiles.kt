@@ -1,6 +1,7 @@
 package nl.openweer.app.ui.map
 
 import nl.openweer.app.BuildConfig
+import nl.openweer.app.net.bytesUpTo
 import nl.openweer.app.net.httpClient
 import nl.openweer.app.rain.RadarCells
 import nl.openweer.app.theme.Palette
@@ -11,6 +12,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.maplibre.android.module.http.HttpRequestUtil
+import java.io.IOException
 
 /**
  * Turns every radar tile into rain cells before the map sees it. The theme is
@@ -18,6 +20,7 @@ import org.maplibre.android.module.http.HttpRequestUtil
  */
 object RadarTiles {
     private const val THEME = "theme"
+    private const val LARGEST = 1024L * 1024
 
     fun template(frame: Frame, palette: Palette) =
         "${BuildConfig.API_BASE}/tiles/${frame.id}/{z}/{x}/{y}.png?$THEME=${if (palette.isDark) "dark" else "light"}"
@@ -36,11 +39,10 @@ object RadarTiles {
             response.code == 404 -> response.with(RadarCells.dryTile) // no tile means no rain
             !response.isSuccessful -> response
             else -> {
-                val png = response.body.bytes()
-                val levels = RadarCells.levels(png)
+                val png = response.body.bytesUpTo(LARGEST)
+                val levels = RadarCells.levels(png) ?: throw IOException("Not a radar tile")
                 response.with(
                     when {
-                        levels == null -> png
                         levels.all { it == 0.toByte() } -> RadarCells.dryTile
                         else -> RadarCells.png(levels, Palette.of(dark = theme == "dark").rainArgb)
                     },

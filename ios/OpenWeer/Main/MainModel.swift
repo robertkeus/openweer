@@ -39,6 +39,7 @@ final class MainModel {
     func start() async {
         await loadFrames()
         await useKnownLocation()
+        state.mirrorLocationToAppGroup()
         startLoad()
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(60))
@@ -77,6 +78,7 @@ final class MainModel {
         state.coordinate = coordinate
         state.locationName = name
         state.clearWeather()
+        state.isNamingPlace = false
         startLoad()
     }
 
@@ -90,10 +92,12 @@ final class MainModel {
             state.coordinate = coordinate
             state.locationName = L("Locatie zoeken")
             state.clearWeather()
+            state.isNamingPlace = true
             startLoad()
             let name = await location.resolvePlaceName(for: coordinate)
             if Task.isCancelled { return }
-            state.locationName = name ?? String(format: "%.3f, %.3f", coordinate.latitude, coordinate.longitude)
+            state.locationName = name ?? String(format: "%.2f, %.2f", coordinate.latitude, coordinate.longitude)
+            state.isNamingPlace = false
         }
     }
 

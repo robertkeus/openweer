@@ -8,7 +8,7 @@ shots=../fastlane/screenshots creative=../fastlane/creative
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$shots"/{nl-NL,en-US} "$creative"/{nl-NL,en-US}
 
-render() { elyx render "screens/$1.elyx" --ref "$2" --scale "$3" -o "$tmp/$4.png" >/dev/null; }
+render() { elyx render --no-annotations "screens/$1.elyx" --ref "$2" --scale "$3" -o "$tmp/$4.png" >/dev/null; }
 
 for lang in nl-NL en-US; do
   suffix=; [[ $lang == en-US ]] && suffix=En

@@ -34,9 +34,9 @@ struct DayFacts: View {
         guard let peak = slots.compactMap(\.windSpeedKph).max() ?? day.windMaxKph else { return nil }
         let from = (Self.meanDirection(slots.compactMap(\.windDirectionDeg)) ?? day.windDirectionDeg.map(Double.init))
             .map(Fmt.compass(degrees:))
-        let gusts = slots.compactMap(\.windGustsKph).max().flatMap { $0 > 0 ? L("stoten \(Int($0.rounded()))") : nil }
+        let gusts = slots.compactMap(\.windGustsKph).max().flatMap { $0 > 0 ? L("stoten \(Fmt.whole($0))") : nil }
         let note = [from, gusts].compactMap { $0 }.joined(separator: ", ")
-        return Fact(name: L("Wind"), value: L("\(Int(peak.rounded())) km/u"), note: note.isEmpty ? nil : note)
+        return Fact(name: L("Wind"), value: L("\(Fmt.whole(peak)) km/u"), note: note.isEmpty ? nil : note)
     }
 
     private var humidity: Fact? {
@@ -57,7 +57,7 @@ struct DayFacts: View {
         case ..<11: word = L("Zeer hoog")
         default:    word = L("Extreem")
         }
-        return Fact(name: L("UV-index"), value: "\(Int(peak.rounded()))", note: word)
+        return Fact(name: L("UV-index"), value: "\(Fmt.whole(peak))", note: word)
     }
 
     private var sun: Fact? {

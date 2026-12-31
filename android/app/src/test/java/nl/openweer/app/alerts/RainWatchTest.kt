@@ -8,6 +8,8 @@ import nl.openweer.app.minutes
 import nl.openweer.app.now
 import nl.openweer.app.place.Place
 import nl.openweer.app.rain
+import nl.openweer.app.rain.Rain
+import nl.openweer.app.rain.RainSample
 import nl.openweer.app.shower
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +51,11 @@ class RainWatchTest {
     @Test fun `a little early is better than late`() {
         val check = RainWatch.check(home.copy(leadMinutes = 15), shower, minutes(11), null)
         assertEquals("Bij Amsterdam start over 19 min matige regen.", check.alert?.text)
+    }
+
+    @Test fun `two samples for one moment do not stop the check`() {
+        val double = Rain(listOf(RainSample(20, 0.0, minutes(20)), RainSample(20, 2.0, minutes(20))))
+        assertEquals(minutes(20), RainWatch.check(home, double, now, null).warnedUntil)
     }
 
     @Test fun `rain that is already here is no news`() {

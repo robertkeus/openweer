@@ -111,7 +111,7 @@ final class RadarMapCoordinator: NSObject, @preconcurrency MLNMapViewDelegate {
     private func add(_ frame: Frame, to style: MLNStyle, base: URL) {
         let template = RadarTileRecolorer.template(base: base, frame: frame.id, style: basemap.interfaceStyle)
         let source = MLNRasterTileSource(identifier: Self.source(frame.id), tileURLTemplates: [template], options: [
-            .minimumZoomLevel: 6, .maximumZoomLevel: NSNumber(value: frame.maxZoom), .tileSize: 256
+            .minimumZoomLevel: 6, .maximumZoomLevel: NSNumber(value: min(max(frame.maxZoom, 6), 22)), .tileSize: 256
         ])
         style.addSource(source)
         let layer = MLNRasterStyleLayer(identifier: Self.layer(frame.id), source: source)
@@ -143,7 +143,7 @@ final class RadarMapCoordinator: NSObject, @preconcurrency MLNMapViewDelegate {
         point.coordinate = place
         if name != reservedName || style.image(forName: Self.pin) == nil {
             reservedName = name
-            let label = (name as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 14, weight: .medium)])
+            let label = (String(name.prefix(80)) as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 14, weight: .medium)])
             let size = CGSize(width: label.width + 56, height: 36)
             style.setImage(UIGraphicsImageRenderer(size: size).image { _ in }, forName: Self.pin)
         }

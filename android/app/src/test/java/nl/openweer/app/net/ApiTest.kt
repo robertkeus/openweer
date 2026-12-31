@@ -69,6 +69,24 @@ class ApiTest {
         assertNull(orNull { api.frames() })
     }
 
+    @Test fun `a date that cannot be read is a broken answer, not a crash`() = runBlocking {
+        answer("""{"frames":[{"id":"a","ts":"","kind":"nowcast"}]}""")
+        assertNull(orNull { api.frames() })
+        answer("""{"days":[{"date":"morgen","weather_code":1}]}""")
+        assertNull(orNull { api.forecast(Place.amsterdam.at) })
+    }
+
+    @Test fun `an answer that does not fit in memory is refused`() = runBlocking {
+        answer(" ".repeat(4 * 1024 * 1024 + 1))
+        assertNull(orNull { api.frames() })
+    }
+
+    @Test fun `the same frame twice counts once`() = runBlocking {
+        val frame = """{"id":"a","ts":"2027-07-20T12:20:00Z","kind":"nowcast"}"""
+        answer("""{"frames":[$frame,$frame]}""")
+        assertEquals(1, api.frames().size)
+    }
+
     @Test fun `no tile means no rain`() = runBlocking {
         answer("", 404)
         assertNull(api.tile("a", 7, 65, 42))
@@ -81,6 +99,13 @@ class ApiTest {
         assertEquals(listOf("Ja, ", "ga maar."), words)
         val sent = server.takeRequest().body!!.utf8()
         assertTrue(sent, "\"lat\":52.37,\"lon\":4.9," in sent && "\"language\":\"nl\"" in sent && "cursor_at" !in sent)
+    }
+
+    @Test fun `a line without an end is refused`() {
+        answer("data: " + "a".repeat(70_000))
+        assertThrows(IOException::class.java) {
+            runBlocking { Chat(base).answer(listOf(ChatTurn("user", "?")), ChatContext(Place.amsterdam, null, null)).toList() }
+        }
     }
 
     @Test fun `an error from the model is an error here`() {

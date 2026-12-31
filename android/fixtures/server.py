@@ -7,6 +7,7 @@ of the Android and iPhone apps, and of the website.
 
 Open http://localhost:8099/mode/<name> to switch: shower, dry, slow (five
 seconds per call), silent (no new radar images) or broken (every call fails).
+/live-activities shows which Live Activities the iPhone app has registered.
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ for axis in (0, 1, 0, 1):  # soft edges, so the rain swells and fades
     FIELD = (np.roll(FIELD, 1, axis) + 2 * FIELD + np.roll(FIELD, -1, axis)) / 4
 KM = 111.32 * math.cos(math.radians(52.2))
 mode = "shower"
+live_activities: dict[str, dict] = {}  # push token -> place, as the iPhone app registers them
 
 
 def mercator(lat: np.ndarray | float) -> np.ndarray:
@@ -146,6 +148,8 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] == "mode":
             mode = parts[1]
             return self.send({"mode": mode})
+        if parts == ["live-activities"]:
+            return self.send(live_activities)
         if mode == "broken":
             return self.send_error(503)
         if mode == "slow":
@@ -188,6 +192,22 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.flush()
             time.sleep(0.03)
         self.wfile.write(b"data: [DONE]\n\n")
+
+    def do_PUT(self) -> None:
+        self.live_activity(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+
+    def do_DELETE(self) -> None:
+        self.live_activity(None)
+
+    def live_activity(self, place: dict | None) -> None:
+        if mode == "broken" or not self.path.startswith("/api/live-activities/"):
+            return self.send_error(503 if mode == "broken" else 404)
+        token = self.path.rsplit("/", 1)[1]
+        live_activities.pop(token, None)
+        if place is not None:
+            live_activities[token] = place
+        self.send_response(204)
+        self.end_headers()
 
     def send(self, body: dict | bytes, kind: str = "application/json") -> None:
         data = body if isinstance(body, bytes) else json.dumps(body).encode()

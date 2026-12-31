@@ -42,8 +42,8 @@ targets:
       path: OpenWeer/Info.plist
       properties:
         CFBundleDisplayName: OpenWeer
-        CFBundleShortVersionString: "2.1.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "2.2.0"
+        CFBundleVersion: "5"
         UILaunchScreen:
           UIColorName: BrandBackground
         UISupportedInterfaceOrientations:
@@ -144,8 +144,8 @@ targets:
       path: OpenWeerWidgets/Info.plist
       properties:
         CFBundleDisplayName: OpenWeer
-        CFBundleShortVersionString: "2.1.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "2.2.0"
+        CFBundleVersion: "5"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         CFBundleLocalizations:

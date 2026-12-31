@@ -59,6 +59,10 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(resp.current.windSpeedBft, 3)
     }
 
+    func test_aPositionLeavesThePhoneRounded() {
+        XCTAssertEqual(APIClient.path(.init(latitude: 52.36761, longitude: 4.90413)), "52.37/4.90")
+    }
+
     func test_nlBoundingBoxGuard() {
         XCTAssertTrue(NLBoundingBox.contains(.init(latitude: 52.37, longitude: 4.90)))
         XCTAssertFalse(NLBoundingBox.contains(.init(latitude: 48.85, longitude: 2.35))) // Paris

@@ -82,6 +82,8 @@ xcodebuild -project OpenWeer.xcodeproj \
   test
 ```
 
+`FixtureSweep` checks dry, slow, silent and broken weather, and that the Live Activity comes and goes. It needs [`../android/fixtures/server.py`](../android/fixtures/server.py), an app built with `OPENWEER_API_BASE=http://localhost:8099`, and `TEST_RUNNER_FIXTURES=http://localhost:8099` in the environment; without that it is skipped.
+
 ## License
 
 MIT (code). KNMI weather data: CC-BY-4.0 — attribution required.
