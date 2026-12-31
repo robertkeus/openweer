@@ -1,8 +1,8 @@
 """Shared Open-Meteo plumbing for the daily and hourly forecast routes.
 
 Both routes hit the same free Open-Meteo endpoint with the same models (KNMI
-HARMONIE-AROME for the near range, in Germany mixed with DWD ICON-D2, and ECMWF
-IFS beyond; see `_near_range.py`) and read values
+HARMONIE-AROME for the near range, in Germany mixed with DWD ICON-D2, the Met
+Office's models in the UK, and ECMWF IFS beyond; see `_near_range.py`) and read values
 out of parallel arrays keyed by time. Only the requested section
 ("daily" vs "hourly") and the field list differ.
 """
@@ -15,13 +15,17 @@ from typing import Any
 import httpx
 import structlog
 
+from openweer.api._bbox import time_zone
+
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 HARMONIE_MODEL = "knmi_harmonie_arome_europe"
 ECMWF_MODEL = "ecmwf_ifs025"
 ICON_MODEL = "icon_d2"
+UKMO_MODEL = "ukmo_seamless"  # UKV for the first two days, then their world model
 FORECAST_DAYS = 8
 HARMONIE_DAYS = 3
 ICON_DAYS = 3
+UKMO_DAYS = 3
 CACHE_TTL_S = 15 * 60
 
 _HTTP_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
@@ -47,7 +51,7 @@ async def fetch_model(
         "latitude": f"{lat}",
         "longitude": f"{lon}",
         section: fields,
-        "timezone": "Europe/Amsterdam",
+        "timezone": time_zone(lat, lon).key,
         "forecast_days": str(days),
         "models": model,
     }

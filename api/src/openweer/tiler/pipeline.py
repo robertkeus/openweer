@@ -4,6 +4,7 @@ Per sub-image:
 1. Reproject the `mm/h` array from KNMI stereographic to Web Mercator (EPSG:3857)
    over the bounding box of the area we cover (see `tiler/tiling.py`), and add
    DWD's radar or forecast where KNMI does not count (see `tiler/radar_choice.py`).
+   The UK has its own tiles, which are added to the folder (see `tiler/uk_layer.py`).
 2. Apply the rain colormap (RGBA uint8).
 3. Write 256x256 PNG tiles for zoom levels 6..10 inside `data/tiles_staging/<frame_id>/`.
 4. Atomic-rename staging dir into `data/tiles/<frame_id>/`.
@@ -30,15 +31,14 @@ from openweer.tiler.colormap import apply_rain_colormap
 from openweer.tiler.harmonie_grib import read_harmonie_tar
 from openweer.tiler.icon_grib import read_icon_run
 from openweer.tiler.manifest import Frame, FrameKind, ManifestStore, retained_frames
-from openweer.tiler.radar_choice import combine_warped, dwd_steps
+from openweer.tiler.radar_choice import CONTINENT_AREA, combine_warped, dwd_steps
 from openweer.tiler.radar_dwd import read_radar_dwd
 from openweer.tiler.radar_hdf5 import RadarSubImage, read_radar_hdf5
 from openweer.tiler.tiling import reproject_to_3857, write_zoom
+from openweer.tiler.uk_layer import UkLayer
 
 log = get_logger(__name__)
 
-# The Netherlands, Belgium and Germany (lon_min, lat_min, lon_max, lat_max).
-COVER_BBOX_LL: tuple[float, float, float, float] = (2.4, 47.2, 15.1, 55.1)
 DEFAULT_ZOOMS: tuple[int, ...] = (6, 7, 8, 9, 10)
 
 # Forecast hours of KNMI HARMONIE total precipitation to read from the tarball.
@@ -81,10 +81,11 @@ class RadarTilePipeline:
     manifest: ManifestStore
     nowcast_window_minutes: int = 120
     zoom_levels: tuple[int, ...] = DEFAULT_ZOOMS
-    bbox: tuple[float, float, float, float] = COVER_BBOX_LL
+    bbox: tuple[float, float, float, float] = CONTINENT_AREA
     cadence_minutes: int = 5
     dwd_dir: Path | None = None
     icon_dir: Path | None = None
+    uk: UkLayer | None = None
     written_frames: list[Frame] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -147,6 +148,8 @@ class RadarTilePipeline:
             return 0
         kept = retained_frames(frames, observed_keep=observed_keep, now=now or datetime.now(UTC))
         removed = self._remove_orphan_tiles({f.id for f in kept})
+        if self.uk is not None:
+            self.uk.prune({f.id for f in kept})
         if len(kept) != len(frames):
             self.manifest.write(kept)
         return removed
@@ -277,6 +280,7 @@ class RadarTilePipeline:
             staging_root.mkdir(parents=True, exist_ok=True)
             for z in self.zoom_levels:
                 write_zoom(rgba, dst_transform, dst_bounds, z, staging_root, self.bbox)
+            self._add_uk(staging_root, plan.frame_id)
             target = self.tiles_dir / plan.frame_id
             if target.exists() or target.is_symlink():
                 if target.is_symlink() or target.is_file():
@@ -284,6 +288,15 @@ class RadarTilePipeline:
                 else:
                     shutil.rmtree(target)
             os.replace(staging_root, target)
+
+    def _add_uk(self, frame_dir: Path, frame_id: str) -> None:
+        """What was drawn of the UK before. Without it the rest of the map still goes out."""
+        if self.uk is None:
+            return
+        try:
+            self.uk.add_to(frame_dir, frame_id)
+        except Exception:
+            log.exception("tiler.uk_failed", frame_id=frame_id)
 
 
 # ---- thin top-level helpers ----
@@ -308,4 +321,4 @@ def render_radar_file(
     return pipeline.render_file(hdf5_path)
 
 
-__all__ = ["COVER_BBOX_LL", "DEFAULT_ZOOMS", "RadarTilePipeline", "render_radar_file"]
+__all__ = ["DEFAULT_ZOOMS", "RadarTilePipeline", "render_radar_file"]

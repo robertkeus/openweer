@@ -185,7 +185,10 @@ async def test_forecast_503_when_ecmwf_fails(
     [
         (47.19, 4.89),  # too far south
         (55.11, 4.89),  # too far north
-        (52.37, 2.39),  # too far west
+        (52.37, -8.71),  # too far west
+        (61.0, -1.0),  # too far north for the UK
+        (48.85, 2.35),  # Paris: between both areas
+        (59.91, 10.75),  # Oslo: between both areas
         (52.37, 15.11),  # too far east
     ],
 )

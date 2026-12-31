@@ -1,7 +1,8 @@
 """GET /api/forecast/{lat}/{lon} — 8-day daily forecast.
 
 Days 1–2 use KNMI HARMONIE-AROME (high-resolution NL model) via Open-Meteo, in
-Germany mixed with DWD's ICON-D2 (see `_near_range.py`).
+Germany mixed with DWD's ICON-D2, and in the UK the Met Office's models (see
+`_near_range.py`).
 Days 3–8 fall back to ECMWF IFS (the same global model KNMI.nl uses for its
 extended forecast). All requests go through Open-Meteo's free API so no
 extra key is needed.
@@ -14,13 +15,11 @@ from __future__ import annotations
 
 import time
 from datetime import date
-from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status
-from fastapi import Path as PathParam
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import LatPath, LonPath, require_covered
 from openweer.api._errors import upstream_url_guard
 from openweer.api.routes._near_range import NearRange, fetch_forecast
 from openweer.api.routes._open_meteo import (
@@ -72,10 +71,14 @@ class ForecastResponse(BaseModel):
 _cache: dict[tuple[float, float], tuple[float, ForecastResponse]] = {}
 
 
-@router.get("/forecast/{lat}/{lon}", response_model=ForecastResponse)
+@router.get(
+    "/forecast/{lat}/{lon}",
+    response_model=ForecastResponse,
+    dependencies=[Depends(require_covered)],
+)
 async def forecast(
-    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
+    lat: LatPath,
+    lon: LonPath,
 ) -> ForecastResponse:
     rlat = round(lat, 2)
     rlon = round(lon, 2)

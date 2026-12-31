@@ -8,11 +8,17 @@ or store full-precision PII-adjacent location data).
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import (
+    COVER_LAT_MAX,
+    COVER_LAT_MIN,
+    COVER_LON_MAX,
+    COVER_LON_MIN,
+    check_covered,
+)
 
 LeadTime = Literal[15, 30, 60]
 Intensity = Literal["light", "moderate", "heavy"]
@@ -52,6 +58,11 @@ class FavoriteIn(BaseModel):
     @classmethod
     def _round_two_decimals(cls, v: float) -> float:
         return round(v, 2)
+
+    @model_validator(mode="after")
+    def _in_our_area(self) -> Self:
+        check_covered(self.latitude, self.longitude)
+        return self
 
 
 class Favorite(FavoriteIn):

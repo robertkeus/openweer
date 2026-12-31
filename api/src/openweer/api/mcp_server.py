@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -22,7 +22,14 @@ from pydantic import BaseModel, Field
 from starlette.routing import BaseRoute
 
 from openweer import __version__
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import (
+    COVER_LAT_MAX,
+    COVER_LAT_MIN,
+    COVER_LON_MAX,
+    COVER_LON_MIN,
+    require_covered,
+    time_zone,
+)
 from openweer.api.dependencies import AppState
 from openweer.api.routes import forecast, forecast_hourly, rain, rain_places, weather
 from openweer.api.routes._chat_prompt import (
@@ -39,12 +46,14 @@ _MAX_HOURS = 192
 _MAX_BODY_BYTES = 64 * 1024
 
 _INSTRUCTIONS = (
-    "Weather for the Netherlands, Belgium and Germany only, from KNMI and DWD open "
-    "data. Tools take the coordinates of a place, so look up or estimate those first. "
-    "All times are local time, which is the same in all three countries. Name KNMI, "
-    "and for Germany also DWD (both CC BY 4.0), as the source when you share the data. "
+    "Weather for the Netherlands, Belgium, Germany and the United Kingdom only, from open "
+    "data of KNMI, DWD and the Met Office. Tools take the coordinates of a place, so look "
+    "up or estimate those first. All times are local time at that place. Name the source "
+    "when you share the data: KNMI, for Germany also DWD (both CC BY 4.0), and for the "
+    "United Kingdom the Met Office (CC BY-SA 4.0). "
     "For safety decisions, refer people to the official warnings: knmi.nl for the "
-    "Netherlands, meteo.be for Belgium, dwd.de for Germany."
+    "Netherlands, meteo.be for Belgium, dwd.de for Germany, "
+    "metoffice.gov.uk for the United Kingdom."
 )
 
 Lat = Annotated[
@@ -86,17 +95,21 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
 
     @mcp.tool(title="Rain at a place", annotations=read_only)
     async def get_rain(lat: Lat, lon: Lon) -> RainForecast:
-        """Rain at a place in the Netherlands, Belgium or Germany: every 5 minutes for the
-        next 2 hours from the radar, then every hour for about a day. An empty
+        """Rain at a place in one of the four countries: every 5 minutes for the next 2 hours
+        from the radar, then every hour for about a day. An empty
         `later` means unknown, not dry: use the forecast per hour then. Below
         0.1 mm per hour counts as dry."""
         with _tool_errors():
+            require_covered(lat, lon)
             result = await rain.rain(state(), Response(), lat, lon)
         ahead = [s for s in result.samples if s.minutes_ahead >= 0]
+        zone = time_zone(lat, lon)
         return RainForecast(
-            radar_at=_local(result.analysis_at),
-            next_two_hours=[_rain_at(s) for s in ahead if s.minutes_ahead <= _NOWCAST_MINUTES],
-            later=[_rain_at(s) for s in ahead if s.minutes_ahead > _NOWCAST_MINUTES],
+            radar_at=_local(result.analysis_at, zone),
+            next_two_hours=[
+                _rain_at(s, zone) for s in ahead if s.minutes_ahead <= _NOWCAST_MINUTES
+            ],
+            later=[_rain_at(s, zone) for s in ahead if s.minutes_ahead > _NOWCAST_MINUTES],
         )
 
     @mcp.tool(title="Rain in the big cities", annotations=read_only)
@@ -120,22 +133,26 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
     async def get_current_weather(lat: Lat, lon: Lon) -> weather.WeatherResponse:
         """The latest measurements from the weather station nearest to a place: temperature,
         wind, humidity, pressure, rainfall, clouds and visibility. The answer names the
-        station, how far away it is, and its owner: KNMI in the Netherlands or DWD in
-        Germany. Far from both, as in the south of Belgium, this gives an error."""
+        station, how far away it is, and its owner: KNMI in the Netherlands, DWD in
+        Germany or the Met Office in the United Kingdom. Far from all of them, as in the
+        south of Belgium, this gives an error."""
         with _tool_errors():
+            require_covered(lat, lon)
             result = await weather.weather(state(), lat, lon)
         current = result.current
+        observed_at = _local(current.observed_at, time_zone(lat, lon))
         return result.model_copy(
             update={
-                "current": current.model_copy(update={"observed_at": _local(current.observed_at)})
+                "current": current.model_copy(update={"observed_at": observed_at})
             }
         )
 
     @mcp.tool(title="Forecast per day", annotations=read_only)
     async def get_daily_forecast(lat: Lat, lon: Lon) -> forecast.ForecastResponse:
-        """The forecast per day for a place in the Netherlands, Belgium or Germany, for 8
-        days starting today. `weather_code` is a WMO code."""
+        """The forecast per day for a place in one of the four countries, for 8 days
+        starting today. `weather_code` is a WMO code."""
         with _tool_errors():
+            require_covered(lat, lon)
             return await forecast.forecast(lat, lon)
 
     @mcp.tool(title="Forecast per hour", annotations=read_only)
@@ -146,12 +163,13 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
             int, Field(ge=1, le=_MAX_HOURS, description="How many hours, from the current one")
         ] = 24,
     ) -> forecast_hourly.HourlyForecastResponse:
-        """The forecast per hour for a place in the Netherlands, Belgium or Germany, starting
+        """The forecast per hour for a place in one of the four countries, starting
         with the current hour. `weather_code` is a WMO code. For a whole week, the forecast per
         day is much shorter."""
         with _tool_errors():
+            require_covered(lat, lon)
             result = await forecast_hourly.forecast_hourly(lat, lon)
-        since = datetime.now(_AMSTERDAM_TZ) - timedelta(hours=1)
+        since = datetime.now(UTC) - timedelta(hours=1)
         ahead = [h for h in result.hours if h.time > since]
         return result.model_copy(update={"hours": ahead[:hours]})
 
@@ -179,9 +197,9 @@ def _tool_errors() -> Iterator[None]:
         raise ToolError(exc.detail) from exc
 
 
-def _rain_at(sample: rain.RainSampleOut) -> RainAt:
-    return RainAt(time=_local(sample.valid_at), mm_per_h=round(sample.mm_per_h, 2))
+def _rain_at(sample: rain.RainSampleOut, zone: ZoneInfo) -> RainAt:
+    return RainAt(time=_local(sample.valid_at, zone), mm_per_h=round(sample.mm_per_h, 2))
 
 
-def _local(moment: datetime) -> datetime:
-    return moment.astimezone(_AMSTERDAM_TZ)
+def _local(moment: datetime, zone: ZoneInfo = _AMSTERDAM_TZ) -> datetime:
+    return moment.astimezone(zone)

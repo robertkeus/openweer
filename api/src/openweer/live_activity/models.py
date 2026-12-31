@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import (
+    COVER_LAT_MAX,
+    COVER_LAT_MIN,
+    COVER_LON_MAX,
+    COVER_LON_MIN,
+    check_covered,
+)
 
 # Apple gives these tokens no fixed length; today they are about 160 characters.
 HEX_PATTERN = r"^[A-Fa-f0-9]{8,512}$"
@@ -24,6 +30,11 @@ class LiveActivityPlace(BaseModel):
     @classmethod
     def _round_two_decimals(cls, v: float) -> float:
         return round(v, 2)
+
+    @model_validator(mode="after")
+    def _in_our_area(self) -> Self:
+        check_covered(self.latitude, self.longitude)
+        return self
 
 
 __all__ = ["HEX_PATTERN", "LiveActivityPlace"]

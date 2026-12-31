@@ -21,6 +21,8 @@ from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings
 from tests.dwd.icon import write_run
 from tests.dwd.rv import write_rv
+from tests.metoffice.files import write_radar
+from tests.metoffice.files import write_run as write_uk_run
 from tests.test_rain_2h_multi import _make_radar
 from tests.test_tiler_harmonie_grib import _build_tar
 
@@ -47,7 +49,10 @@ async def test_rain_503_when_no_radar_file_yet(client: httpx.AsyncClient) -> Non
     [
         (47.19, 4.89),  # too far south
         (55.11, 4.89),  # too far north
-        (52.37, 2.39),  # too far west
+        (52.37, -8.71),  # too far west
+        (61.0, -1.0),  # too far north for the UK
+        (48.85, 2.35),  # Paris: between both areas
+        (59.91, 10.75),  # Oslo: between both areas
         (52.37, 15.11),  # too far east
         (-91, 0),  # nonsense
     ],
@@ -200,3 +205,28 @@ async def test_503_instead_of_dry_without_radar_data(
     r = await client.get("/api/rain/52.37/4.89")
     assert r.status_code == 503
     assert "geen radargegevens" in r.text
+
+
+async def test_british_places_use_the_british_radar_and_model(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    at = datetime(2024, 5, 13, 1, 0, tzinfo=UTC)
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    # Without the Met Office's radar there is no answer: KNMI's is too far away.
+    assert (await client.get("/api/rain/51.51/-0.13")).status_code == 503
+
+    write_radar(tmp_path, at - timedelta(minutes=20), 1.0)
+    write_radar(tmp_path, at - timedelta(minutes=5), 2.0)
+    write_uk_run(tmp_path, at - timedelta(hours=4), {4: 9.0, 5: 0.5, 6: 1.5, 29: 8.0})
+    assert await _place(client, "51.51/-0.13") == [
+        (-20, 1.0),
+        (-15, 1.0),
+        (-10, 1.0),
+        (-5, 2.0),
+        (0, 2.0),
+        (5, 2.0),
+        (10, 2.0),
+        (60, 0.5),
+        (120, 1.5),
+    ]
+    assert await _place(client, "52.37/4.89") == [(0, 12.0), (5, 12.0), (10, 12.0)]

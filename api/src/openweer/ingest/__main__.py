@@ -26,6 +26,7 @@ from openweer.knmi.client import KnmiClient
 from openweer.knmi.datasets import DATASETS
 from openweer.live_activity.repository import LiveActivityRepository
 from openweer.live_activity.worker import LiveActivityLoop
+from openweer.metoffice.worker import UkRadarLoop, UkStationLoop, UkvLoop
 from openweer.settings import Settings, get_settings
 
 
@@ -63,7 +64,7 @@ async def amain() -> None:
 
     async with (
         KnmiClient.create(open_data_key).session() as client,
-        httpx.AsyncClient(timeout=30.0) as dwd_http,
+        httpx.AsyncClient(timeout=30.0) as open_data_http,
     ):
         worker = IngestWorker(
             client=client,
@@ -73,10 +74,13 @@ async def amain() -> None:
             pusher=pusher,
             live_activities=live_activities,
             events_research=events_research,
-            dwd_loops={
-                "radar": DwdRadarLoop(data_dir=storage.root, http=dwd_http),
-                "icon": DwdIconLoop(data_dir=storage.root, http=dwd_http),
-                "stations": DwdStationLoop(data_dir=storage.root, http=dwd_http),
+            open_data_loops={
+                "dwd_radar": DwdRadarLoop(data_dir=storage.root, http=open_data_http),
+                "dwd_icon": DwdIconLoop(data_dir=storage.root, http=open_data_http),
+                "dwd_stations": DwdStationLoop(data_dir=storage.root, http=open_data_http),
+                "uk_radar": UkRadarLoop(data_dir=storage.root, http=open_data_http),
+                "uk_ukv": UkvLoop(data_dir=storage.root, http=open_data_http),
+                "uk_stations": UkStationLoop(data_dir=storage.root, http=open_data_http),
             },
         )
         log.info(

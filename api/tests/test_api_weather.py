@@ -13,8 +13,10 @@ from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
 from openweer.api.routes import weather
-from openweer.dwd.stations import stations_file, write_stations
+from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import StationObservation
+from openweer.forecast.station_file import write_stations
+from openweer.metoffice.stations import uk_stations_file
 from openweer.settings import Settings
 
 
@@ -42,7 +44,10 @@ async def test_weather_503_when_no_observations_yet(
     [
         (47.19, 4.89),  # too far south
         (55.11, 4.89),  # too far north
-        (52.37, 2.39),  # too far west
+        (52.37, -8.71),  # too far west
+        (61.0, -1.0),  # too far north for the UK
+        (48.85, 2.35),  # Paris: between both areas
+        (59.91, 10.75),  # Oslo: between both areas
         (52.37, 15.11),  # too far east
     ],
 )
@@ -131,3 +136,19 @@ async def test_old_german_measurements_do_not_count(
 ) -> None:
     _write_munich(tmp_path, age=timedelta(hours=3))
     assert (await client.get("/api/weather/48.14/11.58")).status_code == 503
+
+
+async def test_british_places_get_a_british_station(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    london = replace(
+        _observation(0.0),
+        station_name="London, St James's Park",
+        lat=51.5,
+        lon=-0.13,
+        observed_at=datetime.now(UTC) - timedelta(minutes=30),
+    )
+    write_stations(uk_stations_file(tmp_path), [london])
+    station = (await client.get("/api/weather/51.51/-0.13")).json()["station"]
+    assert (station["name"], station["network"]) == ("London, St James's Park", "metoffice")
+    assert (await client.get("/api/weather/55.95/-3.19")).status_code == 404

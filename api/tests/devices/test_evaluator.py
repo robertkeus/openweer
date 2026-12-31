@@ -64,7 +64,7 @@ def _patch_nowcast(
     points_to_samples: dict[tuple[float, float], Sequence[float]],
 ) -> None:
     def fake(
-        _path: Path, points: Sequence[tuple[float, float]], *, dwd_dir: Path | None
+        _path: Path, points: Sequence[tuple[float, float]], *, data_dir: Path | None
     ) -> list[RainNowcast]:
         result: list[RainNowcast] = []
         for lat, lon in points:

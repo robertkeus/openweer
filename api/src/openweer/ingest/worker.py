@@ -55,7 +55,7 @@ class IngestWorker:
     pusher: PusherLoop | None = None
     live_activities: LiveActivityLoop | None = None
     events_research: EventsResearchLoop | None = None
-    dwd_loops: Mapping[str, Loop] = field(default_factory=dict)
+    open_data_loops: Mapping[str, Loop] = field(default_factory=dict)
 
     async def run(self) -> None:
         """Run all loops concurrently until cancelled."""
@@ -77,8 +77,8 @@ class IngestWorker:
                 tg.create_task(self.live_activities.run(), name="ingest.live_activities")
             if self.events_research is not None:
                 tg.create_task(self.events_research.run(), name="ingest.events")
-            for name, loop in self.dwd_loops.items():
-                tg.create_task(loop.run(), name=f"ingest.dwd_{name}")
+            for name, loop in self.open_data_loops.items():
+                tg.create_task(loop.run(), name=f"ingest.{name}")
 
     # ---- loops ----
 

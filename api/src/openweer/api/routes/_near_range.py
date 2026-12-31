@@ -1,5 +1,7 @@
 """The first days of the forecast: which model, and in Germany how two are mixed.
 
+The Netherlands and Belgium have KNMI's HARMONIE and the UK the Met Office's models.
+
 Measured at 15 German stations over June to August and November to December 2026,
 with forecasts a day ahead: ICON-D2 has a smaller error in temperature than
 HARMONIE (1.1 against 1.6 degrees in summer, 0.9 against 1.1 in winter), and the
@@ -19,10 +21,13 @@ from openweer.api.routes._open_meteo import (
     HARMONIE_MODEL,
     ICON_DAYS,
     ICON_MODEL,
+    UKMO_DAYS,
+    UKMO_MODEL,
     Series,
     at,
     fetch_model,
 )
+from openweer.tiler.radar_choice import is_uk_area
 
 _AVERAGED = (
     "precipitation",
@@ -36,6 +41,7 @@ _WET_MM = 0.1
 
 HARMONIE = "knmi-harmonie"
 ICON = "dwd-icon"
+UKMO = "ukmo"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,12 +68,26 @@ async def fetch_forecast(
     async def nothing() -> Series | None:
         return None
 
+    if is_uk_area(lat, lon):
+        ukmo, ecmwf = await asyncio.gather(
+            ask(UKMO_MODEL, UKMO_DAYS), ask(ECMWF_MODEL, FORECAST_DAYS)
+        )
+        return only(UKMO, ukmo or {}), ecmwf
+
     harmonie, icon, ecmwf = await asyncio.gather(
         ask(HARMONIE_MODEL, HARMONIE_DAYS),
         ask(ICON_MODEL, ICON_DAYS) if is_germany(lat, lon) else nothing(),
         ask(ECMWF_MODEL, FORECAST_DAYS),
     )
     return combine(harmonie or {}, icon or {}), ecmwf
+
+
+def only(source: str, series: Series) -> NearRange:
+    """One model, without the last days for which it has no forecast."""
+    times: list[str] = series.get("time") or []
+    kept = [i for i in range(len(times)) if _has_forecast(series, i)]
+    chosen: Series = {key: [values[i] for i in kept] for key, values in series.items()}
+    return NearRange(chosen, (source,) * len(kept))
 
 
 def combine(harmonie: Series, icon: Series) -> NearRange:

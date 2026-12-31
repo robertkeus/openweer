@@ -83,7 +83,8 @@ async def test_initialize_needs_no_key_and_credits_the_sources(client: httpx.Asy
         clientInfo={"name": "test", "version": "1"},
     )
     assert result["serverInfo"]["name"] == "openweer"
-    assert "KNMI, and for Germany also DWD (both CC BY 4.0)" in result["instructions"]
+    assert "KNMI, for Germany also DWD (both CC BY 4.0)" in result["instructions"]
+    assert "the Met Office (CC BY-SA 4.0)" in result["instructions"]
 
 
 async def test_lists_read_only_tools(client: httpx.AsyncClient) -> None:

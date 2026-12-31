@@ -1,4 +1,5 @@
-"""Which radar counts where: KNMI around the Netherlands and Belgium, DWD beyond.
+"""Which radar counts where: KNMI around the Netherlands and Belgium, DWD further east
+and south, and the Met Office for the United Kingdom.
 
 Both composites see the border region, each best near its own radars. KNMI's
 grid ends in western Germany and measures too little towards that edge, so its
@@ -23,6 +24,11 @@ from openweer.tiler.radar_hdf5 import RadarSubImage
 # (lon_min, lat_min, lon_max, lat_max)
 KNMI_AREA: tuple[float, float, float, float] = (2.4, 49.4, 7.3, 53.7)
 
+# The two maps: the Netherlands, Belgium and Germany, and the United Kingdom, which ends
+# where the other begins. So no place is in both.
+CONTINENT_AREA: tuple[float, float, float, float] = (2.4, 47.2, 15.1, 55.1)
+UK_AREA: tuple[float, float, float, float] = (-8.7, 49.8, 2.4, 60.9)
+
 # DWD's file is often one round behind KNMI's, so its last step stands in for
 # the final minutes. Beyond this it says too little about the moment.
 _LARGEST_GAP = timedelta(minutes=15)
@@ -31,6 +37,11 @@ _LARGEST_GAP = timedelta(minutes=15)
 def is_knmi_area(lat: float, lon: float) -> bool:
     lon_min, lat_min, lon_max, lat_max = KNMI_AREA
     return lon_min <= lon <= lon_max and lat_min <= lat <= lat_max
+
+
+def is_uk_area(lat: float, lon: float) -> bool:
+    lon_min, lat_min, lon_max, lat_max = UK_AREA
+    return lon_min <= lon < lon_max and lat_min <= lat <= lat_max
 
 
 def dwd_steps(
@@ -72,4 +83,12 @@ def combine_warped(knmi: np.ndarray, dwd: np.ndarray, transform: Affine) -> np.n
     return dwd
 
 
-__all__ = ["KNMI_AREA", "combine_warped", "dwd_steps", "is_knmi_area"]
+__all__ = [
+    "CONTINENT_AREA",
+    "KNMI_AREA",
+    "UK_AREA",
+    "combine_warped",
+    "dwd_steps",
+    "is_knmi_area",
+    "is_uk_area",
+]

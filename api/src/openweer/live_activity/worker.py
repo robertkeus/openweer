@@ -13,7 +13,6 @@ from pathlib import Path
 
 from openweer._logging import get_logger
 from openweer.devices.apns import APNsClient, Delivery
-from openweer.dwd.radar import rv_folder
 from openweer.forecast.rain_2h import RainNowcast, sample_rain_nowcasts
 from openweer.ingest.storage import IngestStorage
 from openweer.knmi.datasets import get_dataset
@@ -107,7 +106,7 @@ class LiveActivityLoop:
             return {}
         try:
             nowcasts = await asyncio.to_thread(
-                sample_rain_nowcasts, path, points, dwd_dir=rv_folder(self.storage.root)
+                sample_rain_nowcasts, path, points, data_dir=self.storage.root
             )
         except Exception:
             log.exception("live_activity.sample_failed", file=path.name)
