@@ -8,6 +8,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.openweer.app.draw.Sheet
+import nl.openweer.app.place.Coordinate
 import nl.openweer.app.place.Place
 import nl.openweer.app.settings.Prefs
 import nl.openweer.app.text.AppLanguage
@@ -20,7 +21,8 @@ import java.io.File
 
 /**
  * Draws every widget to a picture, for the previews in Android's widget picker
- * and for the store. Run it against fixtures/server.py; see README.md.
+ * and for the store. Run it against fixtures/server.py; see README.md. The place is
+ * Amsterdam, or the one in the extra "place": "Berlin,52.52,13.405".
  */
 class WidgetPictures : Activity() {
     private val sizes = mapOf(
@@ -33,7 +35,7 @@ class WidgetPictures : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MainScope().launch {
-            Prefs.place = Place.amsterdam
+            Prefs.place = place()
             val data = withContext(Dispatchers.IO) { WidgetData.load(this@WidgetPictures, Face.entries.toSet()) }
             for (language in Language.entries) {
                 AppLanguage.current = language
@@ -41,6 +43,11 @@ class WidgetPictures : Activity() {
             }
             finish()
         }
+    }
+
+    private fun place(): Place {
+        val (name, lat, lon) = intent.getStringExtra("place")?.split(",") ?: return Place.amsterdam
+        return Place(name, Coordinate(lat.toDouble(), lon.toDouble()))
     }
 
     private fun draw(face: Face, width: Float, height: Float, data: WidgetData) = listOf(Palette.Light, Palette.Dark).forEach { palette ->

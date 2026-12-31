@@ -5,6 +5,9 @@ of the Android and iPhone apps, and of the website.
     uv run --project ../api python fixtures/server.py       (from android/)
     ./gradlew installDebug -PapiBase=http://10.0.2.2:8099   (10.0.2.2 is this Mac, seen from the emulator)
 
+The shower is over Amsterdam. For the store pages of other countries, FIXTURE_PLACE
+moves it: FIXTURE_PLACE="Berlin,52.52,13.405".
+
 Open http://localhost:8099/mode/<name> to switch: shower, dry, slow (five
 seconds per call), silent (no new radar images) or broken (every call fails).
 /live-activities shows which Live Activities the iPhone app has registered.
@@ -15,6 +18,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
 import time
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -44,6 +48,8 @@ for axis in (0, 1, 0, 1):  # soft edges, so the rain swells and fades
     FIELD = (np.roll(FIELD, 1, axis) + 2 * FIELD + np.roll(FIELD, -1, axis)) / 4
 KM = 111.32 * math.cos(math.radians(52.2))
 mode = "shower"
+PLACE, LAT, LON = os.environ.get("FIXTURE_PLACE", "Amsterdam,52.3676,4.9041").split(",")
+EAST = float(LON) - 4.9041  # how far the shower moves with the place, in degrees
 live_activities: dict[str, dict] = {}  # push token -> place, as the iPhone app registers them
 
 
@@ -51,12 +57,15 @@ def mercator(lat: np.ndarray | float) -> np.ndarray:
     return np.degrees(np.log(np.tan(np.pi / 4 + np.radians(lat) / 2)))
 
 
+NORTH = mercator(float(LAT)) - mercator(52.3676)
+
+
 def rain(lat, lon, minutes: float) -> np.ndarray:
     """mm/h, that many minutes from now. The shower moves east at 30 km/h."""
     if mode == "dry":
         return np.zeros(np.broadcast(lat, lon).shape)
-    x = (np.asarray(lon) - 1.55) * KM - 2.5 - 0.5 * minutes
-    y = (mercator(54.15) - mercator(lat)) * KM
+    x = (np.asarray(lon) - EAST - 1.55) * KM - 2.5 - 0.5 * minutes
+    y = (mercator(54.15) + NORTH - mercator(lat)) * KM
     row, column = (y // 4).astype(int), (x // 4).astype(int)
     inside = (row >= 0) & (row < FIELD.shape[0]) & (column >= 0) & (column < FIELD.shape[1])
     mm = FIELD[np.clip(row, 0, FIELD.shape[0] - 1), np.clip(column, 0, FIELD.shape[1] - 1)]
@@ -136,8 +145,8 @@ def hours() -> list[dict]:
 
 
 ANSWERS = {
-    "nl": "Ja, maar houd het bij **25 minuten**. Daarna begint het in Amsterdam te regenen, het hardst na ongeveer drie kwartier. Vertrek anders als de bui voorbij is.",
-    "en": "Yes, but keep it under **25 minutes**. After that it starts raining in Amsterdam, heaviest in about three quarters of an hour. Or leave once the shower has passed.",
+    "nl": "Ja, maar houd het bij **25 minuten**. Daarna begint het in {place} te regenen, het hardst na ongeveer drie kwartier. Vertrek anders als de bui voorbij is.",
+    "en": "Yes, but keep it under **25 minutes**. After that it starts raining in {place}, heaviest in about three quarters of an hour. Or leave once the shower has passed.",
 }
 
 
@@ -186,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
         time.sleep(0.6)
-        for word in ANSWERS[body["context"]["language"]].split(" "):
+        for word in ANSWERS[body["context"]["language"]].format(place=PLACE).split(" "):
             chunk = {"choices": [{"delta": {"content": word + " "}}]}
             self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
             self.wfile.flush()
