@@ -25,7 +25,7 @@ Inspired by popular rain radar companies, OpenWeer is powered by the [KNMI Open 
                                  └── /        (React Router v7 SSR)
 ```
 
-A single VPS, four Docker services, no database. See the [implementation plan](https://github.com/robertkeus/openweer/issues) for milestones.
+A single VPS, four Docker services, no database. See the [implementation plan](https://github.com/robertkeus/OpenWeather/issues) for milestones.
 
 ## Tech stack
 
@@ -63,8 +63,8 @@ Meant for personal, non-commercial use. Credit KNMI and DWD (CC-BY-4.0), and for
 ## Quickstart
 
 ```bash
-git clone git@github.com:robertkeus/openweer.git
-cd openweer
+git clone git@github.com:robertkeus/OpenWeather.git
+cd OpenWeather
 cp .env.example .env       # edit KNMI_API_KEY
 docker compose up
 ```

@@ -77,7 +77,7 @@ export const de = translated(nl, {
     },
     {
       label: "So berechnet OpenWeer „Gefühlt“, im Quellcode",
-      url: "https://github.com/robertkeus/openweer/blob/main/api/src/openweer/api/routes/weather.py",
+      url: "https://github.com/robertkeus/OpenWeather/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],
 });

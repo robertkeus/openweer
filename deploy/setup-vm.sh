@@ -3,13 +3,13 @@
 # Idempotent: safe to re-run.
 #
 # Run as root:
-#   curl -fsSL https://raw.githubusercontent.com/robertkeus/openweer/main/deploy/setup-vm.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/robertkeus/OpenWeather/main/deploy/setup-vm.sh | bash
 # or after `git clone`:
 #   sudo bash deploy/setup-vm.sh
 
 set -euo pipefail
 
-REPO_URL="${OPENWEER_REPO_URL:-https://github.com/robertkeus/openweer.git}"
+REPO_URL="${OPENWEER_REPO_URL:-https://github.com/robertkeus/OpenWeather.git}"
 APP_DIR="/opt/openweer"
 APP_USER="openweer"
 

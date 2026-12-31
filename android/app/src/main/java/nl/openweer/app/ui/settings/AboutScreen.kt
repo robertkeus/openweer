@@ -44,8 +44,8 @@ fun AboutScreen(onBack: () -> Unit) = SubScreen(tr("Hoe is dit gebouwd", "How it
         Chapter(
             tr("Open source", "Open source"),
             tr(
-                "OpenWeer is open source onder de MIT-licentie. De volledige broncode staat op github.com/robertkeus/openweer. Feedback en bijdragen zijn welkom.",
-                "OpenWeer is open source under the MIT license. The full source code is at github.com/robertkeus/openweer. Feedback and contributions are welcome.",
+                "OpenWeer is open source onder de MIT-licentie. De volledige broncode staat op github.com/robertkeus/OpenWeather. Feedback en bijdragen zijn welkom.",
+                "OpenWeer is open source under the MIT license. The full source code is at github.com/robertkeus/OpenWeather. Feedback and contributions are welcome.",
             ),
         )
     }
