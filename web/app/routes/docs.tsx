@@ -42,9 +42,9 @@ const CLAUSES: Clause[] = [
       <>
         <p>
           Met MCP (Model Context Protocol) haalt een AI-app zelf gegevens op. De
-          MCP-server van OpenWeer geeft het weer voor elke plek in Nederland en
-          België. Hij is gratis, je hebt geen account of sleutel nodig, en hij
-          kan alleen lezen. Dit is het adres:
+          MCP-server van OpenWeer geeft het weer voor elke plek in Nederland,
+          België en Duitsland. Hij is gratis, je hebt geen account of sleutel
+          nodig, en hij kan alleen lezen. Dit is het adres:
         </p>
         <McpAddress />
       </>
@@ -123,7 +123,8 @@ const CLAUSES: Clause[] = [
     body: (
       <ul>
         <li>
-          Noem het KNMI als bron (CC&nbsp;BY&nbsp;4.0) als je de gegevens deelt.
+          Noem het KNMI, en voor Duitsland ook de DWD, als bron
+          (CC&nbsp;BY&nbsp;4.0) als je de gegevens deelt.
         </li>
         <li>
           Bedoeld voor persoonlijk en niet-commercieel gebruik, zie de{" "}
@@ -131,8 +132,10 @@ const CLAUSES: Clause[] = [
           krijg je even geen antwoord.
         </li>
         <li>
-          Alleen voor Nederland en België. Metingen van weerstations zijn er tot
-          75 kilometer van een KNMI-station. Kijk voor waarschuwingen altijd op{" "}
+          Alleen voor Nederland, België en Duitsland. Metingen komen van het
+          dichtstbijzijnde weerstation van het KNMI of de DWD, tot 75 kilometer
+          ver. In een deel van België zijn er daarom geen metingen. Kijk voor
+          waarschuwingen altijd op{" "}
           <a
             href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
             target="_blank"
@@ -140,13 +143,21 @@ const CLAUSES: Clause[] = [
           >
             knmi.nl
           </a>{" "}
-          of, voor België, op{" "}
+          , voor België op{" "}
           <a
             href="https://www.meteo.be/nl"
             target="_blank"
             rel="noopener noreferrer"
           >
             meteo.be
+          </a>{" "}
+          en voor Duitsland op{" "}
+          <a
+            href="https://www.dwd.de"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            dwd.de
           </a>
           .
         </li>
@@ -157,12 +168,13 @@ const CLAUSES: Clause[] = [
     title: "English summary",
     body: (
       <p>
-        OpenWeer has a free, read-only MCP server for Dutch weather: rain radar,
-        current measurements and forecasts. No account or key needed. Add{" "}
+        OpenWeer has a free, read-only MCP server for the weather in the
+        Netherlands, Belgium and Germany: rain radar, current measurements and
+        forecasts. No account or key needed. Add{" "}
         <code className="[overflow-wrap:anywhere]">{MCP_URL}</code> to your AI
         app as a remote MCP server (Streamable HTTP, no authentication). The
         same data is available as JSON. Meant for personal, non-commercial use;
-        credit KNMI (CC&nbsp;BY&nbsp;4.0) when you share it.
+        credit KNMI and DWD (CC&nbsp;BY&nbsp;4.0) when you share it.
       </p>
     ),
   },

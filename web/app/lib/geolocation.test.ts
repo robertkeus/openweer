@@ -9,10 +9,14 @@ describe("isCovered", () => {
     [{ lat: 50.85, lon: 4.35 }, true], // Brussels
     [{ lat: 49.57, lon: 5.53 }, true], // Virton, the south of Belgium
     [{ lat: 51.09, lon: 2.59 }, true], // De Panne, the west of Belgium
+    [{ lat: 52.52, lon: 13.4 }, true], // Berlin
+    [{ lat: 47.41, lon: 10.28 }, true], // Oberstdorf, the south of Germany
+    [{ lat: 51.15, lon: 14.99 }, true], // Görlitz, the east of Germany
+    [{ lat: 54.91, lon: 8.31 }, true], // Sylt, the north of Germany
     [{ lat: 48.85, lon: 2.35 }, false], // Paris
     [{ lat: 52.5, lon: 1.7 }, false], // too far west (UK)
-    [{ lat: 52.5, lon: 9.0 }, false], // too far east (DE)
-    [{ lat: 54.5, lon: 5.0 }, false], // too far north
+    [{ lat: 52.23, lon: 21.01 }, false], // too far east (Warsaw)
+    [{ lat: 55.68, lon: 12.57 }, false], // too far north (Copenhagen)
   ])("%j -> %s", (c, expected) => {
     expect(isCovered(c)).toBe(expected);
   });

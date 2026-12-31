@@ -4,6 +4,7 @@
  */
 
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import { MODEL_AREA } from "./geolocation";
 
 const COLORS = {
   light: {
@@ -30,6 +31,9 @@ const COLORS = {
 
 /** Radar goes below this layer, so coast, borders and names stay readable. */
 export const RADAR_BEFORE = "coast";
+/** Greys out what the weather model does not know; shown past the radar only. */
+export const MODEL_GAP = "model-gap";
+export const MODEL_GAP_LABEL = "model-gap-label";
 /** Label layers; each shows the OpenMapTiles place class of the same name. */
 export const PLACE_LAYERS = ["town", "city"] as const;
 /** Source and layer that keep labels away from the pin. */
@@ -52,13 +56,13 @@ const graticule: GeoJSON.Feature = {
   geometry: {
     type: "MultiLineString",
     coordinates: [
-      ...Array.from({ length: 10 }, (_, i) => [
-        [i + 1, 49],
-        [i + 1, 55],
+      ...Array.from({ length: 16 }, (_, i) => [
+        [i + 1, 47],
+        [i + 1, 56],
       ]),
-      ...Array.from({ length: 5 }, (_, i) => [
-        [0.5, i + 50],
-        [11, i + 50],
+      ...Array.from({ length: 9 }, (_, i) => [
+        [0.5, i + 47],
+        [16, i + 47],
       ]),
     ],
   },
@@ -79,6 +83,46 @@ export function pinSpace(
           },
         ]
       : [],
+  };
+}
+
+/** Everything around the model's area, and where to say so. */
+function modelGap(): GeoJSON.FeatureCollection {
+  const { minLon, minLat, maxLon, maxLat } = MODEL_AREA;
+  const box = (w: number, s: number, e: number, n: number) => [
+    [w, s],
+    [e, s],
+    [e, n],
+    [w, n],
+    [w, s],
+  ];
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            box(-30, 30, 50, 70),
+            box(minLon, minLat, maxLon, maxLat).reverse(),
+          ],
+        },
+      },
+      {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "MultiPoint",
+          coordinates: [
+            [9.6, 48.6],
+            [12.4, 48.7],
+            [12.6, 51.9],
+          ],
+        },
+      },
+    ],
   };
 }
 
@@ -150,6 +194,13 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
       },
     },
     {
+      id: MODEL_GAP,
+      type: "fill",
+      source: MODEL_GAP,
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": c.grid, "fill-opacity": 0 },
+    },
+    {
       id: RADAR_BEFORE,
       type: "line",
       source: "map",
@@ -177,6 +228,24 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     places("city", 5.5, zoom(5.5, 12, 9, 14)),
   ];
 
+  layers.push({
+    id: MODEL_GAP_LABEL,
+    type: "symbol",
+    source: MODEL_GAP,
+    filter: ["!=", ["geometry-type"], "Polygon"],
+    layout: {
+      "text-field": "Geen gegevens",
+      "text-font": ["Noto Sans Regular"],
+      "text-size": 13,
+    },
+    paint: {
+      "text-color": c.ink,
+      "text-halo-color": c.grid,
+      "text-halo-width": 2,
+      "text-opacity": 0,
+    },
+  });
+
   // Invisible text where the pin and its label sit, so city names keep clear.
   layers.push({
     id: PIN_SPACE,
@@ -199,6 +268,7 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     sources: {
       map: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
       graticule: { type: "geojson", data: graticule },
+      [MODEL_GAP]: { type: "geojson", data: modelGap() },
       [PIN_SPACE]: { type: "geojson", data: pinSpace(null) },
     },
     layers,

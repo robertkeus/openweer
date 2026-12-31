@@ -61,6 +61,8 @@ export const FrameSchema = z.object({
   kind: z.enum(["observed", "nowcast", "hourly"]),
   cadence_minutes: z.number(),
   max_zoom: z.number(),
+  /** Part of the map has no forecast at this moment. */
+  gap: z.boolean().optional(),
 });
 
 export const FramesResponseSchema = z.object({
@@ -136,6 +138,7 @@ const WeatherStationSchema = z.object({
   lat: z.number(),
   lon: z.number(),
   distance_km: z.number(),
+  network: z.enum(["knmi", "dwd"]).optional(),
 });
 
 const CurrentWeatherSchema = z.object({

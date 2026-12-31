@@ -26,8 +26,27 @@ it("finds places in Belgium and says so", async () => {
     detail: "Luik, België",
   });
   const query = fetched.mock.calls[0][0].searchParams;
-  expect(query.get("countrycodes")).toBe("nl,be");
-  expect(query.get("viewbox")).toBe("2.4,53.7,7.4,49.4");
+  expect(query.get("countrycodes")).toBe("nl,be,de");
+  expect(query.get("viewbox")).toBe("2.4,55.1,15.1,47.2");
+});
+
+it("finds places in Germany and says so", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json([
+      {
+        osm_id: 9,
+        lat: "48.1371",
+        lon: "11.5754",
+        address: { city: "München", state: "Beieren", country_code: "de" },
+      },
+    ]),
+  );
+  const { result } = renderHook(() => usePlaceSuggestions("München"));
+  await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
+  expect(result.current.suggestions[0]).toMatchObject({
+    name: "München",
+    detail: "Beieren, Duitsland",
+  });
 });
 
 it("shows a town and its district once, and a namesake elsewhere too", async () => {

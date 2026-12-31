@@ -29,6 +29,22 @@ describe("AnswerBlock", () => {
   });
 });
 
+describe("AnswerBlock without data for that hour", () => {
+  it("does not repeat the answer for now", () => {
+    render(
+      <AnswerBlock
+        samples={samples}
+        cursor={null}
+        unknown={{ minutes: 300, iso: "2027-07-20T17:20:00Z" }}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Hier nog onbekend.",
+    );
+    expect(screen.getByText("Over 5 uur, 19:20")).toBeInTheDocument();
+  });
+});
+
 describe("AnswerUnavailable", () => {
   it("says since when, and lets you retry", async () => {
     const onRetry = vi.fn();

@@ -85,7 +85,7 @@ export function useGeolocation(
       const pos = await getCurrentPosition();
       if (!isCovered(pos)) {
         setError(
-          "Je locatie ligt buiten Nederland en België. Daar hebben we geen radar.",
+          "Je locatie ligt buiten Nederland, België en Duitsland. Daar hebben we geen radar.",
         );
         return null;
       }

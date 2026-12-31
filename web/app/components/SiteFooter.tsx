@@ -34,7 +34,7 @@ const COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
 const LINK =
   "min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
 
-/** Black in both themes. Credits first (KNMI requires them), name last. */
+/** Black in both themes. Credits first (KNMI and DWD require them), name last. */
 export function SiteFooter() {
   return (
     <footer className="mt-auto overflow-hidden bg-deep text-on-deep">
@@ -50,8 +50,17 @@ export function SiteFooter() {
               className="hover:underline"
             >
               KNMI
+            </a>{" "}
+            en{" "}
+            <a
+              href="https://www.dwd.de"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              Deutscher Wetterdienst
             </a>
-            ,{" "}
+            , bewerkt,{" "}
             <a
               href="https://creativecommons.org/licenses/by/4.0/deed.nl"
               target="_blank"

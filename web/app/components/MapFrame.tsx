@@ -79,7 +79,7 @@ export function MapFrame({
           <p
             className={`label absolute bottom-0 left-0 bg-bg px-2 py-1 text-[11px] text-muted ${strip ? "lg:hidden" : ""}`}
           >
-            © <Knmi />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <Omt />, <Osm />
           </p>
         ) : null}
       </div>
@@ -104,7 +104,7 @@ export function MapFrame({
             </>
           ) : null}
           <p className="ml-auto min-w-0 text-right leading-tight">
-            © <Knmi />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <Omt />, <Osm />
           </p>
         </div>
       ) : null}
@@ -148,6 +148,16 @@ const Knmi = () => (
     rel="noopener noreferrer"
   >
     KNMI
+  </a>
+);
+const Dwd = () => (
+  <a
+    className="hover:underline"
+    href="https://www.dwd.de"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    DWD
   </a>
 );
 const Omt = () => (

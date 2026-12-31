@@ -35,6 +35,8 @@ interface NominatimResult {
 
 const { minLon, maxLat, maxLon, minLat } = COVERAGE;
 const VIEWBOX = [minLon, maxLat, maxLon, minLat].join(); // left,top,right,bottom
+/** Places at home need no country. */
+const ABROAD: Record<string, string> = { be: "België", de: "Duitsland" };
 const DEBOUNCE_MS = 280;
 const MAX_RESULTS = 8;
 const SAME_PLACE_DEGREES = 0.1; // about 10 km
@@ -55,7 +57,7 @@ async function searchNominatim(
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
     q,
-    countrycodes: "nl,be",
+    countrycodes: "nl,be,de",
     limit: "6",
     format: "jsonv2",
     addressdetails: "1",
@@ -70,6 +72,7 @@ async function searchNominatim(
   const data = (await res.json()) as NominatimResult[];
   return data.map((r) => {
     const a = r.address ?? {};
+    const country = ABROAD[a.country_code ?? ""];
     return {
       key: `osm-${r.osm_id ?? r.place_id ?? `${r.lat}-${r.lon}`}`,
       name:
@@ -80,10 +83,9 @@ async function searchNominatim(
         r.name ??
         r.display_name?.split(",")[0] ??
         "Onbekend",
-      detail:
-        a.country_code === "be"
-          ? [a.state, "België"].filter(Boolean).join(", ")
-          : (a.state ?? a.county),
+      detail: country
+        ? [a.state, country].filter(Boolean).join(", ")
+        : (a.state ?? a.county),
       lat: parseFloat(r.lat),
       lon: parseFloat(r.lon),
     };
