@@ -105,9 +105,9 @@ const nl: HomeTexts = {
 };
 
 const en: HomeTexts = {
-  title: "Free rain radar for the Netherlands, no ads | OpenWeer",
+  title: "Free rain radar for the UK and the Netherlands | OpenWeer",
   description:
-    "See the KNMI rain radar without ads or an account. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
+    "See the rain radar without ads or an account. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
   nowAt: (day, time) => `Now, ${day} ${time}`,
   unknown: {
     headline: ["Not known", "here yet."],
@@ -142,7 +142,7 @@ const en: HomeTexts = {
     title: "Rain radar without ads.",
     app: (platform) => `OpenWeer for ${platform}`,
     intro:
-      "OpenWeer shows you the KNMI rain radar for free, without an account or an app. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
+      "OpenWeer shows you the rain radar for free, without an account or an app. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
     howTitle: "How do you read the chart?",
     how: "Left of ‘Now’ is what the radar has measured. On the right is the forecast. The further ahead you look, the less certain it gets.",
     bars: "The height of a bar shows how hard it rains, in millimetres per hour. If it rains at 6 mm/h for five minutes, 0.5 mm falls in that time.",

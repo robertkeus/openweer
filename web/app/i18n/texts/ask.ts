@@ -55,7 +55,7 @@ const nl: AskTexts = {
     {
       label: "Vergelijk met steden in de buurt",
       prompt:
-        "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?",
+        "Vergelijk de regen op mijn locatie met andere grote steden in de buurt. Waar is het droger?",
     },
   ],
   error: {
@@ -97,7 +97,7 @@ const en: AskTexts = {
     {
       label: "Compare with nearby cities",
       prompt:
-        "Compare the rain at my location with other large cities in the Netherlands. Where is it drier?",
+        "Compare the rain at my location with other large cities nearby. Where is it drier?",
     },
   ],
   error: {
