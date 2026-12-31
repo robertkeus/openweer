@@ -90,7 +90,7 @@ final class WidgetBackgroundRefresh {
         }
         let manager = CLLocationManager()
         guard let cached = manager.location?.coordinate,
-              NLBoundingBox.contains(cached) else { return nil }
+              RadarCoverage.contains(cached) else { return nil }
         return cached
     }
 

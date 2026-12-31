@@ -64,13 +64,50 @@ final class APIClientTests: XCTestCase {
     }
 
     func test_nlBoundingBoxGuard() {
-        XCTAssertTrue(NLBoundingBox.contains(.init(latitude: 52.37, longitude: 4.90)))
-        XCTAssertFalse(NLBoundingBox.contains(.init(latitude: 48.85, longitude: 2.35))) // Paris
+        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 52.37, longitude: 4.90)))
+        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 49.68, longitude: 5.81))) // Arlon
+        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 51.09, longitude: 2.59))) // De Panne
+        XCTAssertFalse(RadarCoverage.contains(.init(latitude: 48.85, longitude: 2.35))) // Paris
     }
 
     private func makeDecoder() -> JSONDecoder {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .iso8601
         return d
+    }
+
+    /// A town and its district are one result; a namesake elsewhere is another.
+    func test_searchResultsShowEachPlaceOnce() {
+        let json = """
+        [{"place_id":1,"lat":"50.0023","lon":"5.7173","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
+         {"place_id":2,"lat":"50.0840","lon":"5.7355","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
+         {"place_id":3,"lat":"50.6000","lon":"4.7000","name":"Bastenaken","display_name":"Bastenaken, Namen, Wallonië, België"},
+         {"place_id":4,"lat":"48.8500","lon":"2.3500","name":"Parijs","display_name":"Parijs"}]
+        """
+        let places = NominatimClient.places(from: Data(json.utf8))
+        XCTAssertEqual(places.map(\.id), ["1", "3"])
+        XCTAssertEqual(places.first?.region, "Luxemburg, Wallonië")
+    }
+
+    func test_countryMapShowsTheCountryYouAreIn() {
+        let netherlands = MapFrame.countryCentre(for: .init(latitude: 52.37, longitude: 4.90))
+        XCTAssertEqual(netherlands.latitude, 52.1)
+        for city in KnownLocations.all {
+            XCTAssertEqual(MapFrame.countryCentre(for: city.coordinate).latitude, netherlands.latitude, city.name)
+        }
+        for (lat, lon) in [(49.68, 5.81), (50.85, 4.35), (51.23, 2.92), (50.63, 5.57)] { // Arlon, Brussels, Ostend, Liège
+            XCTAssertEqual(MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon)).latitude, 50.6)
+        }
+    }
+
+    /// From De Panne to the German border and Virton: your place is always on the map.
+    func test_largeWidgetHoldsAllOfBelgium() {
+        let frame = MapFrame(family: .systemLarge, size: CGSize(width: 364, height: 382))
+        for (lat, lon) in [(51.09, 2.59), (50.33, 6.36), (49.57, 5.53), (51.47, 4.76)] {
+            let place = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            let corners = frame.window(place: place).corners(in: frame.size)
+            XCTAssertTrue((corners.southEast.latitude...corners.northWest.latitude).contains(lat), "\(lat)")
+            XCTAssertTrue((corners.northWest.longitude...corners.southEast.longitude).contains(lon), "\(lon)")
+        }
     }
 }

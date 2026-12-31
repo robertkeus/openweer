@@ -64,7 +64,7 @@ enum WidgetDataLoader {
     /// Prefer the App-Group-shared location written by the main app. When
     /// that is unavailable (free Apple IDs, fresh install before the app
     /// has written anything), ask CoreLocation directly. Final fallback is
-    /// Amsterdam so we always have a coord inside the NL bbox.
+    /// Amsterdam so we always have a coord inside the radar coverage.
     private static func resolveLocation() async -> SharedLocation {
         if let shared = SharedLocation.load() {
             return shared
@@ -104,7 +104,7 @@ enum WidgetDataLoader {
         let coord = location.coordinate
         switch kind {
         case .current:
-            async let weather = APIClient.shared.weather(at: coord)
+            async let weather = try? APIClient.shared.weather(at: coord) // no station near the Ardennes
             async let rain = APIClient.shared.rain(at: coord)
             let (w, r) = try await (weather, rain)
             return WidgetEntry(date: now, location: location,

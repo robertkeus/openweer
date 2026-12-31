@@ -17,7 +17,7 @@ final class LocationService: NSObject {
     /// Current authorization status, kept in sync with the system.
     var authorizationStatus: CLAuthorizationStatus
 
-    /// The last accepted coordinate (validated against the NL bbox).
+    /// The last accepted coordinate (validated against the radar coverage).
     var lastCoordinate: CLLocationCoordinate2D?
 
     /// Reverse-geocoded human-readable name for `lastCoordinate`.
@@ -117,7 +117,7 @@ extension LocationService: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.last else { return }
         let coord = loc.coordinate
-        let isValid = NLBoundingBox.contains(coord)
+        let isValid = RadarCoverage.contains(coord)
         Task { @MainActor in
             if isValid {
                 self.lastCoordinate = coord
@@ -127,7 +127,7 @@ extension LocationService: CLLocationManagerDelegate {
                                     name: self.lastPlaceName ?? L("Mijn locatie"))
                 self.pendingContinuation?.resume(returning: coord)
             } else {
-                self.log.info("coord outside NL bbox; ignored")
+                self.log.info("coord outside radar coverage; ignored")
                 self.pendingContinuation?.resume(returning: nil)
             }
             self.pendingContinuation = nil

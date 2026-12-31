@@ -77,7 +77,7 @@ private struct FailureBlock: View {
                 .copy(14)
                 .foregroundStyle(Color.owInk)
                 .fixedSize(horizontal: false, vertical: true)
-            if failure != .outsideNL {
+            if failure != .outsideRadar {
                 WideButton(title: L("Nu opnieuw proberen"), symbol: "arrow.clockwise", action: onRetry)
                     .accessibilityIdentifier("answer.retry")
                     .padding(.top, 8)
@@ -89,7 +89,7 @@ private struct FailureBlock: View {
         switch failure {
         case .silent:    return L("De radar\nligt stil.")
         case .offline:   return L("Geen\nverbinding.")
-        case .outsideNL: return L("Buiten\nbeeld.")
+        case .outsideRadar: return L("Buiten\nbeeld.")
         }
     }
 
@@ -99,8 +99,8 @@ private struct FailureBlock: View {
             return L("Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel.")
         case .offline:
             return L("Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw.")
-        case .outsideNL:
-            return L("De radar dekt alleen Nederland. Schuif de kaart terug of kies een plek.")
+        case .outsideRadar:
+            return L("De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek.")
         }
     }
 }

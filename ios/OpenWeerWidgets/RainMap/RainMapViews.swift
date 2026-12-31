@@ -12,7 +12,8 @@ struct RainMapView: View {
             let window = MapFrame(family: family, size: geo.size).window(place: entry.location.coordinate)
             let pin = OutlineProjection.point(entry.location.coordinate).applying(window.transform(in: geo.size))
             ZStack(alignment: .topLeading) {
-                OutlineMap(cells: entry.radar?.cells ?? [], window: window, monochrome: !fullColor)
+                OutlineMap(cells: entry.radar?.cells ?? [], window: window,
+                           showsBelgium: true, monochrome: !fullColor)
                 Dot(color: .owNow, side: 16)
                     .padding(2)
                     .background(fullColor ? Color.owPaper : Color.clear)

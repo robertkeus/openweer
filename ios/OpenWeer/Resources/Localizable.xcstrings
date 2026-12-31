@@ -358,19 +358,19 @@
         }
       }
     },
-    "Buiten Nederland" : {
+    "Buiten bereik" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outside the Netherlands"
+            "value" : "Out of range"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buiten Nederland"
+            "value" : "Buiten bereik"
           }
         }
       }
@@ -460,19 +460,19 @@
         }
       }
     },
-    "De radar dekt alleen Nederland. Schuif de kaart terug of kies een plek." : {
+    "De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The radar only covers the Netherlands. Move the map back or pick a place."
+            "value" : "The radar only covers the Netherlands and Belgium. Move the map back or pick a place."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De radar dekt alleen Nederland. Schuif de kaart terug of kies een plek."
+            "value" : "De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek."
           }
         }
       }
@@ -1871,19 +1871,19 @@
         }
       }
     },
-    "Probeer een andere zoekopdracht in Nederland." : {
+    "Probeer een andere zoekopdracht in Nederland of België." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try another search in the Netherlands."
+            "value" : "Try another search in the Netherlands or Belgium."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probeer een andere zoekopdracht in Nederland."
+            "value" : "Probeer een andere zoekopdracht in Nederland of België."
           }
         }
       }

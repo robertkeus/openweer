@@ -21,7 +21,7 @@ struct NominatimResult: Identifiable, Hashable, Sendable {
     static func == (lhs: NominatimResult, rhs: NominatimResult) -> Bool { lhs.id == rhs.id }
 }
 
-/// Tiny client for the Nominatim /search endpoint, restricted to NL.
+/// Tiny client for the Nominatim /search endpoint, restricted to the Netherlands and Belgium.
 /// Same contract the web app uses (per CLAUDE.md SSRF allowlist).
 struct NominatimClient {
     static let host = "https://nominatim.openstreetmap.org"
@@ -35,7 +35,7 @@ struct NominatimClient {
             URLQueryItem(name: "format", value: "jsonv2"),
             URLQueryItem(name: "addressdetails", value: "1"),
             URLQueryItem(name: "limit", value: "8"),
-            URLQueryItem(name: "countrycodes", value: "nl"),
+            URLQueryItem(name: "countrycodes", value: "nl,be"),
             URLQueryItem(name: "accept-language", value: "nl"),
         ]
         guard let url = components.url else { return [] }
@@ -48,21 +48,37 @@ struct NominatimClient {
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             return []
         }
+        return Self.places(from: data)
+    }
+
+    /// The places in an answer that lie within the radar, each once.
+    static func places(from data: Data) -> [NominatimResult] {
         let raw = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
-        return raw.compactMap { dict -> NominatimResult? in
+        let found = raw.compactMap { dict -> NominatimResult? in
             guard let osmId = dict["place_id"].flatMap({ "\($0)" }),
                   let latStr = dict["lat"] as? String, let lat = Double(latStr),
                   let lonStr = dict["lon"] as? String, let lon = Double(lonStr) else {
                 return nil
             }
             let coord = CLLocationCoordinate2D(latitude: lat, longitude: lon)
-            guard NLBoundingBox.contains(coord) else { return nil }
+            guard RadarCoverage.contains(coord) else { return nil }
             let display = dict["display_name"] as? String ?? "—"
             let short = (dict["name"] as? String)
-                ?? Self.shortenDisplayName(display)
+                ?? shortenDisplayName(display)
             return NominatimResult(id: osmId, displayName: display,
                                     shortName: short, coordinate: coord)
         }
+        return found.reduce(into: []) { kept, place in
+            if !kept.contains(where: { isSamePlace($0, place) }) { kept.append(place) }
+        }
+    }
+
+    /// OpenStreetMap lists a town, its district and its municipality apart.
+    /// A namesake more than about 10 km away is another place.
+    private static func isSamePlace(_ a: NominatimResult, _ b: NominatimResult) -> Bool {
+        a.shortName.lowercased() == b.shortName.lowercased()
+            && abs(a.coordinate.latitude - b.coordinate.latitude) < 0.1
+            && abs(a.coordinate.longitude - b.coordinate.longitude) < 0.1
     }
 
     private static func shortenDisplayName(_ s: String) -> String {

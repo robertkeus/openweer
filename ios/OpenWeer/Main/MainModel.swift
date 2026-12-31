@@ -5,12 +5,12 @@ import Foundation
 enum LoadFailure: Equatable {
     case silent(since: Date?)
     case offline
-    case outsideNL
+    case outsideRadar
 
     init(_ error: any Error, since: Date?) {
         switch error {
         case is URLError:                self = .offline
-        case APIError.outOfBounds:       self = .outsideNL
+        case APIError.outOfBounds:       self = .outsideRadar
         default:                         self = .silent(since: since)
         }
     }

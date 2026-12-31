@@ -11,13 +11,21 @@ struct MapFrame: Sendable {
     func window(place: CLLocationCoordinate2D) -> OutlineMap.Window {
         switch family {
         case .systemLarge:
-            return .init(center: OutlineProjection.point(.init(latitude: 52.1, longitude: 5)),
+            return .init(center: OutlineProjection.point(Self.countryCentre(for: place)),
                          scale: 1.24 * size.width / 364, anchor: UnitPoint(x: 0.45, y: 0.5))
         case .systemMedium:
             return .init(center: OutlineProjection.point(place), scale: 1.5, anchor: UnitPoint(x: 0.36, y: 0.45))
         default:
             return .init(center: OutlineProjection.point(place), scale: 1.5, anchor: UnitPoint(x: 0.58, y: 0.5))
         }
+    }
+
+    /// The middle of the Netherlands, or of Belgium for a place there. By rough
+    /// lines: right on the border either country will do.
+    static func countryCentre(for place: CLLocationCoordinate2D) -> CLLocationCoordinate2D {
+        let inBelgium = place.latitude < 50.75 || place.longitude < 3.3
+            || (place.latitude < 51.2 && place.longitude < 5.6)
+        return inBelgium ? .init(latitude: 50.6, longitude: 4.25) : .init(latitude: 52.1, longitude: 5)
     }
 
     /// Keeps a cell about as large as in the app, and a widget to a dozen tiles.
