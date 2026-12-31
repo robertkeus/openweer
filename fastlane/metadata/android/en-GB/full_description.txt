@@ -26,4 +26,4 @@ PRIVACY
 • No ad networks and no analytics.
 
 OPEN SOURCE
-OpenWeer is an independent project from the Netherlands with open code (MIT) and is not part of any weather service. Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome at github.com/robertkeus/openweer.
+OpenWeer is an independent project from the Netherlands with open code (MIT) and is not part of any weather service. Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome at github.com/robertkeus/OpenWeather.

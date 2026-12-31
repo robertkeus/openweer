@@ -77,7 +77,7 @@ export const en = translated(nl, {
     },
     {
       label: "How OpenWeer works out ‘Feels like’, in the source code",
-      url: "https://github.com/robertkeus/openweer/blob/main/api/src/openweer/api/routes/weather.py",
+      url: "https://github.com/robertkeus/OpenWeather/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],
 });

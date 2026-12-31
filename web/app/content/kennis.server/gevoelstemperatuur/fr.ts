@@ -77,7 +77,7 @@ export const fr = translated(nl, {
     },
     {
       label: "Le calcul de « Ressenti » par OpenWeer, dans le code source",
-      url: "https://github.com/robertkeus/openweer/blob/main/api/src/openweer/api/routes/weather.py",
+      url: "https://github.com/robertkeus/OpenWeather/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],
 });

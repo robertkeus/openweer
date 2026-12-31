@@ -12,7 +12,7 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/openweer}"
-REPO="${REPO:-robertkeus/openweer}"
+REPO="${REPO:-robertkeus/OpenWeather}"
 SITE_HOST="${SITE_HOST:-openweer.nl}"
 RETRY_SECONDS="${RETRY_SECONDS:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-20}"

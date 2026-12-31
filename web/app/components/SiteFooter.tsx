@@ -4,7 +4,7 @@ import { LanguageSwitcher } from "~/i18n/LanguageSwitcher";
 import { siteTexts } from "~/i18n/texts/site";
 import { CookieSettings } from "./CookieBanner";
 
-const REPO = "https://github.com/robertkeus/openweer";
+const REPO = "https://github.com/robertkeus/OpenWeather";
 
 type FooterTexts = (typeof siteTexts)["nl"];
 
