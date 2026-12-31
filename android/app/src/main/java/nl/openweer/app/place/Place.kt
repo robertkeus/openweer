@@ -24,7 +24,8 @@ data class Coordinate(val lat: Double, val lon: Double) {
         get() {
             val inGermany = lon > 7.1 || lat > 53.55 || (lat < 51.8 && lon > 6.4)
             if (inGermany) return this
-            val inBelgium = lat < 50.75 || lon < 3.3 || (lat < 51.2 && lon < 5.6)
+            val inBelgium = lat < 50.75 || lon < 3.3 || (lat < 51.2 && lon < 5.6) ||
+                (lat < 51.42 && lon in 4.2..5.15) // Antwerp and Turnhout
             return if (inBelgium) Coordinate(50.6, 4.25) else Coordinate(52.1, 5.0)
         }
 

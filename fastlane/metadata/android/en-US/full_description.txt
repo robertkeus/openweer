@@ -3,7 +3,7 @@ Will I stay dry? OpenWeer answers in one sentence: "Dry until 14:45." The radar 
 No account, no ads, no tracking.
 
 THE RAIN, EVERY FIVE MINUTES
-Radar for the Netherlands from KNMI, the Dutch weather service, up to two hours ahead. Slide along the timeline to see when the shower starts, how hard it will rain and when it is dry again. You can look further too, up to 24 hours ahead. Rain is always blue: the darker, the heavier.
+Rain radar for the Netherlands, Belgium and Germany, up to two hours ahead. Slide along the timeline to see when the shower starts, how hard it will rain and when it is dry again. You can look further too, up to 24 hours ahead. Rain is always blue: the darker, the heavier.
 
 EIGHT DAYS AHEAD
 Temperature and rain for the next eight days. Tap a day for temperature and rain by the hour.
@@ -26,4 +26,4 @@ PRIVACY
 • No ad networks and no analytics.
 
 OPEN SOURCE
-OpenWeer is an independent project from the Netherlands with open code (MIT) and is not part of KNMI. Radar and measurements come from KNMI (CC BY 4.0). Ideas and reports are welcome at github.com/robertkeus/openweer.
+OpenWeer is an independent project from the Netherlands with open code (MIT) and is not part of KNMI or DWD. Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0). Ideas and reports are welcome at github.com/robertkeus/openweer.

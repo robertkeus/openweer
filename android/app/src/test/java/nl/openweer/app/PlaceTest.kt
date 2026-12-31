@@ -37,8 +37,8 @@ class PlaceTest {
     @Test fun `the country map shows the country you are in`() {
         val netherlands = Place.amsterdam.at.countryCentre
         assertTrue(Place.cities.all { it.at.countryCentre == netherlands })
-        listOf(arlon, Coordinate(50.85, 4.35), Coordinate(51.23, 2.92), Coordinate(50.63, 5.57)).forEach {
-            assertEquals(Coordinate(50.6, 4.25), it.countryCentre) // Arlon, Brussels, Ostend, Liège
+        listOf(Coordinate(51.22, 4.40), Coordinate(51.32, 4.94), arlon, Coordinate(50.85, 4.35), Coordinate(51.23, 2.92), Coordinate(50.63, 5.57)).forEach {
+            assertEquals(Coordinate(50.6, 4.25), it.countryCentre) // Antwerp, Turnhout, Arlon, Brussels, Ostend, Liège
         }
     }
 

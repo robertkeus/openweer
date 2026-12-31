@@ -101,7 +101,7 @@ final class APIClientTests: XCTestCase {
         for city in KnownLocations.all {
             XCTAssertEqual(MapFrame.countryCentre(for: city.coordinate).latitude, netherlands.latitude, city.name)
         }
-        for (lat, lon) in [(49.68, 5.81), (50.85, 4.35), (51.23, 2.92), (50.63, 5.57)] { // Arlon, Brussels, Ostend, Liège
+        for (lat, lon) in [(51.22, 4.40), (51.32, 4.94), (49.68, 5.81), (50.85, 4.35), (51.23, 2.92), (50.63, 5.57)] { // Antwerp, Turnhout, Arlon, Brussels, Ostend, Liège
             XCTAssertEqual(MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon)).latitude, 50.6)
         }
         for (lat, lon) in [(52.52, 13.40), (50.94, 6.96), (49.23, 7.0), (53.58, 6.70)] { // Berlin, Cologne, Saarbrücken, Borkum

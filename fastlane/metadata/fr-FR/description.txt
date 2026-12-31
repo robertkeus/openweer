@@ -1,0 +1,32 @@
+Vais-je rester au sec ? OpenWeer répond en une phrase : « Sec jusqu'à 14:45. » Le radar de pluie et la frise du temps vous montrent pourquoi.
+
+Gratuit. Sans compte, sans publicité, sans pistage.
+
+L'app parle pour l'instant anglais et néerlandais.
+
+LA PLUIE, TOUTES LES CINQ MINUTES
+Radar de pluie pour la Belgique, les Pays-Bas et l'Allemagne, jusqu'à deux heures à l'avance. La France n'est pas couverte. Faites glisser la frise pour voir quand l'averse commence, si la pluie sera forte et quand il fera de nouveau sec. La pluie est toujours bleue : plus c'est foncé, plus elle est forte.
+
+HUIT JOURS À L'AVANCE
+Température et précipitations pour les huit prochains jours. Touchez un jour pour voir la météo heure par heure.
+
+UNE ALERTE AVANT L'AVERSE
+Enregistrez un lieu en favori et choisissez combien de minutes à l'avance vous voulez être prévenu. Tant que la même averse dure, il n'y a pas de deuxième alerte.
+
+WIDGETS ET ACTIVITÉ EN DIRECT
+La réponse, le radar ou les prochains jours sur votre écran d'accueil. La réponse tient aussi sur l'écran verrouillé. Quand une averse approche, l'écran verrouillé et la Dynamic Island indiquent quand elle commence et quand il fera de nouveau sec.
+
+POSEZ VOTRE QUESTION
+« Je peux partir à vélo ? » Posez votre question en anglais ou en néerlandais. Un modèle d'IA répond d'après la dernière mesure.
+
+SUR IPAD
+Radar, frise du temps et prochains jours côte à côte sur un seul écran.
+
+VIE PRIVÉE
+• Votre position sert uniquement à récupérer la météo de votre lieu.
+• Pour les alertes de pluie, nous gardons un code d'appareil anonyme et vos lieux favoris. Si vous désactivez les alertes, nous les supprimons.
+• Tant qu'une activité en direct est affichée, nous gardons pour elle un code anonyme distinct et votre lieu, arrondi à un kilomètre environ.
+• Aucune régie publicitaire et aucun outil d'analyse.
+
+OPEN SOURCE
+OpenWeer est un projet indépendant des Pays-Bas au code ouvert (MIT) ; il ne fait partie ni du KNMI ni du DWD. Radar, mesures et prévisions viennent des services météo néerlandais et allemand, le KNMI et le DWD (CC BY 4.0). Vos idées sont les bienvenues sur GitHub.

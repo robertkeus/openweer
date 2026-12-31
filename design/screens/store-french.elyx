@@ -1,0 +1,301 @@
+import "screens/store-iphone.elyx" as I
+import "screens/store-ipad.elyx" as D
+import "screens/store-assets.elyx" as A
+import "store/phone-main-fr.png" as phoneMain
+import "store/phone-ahead-fr.png" as phoneAhead
+import "store/widget-lock-fr.png" as wLock
+import "store/phone-days-fr.png" as phoneDays
+import "store/phone-ask-fr.png" as phoneAsk
+import "store/widget-rainS-fr.png" as wRains
+import "store/widget-nowS-fr.png" as wNows
+import "store/widget-daysM-fr.png" as wDaysm
+import "store/widget-mapL-fr.png" as wMapl
+import "store/pad-main-fr.png" as padMain
+import "store/pad-ahead-fr.png" as padAhead
+import "store/pad-ask-fr.png" as padAsk
+import "store/widget-rainM-fr.png" as wRainm
+import "store/widget-daysL-fr.png" as wDaysl
+import "store/widget-nowM-fr.png" as wNowm
+import "store/widget-mapM-fr.png" as wMapm
+
+// Store artwork for French-speaking Belgium. The app speaks Dutch and English, so Brussels in the English app.
+// Only words and captures differ from the Dutch panels; the export scripts are the same.
+export iphoneAFr = frame : I.iphoneA {
+  left: 0px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneMain
+    }
+  }
+
+  ask {
+    contents: "Je reste\nau sec ?"
+  }
+
+  say {
+    contents: "Le radar de pluie,\nrésumé en une phrase."
+  }
+}
+
+export iphoneBFr = frame : I.iphoneB {
+  left: 528px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneAhead
+    }
+  }
+
+  ask {
+    contents: "Il pleuvra\nfort ?"
+  }
+
+  say {
+    contents: "Jusqu'à deux heures à l'avance,\npar pas de cinq minutes."
+  }
+}
+
+export iphoneCFr = frame : I.iphoneC {
+  left: 1056px,
+  top: 0px,
+
+  card {
+    fill[0].image.ref: wLock
+  }
+
+  ask {
+    contents: "Ça commence\nquand ?"
+  }
+
+  say {
+    contents: "Une alerte, juste avant l'averse.\nEt en direct sur l'écran verrouillé."
+  }
+
+  date {
+    contents: "jeudi 24 décembre"
+  }
+}
+
+export iphoneDFr = frame : I.iphoneD {
+  left: 1584px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneDays
+    }
+  }
+
+  ask {
+    contents: "Et ce\nweek-end ?"
+  }
+
+  say {
+    contents: "Huit jours à l'avance.\nTouchez un jour pour chaque heure."
+  }
+}
+
+export iphoneEFr = frame : I.iphoneE {
+  left: 2112px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneAsk
+    }
+  }
+
+  ask {
+    contents: "Je peux partir\nà vélo ?"
+  }
+
+  say {
+    contents: "Demandez-le simplement.\nRéponse d'après la dernière mesure."
+  }
+}
+
+export iphoneFFr = frame : I.iphoneF {
+  left: 2640px,
+  top: 0px,
+
+  a {
+    fill[0].image.ref: wRains
+  }
+
+  b {
+    fill[0].image.ref: wNows
+  }
+
+  d {
+    fill[0].image.ref: wDaysm
+  }
+
+  c {
+    fill[0].image.ref: wMapl
+  }
+
+  ask {
+    contents: "Encore\nplus vite ?"
+  }
+
+  say {
+    contents: "La réponse est aussi\nsur l'écran d'accueil."
+  }
+}
+
+export ipadAFr = frame : D.ipadA {
+  left: 0px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padMain
+    }
+  }
+
+  ask {
+    contents: "Je reste\nau sec ?"
+  }
+
+  say {
+    contents: "Le radar de pluie,\nrésumé en une phrase."
+  }
+}
+
+export ipadBFr = frame : D.ipadB {
+  left: 1652px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padAhead
+    }
+  }
+
+  ask {
+    contents: "Il pleuvra\nfort ?"
+  }
+
+  say {
+    contents: "Deux heures à l'avance,\npar pas de cinq minutes."
+  }
+}
+
+export ipadCFr = frame : D.ipadC {
+  left: 3304px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padMain
+    }
+  }
+
+  ask {
+    contents: "Et ce\nweek-end ?"
+  }
+
+  say {
+    contents: "Huit jours, toujours\nà côté du radar."
+  }
+}
+
+export ipadDFr = frame : D.ipadD {
+  left: 4956px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padAsk
+    }
+  }
+
+  ask {
+    contents: "Je peux partir\nà vélo ?"
+  }
+
+  say {
+    contents: "Demandez-le simplement.\nLa réponse vient de\nla dernière mesure."
+  }
+}
+
+export ipadEFr = frame : D.ipadE {
+  left: 6608px,
+  top: 1148px,
+
+  a {
+    fill[0].image.ref: wMapl
+  }
+
+  b {
+    fill[0].image.ref: wRainm
+  }
+
+  d {
+    fill[0].image.ref: wRains
+  }
+
+  e {
+    fill[0].image.ref: wNows
+  }
+
+  f {
+    fill[0].image.ref: wDaysl
+  }
+
+  h {
+    fill[0].image.ref: wNowm
+  }
+
+  i {
+    fill[0].image.ref: wDaysm
+  }
+
+  j {
+    fill[0].image.ref: wMapm
+  }
+
+  ask {
+    contents: "Encore\nplus vite ?"
+  }
+
+  say {
+    contents: "La réponse est aussi\nsur l'écran d'accueil."
+  }
+}
+
+export headerFr = frame : A.header {
+  left: 0px,
+  top: 2388px,
+
+  now {
+    contents: "Maintenant, Bruxelles 14:05"
+  }
+
+  answer {
+    contents: "Sec jusqu'à\n14:45.",
+    font-size: 140
+  }
+}
+
+export searchResultFr = frame : A.searchResult {
+  left: 2304px,
+  top: 2388px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneMain
+    }
+  }
+
+  ask {
+    contents: "Je reste\nau sec ?"
+  }
+
+  say {
+    contents: "Le radar de pluie,\nrésumé en une phrase."
+  }
+}

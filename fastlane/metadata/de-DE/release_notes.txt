@@ -1,0 +1,8 @@
+OpenWeer gibt es jetzt auch für Deutschland und Belgien.
+
+• Regenradar bis zwei Stunden voraus, das Wetter jetzt und acht Tage voraus.
+• In Deutschland kommen Radar, Messungen und Vorhersage vom DWD.
+• Die Karte ist größer: Die Antwort steht in einer Zeile, darunter das Radar.
+• Die Live-Aktivität folgt jedem neuen Radarbild, auch wenn die App geschlossen ist.
+• Apple Watch und CarPlay zeigen Ort und Antwort vollständig.
+• Ausgeschaltete Regenmeldungen bleiben auch nach einem Neustart aus.

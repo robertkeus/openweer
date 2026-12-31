@@ -1,0 +1,5 @@
+OpenWeer fonctionne maintenant aussi en Belgique et en Allemagne.
+
+• Radar de pluie jusqu'à deux heures à l'avance, météo du moment et huit jours de prévisions.
+• Le widget avec la carte de pluie montre le pays où vous êtes.
+• Les lieux portent leur nom local sur la carte : Mons, Tournai, Namur.

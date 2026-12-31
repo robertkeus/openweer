@@ -1,0 +1,31 @@
+Bleibe ich trocken? OpenWeer antwortet mit einem Satz: „Trocken bis 14:45.“ Regenradar und Zeitleiste zeigen dir, warum.
+
+Kostenlos. Kein Konto, keine Werbung, kein Tracking.
+
+Die App spricht zurzeit Englisch und Niederländisch.
+
+DER REGEN, ALLE FÜNF MINUTEN
+Regenradar für Deutschland, Belgien und die Niederlande, bis zu zwei Stunden voraus. In Deutschland kommt es vom Deutschen Wetterdienst (DWD). Schieb die Zeitleiste und du siehst, wann der Schauer beginnt, wie stark es regnet und wann es wieder trocken ist. Weiter schauen geht auch, bis zu 24 Stunden voraus. Regen ist immer blau: je dunkler, desto stärker.
+
+ACHT TAGE VORAUS
+Temperatur und Niederschlag für die nächsten acht Tage. Tippe auf einen Tag für das Wetter Stunde für Stunde.
+
+EINE MELDUNG VOR DEM SCHAUER
+Speichere einen Ort als Favorit, wähle, wie viele Minuten vorher du es wissen willst und ab welchem Regen. Solange derselbe Schauer dauert, kommt keine zweite Meldung. Nachts Ruhe? Stell Ruhezeiten ein.
+
+VIER WIDGETS
+Die Antwort mit den nächsten zwei Stunden, das Wetter jetzt, die nächsten Tage oder die Regenkarte. Auf deinem Startbildschirm, so groß du willst, hell und dunkel.
+
+FRAG EINFACH
+„Kann ich jetzt Rad fahren?“ Stell deine Frage auf Englisch oder Niederländisch. Ein KI-Modell antwortet auf Basis der letzten Messung.
+
+AUF DEM TABLET
+Radar, Zeitleiste und die nächsten Tage nebeneinander auf einem Bildschirm.
+
+DATENSCHUTZ
+• Die App fragt nur nach deinem ungefähren Standort und funktioniert auch ohne.
+• Dein Handy schaut selbst, ob Regen kommt. Deine Favoriten bleiben auf deinem Gerät.
+• Keine Werbenetzwerke und keine Analytics.
+
+OPEN SOURCE
+OpenWeer ist ein unabhängiges Projekt aus den Niederlanden mit offenem Code (MIT) und gehört weder zum DWD noch zum KNMI. Radar, Messungen und Vorhersagen kommen vom DWD und vom niederländischen Wetterdienst KNMI (CC BY 4.0). Ideen und Hinweise sind auf GitHub willkommen.
