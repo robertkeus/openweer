@@ -23,7 +23,7 @@ struct RadarMapView: UIViewRepresentable {
     func makeCoordinator() -> RadarMapCoordinator { RadarMapCoordinator() }
 
     func makeUIView(context: Context) -> MLNMapView {
-        let map = MLNMapView(frame: .zero, styleURL: basemap.url)
+        let map = MLNMapView(frame: .zero, styleJSON: basemap.json)
         // Credits are printed on the map in words; see `MapPanel`.
         map.logoView.isHidden = true
         map.attributionButton.isHidden = true
@@ -50,7 +50,7 @@ struct RadarMapView: UIViewRepresentable {
                                baseURL: tileBaseURL, animated: animated))
         if coordinator.basemap != basemap {
             coordinator.basemap = basemap
-            map.styleURL = basemap.url // `didFinishLoading` puts the radar back
+            map.styleJSON = basemap.json // `didFinishLoading` puts the radar back
         }
         if map.contentInset != insets {
             map.contentInset = insets
@@ -78,7 +78,7 @@ final class RadarMapCoordinator: NSObject, @preconcurrency MLNMapViewDelegate {
     private static let sourceFade: TimeInterval = 0.7
 
     weak var map: MLNMapView?
-    var basemap: BasemapStyle = .light
+    var basemap = BasemapStyle(.light, language: .nl)
     var onUserCenter: ((CLLocationCoordinate2D) -> Void)?
 
     private var content: Content?
@@ -189,7 +189,7 @@ final class RadarMapCoordinator: NSObject, @preconcurrency MLNMapViewDelegate {
 
     func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
         added.removeAll() // a new style starts without our layers
-        style.setImage(Self.cityDot(ink: basemap == .dark ? .white : UIColor(white: 11 / 255, alpha: 1)), forName: "dot")
+        style.setImage(Self.cityDot(ink: basemap.theme == .dark ? .white : UIColor(white: 11 / 255, alpha: 1)), forName: "dot")
         apply(to: style)
     }
 

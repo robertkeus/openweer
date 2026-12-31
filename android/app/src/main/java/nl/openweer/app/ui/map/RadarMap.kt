@@ -15,6 +15,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import nl.openweer.app.place.Coordinate
 import nl.openweer.app.place.Place
+import nl.openweer.app.text.AppLanguage
+import nl.openweer.app.text.Language
 import nl.openweer.app.theme.Palette
 import nl.openweer.app.weather.Frame
 import org.maplibre.android.MapLibre
@@ -41,7 +43,12 @@ data class RadarContent(
     val left: Int,
     val bottom: Int,
     val animated: Boolean,
+    val language: Language = AppLanguage.current,
 )
+
+/** Dutch names in the Dutch app. Otherwise the names used in the place itself: "Mons", not "Bergen". */
+internal fun basemapNames(style: String, language: Language) =
+    if (language == Language.NL) style else style.replace("\"name:nl\"", "\"name\"")
 
 /** The live map. [onPan] fires when someone has moved it and it comes to rest. */
 @Composable
@@ -82,7 +89,7 @@ private class MapController(private val context: Context, private var content: R
 
     private var map: MapLibreMap? = null
     private var layers: RadarLayers? = null
-    private var styled: Palette? = null
+    private var styled: Pair<Palette, Language>? = null
     private var complete = false
     private var padding = content.left to content.bottom
     private var panned = false
@@ -110,7 +117,7 @@ private class MapController(private val context: Context, private var content: R
         if (content.frame != null && next.frame?.id != content.frame?.id) complete = true // someone goes through time
         content = next
         val map = map ?: return
-        if (styled !== next.palette) load(map, next.palette) else draw()
+        if (styled != next.palette to next.language) load(map, next.palette, next.language) else draw()
         // Pinching zooms around your place, wherever the fingers are.
         map.uiSettings.focalPoint = PointF((view.width + next.left) / 2f, (view.height - next.bottom) / 2f)
         if (!moved) return
@@ -119,12 +126,12 @@ private class MapController(private val context: Context, private var content: R
         if (next.animated) map.easeCamera(update, 300) else map.moveCamera(update)
     }
 
-    private fun load(map: MapLibreMap, palette: Palette) {
-        styled = palette
+    private fun load(map: MapLibreMap, palette: Palette, language: Language) {
+        styled = palette to language
         layers = null // a new style starts without our layers
         complete = false
         val json = context.assets.open("basemap-${if (palette.isDark) "dark" else "light"}.json").bufferedReader().use { it.readText() }
-        map.setStyle(Style.Builder().fromJson(json)) { style ->
+        map.setStyle(Style.Builder().fromJson(basemapNames(json, language))) { style ->
             layers = RadarLayers(context, style, palette)
             draw()
             view.postDelayed(::addOtherFrames, 5_000) // also when a font or tile never comes
