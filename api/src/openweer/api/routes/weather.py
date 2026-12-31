@@ -1,4 +1,4 @@
-"""GET /api/weather/{lat}/{lon} — current observations from the nearest KNMI or DWD station."""
+"""GET /api/weather/{lat}/{lon} — what the nearest weather station measures now."""
 
 from __future__ import annotations
 
@@ -8,22 +8,23 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi import Path as PathParam
 from pydantic import BaseModel
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import LatPath, LonPath, require_covered
 from openweer.api.dependencies import AppState, get_state
-from openweer.dwd.stations import nearest_dwd_observation, stations_file
+from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import (
     StationObservation,
     latest_observation_path,
     nearest_station_observation,
 )
+from openweer.forecast.station_file import nearest_in_file
+from openweer.metoffice.stations import uk_stations_file
 
 router = APIRouter(prefix="/api", tags=["weather"])
 
-# KNMI measures in the Netherlands and DWD in Germany. Further away, as in the
-# Ardennes, the nearest station says nothing about the weather at the place itself.
+# KNMI measures in the Netherlands, DWD in Germany and the Met Office in the UK. Further
+# away, as in the Ardennes, the nearest station says nothing about the place itself.
 _MAX_STATION_KM = 75.0
 
 ConditionKind = Literal[
@@ -39,7 +40,7 @@ ConditionKind = Literal[
 ]
 
 
-Network = Literal["knmi", "dwd"]
+Network = Literal["knmi", "dwd", "metoffice"]
 
 
 class WeatherStation(BaseModel):
@@ -74,11 +75,13 @@ class WeatherResponse(BaseModel):
     current: CurrentWeather
 
 
-@router.get("/weather/{lat}/{lon}", response_model=WeatherResponse)
+@router.get(
+    "/weather/{lat}/{lon}", response_model=WeatherResponse, dependencies=[Depends(require_covered)]
+)
 async def weather(
     state: Annotated[AppState, Depends(get_state)],
-    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
+    lat: LatPath,
+    lon: LonPath,
 ) -> WeatherResponse:
     found = await asyncio.to_thread(_nearest, state.settings.data_dir, lat, lon)
     if not found:
@@ -103,9 +106,15 @@ def _nearest(data_dir: Path, lat: float, lon: float) -> dict[Network, StationObs
     )
     if nc_path is not None:
         found["knmi"] = nearest_station_observation(nc_path, lat, lon)
-    german = nearest_dwd_observation(stations_file(data_dir), lat, lon, now=datetime.now(UTC))
-    if german is not None:
-        found["dwd"] = german
+    files: dict[Network, Path] = {
+        "dwd": stations_file(data_dir),
+        "metoffice": uk_stations_file(data_dir),
+    }
+    now = datetime.now(UTC)
+    for network, path in files.items():
+        nearest = nearest_in_file(path, lat, lon, now=now)
+        if nearest is not None:
+            found[network] = nearest
     return found
 
 

@@ -197,7 +197,10 @@ async def test_hourly_returns_192_hours(
     [
         (47.19, 4.89),  # too far south
         (55.11, 4.89),  # too far north
-        (52.37, 2.39),  # too far west
+        (52.37, -8.71),  # too far west
+        (61.0, -1.0),  # too far north for the UK
+        (48.85, 2.35),  # Paris: between both areas
+        (59.91, 10.75),  # Oslo: between both areas
         (52.37, 15.11),  # too far east
     ],
 )
@@ -206,3 +209,22 @@ async def test_hourly_rejects_out_of_bbox(
 ) -> None:
     r = await client.get(f"/api/forecast/{lat}/{lon}/hourly")
     assert r.status_code == 422
+
+
+@respx.mock
+async def test_the_uk_has_its_own_model_and_clock(client: httpx.AsyncClient) -> None:
+    asked: list[tuple[str, str]] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        model = request.url.params["models"]
+        asked.append((model, request.url.params["timezone"]))
+        ours = model == "ukmo_seamless"
+        return httpx.Response(200, json=_harmonie_payload() if ours else _ecmwf_payload())
+
+    respx.get("https://api.open-meteo.com/v1/forecast").mock(side_effect=answer)
+    body = (await client.get("/api/forecast/51.51/-0.13/hourly")).json()
+    assert sorted(asked) == [("ecmwf_ifs025", "Europe/London"), ("ukmo_seamless", "Europe/London")]
+    assert body["timezone"] == "Europe/London"
+    assert body["hours"][0]["time"] == "2026-05-04T00:00:00+01:00"
+    assert body["hours"][0]["source"] == "ukmo"
+    assert body["hours"][-1]["source"] == "ecmwf"

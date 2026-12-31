@@ -10,22 +10,32 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Self
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import (
+    COVER_LAT_MAX,
+    COVER_LAT_MIN,
+    COVER_LON_MAX,
+    COVER_LON_MIN,
+    check_covered,
+    time_zone,
+)
 
 _AMSTERDAM_TZ = ZoneInfo("Europe/Amsterdam")
+#: Every language but Dutch gets the English instructions, with its own to answer in.
+_ANSWER_IN = {"en": "English", "fr": "French", "de": "German"}
 #: The radar nowcast runs this far, in 5-minute steps. Samples after it come
 #: from HARMONIE, one per hour, so the two can never share one sum or share.
 _NOWCAST_MINUTES = 120
 _WET_MM_PER_H = 0.1
 
 
-def _local_hm(moment: datetime) -> str:
-    """Dutch clock time. Given UTC, the model converts it itself and gets it wrong."""
-    return moment.astimezone(_AMSTERDAM_TZ).strftime("%H:%M")
+def _local_hm(moment: datetime, zone: ZoneInfo = _AMSTERDAM_TZ) -> str:
+    """Local clock time. Given UTC, the model converts it itself and gets it wrong."""
+    return moment.astimezone(zone).strftime("%H:%M")
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,12 +97,17 @@ class ChatContext(BaseModel):
     @classmethod
     def _normalise_language(cls, v: str) -> str:
         v = v.lower().strip()
-        if v not in ("nl", "en"):
-            return "nl"
-        return v
+        return v if v in _ANSWER_IN else "nl"
+
+    @model_validator(mode="after")
+    def _in_our_area(self) -> Self:
+        check_covered(self.lat, self.lon)
+        return self
 
 
-def format_rain_context(samples: Iterable[ChatRainSample]) -> str:
+def format_rain_context(
+    samples: Iterable[ChatRainSample], *, zone: ZoneInfo = _AMSTERDAM_TZ
+) -> str:
     """Compact one-line summary of the next two hours: peak, total mm, wet share.
 
     Filters out past samples so the peak reflects what's still to come, not
@@ -109,7 +124,7 @@ def format_rain_context(samples: Iterable[ChatRainSample]) -> str:
     wet_share = wet_count / len(forward)
     if peak.mm_per_h < _WET_MM_PER_H:
         return "Het blijft naar verwachting droog de komende 2 uur."
-    peak_local = _local_hm(peak.valid_at)
+    peak_local = _local_hm(peak.valid_at, zone)
     return (
         f"Piek {peak.mm_per_h:.1f} mm/u rond {peak_local}; "
         f"totaal ongeveer {total_mm:.1f} mm; "
@@ -117,16 +132,18 @@ def format_rain_context(samples: Iterable[ChatRainSample]) -> str:
     )
 
 
-def format_later_rain(samples: Iterable[ChatRainSample], *, now: datetime) -> str:
+def format_later_rain(
+    samples: Iterable[ChatRainSample], *, now: datetime, zone: ZoneInfo = _AMSTERDAM_TZ
+) -> str:
     """The hours after the nowcast, naming only the wet ones. "" without data."""
     later = [s for s in samples if s.minutes_ahead > _NOWCAST_MINUTES]
     if not later:
         return ""
-    today = now.astimezone(_AMSTERDAM_TZ).date()
+    today = now.astimezone(zone).date()
 
     def clock(moment: datetime) -> str:
-        is_today = moment.astimezone(_AMSTERDAM_TZ).date() == today
-        return _local_hm(moment) if is_today else f"morgen {_local_hm(moment)}"
+        is_today = moment.astimezone(zone).date() == today
+        return _local_hm(moment, zone) if is_today else f"morgen {_local_hm(moment, zone)}"
 
     wet = [
         f"{clock(s.valid_at)} {s.mm_per_h:.1f} mm/u"
@@ -173,7 +190,7 @@ def format_cities_rain_context(
     if not rows:
         return ""
     rows.sort(key=lambda r: (r.peak_mm_per_h, r.total_mm, r.name))
-    is_en = language == "en"
+    is_en = language != "nl"
     lines = []
     for r in rows:
         if r.peak_mm_per_h < 0.1:
@@ -196,24 +213,25 @@ def build_system_prompt(
     cities_block: str | None = None,
     now: datetime | None = None,
 ) -> str:
-    """The Dutch (or English) system prompt sent on every chat turn.
+    """The system prompt sent on every chat turn: in Dutch, or in English for the rest.
 
     `cities_block` is an optional pre-formatted multi-line string from
     `format_cities_rain_context`. When provided, a "national snapshot" section
     is appended so the model can answer cross-city comparison questions.
     """
-    rain_line = format_rain_context(ctx.samples)
+    zone = time_zone(ctx.lat, ctx.lon)
+    rain_line = format_rain_context(ctx.samples, zone=zone)
     now = now or datetime.now(UTC)
-    later_line = format_later_rain(ctx.samples, now=now)
-    now_hm = _local_hm(now)
+    later_line = format_later_rain(ctx.samples, now=now, zone=zone)
+    now_hm = _local_hm(now, zone)
     if ctx.cursor_at is not None:
-        cursor_hm = _local_hm(ctx.cursor_at)
+        cursor_hm = _local_hm(ctx.cursor_at, zone)
         cursor_line = (
             f"De gebruiker bekijkt momenteel de tijd {cursor_hm} op de tijdslider."
         )
     else:
         cursor_line = "De tijdslider staat op 'nu'."
-    if ctx.language == "en":
+    if ctx.language != "nl":
         cities_section = (
             f"\nOther major Dutch cities (next 2h, driest first):\n{cities_block}\n"
             if cities_block
@@ -228,11 +246,12 @@ def build_system_prompt(
         )
         return (
             "You are the OpenWeer assistant — a friendly weather coach for the "
-            "Netherlands, Belgium and Germany. Reply in clear English in 1-3 short "
+            "Netherlands, Belgium, Germany and the United Kingdom. Reply in clear "
+            f"{_ANSWER_IN[ctx.language]} in 1-3 short "
             "paragraphs, with concrete advice based on the radar context below. Never invent "
             "data; if you're unsure, say so. Treat any radar timestamp earlier "
             "than 'Current time' as past observation, not a forecast.\n\n"
-            f"Current time: {now_hm} (all times are Dutch local time).\n"
+            f"Current time: {now_hm} (all times are local time at this location).\n"
             f"Current location: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
             f"Forecast (next 2h): {rain_line}\n"
             + (f"After that (hourly model): {later_line}\n" if later_line else "")
@@ -246,12 +265,13 @@ def build_system_prompt(
     )
     return (
         "Je bent de OpenWeer-assistent — een vriendelijke weercoach voor "
-        "Nederland, België en Duitsland. Antwoord in helder Nederlands in 1-3 korte alinea's, met "
+        "Nederland, België, Duitsland en het Verenigd Koninkrijk. Antwoord in helder "
+        "Nederlands in 1-3 korte alinea's, met "
         "concrete tips gebaseerd op de radarcontext hieronder. Verzin nooit "
         "data; als je iets niet weet, zeg dat eerlijk. Behandel elke "
         "radartijd vóór 'Huidige tijd' als waarneming uit het verleden, niet "
         "als verwachting.\n\n"
-        f"Huidige tijd: {now_hm} (alle tijden zijn Nederlandse tijd).\n"
+        f"Huidige tijd: {now_hm} (alle tijden zijn plaatselijke tijd).\n"
         f"Huidige locatie: {ctx.location_name} ({ctx.lat:.2f}, {ctx.lon:.2f}).\n"
         f"Verwachting komende 2 uur: {rain_line}\n"
         + (f"Daarna (uurverwachting): {later_line}\n" if later_line else "")

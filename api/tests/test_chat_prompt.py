@@ -187,8 +187,21 @@ def test_build_system_prompt_english_when_language_en() -> None:
 
 def test_build_system_prompt_unknown_language_falls_back_to_nl() -> None:
     # ChatContext validator coerces unknown -> "nl".
-    p = build_system_prompt(_ctx(language="fr"))
+    p = build_system_prompt(_ctx(language="es"))
     assert "Nederlands" in p
+
+
+@pytest.mark.parametrize(("language", "name"), [("fr", "French"), ("de", "German")])
+def test_build_system_prompt_answers_in_the_language_of_the_site(
+    language: str, name: str
+) -> None:
+    assert f"Reply in clear {name}" in build_system_prompt(_ctx(language=language))
+
+
+def test_build_system_prompt_uses_british_time_in_the_uk() -> None:
+    now = datetime(2026, 12, 24, 14, 52, tzinfo=UTC)
+    london = _ctx(location_name="Londen", lat=51.51, lon=-0.13)
+    assert "14:52" in build_system_prompt(london, now=now)
 
 
 def test_build_system_prompt_mentions_cursor_when_set() -> None:

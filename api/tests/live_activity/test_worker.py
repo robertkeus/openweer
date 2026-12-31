@@ -75,7 +75,7 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Setup]:
     radar = Radar(values=SHOWER)
 
     def sample(
-        _path: Path, points: list[tuple[float, float]], *, dwd_dir: Path
+        _path: Path, points: list[tuple[float, float]], *, data_dir: Path
     ) -> list[object]:
         if radar.broken:
             raise ValueError("unreadable")

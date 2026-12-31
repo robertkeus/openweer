@@ -2,7 +2,7 @@
 
 Combines past observations (the last ~2 h of ingested radar files, one
 image1 each) with the 2 h radar nowcast (5-min cadence) and the hourly forecast
-of HARMONIE-AROME or, further into Germany, ICON-D2 (one sample per hour), so the
+of HARMONIE-AROME, ICON-D2 in Germany or UKV in the UK (one sample per hour), so the
 slider's bar graph is filled from `-2 h` history through `+24 h` outlook in a
 single payload.
 """
@@ -15,11 +15,10 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi import Path as PathParam
 from pydantic import BaseModel
 
 from openweer._logging import get_logger
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
+from openweer.api._bbox import LatPath, LonPath, require_covered
 from openweer.api.dependencies import (
     AppState,
     get_state,
@@ -27,19 +26,21 @@ from openweer.api.dependencies import (
     latest_radar_forecast_path,
 )
 from openweer.dwd.icon import icon_folder, latest_icon_run
-from openweer.dwd.radar import rv_folder
 from openweer.forecast.rain_2h import sample_rain_nowcast
 from openweer.forecast.rain_history import sample_rain_history
 from openweer.forecast.rain_models import sample_models_at_point
 from openweer.knmi.datasets import get_dataset
+from openweer.metoffice.ukv import latest_ukv_run, ukv_folder
 
 log = get_logger(__name__)
 
 router = APIRouter(prefix="/api", tags=["rain"])
 
+# How far the timeline looks ahead. DWD's and the Met Office's models go on for longer.
+_OUTLOOK_MINUTES = 24 * 60
 _WARM_EVERY_S = 20.0
-# De Bilt and Berlin: one per radar. Any place will do, the files are what counts.
-_WARM_PLACES = ((52.1, 5.18), (52.52, 13.4))
+# De Bilt, Berlin and London: one per radar. Any place will do, the files are what counts.
+_WARM_PLACES = ((52.1, 5.18), (52.52, 13.4), (51.51, -0.13))
 
 
 class RainSampleOut(BaseModel):
@@ -55,12 +56,14 @@ class RainResponse(BaseModel):
     samples: list[RainSampleOut]
 
 
-@router.get("/rain/{lat}/{lon}", response_model=RainResponse)
+@router.get(
+    "/rain/{lat}/{lon}", response_model=RainResponse, dependencies=[Depends(require_covered)]
+)
 async def rain(
     state: Annotated[AppState, Depends(get_state)],
     response: Response,
-    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
+    lat: LatPath,
+    lon: LonPath,
 ) -> RainResponse:
     hdf5_path = latest_radar_forecast_path(state)
     if hdf5_path is None:
@@ -82,8 +85,7 @@ async def rain(
 
 def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainResponse | None:
     """The timeline for one place; None where the radar has no data."""
-    dwd_dir = rv_folder(state.ingest.root)
-    nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon, dwd_dir=dwd_dir)
+    nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon, data_dir=state.ingest.root)
     if not nowcast.samples:
         return None
     analysis_at = nowcast.analysis_at
@@ -91,18 +93,19 @@ def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainRes
     # the nowcast. Both are extras: files that are missing or broken only leave gaps.
     radar_dir = state.ingest.raw_dir(get_dataset("radar_forecast"))
     samples = sample_rain_history(
-        radar_dir, lat=lat, lon=lon, analysis_at=analysis_at, dwd_dir=dwd_dir
+        radar_dir, lat=lat, lon=lon, analysis_at=analysis_at, data_dir=state.ingest.root
     )
     samples += nowcast.samples
     end = max(s.minutes_ahead for s in nowcast.samples)
     hourly = sample_models_at_point(
         latest_harmonie_tar_path(state),
         latest_icon_run(icon_folder(state.ingest.root)),
+        latest_ukv_run(ukv_folder(state.ingest.root)),
         lat=lat,
         lon=lon,
         analysis_at=analysis_at,
     )
-    samples += (s for s in hourly if s.minutes_ahead > end)
+    samples += (s for s in hourly if end < s.minutes_ahead <= _OUTLOOK_MINUTES)
     return RainResponse(
         lat=lat,
         lon=lon,
