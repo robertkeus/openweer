@@ -15,6 +15,7 @@ from openweer.devices.repository import DeviceRepository
 from openweer.events.repository import EventRepository
 from openweer.ingest.storage import IngestStorage
 from openweer.knmi.datasets import get_dataset
+from openweer.live_activity.repository import LiveActivityRepository
 from openweer.settings import Settings, get_settings
 from openweer.tiler.manifest import ManifestStore
 
@@ -28,6 +29,7 @@ class AppState:
     frames_manifest: ManifestStore
     devices: DeviceRepository
     events: EventRepository
+    live_activities: LiveActivityRepository
 
     @classmethod
     def build(cls, settings: Settings) -> AppState:
@@ -42,6 +44,7 @@ class AppState:
             frames_manifest=frames_manifest,
             devices=devices,
             events=events,
+            live_activities=LiveActivityRepository.open(data_dir / "live_activities.db"),
         )
 
 

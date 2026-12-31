@@ -25,6 +25,7 @@ from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.client import KnmiClient, KnmiClientError
 from openweer.knmi.datasets import Dataset, find_dataset
 from openweer.knmi.mqtt import KnmiMqttSubscriber, MqttFileEvent
+from openweer.live_activity.worker import LiveActivityLoop
 
 DEFAULT_POLLING_INTERVAL_S = 60.0
 DEFAULT_RETENTION_HOURS = 3.0
@@ -45,6 +46,7 @@ class IngestWorker:
     retention_hours: float = DEFAULT_RETENTION_HOURS
     retention_sweep_interval_s: float = DEFAULT_RETENTION_SWEEP_INTERVAL_S
     pusher: PusherLoop | None = None
+    live_activities: LiveActivityLoop | None = None
     events_research: EventsResearchLoop | None = None
 
     async def run(self) -> None:
@@ -63,6 +65,8 @@ class IngestWorker:
             tg.create_task(self._retention_loop(), name="ingest.gc")
             if self.pusher is not None:
                 tg.create_task(self.pusher.run(), name="ingest.pusher")
+            if self.live_activities is not None:
+                tg.create_task(self.live_activities.run(), name="ingest.live_activities")
             if self.events_research is not None:
                 tg.create_task(self.events_research.run(), name="ingest.events")
 

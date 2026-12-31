@@ -14,6 +14,7 @@ the system run in dev without an Apple Developer account.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Protocol
 
@@ -27,9 +28,24 @@ TERMINAL_REASONS: frozenset[str] = frozenset(
     {
         "BadDeviceToken",
         "Unregistered",
+        "ExpiredToken",
         "DeviceTokenNotForTopic",
     }
 )
+
+
+# How long APNs keeps trying a phone that is off. The next radar image replaces
+# an update; a removal stays right until iOS would have cleared it away itself.
+_UPDATE_TTL_S = 10 * 60
+_END_TTL_S = 12 * 60 * 60
+
+
+class Delivery(Enum):
+    """What became of one Live Activity push."""
+
+    SENT = "sent"
+    GONE = "gone"  # the token will never work again
+    FAILED = "failed"  # worth another try
 
 
 class DeviceRowDeleter(Protocol):
@@ -109,10 +125,41 @@ class APNsClient:
         )
         return False
 
+    async def send_live_activity(
+        self, token: str, payload: dict[str, object], *, urgent: bool
+    ) -> Delivery:
+        """Push a new state to one Live Activity, or its end."""
+        if self._client is None or self._config is None:
+            return Delivery.FAILED
+        from aioapns import NotificationRequest, PushType
+
+        ends = _is_end(payload)
+        request = NotificationRequest(
+            device_token=token,
+            message=payload,
+            time_to_live=_END_TTL_S if ends else _UPDATE_TTL_S,
+            priority=10 if urgent else 5,
+            push_type=PushType.LIVEACTIVITY,
+            apns_topic=f"{self._config.bundle_id}.push-type.liveactivity",
+        )
+        try:
+            response = await self._request(request)
+        except Exception:
+            log.exception("live_activity.apns.send_failed", token=_redact(token))
+            return Delivery.FAILED
+        if getattr(response, "is_successful", False):
+            return Delivery.SENT
+        reason = str(getattr(response, "description", "") or "")
+        gone = reason in TERMINAL_REASONS
+        log.info("live_activity.apns.refused", token=_redact(token), reason=reason, gone=gone)
+        return Delivery.GONE if gone else Delivery.FAILED
+
     async def _send_with_aioapns(self, token: str, payload: dict[str, object]) -> object:
         from aioapns import NotificationRequest
 
-        request = NotificationRequest(device_token=token, message=payload)
+        return await self._request(NotificationRequest(device_token=token, message=payload))
+
+    async def _request(self, request: object) -> object:
         client = self._client
         assert client is not None  # checked by caller
         send: object = client.send_notification  # type: ignore[attr-defined]
@@ -167,9 +214,14 @@ def build_payload(alert: Alert) -> dict[str, object]:
     }
 
 
+def _is_end(payload: dict[str, object]) -> bool:
+    aps = payload.get("aps")
+    return isinstance(aps, dict) and aps.get("event") == "end"
+
+
 def _redact(token: str) -> str:
     """Show only the trailing 6 chars so log lines stay greppable but tokens stay private."""
     return f"…{token[-6:]}" if len(token) > 6 else "…"
 
 
-__all__ = ["APNsClient", "APNsConfig", "DeviceRowDeleter", "build_payload"]
+__all__ = ["APNsClient", "APNsConfig", "Delivery", "DeviceRowDeleter", "build_payload"]
