@@ -12,7 +12,7 @@ ONE ALERT BEFORE THE SHOWER
 Save a place as a favourite and choose how many minutes ahead you want to know. While the same shower lasts, there is no second one.
 
 WIDGETS AND LIVE ACTIVITY
-Put the answer, the radar or the coming days on your Home Screen. The answer fits on your Lock Screen too. When a shower is on its way, the Live Activity counts down on your Lock Screen and in the Dynamic Island.
+Put the answer, the radar or the coming days on your Home Screen. The answer fits on your Lock Screen too. When a shower is on its way, your Lock Screen and the Dynamic Island show what time it starts and when it is dry again. If it stays dry after that, the Live Activity goes away by itself.
 
 ASK
 "Can I cycle now?" Ask in plain English. An AI model answers based on the latest reading.
@@ -23,6 +23,7 @@ Radar, timeline and the coming days side by side on one screen.
 PRIVACY
 • Your location is only used to fetch the weather for your place.
 • For rain alerts we store an anonymous device code and your favourite places. Turn alerts off and we delete them.
+• While a Live Activity is running, we store a separate anonymous code for it and your place, rounded to about a kilometre.
 • No ad networks and no analytics.
 
 OPEN SOURCE

@@ -1,1 +1,1 @@
-buienradar,regenradar,buien,regen,weer,KNMI,weersverwachting,widget,onweer,storm,Nederland
+regenradar,buien,regen,weer,KNMI,weersverwachting,weerbericht,weerradar,widget,onweer,Nederland

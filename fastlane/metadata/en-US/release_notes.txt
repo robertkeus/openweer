@@ -1,6 +1,6 @@
-The map gets the room.
+The rain on your Lock Screen is now right when the app is closed too.
 
-• The radar now fills more than half of the screen.
-• The answer sits above it on one line: "Dry until 14:45."
-• Play and the number of hours ahead are on the map, and so is the moment you are looking at.
-• Coming days and Ask are together at the bottom.
+• The Live Activity follows every new radar image, and goes away when it stays dry.
+• You read clock times: "Rain at 14:45", "Rain until 15:30".
+• Apple Watch and CarPlay show the place and the answer in full.
+• If you turn rain alerts off, they stay off after a restart.

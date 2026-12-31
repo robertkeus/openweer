@@ -12,7 +12,7 @@ EEN MELDING VOOR DE BUI
 Bewaar een plek als favoriet en kies hoeveel minuten van tevoren je een melding wilt. Zolang dezelfde bui duurt, volgt er geen tweede.
 
 WIDGETS EN LIVE ACTIVITY
-Zet het antwoord, de radar of de komende dagen op je beginscherm. Het antwoord past ook op je toegangsscherm. Is er een bui op komst, dan telt de Live Activity af op je toegangsscherm en in het Dynamic Island.
+Zet het antwoord, de radar of de komende dagen op je beginscherm. Het antwoord past ook op je toegangsscherm. Is er een bui op komst, dan zie je op je toegangsscherm en in het Dynamic Island hoe laat hij begint en vanaf wanneer het weer droog is. Blijft het daarna droog, dan verdwijnt de Live Activity vanzelf.
 
 VRAAG HET
 "Kan ik nu fietsen?" Stel je vraag in gewone taal. Een AI-model antwoordt op basis van de laatste meting.
@@ -23,6 +23,7 @@ Radar, tijdlijn en de komende dagen naast elkaar op één scherm.
 PRIVACY
 • Je locatie wordt alleen gebruikt om het weer voor jouw plek op te halen.
 • Voor regenmeldingen bewaren we een anonieme code van je toestel en je favoriete plekken. Zet je de meldingen uit, dan verwijderen we die.
+• Zolang een Live Activity loopt, bewaren we daarvoor een aparte anonieme code en je plek, afgerond op ongeveer een kilometer.
 • Geen reclamenetwerken en geen analytics.
 
 OPEN SOURCE
