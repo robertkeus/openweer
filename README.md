@@ -4,7 +4,7 @@
 
 [openweer.nl](https://openweer.nl) — animated rain radar, per-location 2-hour minute-by-minute rain forecast, current observations, and short-range hourly forecast extending to ~48 hours via HARMONIE-AROME.
 
-Inspired by popular rain radar companies, OpenWeer is powered by the [KNMI Open Data Platform](https://dataplatform.knmi.nl/) (CC-BY-4.0). It also covers Belgium and Germany; where KNMI's radar ends, the rain comes from the [open radar data of the Deutscher Wetterdienst](https://opendata.dwd.de/weather/radar/composite/rv/) (DWD, CC-BY-4.0), along with DWD's forecast model ICON-D2 and its weather stations.
+Inspired by popular rain radar companies, OpenWeer is powered by the [KNMI Open Data Platform](https://dataplatform.knmi.nl/) (CC-BY-4.0). It also covers Belgium and Germany; where KNMI's radar ends, the rain comes from the [open radar data of the Deutscher Wetterdienst](https://opendata.dwd.de/weather/radar/composite/rv/) (DWD, CC-BY-4.0), along with DWD's forecast model ICON-D2 and its weather stations. In the United Kingdom the radar, the forecast model UKV and the weather stations are the [Met Office's](https://www.metoffice.gov.uk/services/data) (CC-BY-SA-4.0); the two hours after the last radar image are OpenWeer's own estimate of where the rain is going.
 
 ## Status
 
@@ -54,11 +54,11 @@ https://openweer.nl/api/mcp
 |---|---|
 | `get_rain` | rain at a place: every 5 minutes for 2 hours, then per hour for about a day |
 | `get_rain_in_cities` | rain in 12 cities for the next 2 hours |
-| `get_current_weather` | the latest measurements from the nearest KNMI or DWD station |
+| `get_current_weather` | the latest measurements from the nearest KNMI, DWD or Met Office station |
 | `get_daily_forecast` | the forecast per day, 8 days |
 | `get_hourly_forecast` | the forecast per hour, up to 8 days |
 
-Meant for personal, non-commercial use. Credit KNMI and DWD (CC-BY-4.0) when you share the data.
+Meant for personal, non-commercial use. Credit KNMI and DWD (CC-BY-4.0), and for the UK the Met Office (CC-BY-SA-4.0), when you share the data.
 
 ## Quickstart
 
@@ -94,7 +94,7 @@ cd android
 
 ## Attribution
 
-Weather data © [KNMI](https://www.knmi.nl) and © [Deutscher Wetterdienst (DWD)](https://www.dwd.de) (radar, forecast model and weather stations in Germany), both processed by OpenWeer, [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md).
+Weather data © [KNMI](https://www.knmi.nl) and © [Deutscher Wetterdienst (DWD)](https://www.dwd.de) (radar, forecast model and weather stations in Germany), both processed by OpenWeer, [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). United Kingdom: © Crown copyright, [Met Office](https://www.metoffice.gov.uk), processed by OpenWeer, [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md).
 
 Event data (festivals and other major Dutch events, shown on `/evenement/*` pages) comes from the organisers' own sites, checked by hand and kept in [curated.json](./api/src/openweer/events/curated.json), and from [Wikidata](https://www.wikidata.org) (CC0), refreshed weekly by a research job. How articles and events are added: [web/app/content/README.md](./web/app/content/README.md).
 
