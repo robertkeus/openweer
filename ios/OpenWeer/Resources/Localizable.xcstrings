@@ -2466,19 +2466,19 @@
         }
       }
     },
-    "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?" : {
+    "Vergelijk de regen op mijn locatie met andere grote steden in de buurt. Waar is het droger?" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compare the rain at my location with other large cities in the Netherlands. Where is it drier?"
+            "value" : "Compare the rain at my location with other large cities nearby. Where is it drier?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?"
+            "value" : "Vergelijk de regen op mijn locatie met andere grote steden in de buurt. Waar is het droger?"
           }
         }
       }
@@ -4070,13 +4070,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear and open. Powered by KNMI open data."
+            "value" : "Clear and open. With open data from KNMI, DWD and the Met Office."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helder en open. Aangedreven door KNMI open data."
+            "value" : "Helder en open. Met open data van KNMI, DWD en het Met Office."
           }
         }
       }
@@ -4087,13 +4087,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather for the\nNetherlands."
+            "value" : "The weather\nnear you."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het weer voor\nNederland."
+            "value" : "Het weer\nbij jou."
           }
         }
       }
