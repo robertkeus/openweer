@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import nl.openweer.app.Speaks
+import nl.openweer.app.london
 import nl.openweer.app.place.Coordinate
 import nl.openweer.app.place.Place
 import nl.openweer.app.shower
@@ -57,6 +58,14 @@ class ApiTest {
         assertEquals(LocalDate.of(2027, 7, 20) to Sky.THUNDER, api.forecast(Place.amsterdam.at).single().run { date to sky })
         answer("""{"hours":[{"time":"2027-07-20T14:00:00+02:00","weather_code":61,"uv_index":null,"wind_direction_deg":253}]}""")
         assertEquals(Instant.parse("2027-07-20T12:00:00Z"), api.hours(Place.amsterdam.at).single().time)
+    }
+
+    @Test fun `an unknown station network does not break the app`() = runBlocking {
+        for (network in listOf("metoffice", "someone-new")) {
+            answer("""{"station":{"name":"Heathrow","network":"$network"},"current":{"condition":"cloudy","temperature_c":3}}""")
+            assertEquals(3.0, api.weather(london).temperature!!, 0.0)
+        }
+        assertEquals("/api/weather/51.51/-0.13", server.takeRequest().target)
     }
 
     @Test fun `an unknown sky does not break the app`() = runBlocking {
@@ -124,7 +133,7 @@ class ApiTest {
         )
         val found = Nominatim(base).search("maars").single()
         assertEquals("Maarssen" to "Stichtse Vecht, Utrecht", found.place.name to found.region)
-        assertEquals("nl,be,de", server.takeRequest().url.queryParameter("countrycodes"))
+        assertEquals("nl,be,de,gb", server.takeRequest().url.queryParameter("countrycodes"))
     }
 
     @Test fun `a town and its district are one result, a namesake elsewhere is another`() = runBlocking {

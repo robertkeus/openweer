@@ -69,7 +69,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
     private var cursorId by mutableStateOf<String?>(null)
     private var now by mutableStateOf(Instant.now())
 
-    val answer by derivedStateOf { rain?.let { RainAnswer.of(it, now) } }
+    val answer by derivedStateOf { rain?.let { RainAnswer.of(it, Prefs.place.at.zone, now) } }
 
     /** The frames on the timeline, for as far ahead as was chosen. */
     val frames by derivedStateOf { Timeline.playable(allFrames, Prefs.hoursAhead) }
@@ -195,7 +195,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
             now = Instant.now()
             loadedAt = now
             val since = Timeline.staleSince(allFrames, now)
-            val answers = since == null && allFrames.isNotEmpty() && RainAnswer.of(fresh, now) != null
+            val answers = since == null && allFrames.isNotEmpty() && RainAnswer.of(fresh, at.zone, now) != null
             rain = fresh.takeIf { answers }
             failure = if (answers) null else Failure.Silent(since)
         } catch (e: CancellationException) {

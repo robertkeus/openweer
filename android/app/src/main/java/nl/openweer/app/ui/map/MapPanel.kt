@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtMost
@@ -88,13 +90,20 @@ fun AskButton(onClick: () -> Unit, modifier: Modifier = Modifier) = Row(
     Copy(tr("Vraag het", "Ask"), size = 14, medium = true)
 }
 
-/** A credit is only a credit when all of it is there, so it does not grow with the text size. */
+/**
+ * A credit is only a credit when all of it is there, so it does not grow with the
+ * text size, and takes two lines on a phone too narrow for one.
+ */
 @Composable
 private fun Credit() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1f))) {
-        Box(Modifier.background(palette.paper).heightIn(min = 22.dp).padding(start = 20.dp, end = 8.dp), Alignment.Center) {
-            Label("© KNMI, DWD, OpenMapTiles, OpenStreetMap", color = palette.muted)
+        FlowRow(
+            Modifier.background(palette.paper).heightIn(min = 22.dp).padding(start = 20.dp, end = 8.dp).semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Label("© KNMI, DWD, Met Office, ", color = palette.muted, size = 11)
+            Label("OpenMapTiles, OpenStreetMap", color = palette.muted, size = 11)
         }
     }
 }

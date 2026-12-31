@@ -136,7 +136,7 @@ private fun Home(model: MainModel, alerts: AlertSwitch) {
     if (lost) {
         Question(
             tr("Geen locatie gevonden", "No location found"),
-            tr("Staat locatie aan op je toestel, en ben je in Nederland, België of Duitsland? Je kunt ook zelf een plek kiezen.", "Is location on, and are you in the Netherlands, Belgium or Germany? You can also choose a place yourself."),
+            tr("Staat locatie aan op je toestel, en ben je in Nederland, België, Duitsland of het Verenigd Koninkrijk? Je kunt ook zelf een plek kiezen.", "Is location on, and are you in the Netherlands, Belgium, Germany or the United Kingdom? You can also choose a place yourself."),
             tr("Kies een plek", "Choose a place"),
             { screens.backToRadar(); screens.open(Route.Search) },
         ) { lost = false }

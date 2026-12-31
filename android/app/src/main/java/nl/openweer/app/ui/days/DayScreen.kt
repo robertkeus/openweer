@@ -22,9 +22,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import nl.openweer.app.R
 import nl.openweer.app.rain.RainClass
+import nl.openweer.app.settings.Prefs
 import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
@@ -45,17 +47,18 @@ import nl.openweer.app.weather.HourlySlot
 @Composable
 fun DayScreen(model: MainModel, day: DailyForecast, onBack: () -> Unit) {
     LaunchedEffect(Unit) { model.loadHours() }
-    val slots = model.hours.orEmpty().filter { Fmt.day(it.time) == day.date }
+    val zone = Prefs.place.at.zone
+    val slots = model.hours.orEmpty().filter { Fmt.day(it.time, zone) == day.date }
     // Today starts at the current hour; what has been is no forecast.
     val thisHour = Instant.now().truncatedTo(ChronoUnit.HOURS)
     val upcoming = slots.filter { it.time >= thisHour }
-    SubScreen(Fmt.dayName(day.date), onBack) {
+    SubScreen(Fmt.dayName(day.date, zone), onBack) {
         Page {
             SkyHeadline(day.sky, day.high, summary(day), Modifier.padding(vertical = 3.dp).heightIn(min = 88.dp))
             when {
                 upcoming.isNotEmpty() -> upcoming.forEach {
                     Rule(soft = true)
-                    HourRow(it, isNow = it.time == thisHour)
+                    HourRow(it, zone, isNow = it.time == thisHour)
                 }
                 model.hoursFailed -> {
                     Rule(soft = true)
@@ -80,18 +83,18 @@ private fun summary(day: DailyForecast): String? {
 
 /** One hour: time, sky, temperature, and the rain cells lying sideways. */
 @Composable
-private fun HourRow(slot: HourlySlot, isNow: Boolean) {
+private fun HourRow(slot: HourlySlot, zone: ZoneId, isNow: Boolean) {
     val level = RainClass.level(slot.rainMm ?: 0.0)
     val rain = slot.rainMm?.let(Fmt::rainAmount)
     val temperature = slot.temperature?.let(Fmt::temperature)
-    val spoken = listOfNotNull(tr("Nu", "Now").takeIf { isNow }, Fmt.time(slot.time), slot.sky.title, temperature, rain).joinToString(", ")
+    val spoken = listOfNotNull(tr("Nu", "Now").takeIf { isNow }, Fmt.time(slot.time, zone), slot.sky.title, temperature, rain).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().heightIn(min = 41.dp).clearAndSetSemantics { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.widthIn(min = 66.dp).padding(end = 8.dp)) {
             Label(
-                Fmt.time(slot.time),
+                Fmt.time(slot.time, zone),
                 if (isNow) Modifier.background(palette.now).padding(horizontal = 6.dp, vertical = 2.dp) else Modifier,
                 if (isNow) palette.onNow else palette.ink, 13, medium = isNow,
             )

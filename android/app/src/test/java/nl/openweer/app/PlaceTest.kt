@@ -23,15 +23,29 @@ class PlaceTest {
         assertEquals(Coordinate(52.07, 5.13), Favorite.of(Place("Thuis", Coordinate(52.072072072, 5.1307791))).place.at)
     }
 
-    @Test fun `the radar covers the Netherlands, Belgium and Germany and not much beyond`() {
+    /** London, Belfast, Lerwick, Plymouth, Lowestoft */
+    private val british = listOf(london, Coordinate(54.60, -5.93), Coordinate(60.15, -1.15), Coordinate(50.37, -4.14), Coordinate(52.48, 1.75))
+
+    @Test fun `the radar covers the Netherlands, Belgium and Germany`() {
         assertTrue(Place.cities.all { it.at.isCovered })
         assertTrue(arlon.isCovered)
         assertTrue(Coordinate(51.09, 2.59).isCovered) // De Panne
         // Berlin, Munich, Flensburg, Görlitz, Lindau
         listOf(berlin, Coordinate(48.14, 11.58), Coordinate(54.78, 9.44), Coordinate(51.15, 14.97), Coordinate(47.55, 9.69))
             .forEach { assertTrue(it.isCovered) }
-        assertFalse(Coordinate(51.5, -0.12).isCovered)
-        assertFalse(Coordinate(48.85, 2.35).isCovered)
+    }
+
+    @Test fun `the radar covers the United Kingdom too, and not much beyond`() {
+        assertTrue(british.all { it.isCovered })
+        // Paris, Oslo, Tórshavn, Galway, north of Denmark
+        listOf(Coordinate(48.85, 2.35), Coordinate(59.91, 10.75), Coordinate(62.01, -6.77), Coordinate(53.27, -9.05), Coordinate(56.0, 4.0))
+            .forEach { assertFalse(it.isCovered) }
+    }
+
+    @Test fun `a place has the clock of its country`() {
+        british.forEach { assertEquals(inLondon, it.zone) }
+        val edge = Coordinate(51.0, 2.4) // of both boxes
+        (Place.cities.map { it.at } + arlon + berlin + Coordinate(51.09, 2.59) + edge).forEach { assertEquals(inAmsterdam, it.zone) }
     }
 
     @Test fun `the country map shows the country you are in`() {
@@ -42,14 +56,15 @@ class PlaceTest {
         }
     }
 
-    @Test fun `in Germany the country map stays around you`() {
+    @Test fun `in Germany and the United Kingdom the country map stays around you`() {
+        british.forEach { assertEquals(it, it.countryCentre) }
         listOf(berlin, Coordinate(50.94, 6.96), Coordinate(49.23, 7.0), Coordinate(53.58, 6.70)).forEach {
             assertEquals(it, it.countryCentre) // Berlin, Cologne, Saarbrücken, Borkum
         }
     }
 
     @Test fun `map widgets load the area they show, and not much more`() {
-        (Place.cities.map { it.at } + arlon + berlin + Coordinate(47.55, 9.69)).forEach { at ->
+        (Place.cities.map { it.at } + arlon + berlin + Coordinate(47.55, 9.69) + british).forEach { at ->
             val (northWest, southEast) = WidgetData.corners(at)
             listOf(at, at.countryCentre).forEach {
                 assertTrue(it.lat in southEast.lat + 1.5..northWest.lat - 1.5)

@@ -4,6 +4,7 @@ import nl.openweer.app.Speaks
 import nl.openweer.app.favorites.Favorite
 import nl.openweer.app.favorites.QuietHours
 import nl.openweer.app.favorites.Threshold
+import nl.openweer.app.london
 import nl.openweer.app.minutes
 import nl.openweer.app.now
 import nl.openweer.app.place.Place
@@ -74,6 +75,13 @@ class RainWatchTest {
         val check = RainWatch.check(home.copy(quiet = QuietHours(14, 15)), shower, now, null)
         assertNull(check.alert)
         assertNull(check.warnedUntil)
+    }
+
+    @Test fun `quiet hours are those of the place`() {
+        // 14:20 in Amsterdam is 13:20 in London.
+        val british = home.copy(place = Place("Londen", london))
+        assertNotNull(RainWatch.check(british.copy(quiet = QuietHours(14, 15)), shower, now, null).alert)
+        assertNull(RainWatch.check(british.copy(quiet = QuietHours(13, 14)), shower, now, null).alert)
     }
 
     @Test fun `quiet hours may run past midnight`() {

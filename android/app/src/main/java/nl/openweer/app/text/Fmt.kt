@@ -8,18 +8,19 @@ import java.time.temporal.TemporalAccessor
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Every number, time and date the app prints. Times are always Dutch local time. */
+/**
+ * Every number, time and date the app prints. Times are local to the place they are
+ * about, so whoever asks for one says in which zone; see [nl.openweer.app.place.Coordinate.zone].
+ */
 object Fmt {
-    val zone: ZoneId = ZoneId.of("Europe/Amsterdam")
+    fun day(at: Instant, zone: ZoneId): LocalDate = at.atZone(zone).toLocalDate()
 
-    fun day(at: Instant): LocalDate = at.atZone(zone).toLocalDate()
-
-    fun time(at: Instant): String = at.atZone(zone).print("HH:mm")
+    fun time(at: Instant, zone: ZoneId): String = at.atZone(zone).print("HH:mm")
 
     /** "Vandaag", "Morgen", "Donderdag" */
-    fun dayName(date: LocalDate, now: Instant = Instant.now()): String = when (date) {
-        day(now) -> tr("Vandaag", "Today")
-        day(now).plusDays(1) -> tr("Morgen", "Tomorrow")
+    fun dayName(date: LocalDate, zone: ZoneId, now: Instant = Instant.now()): String = when (date) {
+        day(now, zone) -> tr("Vandaag", "Today")
+        day(now, zone).plusDays(1) -> tr("Morgen", "Tomorrow")
         else -> date.print("EEEE").upperFirst()
     }
 
@@ -27,8 +28,8 @@ object Fmt {
     fun shortDay(date: LocalDate): String = date.print("EEE")
 
     /** The time, with the weekday in front when it is not the same day as [now]. */
-    fun timeOrDay(at: Instant, now: Instant): String =
-        if (day(at) == day(now)) time(at) else at.atZone(zone).print("EEE HH:mm")
+    fun timeOrDay(at: Instant, now: Instant, zone: ZoneId): String =
+        if (day(at, zone) == day(now, zone)) time(at, zone) else at.atZone(zone).print("EEE HH:mm")
 
     /** The "05:43" of a local timestamp such as "2027-07-20T05:43". */
     fun clock(local: String?): String? = local?.substringAfter('T', "")?.take(5)?.ifEmpty { null }
@@ -71,6 +72,9 @@ object Fmt {
     private fun TemporalAccessor.print(pattern: String): String =
         DateTimeFormatter.ofPattern(pattern, AppLanguage.current.locale).format(this)
 }
+
+/** On the hour or half past. The same on every clock the app shows: their zones differ by whole hours. */
+val Instant.isHalfHour: Boolean get() = epochSecond / 60 % 30 == 0L
 
 fun String.upperFirst(): String = replaceFirstChar { it.uppercase(AppLanguage.current.locale) }
 

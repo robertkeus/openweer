@@ -55,7 +55,7 @@ data class WidgetData(
     val radarAt: Moment? = null,
     val tiles: List<RadarTile> = emptyList(),
 ) {
-    val answer get() = rain?.let { RainAnswer.of(it) }
+    val answer get() = rain?.let { RainAnswer.of(it, place.at.zone) }
 
     companion object {
         private const val ZOOM = 7

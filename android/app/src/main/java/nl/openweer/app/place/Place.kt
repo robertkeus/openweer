@@ -1,8 +1,12 @@
 package nl.openweer.app.place
 
 import kotlinx.serialization.Serializable
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private val amsterdam: ZoneId = ZoneId.of("Europe/Amsterdam")
+private val london: ZoneId = ZoneId.of("Europe/London")
 
 @Serializable
 data class Coordinate(val lat: Double, val lon: Double) {
@@ -12,18 +16,26 @@ data class Coordinate(val lat: Double, val lon: Double) {
      */
     val rounded get() = Coordinate((lat * 100).roundToInt() / 100.0, (lon * 100).roundToInt() / 100.0)
 
-    /** The Netherlands, Belgium and Germany: where the server has radar tiles. */
-    val isCovered get() = lat in 47.2..55.1 && lon in 2.4..15.1
+    private val isOnMainland get() = lat in 47.2..55.1 && lon in 2.4..15.1
+
+    /** In the box around the United Kingdom. The edge it shares with the mainland belongs to the mainland. */
+    val isInUnitedKingdom get() = lat in 49.8..60.9 && lon in -8.7..2.4 && !isOnMainland
+
+    /** Where the server answers: one box around the Netherlands, Belgium and Germany, and one around the United Kingdom. */
+    val isCovered get() = isOnMainland || isInUnitedKingdom
+
+    /** The clock on the wall there: every time the app prints about a place is in this zone. */
+    val zone: ZoneId get() = if (isInUnitedKingdom) london else amsterdam
 
     /**
-     * The middle of the Netherlands, or of Belgium for a place there. Germany is
-     * too large for one widget, so there the map stays around the place. By
+     * The middle of the Netherlands, or of Belgium for a place there. Germany and the
+     * United Kingdom are too large for one widget, so there the map stays around the place. By
      * rough lines: right on the border either country will do.
      */
     val countryCentre: Coordinate
         get() {
             val inGermany = lon > 7.1 || lat > 53.55 || (lat < 51.8 && lon > 6.4)
-            if (inGermany) return this
+            if (inGermany || isInUnitedKingdom) return this
             val inBelgium = lat < 50.75 || lon < 3.3 || (lat < 51.2 && lon < 5.6) ||
                 (lat < 51.42 && lon in 4.2..5.15) // Antwerp and Turnhout
             return if (inBelgium) Coordinate(50.6, 4.25) else Coordinate(52.1, 5.0)
