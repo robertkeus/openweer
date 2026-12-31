@@ -10,9 +10,11 @@ from pathlib import Path
 import httpx
 import pytest
 from asgi_lifespan import LifespanManager
+from fastapi import HTTPException
 
 from openweer.api.app import create_app
 from openweer.api.routes import weather
+from openweer.api.routes.forecast_hourly import HourlyForecastResponse, HourlySlot
 from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import StationObservation
 from openweer.forecast.station_file import write_stations
@@ -138,17 +140,62 @@ async def test_old_german_measurements_do_not_count(
     assert (await client.get("/api/weather/48.14/11.58")).status_code == 503
 
 
-async def test_british_places_get_a_british_station(
-    client: httpx.AsyncClient, tmp_path: Path
-) -> None:
+def _write_london(data_dir: Path) -> None:
     london = replace(
         _observation(0.0),
         station_name="London, St James's Park",
         lat=51.5,
         lon=-0.13,
         observed_at=datetime.now(UTC) - timedelta(minutes=30),
+        rainfall_1h_mm=None,
+        cloud_cover_octas=None,
     )
-    write_stations(uk_stations_file(tmp_path), [london])
+    write_stations(uk_stations_file(data_dir), [london])
+
+
+def _forecast_clouds(monkeypatch: pytest.MonkeyPatch, percent: int | None) -> None:
+    async def hourly(lat: float, lon: float) -> HourlyForecastResponse:
+        if percent is None:
+            raise HTTPException(status_code=503)
+        this_hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+        empty = dict.fromkeys(HourlySlot.model_fields)
+        hours = [
+            HourlySlot.model_validate(
+                {**empty, "time": this_hour + timedelta(hours=ahead), "cloud_cover_pct": clouds}
+            )
+            for ahead, clouds in ((-1, 0), (0, percent), (1, 0))
+        ]
+        return HourlyForecastResponse(lat=lat, lon=lon, hours=hours)
+
+    monkeypatch.setattr(weather, "forecast_hourly", hourly)
+
+
+async def test_british_places_get_a_british_station(
+    client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_london(tmp_path)
+    _forecast_clouds(monkeypatch, 90)
     station = (await client.get("/api/weather/51.51/-0.13")).json()["station"]
     assert (station["name"], station["network"]) == ("London, St James's Park", "metoffice")
     assert (await client.get("/api/weather/55.95/-3.19")).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "percent, condition, label",
+    [(90, "cloudy", "Bewolkt"), (5, "clear", "Helder"), (None, "unknown", "Onbekend")],
+)
+async def test_the_forecast_fills_in_a_sky_the_station_does_not_report(
+    client: httpx.AsyncClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    percent: int | None,
+    condition: str,
+    label: str,
+) -> None:
+    _write_london(tmp_path)
+    _forecast_clouds(monkeypatch, percent)
+    r = await client.get("/api/weather/51.51/-0.13")
+    assert r.status_code == 200
+    current = r.json()["current"]
+    assert (current["condition"], current["condition_label"]) == (condition, label)
+    assert current["cloud_cover_octas"] is None  # what was measured stays as it is

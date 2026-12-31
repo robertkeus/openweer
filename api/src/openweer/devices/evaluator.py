@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from openweer._logging import get_logger
+from openweer.api._bbox import time_zone
 from openweer.devices.models import INTENSITY_MM_PER_H, Favorite, Intensity
 from openweer.devices.repository import DeviceWithFavorites
 from openweer.forecast.rain_2h import RainNowcast, RainSample, sample_rain_nowcasts
@@ -121,7 +122,7 @@ def _in_quiet_hours(favorite: Favorite, now: datetime) -> bool:
     end = favorite.alert_prefs.quiet_hours_end
     if start is None or end is None:
         return False
-    h = now.hour
+    h = now.astimezone(time_zone(favorite.latitude, favorite.longitude)).hour
     if start == end:
         return True
     if start < end:
