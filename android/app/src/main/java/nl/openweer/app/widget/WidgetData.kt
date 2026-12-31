@@ -90,7 +90,7 @@ data class WidgetData(
             WidgetData(
                 old.place, rain.await() ?: old.rain, weather.await() ?: old.weather, days.await() ?: old.days,
                 map?.first ?: old.radarAt, map?.second ?: old.tiles,
-            ).also { file(context).writeText(AppJson.encodeToString(it)) }
+            ).also { orNull { file(context).writeText(AppJson.encodeToString(it)) } } // a full disk must not stop the widget
         }
 
         /** The newest radar image: its time and its wet tiles. */

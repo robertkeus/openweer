@@ -51,7 +51,7 @@ data class RainWatch(val alert: RainAlert?, val warnedUntil: Instant?, val dueAt
             val start = ahead.firstOrNull { it.mmPerHour >= favorite.threshold.mmPerHour }
                 ?: return RainWatch(null, warnedUntil, null)
             val shower = ahead.dropWhile { it.validAt < start.validAt }.takeWhile { it.isWet }
-            val end = shower.last().validAt
+            val end = (shower.lastOrNull() ?: start).validAt
 
             if (warnedUntil != null && start.validAt <= warnedUntil + sameShower) {
                 return RainWatch(null, maxOf(warnedUntil, end), null)

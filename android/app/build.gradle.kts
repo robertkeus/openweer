@@ -48,6 +48,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            buildConfigField("String", "API_BASE", "\"https://openweer.nl\"") // never the server of -PapiBase
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Every phone, old and new. Chromebooks translate this; only emulators need x86, and those get debug builds.

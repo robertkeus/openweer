@@ -37,7 +37,7 @@ private data class CitiesResponse(val places: List<CityRain>)
 
 /** The public API of openweer.nl. Positions leave the phone rounded to about a kilometre. */
 class Api(private val base: String = BuildConfig.API_BASE, private val client: OkHttpClient = httpClient) {
-    suspend fun frames(): List<Frame> = get<FramesResponse>("/api/frames").frames
+    suspend fun frames(): List<Frame> = get<FramesResponse>("/api/frames").frames.distinctBy { it.id }
 
     suspend fun rain(at: Coordinate): Rain = get("/api/rain/${path(at)}")
 
@@ -64,10 +64,11 @@ class Api(private val base: String = BuildConfig.API_BASE, private val client: O
     private suspend inline fun <reified T> get(path: String): T = fetch(path) { AppJson.decodeFromString(it.decodeToString()) }
 
     private suspend fun <T> fetch(path: String, read: (ByteArray) -> T): T = withContext(Dispatchers.IO) {
-        client.fetch(Request.Builder().url(base + path).build()).use { read(it.body.bytes()) }
+        client.fetch(Request.Builder().url(base + path).build()).use { read(it.body.bytesUpTo(LARGEST)) }
     }
 
     companion object {
+        private const val LARGEST = 4L * 1024 * 1024
         val shared = Api()
     }
 }

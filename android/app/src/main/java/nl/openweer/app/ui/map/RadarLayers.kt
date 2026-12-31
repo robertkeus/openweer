@@ -60,7 +60,7 @@ class RadarLayers(private val context: Context, private val style: Style, privat
     private fun add(frame: Frame) {
         val tiles = TileSet("2.1.0", RadarTiles.template(frame, palette)).apply {
             minZoom = 6f
-            maxZoom = frame.maxZoom.toFloat()
+            maxZoom = frame.maxZoom.coerceIn(6, 22).toFloat()
         }
         style.addSource(RasterSource(layer(frame.id), tiles, 256))
         val layer = RasterLayer(layer(frame.id), layer(frame.id)).withProperties(rasterOpacity(HIDDEN), rasterFadeDuration(0f))
@@ -82,7 +82,7 @@ class RadarLayers(private val context: Context, private val style: Style, privat
         if (place.name != reserved) {
             reserved = place.name
             val paint = Paint().apply { textSize = 14 * density; typeface = Typeface.DEFAULT_BOLD }
-            val width = paint.measureText(place.name) + 56 * density
+            val width = paint.measureText(place.name.take(80)) + 56 * density
             style.addImage("pin", createBitmap(width.roundToInt(), (36 * density).roundToInt()).sharp())
         }
         val point = Point.fromLngLat(place.at.lon, place.at.lat)

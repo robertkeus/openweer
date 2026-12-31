@@ -58,11 +58,14 @@ enum Fmt {
 
     /// "19°" with a true minus sign, never "−0°".
     static func temperature(_ value: Double) -> String {
-        let whole = Int(value.rounded())
+        let whole = Self.whole(value)
         return (whole < 0 ? "−" : "") + "\(abs(whole))°"
     }
 
-    static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
+    static func percent(_ value: Double) -> String { "\(whole(value))%" }
+
+    /// A rounded number. `Int(_:)` stops the app when a faulty answer holds a number too big for it.
+    static func whole(_ value: Double) -> Int { Int(min(max(value.rounded(), -99_999), 99_999)) }
 
     static func compass(degrees: Double) -> String {
         let points = [L("N"), L("NO"), L("O"), L("ZO"), L("Z"), L("ZW"), L("W"), L("NW")]

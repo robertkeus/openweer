@@ -24,6 +24,10 @@ class Nominatim(private val base: String = "https://nominatim.openstreetmap.org"
         @SerialName("display_name") val displayName: String = "",
     )
 
+    private companion object {
+        const val LARGEST = 1024L * 1024
+    }
+
     suspend fun search(query: String): List<FoundPlace> {
         val url = "$base/search".toHttpUrl().newBuilder()
             .addQueryParameter("q", query)
@@ -33,9 +37,9 @@ class Nominatim(private val base: String = "https://nominatim.openstreetmap.org"
             .addQueryParameter("accept-language", "nl")
             .build()
         val hits = withContext(Dispatchers.IO) {
-            client.fetch(Request.Builder().url(url).build()).use { AppJson.decodeFromString<List<Hit>>(it.body.string()) }
+            client.fetch(Request.Builder().url(url).build()).use { AppJson.decodeFromString<List<Hit>>(it.body.bytesUpTo(LARGEST).decodeToString()) }
         }
-        return hits.mapNotNull { hit ->
+        return hits.distinctBy { it.id }.mapNotNull { hit ->
             val parts = hit.displayName.split(",").map { it.trim() }
             val place = Place(hit.name.ifEmpty { parts.first() }, Coordinate(hit.lat, hit.lon))
             val region = parts.drop(1).filter { "nederland" !in it.lowercase() }.take(2).joinToString(", ")

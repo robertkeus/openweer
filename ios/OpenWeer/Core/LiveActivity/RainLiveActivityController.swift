@@ -23,8 +23,11 @@ final class RainLiveActivityController {
     }
 
     /// Public entry point. Idempotent — safe to call after every rain poll.
+    /// iOS only lets an app start an activity while it is in the foreground;
+    /// from the background, pass `mayStart: false` to update or end what runs.
     func ensure(rain: RainResponse,
-                location: String) async {
+                location: String,
+                mayStart: Bool = true) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             log.debug("activities disabled by user")
             return
@@ -36,7 +39,7 @@ final class RainLiveActivityController {
 
         switch plan.action {
         case .start:
-            await start(plan: plan, location: location)
+            await start(plan: plan, location: location, mayStart: mayStart)
         case .update:
             await update(plan: plan)
         case .end:
@@ -46,11 +49,15 @@ final class RainLiveActivityController {
         }
     }
 
-    private func start(plan: RainActivityPlan, location: String) async {
-        guard current == nil else { return await update(plan: plan) }
+    private func start(plan: RainActivityPlan, location: String, mayStart: Bool) async {
+        if let current {
+            // The name of the place is fixed for the life of an activity.
+            if current.attributes.locationName == location { return await update(plan: plan) }
+            await end()
+        }
+        guard mayStart else { return }
         let attributes = RainActivityAttributes(locationName: location)
-        let content = ActivityContent(state: plan.state,
-                                      staleDate: Date().addingTimeInterval(15 * 60))
+        let content = content(plan.state)
         do {
             current = try Activity.request(attributes: attributes, content: content)
             log.info("started rain live activity")
@@ -61,16 +68,22 @@ final class RainLiveActivityController {
 
     private func update(plan: RainActivityPlan) async {
         guard let activity = current else { return }
-        let content = ActivityContent(state: plan.state,
-                                      staleDate: Date().addingTimeInterval(15 * 60))
-        await activity.update(content)
+        await activity.update(content(plan.state))
+    }
+
+    /// The system draws the activity again when it goes stale, even when the app
+    /// sleeps. That is the one moment to say that the shower is over.
+    private func content(_ state: RainActivityAttributes.ContentState)
+        -> ActivityContent<RainActivityAttributes.ContentState> {
+        ActivityContent(state: state, staleDate: RainActivityStory(state).staleAt)
     }
 
     private func end() async {
-        guard let activity = current else { return }
-        let dismissal: ActivityUIDismissalPolicy = .after(Date().addingTimeInterval(5 * 60))
-        await activity.end(nil, dismissalPolicy: dismissal)
+        let running = Activity<RainActivityAttributes>.activities
         current = nil
+        guard !running.isEmpty else { return }
+        // At once: what is left on the lock screen would still say that it rains.
+        for activity in running { await activity.end(nil, dismissalPolicy: .immediate) }
         log.info("ended rain live activity")
     }
 }

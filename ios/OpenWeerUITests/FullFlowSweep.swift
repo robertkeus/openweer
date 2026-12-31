@@ -50,6 +50,17 @@ final class FullFlowSweep: XCTestCase {
         attach("scrub")
 
         let drawer = app.buttons["days.toggle"]
+        if drawer.exists { sweepDrawer(drawer) } // where there is room, the days stand next to the radar
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Vandaag'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Vochtigheid"].firstMatch.waitForExistence(timeout: 8)
+                      || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Vochtigheid'")).count > 0)
+        sleep(1)
+        attach("day")
+        app.buttons["sheet.done"].tap()
+    }
+
+    private func sweepDrawer(_ drawer: XCUIElement) {
         drawer.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         sleep(2)
@@ -60,13 +71,6 @@ final class FullFlowSweep: XCTestCase {
         drawer.tap() // peek to full
         sleep(1)
         attach("days")
-
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Vandaag'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Vochtigheid"].firstMatch.waitForExistence(timeout: 8)
-                      || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Vochtigheid'")).count > 0)
-        sleep(1)
-        attach("day")
-        app.buttons["sheet.done"].tap()
     }
 
     func test_radar_playHorizonAndPan() {

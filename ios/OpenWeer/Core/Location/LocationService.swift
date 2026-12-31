@@ -121,7 +121,7 @@ extension LocationService: CLLocationManagerDelegate {
         Task { @MainActor in
             if isValid {
                 self.lastCoordinate = coord
-                self.log.debug("got coord \(coord.latitude),\(coord.longitude)")
+                self.log.debug("got a position")
                 await self.reverseGeocode(coord)
                 SharedLocation.save(coordinate: coord,
                                     name: self.lastPlaceName ?? L("Mijn locatie"))

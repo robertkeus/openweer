@@ -163,7 +163,7 @@ struct ChatSheet: View {
 }
 
 /// One turn: who speaks, then what they say.
-private struct ChatTurn: View {
+struct ChatTurn: View {
     let message: ChatMessage
 
     var body: some View {
@@ -188,9 +188,12 @@ private struct ChatTurn: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The model writes light markdown; bold and links are kept, line breaks too.
-    private static func markdown(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+    /// The model writes light markdown; bold and line breaks are kept. A link is
+    /// only its words: they could name one address and open another.
+    static func markdown(_ text: String) -> AttributedString {
+        var styled = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
+        styled.link = nil
+        return styled
     }
 }

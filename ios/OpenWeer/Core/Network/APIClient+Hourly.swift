@@ -11,10 +11,8 @@ extension APIClient {
         guard NLBoundingBox.contains(coord) else {
             throw APIError.outOfBounds(lat: coord.latitude, lon: coord.longitude)
         }
-        let lat = String(format: "%.4f", coord.latitude)
-        let lon = String(format: "%.4f", coord.longitude)
         return try await getInternal(
-            "/api/forecast/\(lat)/\(lon)/hourly",
+            "/api/forecast/\(Self.path(coord))/hourly",
             as: HourlyForecastResponse.self
         )
     }

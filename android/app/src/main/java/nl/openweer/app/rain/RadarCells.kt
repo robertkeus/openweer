@@ -30,10 +30,13 @@ object RadarCells {
 
     /** Classes of the 32x32 cells of a tile, row by row; null when [png] is no 256 px image. */
     fun levels(png: ByteArray): ByteArray? {
+        // Look at the size first: a small file can hold an image that does not fit in memory.
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(png, 0, png.size, size)
+        if (size.outWidth != TILE || size.outHeight != TILE) return null
         // Without premultiplied alpha the palette bytes come through untouched.
         val options = BitmapFactory.Options().apply { inPremultiplied = false }
         val bitmap = BitmapFactory.decodeByteArray(png, 0, png.size, options) ?: return null
-        if (bitmap.width != TILE || bitmap.height != TILE) return null
         val pixels = IntArray(TILE * TILE)
         bitmap.getPixels(pixels, 0, TILE, 0, 0, TILE, TILE)
         return levels(pixels)

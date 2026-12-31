@@ -1,0 +1,90 @@
+import XCTest
+
+/// What the app says when the weather, or the server, changes. Needs the app
+/// built for android/fixtures/server.py and `TEST_RUNNER_FIXTURES=http://localhost:8099`.
+/// It switches that server to another mode, so nothing else may use it meanwhile.
+@MainActor
+final class FixtureSweep: XCTestCase {
+    private let app = XCUIApplication()
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        try await use("shower")
+    }
+
+    override func tearDown() async throws { try? await use("shower") }
+
+    /// Rain on its way is on the lock screen with a clock time, and leaves it when it stays dry.
+    func test_liveActivityComesAndGoes() async throws {
+        launch()
+        XCTAssertTrue(answer.waitForExistence(timeout: 15))
+        try await Task.sleep(for: .seconds(4))
+        openLockScreen()
+        let rain = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Regen om' OR label CONTAINS 'Regen tot'")).firstMatch
+        let shown = rain.waitForExistence(timeout: 10)
+        try await Task.sleep(for: .seconds(2)) // it fades in
+        attach("live-activity")
+        XCTAssertTrue(shown, "No Live Activity on the lock screen")
+
+        try await use("dry")
+        launch()
+        XCTAssertTrue(answer.waitForExistence(timeout: 15))
+        try await Task.sleep(for: .seconds(4))
+        openLockScreen()
+        try await Task.sleep(for: .seconds(2))
+        attach("live-activity-over")
+        XCTAssertFalse(rain.exists, "It stays dry, and the lock screen still says rain")
+    }
+
+    func test_everyMode() async throws {
+        for mode in ["dry", "slow", "silent", "broken"] {
+            try await use(mode)
+            launch()
+            if mode == "slow" { try await Task.sleep(for: .seconds(2)); attach("slow-loading") }
+            // Either an answer, or why there is none and a way to try again.
+            let expected = mode == "silent" || mode == "broken" ? app.buttons["answer.retry"] : answer
+            XCTAssertTrue(expected.waitForExistence(timeout: 30), "Nothing to read in mode \(mode)")
+            try await Task.sleep(for: .seconds(3))
+            attach(mode)
+        }
+    }
+
+    func test_darkAndLargeText() async throws {
+        launch(["-theme", "dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        XCTAssertTrue(answer.waitForExistence(timeout: 15))
+        try await Task.sleep(for: .seconds(5))
+        attach("dark-large")
+    }
+
+    // MARK: Steps
+
+    private var answer: XCUIElement { app.descendants(matching: .any)["answer"].firstMatch }
+
+    private func launch(_ more: [String] = []) {
+        app.launchArguments = ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL", "-theme", "light", "-language", "nl",
+                               "-forecastHorizon", "2", "-hasOnboarded", "YES"] + more
+        app.launch()
+    }
+
+    private func use(_ mode: String) async throws {
+        guard let base = ProcessInfo.processInfo.environment["FIXTURES"], let url = URL(string: "\(base)/mode/\(mode)") else {
+            throw XCTSkip("Set TEST_RUNNER_FIXTURES to the address of the fixture server")
+        }
+        _ = try await URLSession.shared.data(from: url)
+    }
+
+    private func openLockScreen() {
+        XCUIDevice.shared.press(.home)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
+            .press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+    }
+
+    private func attach(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

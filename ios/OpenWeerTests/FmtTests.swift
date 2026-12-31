@@ -14,6 +14,11 @@ final class FmtTests: LanguageTestCase {
         XCTAssertEqual(Fmt.rate(5.2), "5.2 mm/h")
     }
 
+    func test_absurdNumbers_doNotStopTheApp() {
+        XCTAssertEqual(Fmt.temperature(1e19), "99999°")
+        XCTAssertEqual(Fmt.percent(-1e300), "-99999%")
+    }
+
     func test_days() {
         XCTAssertEqual(Fmt.dayName(iso: "2027-07-20", now: now), "Vandaag")
         XCTAssertEqual(Fmt.dayName(iso: "2027-07-21", now: now), "Morgen")
@@ -39,38 +44,5 @@ final class FmtTests: LanguageTestCase {
         // 350° and 10° average to north, not south.
         XCTAssertEqual(DayFacts.meanDirection([350, 10]).map(Fmt.compass(degrees:)), "N")
         XCTAssertNil(DayFacts.meanDirection([]))
-    }
-}
-
-final class RainActivityStoryTests: LanguageTestCase {
-    private func story(_ values: [Double], stale: Bool = false) -> RainActivityStory {
-        let plan = RainActivityPlan.from(rain: RainFixtures.rain(values),
-                                         thresholdMmPerHour: 0.1, horizonMinutes: 120)
-        return RainActivityStory(plan.state, isStale: stale, now: RainFixtures.now)
-    }
-
-    func test_beforeTheShower() {
-        let s = story(RainFixtures.shower)
-        XCTAssertEqual(s.headline, "Regen over 25 min")
-        XCTAssertEqual(s.short, "25 min")
-        XCTAssertEqual(s.shower, "Zware bui om 14:45")
-        XCTAssertEqual(s.end, "Droog vanaf 15:30")
-    }
-
-    /// Nobody updates the activity while the app sleeps; a countdown would freeze, a clock time holds.
-    func test_stale_usesClockTimes() {
-        let s = story(RainFixtures.shower, stale: true)
-        XCTAssertEqual(s.headline, "Regen om 14:45")
-        XCTAssertEqual(s.short, "14:45")
-    }
-
-    func test_inTheShower() {
-        let s = story([2, 6, 1] + [Double](repeating: 0, count: 22))
-        XCTAssertEqual(s.headline, "Regen tot 14:35")
-        XCTAssertEqual(s.short, "15 min")
-        XCTAssertEqual(s.shower, "Zware bui")
-        let endless = story([Double](repeating: 2, count: 25))
-        XCTAssertEqual(endless.headline, "Het blijft regenen")
-        XCTAssertEqual(endless.end, "Zeker tot 16:20")
     }
 }

@@ -39,7 +39,7 @@ enum WidgetDataLoader {
         AppLanguage.shared.reload()
         let now = Date()
         let location = await resolveLocation()
-        log.info("timeline kind=\(kind.rawValue) loc=\(location.name) (\(location.latitude),\(location.longitude))")
+        log.info("timeline kind=\(kind.rawValue)")
 
         do {
             let base = try await withTimeout(timelineDeadline) {

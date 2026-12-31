@@ -93,7 +93,7 @@ final class MainModel {
             startLoad()
             let name = await location.resolvePlaceName(for: coordinate)
             if Task.isCancelled { return }
-            state.locationName = name ?? String(format: "%.3f, %.3f", coordinate.latitude, coordinate.longitude)
+            state.locationName = name ?? String(format: "%.2f, %.2f", coordinate.latitude, coordinate.longitude)
         }
     }
 

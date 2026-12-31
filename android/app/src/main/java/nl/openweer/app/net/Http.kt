@@ -12,6 +12,7 @@ import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody
 
 /** The server answered, but not with what we asked for. */
 class HttpError(val status: Int) : IOException("HTTP $status")
@@ -40,6 +41,12 @@ suspend fun OkHttpClient.fetch(request: Request): Response = suspendCancellableC
             }
         }
     })
+}
+
+/** The whole answer, or an [IOException] when it is larger than [most] bytes: it has to fit in memory. */
+fun ResponseBody.bytesUpTo(most: Long): ByteArray {
+    if (source().request(most + 1)) throw IOException("Answer too large")
+    return bytes()
 }
 
 /** The result of [block], or null when the network or the server let us down. */

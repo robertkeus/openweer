@@ -12,15 +12,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         WidgetBackgroundRefresh.shared.register()
         // Ask the system for our first refresh slot — it picks the real time.
         WidgetBackgroundRefresh.shared.schedule()
-        // If the user previously granted notification permission, refresh
-        // the device token on every launch. APNs may rotate the token, and
-        // this is how we pick up the new one.
-        UNUserNotificationCenter.current().getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            DispatchQueue.main.async {
-                UIApplication.shared.registerForRemoteNotifications()
-            }
-        }
+        Task { await PushService.shared.refreshAtLaunch() }
         return true
     }
 
