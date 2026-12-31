@@ -7,7 +7,6 @@ import nl.openweer.app.draw.MapWindow
 import nl.openweer.app.draw.OutlineMap
 import nl.openweer.app.draw.Projection
 import nl.openweer.app.draw.Sheet
-import nl.openweer.app.place.Coordinate
 import nl.openweer.app.rain.RainAnswer
 import nl.openweer.app.rain.RainClass
 import nl.openweer.app.text.Fmt
@@ -161,11 +160,11 @@ private fun Sheet.map(context: Context, data: WidgetData) {
     val here = Projection.point(data.place.at)
     val window = when {
         // Large enough for the whole country, with you in it.
-        width >= 250 && height >= 250 -> MapWindow(Projection.point(Coordinate(52.1, 5.0)), 1.24f * minOf(width / 364, height / 340), PointF(0.45f, 0.5f))
+        width >= 250 && height >= 250 -> MapWindow(Projection.point(data.place.at.countryCentre), 1.24f * minOf(width / 364, height / 340), PointF(0.45f, 0.5f))
         width >= 250 -> MapWindow(here, 1.5f, PointF(0.36f, 0.45f))
         else -> MapWindow(here, 1.5f, PointF(0.58f, 0.5f))
     }
-    OutlineMap.load(context).draw(canvas, width, height, window, data.tiles.flatMap { it.cells }, palette)
+    OutlineMap.load(context).draw(canvas, width, height, window, data.tiles.flatMap { it.cells }, palette, showsBelgium = true)
     val pin = floatArrayOf(here.x, here.y).also(window.matrix(width, height)::mapPoints)
     box(pin[0] - 10, pin[1] - 10, 20f, 20f, palette.paper)
     box(pin[0] - 8, pin[1] - 8, 16f, 16f, palette.now)

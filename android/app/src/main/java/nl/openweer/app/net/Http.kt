@@ -56,6 +56,6 @@ inline fun <T> orNull(block: () -> T): T? = try {
     null
 } catch (_: SerializationException) {
     null
-} catch (_: OutsideNetherlands) {
+} catch (_: OutsideRadar) {
     null
 }

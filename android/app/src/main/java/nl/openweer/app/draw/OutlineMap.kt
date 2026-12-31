@@ -67,24 +67,25 @@ object Projection {
 
 /**
  * The Netherlands as plain outlines, for places without a live map: the welcome
- * screen and the widgets. Natural Earth, clipped to the Low Countries.
+ * screen, and with Belgium the widgets. Natural Earth, clipped to the Low Countries.
  */
 class OutlineMap private constructor(file: File) {
     @Serializable
     private class File(
-        val neighbours: String, val land: String, val rivers: String, val lakes: String,
+        val neighbours: String, val belgium: String, val land: String, val rivers: String, val lakes: String,
         val narrows: String, val coast: String, val shower: List<String>,
     )
 
     private val neighbours = path(file.neighbours)
+    private val belgium = path(file.belgium)
     private val land = path(file.land)
     private val rivers = path(file.rivers)
     private val lakes = path(file.lakes)
     private val narrows = path(file.narrows)
     private val coast = path(file.coast)
     private val graticule = Path().apply {
-        for (longitude in 2..9) Projection.point(Coordinate(52.0, longitude.toDouble())).x.let { moveTo(it, 0f); lineTo(it, 448f) }
-        for (latitude in 51..54) Projection.point(Coordinate(latitude.toDouble(), 5.0)).y.let { moveTo(0f, it); lineTo(528f, it) }
+        for (longitude in 2..9) Projection.point(Coordinate(52.0, longitude.toDouble())).x.let { moveTo(it, 0f); lineTo(it, 700f) }
+        for (latitude in 49..54) Projection.point(Coordinate(latitude.toDouble(), 5.0)).y.let { moveTo(0f, it); lineTo(528f, it) }
     }
 
     /** The design's shower over the coast. An illustration, not weather. */
@@ -95,7 +96,11 @@ class OutlineMap private constructor(file: File) {
         }
     }
 
-    fun draw(canvas: Canvas, width: Float, height: Float, window: MapWindow, cells: List<RainCell>, palette: Palette) {
+    /** With [showsBelgium] Belgium is a country of its own, instead of part of what lies around. */
+    fun draw(
+        canvas: Canvas, width: Float, height: Float, window: MapWindow, cells: List<RainCell>, palette: Palette,
+        showsBelgium: Boolean = false,
+    ) {
         canvas.drawColor(palette.sea.toArgb())
         val matrix = window.matrix(width, height)
         fun Path.shown() = Path().also { transform(matrix, it) }
@@ -106,6 +111,7 @@ class OutlineMap private constructor(file: File) {
             strokeWidth = km * window.scale
         })
         fill(neighbours, palette.abroad)
+        fill(belgium, if (showsBelgium) palette.land else palette.abroad)
         fill(land, palette.land)
         stroke(graticule, palette.graticule, 0.35f)
         stroke(rivers, palette.river, 0.7f)
@@ -116,7 +122,9 @@ class OutlineMap private constructor(file: File) {
             flat.color = palette.rainArgb[cell.level]
             canvas.drawRect(RectF().also { matrix.mapRect(it, cell.area) }, flat)
         }
-        stroke(coast, palette.coast, 0.5f)
+        val borders = Path(coast)
+        if (showsBelgium) borders.addPath(belgium) // in one stroke: they share a border
+        stroke(borders, palette.coast, 0.5f)
     }
 
     private fun paint(color: Color) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toArgb() }

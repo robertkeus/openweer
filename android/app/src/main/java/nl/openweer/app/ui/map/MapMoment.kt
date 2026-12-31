@@ -48,5 +48,5 @@ private val Failure.moment: String
             if (since == null) tr("Geen radarbeeld", "No radar image")
             else tr("Geen nieuw radarbeeld sinds %s", "No new radar image since %s", Fmt.timeOrDay(since, Instant.now()))
         Failure.Offline -> tr("Geen internet", "No internet")
-        Failure.OutsideNetherlands -> tr("Buiten Nederland", "Outside the Netherlands")
+        Failure.OutsideRadar -> tr("Buiten bereik", "Out of range")
     }

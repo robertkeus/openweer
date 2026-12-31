@@ -60,9 +60,9 @@ data class WidgetData(
     companion object {
         private const val ZOOM = 7
 
-        /** The whole country, so that every map widget can cut out its own part. */
-        private val northWest = Coordinate(53.9, 2.6)
-        private val southEast = Coordinate(50.4, 7.6)
+        /** All of the Netherlands and Belgium, so that every map widget can cut out its own part. */
+        private val northWest = Coordinate(53.9, 2.4)
+        private val southEast = Coordinate(49.4, 7.6)
 
         private fun file(context: Context) = File(context.filesDir, "widgets.json")
 
