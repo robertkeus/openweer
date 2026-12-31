@@ -1,4 +1,4 @@
-OpenWeer fonctionne maintenant aussi en Belgique et en Allemagne.
+OpenWeer fonctionne maintenant aussi en Belgique, en Allemagne et au Royaume-Uni.
 
 • Radar de pluie jusqu'à deux heures à l'avance, météo du moment et huit jours de prévisions.
 • Le widget avec la carte de pluie montre le pays où vous êtes.

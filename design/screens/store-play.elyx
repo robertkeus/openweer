@@ -467,7 +467,7 @@ export playAEn = frame : playA {
   }
 
   say {
-    contents: "Dutch weather radar,\nturned into one sentence."
+    contents: "The weather radar,\nturned into one sentence."
   }
 }
 

@@ -188,7 +188,7 @@ export playTabletAEn = frame : playTabletA {
   }
 
   say {
-    contents: "Dutch weather radar, turned into one sentence."
+    contents: "The weather radar, turned into one sentence."
   }
 }
 

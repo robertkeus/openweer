@@ -1,0 +1,176 @@
+import "screens/store-play.elyx" as P
+import "screens/store-play-tablet.elyx" as B
+import "screens/store-play-assets.elyx" as F
+import "store/play-main-gb.png" as playMain
+import "store/play-ahead-gb.png" as playAhead
+import "store/play-alert-gb.png" as playAlert
+import "store/play-days-gb.png" as playDays
+import "store/play-ask-gb.png" as playAsk
+import "store/play-widget-rain-gb.png" as playWRain
+import "store/play-widget-now-gb.png" as playWNow
+import "store/play-widget-map-gb.png" as playWMap
+import "store/play-widget-days-gb.png" as playWDays
+import "store/play-dark-gb.png" as playDark
+import "store/play-tab-main-gb.png" as playTabMain
+import "store/play-tab-ahead-gb.png" as playTabAhead
+import "store/play-tab-ask-gb.png" as playTabAsk
+import "store/play-feature-gb.png" as playFeature
+
+// Store artwork for the United Kingdom.
+// Only words and captures differ from the Dutch panels; the export scripts are the same.
+export playAGb = frame : P.playA {
+  title: "1. The answer",
+  caption: "British English",
+  left: 0px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: playMain } },
+
+  ask { contents: "Will I\nstay dry?" },
+
+  say { contents: "Rain radar for the UK,\nturned into one sentence." }
+}
+
+export playBGb = frame : P.playB {
+  title: "2. Two hours ahead",
+  caption: "British English",
+  left: 528px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: playAhead } },
+
+  times { shot { fill[0].image.ref: playAhead } },
+
+  ask { contents: "How hard\nwill it rain?" },
+
+  say { contents: "Up to two hours ahead,\nin five-minute steps." }
+}
+
+export playCGb = frame : P.playC {
+  title: "3. Alert",
+  caption: "British English",
+  left: 1056px,
+  top: 0px,
+
+  card { fill[0].image.ref: playAlert },
+
+  ask { contents: "When does\nit start?" },
+
+  say { contents: "One alert, just before the shower.\nYour phone checks by itself." }
+}
+
+export playDGb = frame : P.playD {
+  title: "4. Eight days",
+  caption: "British English",
+  left: 1584px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: playDays } },
+
+  ask { contents: "And this\nweekend?" },
+
+  say { contents: "Eight days ahead.\nTap a day for every hour." }
+}
+
+export playEGb = frame : P.playE {
+  title: "5. Ask",
+  caption: "British English",
+  left: 2112px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: playAsk } },
+
+  ask { contents: "Can I cycle\nnow?" },
+
+  say { contents: "Ask in your own words.\nAn AI model answers." }
+}
+
+export playFGb = frame : P.playF {
+  title: "6. Widgets",
+  caption: "British English",
+  left: 2640px,
+  top: 0px,
+
+  answer { fill[0].image.ref: playWRain },
+
+  now { fill[0].image.ref: playWNow },
+
+  map { fill[0].image.ref: playWMap },
+
+  days { fill[0].image.ref: playWDays },
+
+  ask { contents: "Even\nfaster?" },
+
+  say { contents: "Four widgets for your home screen." }
+}
+
+export playGGb = frame : P.playG {
+  title: "7. Dark",
+  caption: "British English",
+  left: 3168px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: playDark } },
+
+  ask { contents: "In the\ndark too." },
+
+  say { contents: "The lighter the blue,\nthe harder it rains." }
+}
+
+export playTabletAGb = frame : B.playTabletA {
+  title: "1. The answer",
+  caption: "British English",
+  left: 0px,
+  top: 928px,
+
+  device { screen { fill[0].image.ref: playTabMain } },
+
+  ask { contents: "Will I stay dry?" },
+
+  say { contents: "Rain radar for the UK, turned into one sentence." }
+}
+
+export playTabletBGb = frame : B.playTabletB {
+  title: "2. Two hours ahead",
+  caption: "British English",
+  left: 1536px,
+  top: 928px,
+
+  device { screen { fill[0].image.ref: playTabAhead } },
+
+  ask { contents: "How hard will it rain?" },
+
+  say { contents: "Up to two hours ahead, in five-minute steps." }
+}
+
+export playTabletCGb = frame : B.playTabletC {
+  title: "3. Ask",
+  caption: "British English",
+  left: 3072px,
+  top: 928px,
+
+  device { screen { fill[0].image.ref: playTabAsk } },
+
+  ask { contents: "Can I cycle now?" },
+
+  say { contents: "Ask in your own words. An AI model answers." }
+}
+
+export playFeatureGb = frame : F.playFeature {
+  caption: "British English",
+  left: 0px,
+  top: 1792px,
+
+  map { overrides: [insert(shot, after = F.playFeature.map.world)] },
+
+  ask { contents: "Will I\nstay dry?", font-size: 124 }
+}
+
+shot = frame {
+  title: "Map",
+  left: 0px,
+  top: 0px,
+  width: 428px,
+  height: 500px,
+  fill: {image: {ref: playFeature}}
+}

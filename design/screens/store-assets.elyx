@@ -169,7 +169,7 @@ export searchResultEn = frame : searchResult {
   }
 
   say {
-    contents: "Dutch weather radar,\nturned into one sentence."
+    contents: "The weather radar,\nturned into one sentence."
   }
 
   ask {
