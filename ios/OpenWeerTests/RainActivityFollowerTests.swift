@@ -77,4 +77,11 @@ final class RainActivityFollowerTests: XCTestCase {
         XCTAssertNil(state.stopsAt)
         XCTAssertEqual(state.intensities, [1.5, 0])
     }
+
+    /// The state in the push that removes the activity.
+    func test_theServersLastState_isReadable() throws {
+        let json = #"{"intensities": [], "startsAt": null, "stopsAt": null, "analysisAt": 820330500.0}"#
+        let state = try JSONDecoder().decode(RainActivityAttributes.ContentState.self, from: Data(json.utf8))
+        XCTAssertEqual(RainActivityStory(state).lastsUntil, state.analysisAt)
+    }
 }
