@@ -11,6 +11,7 @@ struct TimelinePanel: View {
         let live = state.rain != nil && !frames.isEmpty
         TimelineChart(columns: live ? TimelineColumn.make(frames: frames, samples: state.rain?.samples ?? []) : [],
                       nowIndex: state.nowIndex,
+                      zone: state.coordinate.timeZone,
                       selected: $state.selectedIndex,
                       onScrub: model.clock.stop)
             .disabled(!live)

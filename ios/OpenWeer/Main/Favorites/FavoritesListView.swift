@@ -77,12 +77,14 @@ struct FavoritesListView: View {
         .scrollContentBackground(.hidden)
     }
 
-    /// "Regen, nu tot 16:20", from the first place that has an answer.
+    /// "Regen, nu tot 16:20", from the first place that has an answer. One time
+    /// cannot stand above places with different clocks.
     private var period: String {
-        let answer = store.favorites.lazy
+        let shareClock = Set(store.favorites.map(\.coordinate.timeZone)).count == 1
+        let answer = !shareClock ? nil : store.favorites.lazy
             .compactMap { conditions[$0.coordinate]?.rain }
             .compactMap { RainAnswer(rain: $0) }.first
-        return answer.map { L("Regen, nu tot \(Fmt.time($0.horizon))") } ?? L("Regen, komende twee uur")
+        return answer.map { L("Regen, nu tot \(Fmt.time($0.horizon, in: $0.zone))") } ?? L("Regen, komende twee uur")
     }
 
     private var footer: some View {

@@ -108,7 +108,7 @@ struct SearchSheet: View {
             heading(L("Zoeken"))
         } else if query.trimmingCharacters(in: .whitespaces).count >= 2 {
             Headline(L("Niets\ngevonden.")).padding(.top, 20)
-            Text(L("Probeer een andere zoekopdracht in Nederland, België of Duitsland.")).copy(16).padding(.top, 8)
+            Text(L("Probeer een andere zoekopdracht in Nederland, België, Duitsland of het Verenigd Koninkrijk.")).copy(16).padding(.top, 8)
         }
     }
 

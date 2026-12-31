@@ -5,6 +5,7 @@ import Foundation
 /// The system draws them once more at `staleAt`, when the shower should be over.
 struct RainActivityStory {
     let values: [Double]
+    private let zone: TimeZone
     private let now: Date
     private let analysisAt: Date
     private let showers: [Shower]
@@ -16,7 +17,8 @@ struct RainActivityStory {
         let stop: Date?
     }
 
-    init(_ state: RainActivityAttributes.ContentState, now: Date = Date()) {
+    init(_ state: RainActivityAttributes.ContentState, in zone: TimeZone, now: Date = Date()) {
+        self.zone = zone
         self.now = now
         self.values = state.intensities
         self.analysisAt = state.analysisAt
@@ -26,8 +28,8 @@ struct RainActivityStory {
     }
 
     /// For the system's own redraw at `staleAt`, which may come a moment early.
-    init(_ state: RainActivityAttributes.ContentState, isStale: Bool, at now: Date = Date()) {
-        self.init(state, now: isStale ? now.addingTimeInterval(60) : now)
+    init(_ state: RainActivityAttributes.ContentState, in zone: TimeZone, isStale: Bool, at now: Date = Date()) {
+        self.init(state, in: zone, now: isStale ? now.addingTimeInterval(60) : now)
     }
 
     /// When the words stop being true: the end of the shower, or of the forecast.
@@ -41,9 +43,9 @@ struct RainActivityStory {
     /// "Regen om 14:45", "Regen tot 15:30", and "Droog vanaf 15:30" once that has passed.
     var headline: String {
         switch phase {
-        case .before(let shower): return L("Regen om \(Fmt.time(shower.start))")
-        case .during(let shower): return shower.stop.map { L("Regen tot \(Fmt.time($0))") } ?? L("Het blijft regenen")
-        case .over(let since):    return since.map { L("Droog vanaf \(Fmt.time($0))") } ?? L("Droog")
+        case .before(let shower): return L("Regen om \(clock(shower.start))")
+        case .during(let shower): return shower.stop.map { L("Regen tot \(clock($0))") } ?? L("Het blijft regenen")
+        case .over(let since):    return since.map { L("Droog vanaf \(clock($0))") } ?? L("Droog")
         case .outdated:           return L("Radar verouderd")
         }
     }
@@ -51,8 +53,8 @@ struct RainActivityStory {
     /// Fits next to the camera, and still says which time it is: "om 14:45", "tot 15:30".
     var short: String {
         switch phase {
-        case .before(let shower): return L("om \(Fmt.time(shower.start))")
-        case .during(let shower): return shower.stop.map { L("tot \(Fmt.time($0))") } ?? L("Regen")
+        case .before(let shower): return L("om \(clock(shower.start))")
+        case .during(let shower): return shower.stop.map { L("tot \(clock($0))") } ?? L("Regen")
         case .over:               return L("Droog")
         case .outdated:           return L("Verouderd")
         }
@@ -61,7 +63,7 @@ struct RainActivityStory {
     /// "Zware bui om 14:45"
     var shower: String {
         switch phase {
-        case .before(let shower): return L("\(kind(of: shower)) om \(Fmt.time(shower.start))")
+        case .before(let shower): return L("\(kind(of: shower)) om \(clock(shower.start))")
         case .during(let shower): return kind(of: shower)
         case .over, .outdated:    return radar
         }
@@ -71,7 +73,7 @@ struct RainActivityStory {
     var end: String {
         switch phase {
         case .before(let shower), .during(let shower):
-            return shower.stop.map { L("Droog vanaf \(Fmt.time($0))") } ?? L("Zeker tot \(Fmt.time(coveredUntil))")
+            return shower.stop.map { L("Droog vanaf \(clock($0))") } ?? L("Zeker tot \(clock(coveredUntil))")
         case .over, .outdated: return ""
         }
     }
@@ -83,9 +85,11 @@ struct RainActivityStory {
     }
 
     /// "Radar 14:20"
-    var radar: String { L("Radar \(Fmt.time(analysisAt))") }
+    var radar: String { L("Radar \(clock(analysisAt))") }
 
     // MARK: Private
+
+    private func clock(_ date: Date) -> String { Fmt.time(date, in: zone) }
 
     private enum Phase {
         case before(Shower), during(Shower), over(since: Date?), outdated

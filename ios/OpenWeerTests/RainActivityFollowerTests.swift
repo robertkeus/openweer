@@ -82,6 +82,6 @@ final class RainActivityFollowerTests: XCTestCase {
     func test_theServersLastState_isReadable() throws {
         let json = #"{"intensities": [], "startsAt": null, "stopsAt": null, "analysisAt": 820330500.0}"#
         let state = try JSONDecoder().decode(RainActivityAttributes.ContentState.self, from: Data(json.utf8))
-        XCTAssertEqual(RainActivityStory(state).lastsUntil, state.analysisAt)
+        XCTAssertEqual(RainActivityStory(state, in: .amsterdam).lastsUntil, state.analysisAt)
     }
 }

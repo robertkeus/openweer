@@ -1,35 +1,29 @@
 import Foundation
 
-/// Every number, time and date the app prints. Times are always Dutch local time.
+/// Every number, time and date the app prints. Times are local to the place they
+/// are about, so whoever asks for one says in which zone; see `CLLocationCoordinate2D.timeZone`.
 enum Fmt {
-    static let timeZone = TimeZone(identifier: "Europe/Amsterdam")!
-
-    static let calendar: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = timeZone
-        return c
-    }()
-
     // MARK: Time
 
-    static func time(_ date: Date) -> String { string(date, "HH:mm") }
-
-    /// "Dinsdag 20 juli" for a `yyyy-MM-dd` date.
-    static func fullDay(iso: String) -> String { day(iso, "EEEE d MMMM") }
+    static func time(_ date: Date, in zone: TimeZone) -> String { string(date, "HH:mm", zone) }
 
     /// "Vandaag", "Morgen", "Donderdag" for a `yyyy-MM-dd` date.
-    static func dayName(iso: String, now: Date = Date()) -> String {
-        if iso == isoDay(now) { return L("Vandaag") }
-        if iso == isoDay(calendar.date(byAdding: .day, value: 1, to: now) ?? now) { return L("Morgen") }
-        return day(iso, "EEEE")
+    static func dayName(iso: String, in zone: TimeZone, now: Date = Date()) -> String {
+        if iso == isoDay(now, in: zone) { return L("Vandaag") }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        if iso == isoDay(calendar.date(byAdding: .day, value: 1, to: now) ?? now, in: zone) { return L("Morgen") }
+        return parse(iso).map { string($0, "EEEE", .gmt).firstUppercased } ?? iso
     }
 
     /// "wo"
     static func shortDay(iso: String) -> String {
-        parse(iso).map { string($0, "EEE") } ?? iso
+        parse(iso).map { string($0, "EEE", .gmt) } ?? iso
     }
 
-    static func isoDay(_ date: Date) -> String { string(date, "yyyy-MM-dd", Locale(identifier: "en_US_POSIX")) }
+    static func isoDay(_ date: Date, in zone: TimeZone) -> String {
+        string(date, "yyyy-MM-dd", zone, Locale(identifier: "en_US_POSIX"))
+    }
 
     /// The `HH:mm` of an Open-Meteo local timestamp such as `2027-07-20T05:43`.
     static func clock(iso: String?) -> String? {
@@ -38,8 +32,8 @@ enum Fmt {
     }
 
     /// The time, with the weekday in front when it is not the same day as `now`.
-    static func timeOrDay(_ date: Date, now: Date) -> String {
-        calendar.isDate(date, inSameDayAs: now) ? time(date) : string(date, "EEE HH:mm")
+    static func timeOrDay(_ date: Date, now: Date, in zone: TimeZone) -> String {
+        isoDay(date, in: zone) == isoDay(now, in: zone) ? time(date, in: zone) : string(date, "EEE HH:mm", zone)
     }
 
     // MARK: Numbers
@@ -89,29 +83,35 @@ enum Fmt {
 
     // MARK: Private
 
-    private static func string(_ date: Date, _ pattern: String,
+    private static func string(_ date: Date, _ pattern: String, _ zone: TimeZone,
                                _ locale: Locale = AppLanguage.shared.current.locale) -> String {
         let f = DateFormatter()
         f.locale = locale
-        f.timeZone = timeZone
+        f.timeZone = zone
         f.dateFormat = pattern
         return f.string(from: date)
     }
 
+    /// A calendar day has no zone. Read and written in GMT it stays the same day.
     private static func parse(_ iso: String) -> Date? {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = timeZone
+        f.timeZone = .gmt
         f.dateFormat = "yyyy-MM-dd"
         return f.date(from: iso)
-    }
-
-    private static func day(_ iso: String, _ pattern: String) -> String {
-        parse(iso).map { string($0, pattern).firstUppercased } ?? iso
     }
 }
 
 extension String {
     var firstUppercased: String { prefix(1).uppercased() + dropFirst() }
     var firstLowercased: String { prefix(1).lowercased() + dropFirst() }
+}
+
+extension Date {
+    /// On the hour or half past. The same on every clock the app shows: their zones differ by whole hours.
+    var isHalfHour: Bool { Int(timeIntervalSince1970) / 60 % 30 == 0 }
+
+    func isSameHour(as other: Date) -> Bool {
+        Int(timeIntervalSince1970) / 3600 == Int(other.timeIntervalSince1970) / 3600
+    }
 }

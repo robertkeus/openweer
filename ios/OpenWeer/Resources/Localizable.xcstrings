@@ -477,19 +477,19 @@
         }
       }
     },
-    "De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek." : {
+    "De radar dekt alleen Nederland, België, Duitsland en het Verenigd Koninkrijk. Schuif de kaart terug of kies een plek." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The radar only covers the Netherlands, Belgium and Germany. Move the map back or pick a place."
+            "value" : "The radar only covers the Netherlands, Belgium, Germany and the United Kingdom. Move the map back or pick a place."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek."
+            "value" : "De radar dekt alleen Nederland, België, Duitsland en het Verenigd Koninkrijk. Schuif de kaart terug of kies een plek."
           }
         }
       }
@@ -919,19 +919,19 @@
         }
       }
     },
-    "Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel." : {
+    "Er komen even geen radarbeelden binnen. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KNMI is not sending images right now. We try again every minute. The forecast for the coming days still works."
+            "value" : "No radar images are coming in right now. We try again every minute. The forecast for the coming days still works."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel."
+            "value" : "Er komen even geen radarbeelden binnen. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel."
           }
         }
       }
@@ -1922,19 +1922,19 @@
         }
       }
     },
-    "Probeer een andere zoekopdracht in Nederland, België of Duitsland." : {
+    "Probeer een andere zoekopdracht in Nederland, België, Duitsland of het Verenigd Koninkrijk." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try another search in the Netherlands, Belgium or Germany."
+            "value" : "Try another search in the Netherlands, Belgium, Germany or the United Kingdom."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probeer een andere zoekopdracht in Nederland, België of Duitsland."
+            "value" : "Probeer een andere zoekopdracht in Nederland, België, Duitsland of het Verenigd Koninkrijk."
           }
         }
       }
@@ -3033,13 +3033,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain comes from KNMI's open radar data (HDF5, refreshed every 5 minutes). Longer forecasts use the HARMONIE-AROME hourly model. Beyond KNMI's reach, in most of Germany, we use the radar and the ICON-D2 model of the Deutscher Wetterdienst (DWD), adapted for the map. KNMI and DWD publish their data under the CC BY 4.0 license — OpenWeer is not part of KNMI or DWD."
+            "value" : "In and around the Netherlands, rain comes from KNMI's open radar data (HDF5, refreshed every 5 minutes). Longer forecasts use the HARMONIE-AROME hourly model. Beyond KNMI's reach, in most of Germany, we use the radar and the ICON-D2 model of the Deutscher Wetterdienst (DWD), adapted for the map. In the United Kingdom, the radar and the rain forecast are the Met Office's, also adapted for the map. KNMI and DWD publish their data under the CC BY 4.0 license. UK radar and rain forecast: © Met Office, CC BY-SA 4.0 (Crown copyright). OpenWeer is not part of KNMI, DWD or the Met Office."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De regen komt uit KNMI's open radardata (HDF5, elke 5 minuten ververst). Voor langere voorspellingen gebruiken we het HARMONIE-AROME uurmodel. Buiten het bereik van het KNMI, in het grootste deel van Duitsland, gebruiken we de radar en het model ICON-D2 van de Deutscher Wetterdienst (DWD), die we voor de kaart bewerken. Het KNMI en de DWD publiceren hun data onder de CC BY 4.0-licentie — OpenWeer is geen onderdeel van het KNMI of de DWD."
+            "value" : "In en rond Nederland komt de regen uit KNMI's open radardata (HDF5, elke 5 minuten ververst). Voor langere voorspellingen gebruiken we het HARMONIE-AROME uurmodel. Buiten het bereik van het KNMI, in het grootste deel van Duitsland, gebruiken we de radar en het model ICON-D2 van de Deutscher Wetterdienst (DWD), die we voor de kaart bewerken. In het Verenigd Koninkrijk komen de radar en de regenverwachting van het Britse Met Office, ook bewerkt voor de kaart. Het KNMI en de DWD publiceren hun data onder de CC BY 4.0-licentie. Radar en regenverwachting voor het Verenigd Koninkrijk: © Met Office, CC BY-SA 4.0 (Crown copyright). OpenWeer is geen onderdeel van het KNMI, de DWD of het Met Office."
           }
         }
       }
@@ -3118,13 +3118,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The backend is a FastAPI service in Python that processes KNMI data and serves a small public API. The iOS app is written in SwiftUI; the web app uses React Router v7 with MapLibre for the radar map. Everything runs in Docker on a single Linux server."
+            "value" : "The backend is a FastAPI service in Python that processes the weather data and serves a small public API. The iOS app is written in SwiftUI; the web app uses React Router v7 with MapLibre for the radar map. Everything runs in Docker on a single Linux server."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De backend is een FastAPI-service in Python die KNMI-data verwerkt en een kleine publieke API serveert. De iOS-app is geschreven in SwiftUI; de webapp gebruikt React Router v7 met MapLibre voor de radarkaart. Alles draait in Docker op één Linux-server."
+            "value" : "De backend is een FastAPI-service in Python die de weerdata verwerkt en een kleine publieke API serveert. De iOS-app is geschreven in SwiftUI; de webapp gebruikt React Router v7 met MapLibre voor de radarkaart. Alles draait in Docker op één Linux-server."
           }
         }
       }
@@ -3271,13 +3271,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So we can find the nearest KNMI station and predict rain for your exact spot."
+            "value" : "So we can find the nearest weather station and predict rain for your exact spot."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zo kunnen we het dichtstbijzijnde KNMI-weerstation vinden en de regen voor jouw plek nauwkeurig voorspellen."
+            "value" : "Zo kunnen we het dichtstbijzijnde weerstation vinden en de regen voor jouw plek nauwkeurig voorspellen."
           }
         }
       }

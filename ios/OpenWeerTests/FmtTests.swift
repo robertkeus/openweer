@@ -20,19 +20,19 @@ final class FmtTests: LanguageTestCase {
     }
 
     func test_days() {
-        XCTAssertEqual(Fmt.dayName(iso: "2027-07-20", now: now), "Vandaag")
-        XCTAssertEqual(Fmt.dayName(iso: "2027-07-21", now: now), "Morgen")
-        XCTAssertEqual(Fmt.dayName(iso: "2027-07-22", now: now), "Donderdag")
+        XCTAssertEqual(Fmt.dayName(iso: "2027-07-20", in: .amsterdam, now: now), "Vandaag")
+        XCTAssertEqual(Fmt.dayName(iso: "2027-07-21", in: .amsterdam, now: now), "Morgen")
+        XCTAssertEqual(Fmt.dayName(iso: "2027-07-22", in: .amsterdam, now: now), "Donderdag")
         XCTAssertEqual(Fmt.shortDay(iso: "2027-07-21"), "wo")
-        XCTAssertEqual(Fmt.dayName(iso: "geen datum", now: now), "geen datum")
+        XCTAssertEqual(Fmt.dayName(iso: "geen datum", in: .amsterdam, now: now), "geen datum")
     }
 
     func test_clock() {
         XCTAssertEqual(Fmt.clock(iso: "2027-07-20T05:43"), "05:43")
         XCTAssertNil(Fmt.clock(iso: "2027-07-20"))
         XCTAssertNil(Fmt.clock(iso: nil))
-        XCTAssertEqual(Fmt.timeOrDay(now, now: now), "14:20")
-        XCTAssertEqual(Fmt.timeOrDay(now.addingTimeInterval(-86_400), now: now), "ma 14:20")
+        XCTAssertEqual(Fmt.timeOrDay(now, now: now, in: .amsterdam), "14:20")
+        XCTAssertEqual(Fmt.timeOrDay(now.addingTimeInterval(-86_400), now: now, in: .amsterdam), "ma 14:20")
     }
 
     func test_compass() {

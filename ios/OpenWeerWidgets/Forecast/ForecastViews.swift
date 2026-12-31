@@ -9,7 +9,7 @@ struct ForecastMedium: View {
             Spacer(minLength: 8)
             HStack(alignment: .top, spacing: 10) {
                 ForEach(Array((entry.forecast?.days ?? []).prefix(5).enumerated()), id: \.element.id) { i, day in
-                    ForecastDayColumn(day: day, isFirst: i == 0)
+                    ForecastDayColumn(day: day, zone: entry.timeZone, isFirst: i == 0)
                 }
             }
         }
@@ -27,7 +27,7 @@ struct ForecastLarge: View {
             VStack(spacing: 0) {
                 ForEach(Array((entry.forecast?.days ?? []).prefix(8).enumerated()), id: \.element.id) { i, day in
                     Rule(color: i == 0 ? .owInk : .owLine)
-                    ForecastDayRow(day: day)
+                    ForecastDayRow(day: day, zone: entry.timeZone)
                 }
             }
             .padding(.top, 16)
@@ -40,12 +40,13 @@ struct ForecastLarge: View {
 /// Today is marked with a heavy line, like a tab.
 private struct ForecastDayColumn: View {
     let day: DailyForecast
+    let zone: TimeZone
     let isFirst: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             (isFirst ? Color.owInk : Color.owLine).frame(height: isFirst ? 4 : 1).frame(height: 4, alignment: .top)
-            Text(isFirst ? Fmt.dayName(iso: day.date) : Fmt.shortDay(iso: day.date))
+            Text(isFirst ? Fmt.dayName(iso: day.date, in: zone) : Fmt.shortDay(iso: day.date))
                 .copy(13, .medium)
                 .minimumScaleFactor(0.7)
                 .padding(.top, 5)
@@ -62,10 +63,11 @@ private struct ForecastDayColumn: View {
 
 private struct ForecastDayRow: View {
     let day: DailyForecast
+    let zone: TimeZone
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(Fmt.dayName(iso: day.date)).copy(14, .medium).frame(width: 100, alignment: .leading)
+            Text(Fmt.dayName(iso: day.date, in: zone)).copy(14, .medium).frame(width: 100, alignment: .leading)
             ConditionGlyph(kind: ConditionKind(wmoCode: day.weatherCode), size: 21).frame(width: 44, alignment: .leading)
             RainAmount(day: day, size: 14, dot: 8, gap: 7).frame(maxWidth: .infinity, alignment: .leading)
             Text(day.temperatureMaxC.map(Fmt.temperature) ?? "–").copy(16, .medium).frame(width: 46, alignment: .trailing)
