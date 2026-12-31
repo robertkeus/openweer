@@ -22,6 +22,7 @@ from openweer.api.routes import (
     forecast_hourly,
     frames,
     health,
+    live_activities,
     rain,
     rain_places,
     weather,
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             warm.cancel()
             state.devices.close()
             state.events.close()
+            state.live_activities.close()
 
     app = FastAPI(
         title="OpenWeer API",
@@ -83,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(forecast_hourly.router)
     app.include_router(chat.router)
     app.include_router(devices.router)
+    app.include_router(live_activities.router)
     app.include_router(events.router)
 
     mcp = build_mcp(lambda: app.state.openweer)

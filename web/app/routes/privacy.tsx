@@ -97,6 +97,13 @@ const CLAUSES: Clause[] = [
             van Apple.
           </li>
           <li>
+            <strong>Live Activity:</strong> staat er een bui op je
+            toegangsscherm, dan bewaart onze server een aparte anonieme code van
+            Apple met de plek van die bui, afgerond op ongeveer een kilometer.
+            Zo kunnen we de Live Activity bijwerken en weghalen als het droog
+            blijft.
+          </li>
+          <li>
             <strong>Locatie:</strong> je actuele locatie wordt alleen op je
             apparaat verwerkt om weer en radar voor jouw positie te tonen.
             Coördinaten die naar onze API worden gestuurd voor weerverzoeken
@@ -156,6 +163,10 @@ const CLAUSES: Clause[] = [
             Push device-tokens: zolang je notificaties hebt aanstaan en de app
             geïnstalleerd is. Verwijder je de app of zet je push uit in de app,
             dan wordt de token verwijderd uit onze database.
+          </li>
+          <li>
+            Live Activity: tot die van je toegangsscherm verdwijnt, en normaal
+            nooit langer dan acht uur.
           </li>
         </ul>
       </>
@@ -243,13 +254,16 @@ const CLAUSES: Clause[] = [
           rate-limiting. The iOS app stores an anonymous APNs device token plus
           your favourite coordinates on our server <em>only</em> when you opt in
           to rain push notifications; turning push off or deleting the app
-          removes the token. The Android app asks for your approximate location
-          only and sends it rounded to about a kilometre; your phone checks for
-          rain itself, so favourites and settings never leave it. Place searches
-          go to OpenStreetMap&apos;s Nominatim, and questions to the AI
-          assistant go through our server to GreenPT; we do not keep them.
-          Weather data is © KNMI, CC&nbsp;BY&nbsp;4.0. Questions:
-          privacy@openweer.nl.
+          removes the token. While a shower is on your Lock Screen as a Live
+          Activity, our server also keeps a separate anonymous code for it with
+          the place, rounded to about a kilometre, so we can update and remove
+          it; normally for no more than eight hours. The Android app asks for
+          your approximate location only and sends it rounded to about a
+          kilometre; your phone checks for rain itself, so favourites and
+          settings never leave it. Place searches go to OpenStreetMap&apos;s
+          Nominatim, and questions to the AI assistant go through our server to
+          GreenPT; we do not keep them. Weather data is © KNMI,
+          CC&nbsp;BY&nbsp;4.0. Questions: privacy@openweer.nl.
         </p>
       </>
     ),

@@ -19,6 +19,8 @@ from openweer.ingest.storage import IngestStorage
 from openweer.ingest.worker import IngestWorker, build_subscriber
 from openweer.knmi.client import KnmiClient
 from openweer.knmi.datasets import DATASETS
+from openweer.live_activity.repository import LiveActivityRepository
+from openweer.live_activity.worker import LiveActivityLoop
 from openweer.settings import Settings, get_settings
 
 
@@ -45,6 +47,9 @@ async def amain() -> None:
         dedupe_window_minutes=settings.pusher_dedupe_window_minutes,
     )
 
+    activities = LiveActivityRepository.open(settings.data_dir / "live_activities.db")
+    live_activities = LiveActivityLoop(repository=activities, apns=apns, storage=storage)
+
     events_repository: EventRepository | None = None
     events_research: EventsResearchLoop | None = None
     if settings.events_enabled:
@@ -58,6 +63,7 @@ async def amain() -> None:
             storage=storage,
             datasets=datasets,
             pusher=pusher,
+            live_activities=live_activities,
             events_research=events_research,
         )
         log.info(
@@ -69,6 +75,7 @@ async def amain() -> None:
             await worker.run()
         finally:
             repository.close()
+            activities.close()
             if events_repository is not None:
                 events_repository.close()
 

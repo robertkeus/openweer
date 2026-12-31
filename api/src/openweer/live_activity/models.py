@@ -1,0 +1,29 @@
+"""Boundary types for the Live Activity API."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+
+# Apple gives these tokens no fixed length; today they are about 160 characters.
+HEX_PATTERN = r"^[A-Fa-f0-9]{8,512}$"
+
+
+class LiveActivityPlace(BaseModel):
+    """Request body for `PUT /api/live-activities/{token}`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    latitude: Annotated[float, Field(ge=NL_LAT_MIN, le=NL_LAT_MAX)]
+    longitude: Annotated[float, Field(ge=NL_LON_MIN, le=NL_LON_MAX)]
+
+    @field_validator("latitude", "longitude")
+    @classmethod
+    def _round_two_decimals(cls, v: float) -> float:
+        return round(v, 2)
+
+
+__all__ = ["HEX_PATTERN", "LiveActivityPlace"]
