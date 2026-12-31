@@ -43,7 +43,7 @@ This file is loaded automatically by Claude Code in every session for this repo.
 - Performance budget: LCP < 1.5 s on 4G; TTI < 2.5 s. Lighthouse ≥ 95 across all categories.
 - A11y: WCAG 2.2 AA — all interactive elements keyboard-reachable, focus rings visible, ARIA labels on the map controls, prefers-reduced-motion disables animation.
 - Visual: clean Dutch design language (think NS, Rijksmuseum) — generous whitespace, restrained palette, one strong accent, system fonts or Inter.
-- Microcopy in Dutch (the audience is NL), with English fallback toggle.
+- The website is in Dutch, English, French and German; the language is in the address (`/en`, `/fr`, `/de`; Dutch has no prefix). Every text needs all four, see `web/app/i18n`. The apps are in Dutch and English.
 - Loading states are designed (skeletons, not spinners on the map; subtle progress on tile prefetch).
 - The radar slider is the hero element — must feel buttery (60 fps, snap to ticks, haptic on mobile).
 

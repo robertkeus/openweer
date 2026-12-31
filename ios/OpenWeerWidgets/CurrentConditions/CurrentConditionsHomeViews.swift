@@ -40,7 +40,7 @@ struct CurrentConditionsMedium: View {
 
     private func rain(_ answer: RainAnswer) -> String {
         guard let change = answer.change else { return answer.isRaining ? L("Nu") : L("Droog") }
-        return change.toRain ? L("Om \(Fmt.time(change.at))") : L("Tot \(Fmt.time(change.at))")
+        return change.toRain ? L("Om \(Fmt.time(change.at, in: answer.zone))") : L("Tot \(Fmt.time(change.at, in: answer.zone))")
     }
 
     private func row(_ name: String, _ value: String) -> some View {
@@ -95,6 +95,6 @@ private struct RainNote: View {
 
     private func text(_ answer: RainAnswer) -> String {
         guard let change = answer.change else { return answer.status }
-        return change.toRain ? L("Regen om \(Fmt.time(change.at))") : L("Droog vanaf \(Fmt.time(change.at))")
+        return change.toRain ? L("Regen om \(Fmt.time(change.at, in: answer.zone))") : L("Droog vanaf \(Fmt.time(change.at, in: answer.zone))")
     }
 }

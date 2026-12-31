@@ -3,6 +3,8 @@
  * later go through Nominatim (proxied behind /api/locations/search).
  */
 
+import type { Lang } from "~/i18n/languages";
+
 export interface Location {
   slug: string;
   name: string;
@@ -31,6 +33,18 @@ export const KNOWN_LOCATIONS: readonly Location[] = [
   { slug: "middelburg", name: "Middelburg", lat: 51.5, lon: 3.61 },
   { slug: "enschede", name: "Enschede", lat: 52.22, lon: 6.89 },
 ];
+
+/** Cities with a name of their own in another language. */
+const LOCAL_NAMES: Readonly<Record<string, Partial<Record<Lang, string>>>> = {
+  "Den Haag": { en: "The Hague", fr: "La Haye" },
+  Groningen: { fr: "Groningue" },
+  Middelburg: { fr: "Middelbourg" },
+};
+
+/** What a language calls a place; the Dutch name when it has no other. */
+export function localName(name: string, lang: Lang): string {
+  return LOCAL_NAMES[name]?.[lang] ?? name;
+}
 
 const BY_SLUG: ReadonlyMap<string, Location> = new Map(
   KNOWN_LOCATIONS.map((l) => [l.slug, l]),

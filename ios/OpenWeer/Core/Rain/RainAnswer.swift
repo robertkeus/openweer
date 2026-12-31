@@ -8,6 +8,8 @@ struct RainAnswer {
     private let outlook: RainResponse.Outlook
     /// The moment the answer is about: the newest sample that is not in the future.
     let now: Date
+    /// The clock of the place the answer is about.
+    let zone: TimeZone
 
     init?(rain: RainResponse, at date: Date = Date()) {
         let now = rain.anchor(date)
@@ -16,6 +18,7 @@ struct RainAnswer {
         self.samples = rain.samples
         self.ahead = ahead
         self.now = now
+        self.zone = rain.timeZone
         self.outlook = rain.outlook(now: now)
     }
 
@@ -25,9 +28,9 @@ struct RainAnswer {
     var headline: String {
         switch outlook {
         case .dry:                return L("Droog.")
-        case .startsSoon(let at): return L("Droog tot\n\(Fmt.time(at)).")
-        case .stopsSoon(let at):  return L("Regen tot\n\(Fmt.time(at)).")
-        case .rainingNow:         return L("Regen tot\nna \(Fmt.time(horizon)).")
+        case .startsSoon(let at): return L("Droog tot\n\(clock(at)).")
+        case .stopsSoon(let at):  return L("Regen tot\n\(clock(at)).")
+        case .rainingNow:         return L("Regen tot\nna \(clock(horizon)).")
         }
     }
 
@@ -37,10 +40,10 @@ struct RainAnswer {
     /// One line for lists: "Droog tot 14:45", "Zeker tot 16:20 droog".
     var status: String {
         switch outlook {
-        case .dry:                return L("Zeker tot \(Fmt.time(horizon)) droog")
-        case .startsSoon(let at): return L("Droog tot \(Fmt.time(at))")
-        case .stopsSoon(let at):  return L("Regen tot \(Fmt.time(at))")
-        case .rainingNow:         return L("Zeker tot \(Fmt.time(horizon)) regen")
+        case .dry:                return L("Zeker tot \(clock(horizon)) droog")
+        case .startsSoon(let at): return L("Droog tot \(clock(at))")
+        case .stopsSoon(let at):  return L("Regen tot \(clock(at))")
+        case .rainingNow:         return L("Zeker tot \(clock(horizon)) regen")
         }
     }
 
@@ -51,10 +54,10 @@ struct RainAnswer {
         case .startsSoon(let start):
             // Past the radar the next sample is an hour away: too coarse to promise an end.
             guard let end = spell(at: start)?.end, end <= horizon else {
-                return L("Daarna regen, zeker tot \(Fmt.time(horizon)).")
+                return L("Daarna regen, zeker tot \(clock(horizon)).")
             }
             let length = Fmt.duration(minutes: Int((end.timeIntervalSince(start) / 60).rounded()))
-            return L("Een bui van \(length), weer droog vanaf \(Fmt.time(end)).")
+            return L("Een bui van \(length), weer droog vanaf \(clock(end)).")
         case .stopsSoon, .rainingNow:
             return peakSentence(at: now) ?? ""
         }
@@ -97,30 +100,32 @@ struct RainAnswer {
         }
         if RainClass.level(mmPerHour: sample.mmPerHour) > 0 {
             let end = spell(at: sample.validAt)?.end.map { end in
-                end > now ? L("Om \(Fmt.time(end)) is het droog.") : L("Om \(Fmt.time(end)) werd het droog.")
+                end > now ? L("Om \(clock(end)) is het droog.") : L("Om \(clock(end)) werd het droog.")
             }
             return [peakSentence(at: sample.validAt), end].compactMap { $0 }.joined(separator: " ")
         }
         guard let next = samples.first(where: { $0.validAt > sample.validAt && $0.isWet })?.validAt else {
             // Without the hourly model nothing is known past the radar.
             let last = samples[samples.count - 1].validAt
-            return last > horizon ? L("Daarna blijft het droog.") : L("Zeker tot \(Fmt.time(horizon)) droog") + "."
+            return last > horizon ? L("Daarna blijft het droog.") : L("Zeker tot \(clock(horizon)) droog") + "."
         }
-        return next > now ? L("Om \(Fmt.time(next)) begint het te regenen.")
-                          : L("Om \(Fmt.time(next)) begon het te regenen.")
+        return next > now ? L("Om \(clock(next)) begint het te regenen.")
+                          : L("Om \(clock(next)) begon het te regenen.")
     }
 
     /// "Nu, 14:20", "Over 40 minuten, 15:00"
     func moment(at cursor: Date) -> String {
-        guard cursor != now else { return L("Nu, \(Fmt.time(now))") }
+        guard cursor != now else { return L("Nu, \(clock(now))") }
         let minutes = Int((cursor.timeIntervalSince(now) / 60).rounded())
-        let clock = Fmt.timeOrDay(cursor, now: now)
-        if minutes < 0 { return L("\(-minutes) minuten geleden, \(clock)") }
-        if minutes <= 120 { return L("Over \(minutes) minuten, \(clock)") }
-        return L("Over \(Int((Double(minutes) / 60).rounded())) uur, \(clock)")
+        let when = Fmt.timeOrDay(cursor, now: now, in: zone)
+        if minutes < 0 { return L("\(-minutes) minuten geleden, \(when)") }
+        if minutes <= 120 { return L("Over \(minutes) minuten, \(when)") }
+        return L("Over \(Int((Double(minutes) / 60).rounded())) uur, \(when)")
     }
 
     // MARK: Private
+
+    private func clock(_ date: Date) -> String { Fmt.time(date, in: zone) }
 
     /// The sample that speaks for `date`, if there is one close enough.
     private func sample(at date: Date) -> RainSample? { samples.nearest(to: date) }
@@ -138,7 +143,7 @@ struct RainAnswer {
     private func peakSentence(at date: Date) -> String? {
         guard let peak = spell(at: date)?.peak else { return nil }
         return peak.validAt == date ? L("Dit is het hardste moment.")
-                                    : L("Het hardst om \(Fmt.time(peak.validAt)).")
+                                    : L("Het hardst om \(clock(peak.validAt)).")
     }
 }
 

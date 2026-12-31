@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { get, inBatches, open } from "./crawl.mjs";
+import { barePath, langOf, TRANSLATIONS } from "./language.mjs";
 import { descriptionOf, titleOf, visibleText } from "./page.mjs";
 
 const SITE = "https://openweer.nl";
@@ -140,6 +141,9 @@ export async function checkFiles(base) {
     ["/og.png", 200],
     ["/kennis/", 301],
     ["/deze-pagina-bestaat-niet", 404],
+    ["/es", 404],
+    ["/de/deze-pagina-bestaat-niet", 404],
+    ["/fr/kennis/", 301],
     ["/kennis/bestaat-niet", 404],
     ["/evenement/bestaat-niet", 404],
   ]) {
@@ -154,9 +158,17 @@ export async function checkFiles(base) {
 export function checkUnique(pages) {
   const found = [];
   const shares = {};
-  for (const family of ["/evenement/", "/locatie/", "/kennis/"]) {
+  const families = ["nl", ...TRANSLATIONS].flatMap((lang) =>
+    ["/evenement/", "/locatie/", "/kennis/"].map((family) => [lang, family]),
+  );
+  for (const [lang, family] of families) {
     const members = [...pages]
-      .filter(([path, p]) => path.startsWith(family) && p.status === 200)
+      .filter(
+        ([path, p]) =>
+          langOf(path) === lang &&
+          barePath(path).startsWith(family) &&
+          p.status === 200,
+      )
       .map(([path, p]) => [path, shingles(visibleText(p.document, "main"))]);
     let lowest = 1;
     for (const [path, own] of members) {
@@ -175,7 +187,7 @@ export function checkUnique(pages) {
           `only ${Math.round(share * 100)}% differs from ${closest}`,
         ]);
     }
-    shares[family] =
+    shares[`${lang} ${family}`] =
       `${members.length} pages, at least ${Math.round(lowest * 100)}% unique`;
   }
   return { found, shares };

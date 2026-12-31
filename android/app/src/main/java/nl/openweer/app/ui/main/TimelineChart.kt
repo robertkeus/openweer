@@ -52,6 +52,7 @@ import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.parts.InkIndication
 import nl.openweer.app.ui.parts.labelStyle
 import nl.openweer.app.ui.parts.native
+import java.time.ZoneId
 
 // The design's measures.
 private val gutter = 28.dp
@@ -66,16 +67,17 @@ private val tagWidth = 50.dp
 /**
  * The hero control: one column per radar frame at your place, stacked by rain
  * class, so the axis doubles as the legend. Drag to scrub; it snaps to columns.
+ * Its times are those of the clock in [zone].
  */
 @Composable
-fun TimelineChart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, onSelect: (Int) -> Unit) {
+fun TimelineChart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, zone: ZoneId, onSelect: (Int) -> Unit) {
     // The clock above the chart grows without limit; in here there is no room for that.
     val density = LocalDensity.current.run { Density(density, fontScale.coerceAtMost(1.2f)) }
-    CompositionLocalProvider(LocalDensity provides density) { Chart(columns, nowIndex, selected, onSelect) }
+    CompositionLocalProvider(LocalDensity provides density) { Chart(columns, nowIndex, selected, zone, onSelect) }
 }
 
 @Composable
-private fun Chart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, onSelect: (Int) -> Unit) {
+private fun Chart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, zone: ZoneId, onSelect: (Int) -> Unit) {
     val colors = palette
     val measurer = rememberTextMeasurer()
     val haptics = LocalHapticFeedback.current
@@ -92,7 +94,7 @@ private fun Chart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, o
         }
     }
     val label = tr("Tijdlijn", "Timeline")
-    val state = columns.getOrNull(selected)?.let { "${Fmt.time(it.at)}, ${it.kind.title}" } ?: tr("Geen regenbeeld", "No rain data")
+    val state = columns.getOrNull(selected)?.let { "${Fmt.time(it.at, zone)}, ${it.kind.title}" } ?: tr("Geen regenbeeld", "No rain data")
     var modifier: Modifier = Modifier.fillMaxWidth().height(116.dp).semantics {
         contentDescription = label
         stateDescription = state
@@ -121,7 +123,7 @@ private fun Chart(columns: List<TimelineColumn>, nowIndex: Int, selected: Int, o
                 }
             }
         }
-    Canvas(modifier) { TimelinePainter(this, measurer, colors, columns, nowIndex, selected).draw() }
+    Canvas(modifier) { TimelinePainter(this, measurer, colors, columns, nowIndex, selected, zone).draw() }
 }
 
 private class TimelinePainter(
@@ -131,6 +133,7 @@ private class TimelinePainter(
     private val columns: List<TimelineColumn>,
     private val nowIndex: Int,
     private val selected: Int,
+    private val zone: ZoneId,
 ) {
     private val pitch = with(scope) { (size.width - gutter.toPx() + gap.toPx()) / columns.size.coerceAtLeast(1) }
 
@@ -140,7 +143,7 @@ private class TimelinePainter(
         val area = RectF(gutter.toPx(), cellsTop.toPx(), size.width, (cellsTop + cellsHeight).toPx())
         native.drawRainColumns(columns.map { it.level }, area, gap.toPx(), gap.toPx(), colors.rainArgb)
         TimelineColumn.ticks(columns, pitch / density).forEach { i ->
-            val text = text(Fmt.time(columns[i].at), colors.muted)
+            val text = text(Fmt.time(columns[i].at, zone), colors.muted)
             drawText(text, topLeft = Offset(center(i) - text.size.width / 2, 97.dp.toPx()))
         }
         now()
@@ -182,7 +185,7 @@ private class TimelinePainter(
 
     private fun cursor() = with(scope) {
         val x = center(selected)
-        val time = text(Fmt.time(columns[selected].at), colors.onInk, medium = true)
+        val time = text(Fmt.time(columns[selected].at, zone), colors.onInk, medium = true)
         val left = (x - tagWidth.toPx() / 2).coerceIn(0f, size.width - tagWidth.toPx())
         drawRect(colors.ink, Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), lineHeight.toPx()))
         drawRect(colors.ink, Offset(left, 0f), Size(tagWidth.toPx(), tagHeight.toPx()))

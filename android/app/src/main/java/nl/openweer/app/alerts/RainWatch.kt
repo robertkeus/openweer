@@ -3,7 +3,6 @@ package nl.openweer.app.alerts
 import nl.openweer.app.favorites.Favorite
 import nl.openweer.app.favorites.Threshold
 import nl.openweer.app.rain.Rain
-import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import java.time.Duration
 import java.time.Instant
@@ -61,7 +60,7 @@ data class RainWatch(val alert: RainAlert?, val warnedUntil: Instant?, val dueAt
 
             val due = start.validAt - Duration.ofMinutes(favorite.leadMinutes.toLong())
             if (due > now + early) return RainWatch(null, warnedUntil, due)
-            if (favorite.quiet?.contains(now.atZone(Fmt.zone).hour) == true) return RainWatch(null, warnedUntil, null)
+            if (favorite.quiet?.contains(now.atZone(favorite.place.at.zone).hour) == true) return RainWatch(null, warnedUntil, null)
 
             val minutes = Duration.between(now, start.validAt).toMinutes().toInt().coerceAtLeast(0)
             return RainWatch(RainAlert(favorite, rain, minutes, start.mmPerHour), end, null)

@@ -5,18 +5,20 @@
  */
 
 import { useCallback, useMemo, useRef } from "react";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame, RainSample } from "~/lib/api";
 import {
   FORECAST_HORIZON_HOURS,
   type ForecastHorizonHours,
 } from "~/lib/frames";
 import { formatHm, formatMm } from "~/lib/format";
+import { useTimeZone } from "~/lib/time-zone";
 import { Icon } from "./icons";
 import { RainColumns } from "./RainColumns";
 import {
   buildColumns,
   buildTicks,
-  KIND_LABEL,
   minutesFrom,
   relativeTime,
 } from "./timeline-model";
@@ -52,12 +54,22 @@ export function Timeline({
   hint,
   playerOnMap = false,
 }: Props) {
+  const lang = useLanguage();
+  const timeZone = useTimeZone();
+  const t = useTexts(radarTexts);
   const plotRef = useRef<HTMLDivElement>(null);
   const columns = useMemo(
     () => buildColumns(frames, rainSamples ?? []),
     [frames, rainSamples],
   );
-  const ticks = useMemo(() => buildTicks(frames.map((f) => f.ts)), [frames]);
+  const ticks = useMemo(
+    () =>
+      buildTicks(
+        frames.map((f) => f.ts),
+        timeZone,
+      ),
+    [frames, timeZone],
+  );
 
   const seekToPointer = useCallback(
     (clientX: number) => {
@@ -78,12 +90,12 @@ export function Timeline({
 
   const minutes = minutesFrom(frames[nowIndex] ?? current, current);
   const mm = columns[currentIndex].mm;
-  const time = formatHm(current.ts);
+  const time = formatHm(current.ts, timeZone);
   const valueText = [
     time,
-    relativeTime(minutes),
-    mm === null ? null : mm < 0.1 ? "droog" : `${formatMm(mm)} mm per uur`,
-    KIND_LABEL[current.kind].toLowerCase(),
+    relativeTime(minutes, lang),
+    mm === null ? null : mm < 0.1 ? t.dry : t.amountPerHour(formatMm(mm, lang)),
+    t.kind[current.kind].toLowerCase(),
   ]
     .filter(Boolean)
     .join(", ");
@@ -91,7 +103,7 @@ export function Timeline({
   return (
     <div
       role="group"
-      aria-label="Regenradar tijdlijn"
+      aria-label={t.timeline}
       className={`wrap grid grid-cols-[auto_1fr] items-start gap-x-6 border-t border-ink bg-bg lg:grid-cols-[204px_1fr_204px] lg:pb-6 lg:pt-[18px] ${playerOnMap ? "pb-2 pt-3" : "gap-y-3.5 py-3.5"}`}
     >
       <div
@@ -101,7 +113,7 @@ export function Timeline({
           type="button"
           onClick={onTogglePlay}
           aria-pressed={isPlaying}
-          aria-label={isPlaying ? "Pauzeer" : "Speel af"}
+          aria-label={isPlaying ? t.pause : t.play}
           className="btn-square size-11 bg-ink text-on-ink lg:size-16"
         >
           <Icon
@@ -114,7 +126,7 @@ export function Timeline({
             {time}
           </p>
           <p className="label mt-0.5 text-muted lg:mt-1.5">
-            {KIND_LABEL[current.kind]}
+            {t.kind[current.kind]}
           </p>
         </div>
       </div>
@@ -151,7 +163,7 @@ export function Timeline({
             e.preventDefault();
             onTogglePlay();
           }}
-          aria-label="Tijdkiezer voor de regenradar"
+          aria-label={t.timePicker}
           aria-valuetext={valueText}
           className="pointer-events-none absolute inset-0 size-full opacity-0"
         />
@@ -181,9 +193,11 @@ function Horizon({
   onChange: (next: ForecastHorizonHours) => void;
   until: string;
 }) {
+  const timeZone = useTimeZone();
+  const t = useTexts(radarTexts);
   return (
     <fieldset>
-      <legend className="label mb-3 text-muted">Uren vooruit</legend>
+      <legend className="label mb-3 text-muted">{t.hoursAhead}</legend>
       <div className="flex border border-ink">
         {FORECAST_HORIZON_HOURS.map((h) => (
           <label
@@ -196,7 +210,7 @@ function Horizon({
               value={h}
               checked={h === value}
               onChange={() => onChange(h)}
-              aria-label={`${h} uur vooruit`}
+              aria-label={t.horizonLabel(h)}
               className="sr-only"
             />
             {h}
@@ -204,7 +218,7 @@ function Horizon({
         ))}
       </div>
       <p className="label mt-3 text-muted">
-        {value === 2 ? "Radar" : "Radar en weermodel"}, tot {formatHm(until)}
+        {t.horizonUntil(value !== 2, formatHm(until, timeZone))}
       </p>
     </fieldset>
   );

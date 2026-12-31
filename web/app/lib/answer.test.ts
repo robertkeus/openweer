@@ -29,7 +29,7 @@ const SHOWER = {
 
 describe("answerNow", () => {
   it("says until when it stays dry, and describes the shower after it", () => {
-    expect(answerNow(series(SHOWER))).toEqual({
+    expect(answerNow(series(SHOWER), "nl")).toEqual({
       headline: ["Droog tot", "14:45."],
       detail:
         "Daarna een zware bui van drie kwartier, het hardst rond 15:00. Vanaf 15:30 is het weer droog.",
@@ -37,14 +37,14 @@ describe("answerNow", () => {
   });
 
   it("never promises more than the radar's two hours", () => {
-    expect(answerNow(series({}))).toEqual({
+    expect(answerNow(series({}), "nl")).toEqual({
       headline: ["Het blijft", "droog."],
       detail: "Zeker tot 16:20 valt er geen regen.",
     });
   });
 
   it("says when the rain stops", () => {
-    const a = answerNow(series({ 0: 2, 5: 3, 10: 1 }));
+    const a = answerNow(series({ 0: 2, 5: 3, 10: 1 }), "nl");
     expect(a?.headline).toEqual(["Regen tot", "14:35."]);
     expect(a?.detail).toBe(
       "Het hardst rond 14:25, met 3,0 mm per uur. Daarna is het droog, zeker tot 16:20.",
@@ -52,7 +52,7 @@ describe("answerNow", () => {
   });
 
   it("warns when the rain comes back within the window", () => {
-    expect(answerNow(series({ 0: 2, 5: 1, 60: 1 }))?.detail).toContain(
+    expect(answerNow(series({ 0: 2, 5: 1, 60: 1 }), "nl")?.detail).toContain(
       "Om 15:20 begint het opnieuw.",
     );
   });
@@ -61,24 +61,24 @@ describe("answerNow", () => {
     const all = Object.fromEntries(
       Array.from({ length: 25 }, (_, i) => [i * 5, 1]),
     );
-    expect(answerNow(series(all))?.headline).toEqual([
+    expect(answerNow(series(all), "nl")?.headline).toEqual([
       "Het blijft",
       "regenen.",
     ]);
-    expect(answerNow(series({ 115: 0.4, 120: 0.6 }))?.detail).toBe(
+    expect(answerNow(series({ 115: 0.4, 120: 0.6 }), "nl")?.detail).toBe(
       "Daarna een lichte bui, het hardst rond 16:20. Het blijft zeker tot 16:20 nat.",
     );
   });
 
   it("reads two showers with a short pause as one", () => {
-    expect(answerNow(series({ 10: 1, 15: 1, 25: 1, 30: 1 }))?.detail).toContain(
-      "van 25 minuten",
-    );
+    expect(
+      answerNow(series({ 10: 1, 15: 1, 25: 1, 30: 1 }), "nl")?.detail,
+    ).toContain("van 25 minuten");
   });
 
   it("ignores history and the hourly model tail, and needs a nowcast", () => {
-    expect(answerNow([at(-10, 5), at(180, 5)])).toBeNull();
-    expect(answerNow([])).toBeNull();
+    expect(answerNow([at(-10, 5), at(180, 5)], "nl")).toBeNull();
+    expect(answerNow([], "nl")).toBeNull();
   });
 });
 
@@ -88,23 +88,23 @@ describe("answerAt", () => {
     samples.find((s) => s.minutes_ahead === m) as RainSample;
 
   it("names the shower and its rate at the cursor", () => {
-    expect(answerAt(samples, find(40))).toEqual({
+    expect(answerAt(samples, find(40), "nl")).toEqual({
       headline: ["Zware bui,", "5,2 mm/u."],
       detail: "Dit is het hardste moment. Om 15:30 is het droog.",
     });
-    expect(answerAt(samples, find(25)).headline[0]).toBe("Lichte bui,");
+    expect(answerAt(samples, find(25), "nl").headline[0]).toBe("Lichte bui,");
   });
 
   it("speaks in the right tense about dry moments", () => {
-    expect(answerAt(samples, find(10))).toEqual({
+    expect(answerAt(samples, find(10), "nl")).toEqual({
       headline: ["Dan is", "het droog."],
       detail: "Om 14:45 begint het te regenen.",
     });
-    expect(answerAt(samples, find(-60))).toEqual({
+    expect(answerAt(samples, find(-60), "nl")).toEqual({
       headline: ["Toen was", "het droog."],
       detail: "Om 13:50 begon het te regenen.",
     });
-    expect(answerAt(samples, find(120)).detail).toBe("");
+    expect(answerAt(samples, find(120), "nl").detail).toBe("");
   });
 });
 
@@ -114,6 +114,6 @@ describe("shortAnswer", () => {
     [{}, "Zeker tot 16:20 droog"],
     [{ 0: 1 }, "Regen tot 14:25"],
   ])("fits on one line", (wet, expected) => {
-    expect(shortAnswer(series(wet))).toBe(expected);
+    expect(shortAnswer(series(wet), "nl")).toBe(expected);
   });
 });

@@ -3,11 +3,18 @@
  * cell goes through here, so a colour always means the same amount of rain.
  */
 
+import type { Lang } from "~/i18n/languages";
+import { decimalMark } from "./format";
+
 /** Lower bound in mm/h of class 1 to 6. Below the first bound it is dry. */
 export const RAIN_BOUNDS = [0.1, 0.5, 1, 2, 5, 10] as const;
-export const RAIN_LABELS = ["0,1", "0,5", "1", "2", "5", "10+"] as const;
 
 export type RainLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/** "0,5": where class 1 to 6 starts, for the axis and the legend. */
+export function rainBoundLabel(level: number, lang: Lang): string {
+  return decimalMark(String(RAIN_BOUNDS[level - 1]), lang);
+}
 
 export function rainLevel(mmPerHour: number): RainLevel {
   let level = 0;

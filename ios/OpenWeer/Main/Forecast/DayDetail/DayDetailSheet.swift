@@ -13,7 +13,7 @@ struct DayDetailSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: Fmt.dayName(iso: day.date), action: L("Sluit")) { dismiss() }
+            SheetHeader(title: Fmt.dayName(iso: day.date, in: zone), action: L("Sluit")) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head
@@ -47,6 +47,8 @@ struct DayDetailSheet: View {
 
     // MARK: Hours
 
+    private var zone: TimeZone { appState.coordinate.timeZone }
+
     private var slots: [HourlySlot] { appState.hourlyForecast?.slots(forDate: day.date) ?? [] }
 
     /// Today starts at the current hour; what has been is no forecast.
@@ -59,7 +61,7 @@ struct DayDetailSheet: View {
         if !upcoming.isEmpty {
             ForEach(upcoming) { slot in
                 Rule.hairline
-                HourRow(slot: slot)
+                HourRow(slot: slot, zone: zone)
             }
             Rule()
         } else if failed {

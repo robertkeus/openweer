@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { LANGUAGES, type Lang } from "~/i18n/languages";
 import {
   brandedTitle,
   breadcrumbNode,
   pageMeta,
   serializeJsonLd,
+  siteNodes,
   withoutTrailingSlash,
 } from "./seo";
 
@@ -29,11 +31,52 @@ describe("brandedTitle", () => {
 
 describe("pageMeta", () => {
   it("points the canonical and the share card at the same address", () => {
-    const meta = pageMeta({ title: "T", description: "D", path: "/kennis" });
+    const meta = pageMeta({
+      title: "T",
+      description: "D",
+      path: "/kennis",
+      lang: "nl",
+    });
     const canonical = meta.find((m) => m.rel === "canonical");
     const card = meta.find((m) => m.property === "og:url");
     expect(canonical?.href).toBe("https://openweer.nl/kennis");
     expect(card?.content).toBe(canonical?.href);
+  });
+});
+
+describe("the languages of a page", () => {
+  const metaIn = (lang: Lang, path: string) =>
+    pageMeta({ title: "T", description: "D", path, lang });
+
+  it.each([
+    ["nl", "https://openweer.nl/kennis", "nl_NL"],
+    ["en", "https://openweer.nl/en/kennis", "en_GB"],
+    ["fr", "https://openweer.nl/fr/kennis", "fr_BE"],
+    ["de", "https://openweer.nl/de/kennis", "de_DE"],
+  ] as const)("has its own canonical in %s", (lang, url, locale) => {
+    const meta = metaIn(lang, "/kennis");
+    expect(meta.find((m) => m.rel === "canonical")?.href).toBe(url);
+    expect(meta.find((m) => m.property === "og:url")?.content).toBe(url);
+    expect(meta.find((m) => m.property === "og:locale")?.content).toBe(locale);
+  });
+
+  it.each(LANGUAGES)("names all languages, also in %s", (lang) => {
+    const links = metaIn(lang, "/").filter((m) => m.rel === "alternate");
+    expect(links.map((m) => [m.hrefLang, m.href])).toEqual([
+      ["nl", "https://openweer.nl/"],
+      ["en", "https://openweer.nl/en"],
+      ["fr", "https://openweer.nl/fr"],
+      ["de", "https://openweer.nl/de"],
+      ["x-default", "https://openweer.nl/"],
+    ]);
+  });
+
+  it("tells schema.org the language", () => {
+    const site = siteNodes("fr")[1];
+    expect(site).toMatchObject({
+      inLanguage: "fr-BE",
+      url: "https://openweer.nl/fr",
+    });
   });
 });
 
@@ -45,10 +88,13 @@ describe("serializeJsonLd", () => {
 
 describe("breadcrumbNode", () => {
   it("counts from one", () => {
-    const node = breadcrumbNode([
-      { name: "Radar", path: "/" },
-      { name: "Kennis", path: "/kennis" },
-    ]) as { itemListElement: { position: number; item: string }[] };
+    const node = breadcrumbNode(
+      [
+        { name: "Radar", path: "/" },
+        { name: "Kennis", path: "/kennis" },
+      ],
+      "nl",
+    ) as { itemListElement: { position: number; item: string }[] };
     expect(node.itemListElement[1]).toMatchObject({
       position: 2,
       item: "https://openweer.nl/kennis",

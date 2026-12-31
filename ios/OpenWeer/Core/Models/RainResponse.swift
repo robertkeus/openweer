@@ -1,4 +1,4 @@
-import Foundation
+import CoreLocation
 
 struct RainSample: Codable, Hashable, Sendable {
     let minutesAhead: Int
@@ -22,6 +22,8 @@ struct RainResponse: Codable, Hashable, Sendable {
         case lat, lon, samples
         case analysisAt = "analysis_at"
     }
+
+    var timeZone: TimeZone { CLLocationCoordinate2D(latitude: lat, longitude: lon).timeZone }
 
     /// Will any sample exceed `threshold` mm/h within the next `withinMinutes`?
     func willRain(withinMinutes: Int = 30, threshold: Double = 0.5) -> Bool {

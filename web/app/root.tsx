@@ -6,6 +6,7 @@ import {
   redirect,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -17,14 +18,14 @@ import { AppLink } from "./components/AppLink";
 import { CookieBanner } from "./components/CookieBanner";
 import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
+import { LanguageContext, useLanguage, useTexts } from "./i18n/LanguageContext";
+import { LANGUAGE } from "./i18n/languages";
+import { langOf, localePath } from "./i18n/paths";
+import { siteTexts } from "./i18n/texts/site";
 import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
-import { withoutTrailingSlash } from "./lib/seo";
+import { SITE_NAME, withoutTrailingSlash } from "./lib/seo";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
-
-const SITE_NAME = "OpenWeer";
-const SITE_DESCRIPTION =
-  "Open weerplatform voor Nederland: regenradar, neerslagverwachting en actuele waarnemingen. Open data van het KNMI.";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -32,14 +33,18 @@ export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: "/manifest.webmanifest" },
 ];
 
-export const meta: Route.MetaFunction = () => [
-  { title: `${SITE_NAME} — open weerplatform voor Nederland` },
-  { name: "description", content: SITE_DESCRIPTION },
-  { property: "og:title", content: SITE_NAME },
-  { property: "og:description", content: SITE_DESCRIPTION },
-  { property: "og:type", content: "website" },
-  { property: "og:locale", content: "nl_NL" },
-];
+export const meta: Route.MetaFunction = ({ location }) => {
+  const lang = langOf(location.pathname);
+  const { title, description } = siteTexts[lang];
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: SITE_NAME },
+    { property: "og:description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:locale", content: LANGUAGE[lang].openGraph },
+  ];
+};
 
 /** One address per page: /kennis/ goes to /kennis for good. */
 export function loader({ request }: Route.LoaderArgs) {
@@ -53,8 +58,9 @@ export function loader({ request }: Route.LoaderArgs) {
 export const shouldRevalidate = () => false;
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const lang = langOf(useLocation().pathname);
   return (
-    <html lang="nl" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -81,9 +87,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <CookieBanner />
-        <AppLink />
-        {children}
+        <LanguageContext value={lang}>
+          <CookieBanner />
+          <AppLink />
+          {children}
+        </LanguageContext>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -96,16 +104,16 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let title = "Er ging iets mis";
-  let detail = "Er deed zich een onverwachte fout voor.";
+  const lang = useLanguage();
+  const t = useTexts(siteTexts).error;
+  let title = t.wrong;
+  let detail = t.unexpected;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    title = error.status === 404 ? "Pagina niet gevonden" : "Fout";
+    title = error.status === 404 ? t.notFound : t.error;
     detail =
-      error.status === 404
-        ? "De pagina die je zocht bestaat niet of is verhuisd."
-        : error.statusText || detail;
+      error.status === 404 ? t.notFoundDetail : error.statusText || detail;
   } else if (import.meta.env.DEV && error instanceof Error) {
     detail = error.message;
     stack = error.stack;
@@ -119,9 +127,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <h1 className="display text-[clamp(3.4rem,10.8vw,156px)]">
           {notFound ? (
             <>
-              Hier is niets.
+              {t.nothing[0]}
               <br />
-              Ook geen regen.
+              {t.nothing[1]}
             </>
           ) : (
             title
@@ -129,12 +137,14 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </h1>
         <div className="mt-auto grid gap-6 border-t-2 border-dashed border-rain-0 pt-6 lg:grid-cols-[1fr_432px]">
           <p className="label text-muted">
-            {isRouteErrorResponse(error) ? `Fout ${error.status}` : "Fout"}
+            {isRouteErrorResponse(error)
+              ? `${t.error} ${error.status}`
+              : t.error}
           </p>
           <div className="grid gap-6">
             <p>{detail}</p>
-            <a href="/" className="btn">
-              Naar de radar
+            <a href={localePath(lang, "/")} className="btn">
+              {t.toRadar}
               <Icon name="ArrowRight" className="size-[18px]" />
             </a>
           </div>

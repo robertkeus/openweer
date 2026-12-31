@@ -18,10 +18,9 @@ struct TimelineColumn: Equatable {
     static func ticks(_ columns: [TimelineColumn], pitch: Double, minimumGap: Double = 52) -> [Int] {
         var last = -Double.infinity
         return columns.indices.filter { i in
-            let minute = Fmt.calendar.component(.minute, from: columns[i].date)
             let x = (Double(i) + 0.5) * pitch
             // A label is centred on its column and must stay inside the chart.
-            guard minute % 30 == 0, x - last >= minimumGap,
+            guard columns[i].date.isHalfHour, x - last >= minimumGap,
                   x >= 0, x <= Double(columns.count) * pitch - 18 else { return false }
             last = x
             return true

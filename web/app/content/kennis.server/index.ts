@@ -1,5 +1,6 @@
 /** The live knowledge base. An article that isn't listed here isn't published. */
 
+import type { Lang, Texts } from "~/i18n/languages";
 import type { Article } from "./article";
 import { broeikaseffect } from "./broeikaseffect";
 import { codeGeelOranjeRood } from "./code-geel-oranje-rood";
@@ -13,7 +14,7 @@ import { regenradar } from "./regenradar";
 import { windkracht } from "./windkracht";
 import { zeespiegelstijgingNederland } from "./zeespiegelstijging-nederland";
 
-export const ARTICLES: readonly Article[] = [
+const ARTICLES: readonly Texts<Article>[] = [
   klimaatNederland,
   klimaatveranderingNederland,
   broeikaseffect,
@@ -30,18 +31,22 @@ export const ARTICLES: readonly Article[] = [
 /** Changes when a term does; the sitemap and the page show it. */
 export const GLOSSARY_UPDATED = "2026-12-29";
 
-export function findArticle(slug: string): Article | undefined {
-  return ARTICLES.find((a) => a.slug === slug);
+export function articlesIn(lang: Lang): Article[] {
+  return ARTICLES.map((article) => article[lang]);
+}
+
+export function findArticle(slug: string, lang: Lang): Article | undefined {
+  return articlesIn(lang).find((a) => a.slug === slug);
 }
 
 /** Read-next links, in the same order in HTML and Markdown. */
-export function relatedArticles(article: Article): Article[] {
-  return article.related.flatMap((slug) => findArticle(slug) ?? []);
+export function relatedArticles(article: Article, lang: Lang): Article[] {
+  return article.related.flatMap((slug) => findArticle(slug, lang) ?? []);
 }
 
 /** The newest change of all articles, as yyyy-MM-dd. */
 export function lastUpdated(): string {
-  return ARTICLES.map((a) => a.updated)
+  return ARTICLES.map((a) => a.nl.updated)
     .concat(GLOSSARY_UPDATED)
     .reduce((a, b) => (a > b ? a : b));
 }

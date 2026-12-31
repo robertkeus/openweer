@@ -4,6 +4,8 @@
  */
 
 import { useState } from "react";
+import { useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame } from "~/lib/api";
 import { MapFrame } from "./MapFrame";
 import type { SelectedPlace } from "./PlaceSearch";
@@ -19,6 +21,7 @@ export function StaticRadar({
   place: SelectedPlace;
   className: string;
 }) {
+  const t = useTexts(radarTexts);
   const [active, setActive] = useState(false);
   return (
     <div className={`relative ${className}`}>
@@ -34,7 +37,7 @@ export function StaticRadar({
           <button
             type="button"
             onClick={() => setActive(true)}
-            aria-label="Kaart bedienen"
+            aria-label={t.mapControl}
             className="absolute inset-0 cursor-pointer"
           />
         )}

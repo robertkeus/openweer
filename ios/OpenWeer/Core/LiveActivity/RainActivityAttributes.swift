@@ -7,6 +7,16 @@ struct RainActivityAttributes: ActivityAttributes, Sendable {
     typealias ContentState = State
 
     let locationName: String
+    /// The clock of that place. The pushes only bring rain, so it is set here, when the activity starts.
+    /// `nil` in one started by a version of the app that only knew Dutch time.
+    let timeZoneID: String?
+
+    init(locationName: String, timeZone: TimeZone) {
+        self.locationName = locationName
+        self.timeZoneID = timeZone.identifier
+    }
+
+    var timeZone: TimeZone { timeZoneID.flatMap(TimeZone.init(identifier:)) ?? .amsterdam }
 
     struct State: Codable, Hashable, Sendable {
         /// Up to 24 normalized mm/h samples covering the next 2 hours

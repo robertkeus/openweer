@@ -60,20 +60,17 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(resp.station.name, "Schiphol")
         XCTAssertEqual(resp.current.condition, .partlyCloudy)
         XCTAssertEqual(resp.current.windSpeedBft, 3)
+        // Whoever runs the station, also when this version of the app has never heard of them.
+        for network in ["knmi", "dwd", "metoffice", "someone-new"] {
+            let text = String(decoding: json, as: UTF8.self)
+                .replacingOccurrences(of: #""id":"240""#, with: #""id":"240","network":"\#(network)""#)
+            XCTAssertTrue(text.contains(network))
+            XCTAssertNoThrow(try dec.decode(WeatherResponse.self, from: Data(text.utf8)), network)
+        }
     }
 
     func test_aPositionLeavesThePhoneRounded() {
         XCTAssertEqual(APIClient.path(.init(latitude: 52.36761, longitude: 4.90413)), "52.37/4.90")
-    }
-
-    func test_nlBoundingBoxGuard() {
-        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 52.37, longitude: 4.90)))
-        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 49.68, longitude: 5.81))) // Arlon
-        XCTAssertTrue(RadarCoverage.contains(.init(latitude: 51.09, longitude: 2.59))) // De Panne
-        for (lat, lon) in [(52.52, 13.40), (48.14, 11.58), (54.78, 9.44), (51.15, 14.97), (47.55, 9.69)] {
-            XCTAssertTrue(RadarCoverage.contains(.init(latitude: lat, longitude: lon))) // Berlin, Munich, Flensburg, Görlitz, Lindau
-        }
-        XCTAssertFalse(RadarCoverage.contains(.init(latitude: 48.85, longitude: 2.35))) // Paris
     }
 
     private func makeDecoder() -> JSONDecoder {
@@ -88,11 +85,13 @@ final class APIClientTests: XCTestCase {
         [{"place_id":1,"lat":"50.0023","lon":"5.7173","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
          {"place_id":2,"lat":"50.0840","lon":"5.7355","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
          {"place_id":3,"lat":"50.6000","lon":"4.7000","name":"Bastenaken","display_name":"Bastenaken, Namen, Wallonië, België"},
-         {"place_id":4,"lat":"48.8500","lon":"2.3500","name":"Parijs","display_name":"Parijs"}]
+         {"place_id":4,"lat":"48.8500","lon":"2.3500","name":"Parijs","display_name":"Parijs"},
+         {"place_id":5,"lat":"51.5074","lon":"-0.1278","name":"Londen","display_name":"Londen, Groot-Londen, Engeland, Verenigd Koninkrijk"}]
         """
         let places = NominatimClient.places(from: Data(json.utf8))
-        XCTAssertEqual(places.map(\.id), ["1", "3"])
+        XCTAssertEqual(places.map(\.id), ["1", "3", "5"])
         XCTAssertEqual(places.first?.region, "Luxemburg, Wallonië")
+        XCTAssertEqual(places.last?.region, "Groot-Londen, Engeland")
     }
 
     func test_countryMapShowsTheCountryYouAreIn() {
@@ -106,6 +105,11 @@ final class APIClientTests: XCTestCase {
         }
         for (lat, lon) in [(52.52, 13.40), (50.94, 6.96), (49.23, 7.0), (53.58, 6.70)] { // Berlin, Cologne, Saarbrücken, Borkum
             XCTAssertEqual(MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon)).longitude, lon)
+        }
+        for (lat, lon) in [(51.51, -0.13), (54.60, -5.93), (60.15, -1.15), (50.37, -4.14), (52.48, 1.75)] { // London, Belfast, Lerwick, Plymouth, Lowestoft
+            let centre = MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon))
+            XCTAssertEqual(centre.latitude, lat)
+            XCTAssertEqual(centre.longitude, lon)
         }
     }
 

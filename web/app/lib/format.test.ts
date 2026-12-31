@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { formatMmPerHour, formatRelativeOffset, rainVerdict } from "./format";
+import { formatFixed, formatMm, formatPercent, rainVerdict } from "./format";
 
-describe("formatMmPerHour", () => {
-  it("uses Dutch comma decimal", () => {
-    expect(formatMmPerHour(1.234)).toBe("1,2 mm/u");
+describe("numbers", () => {
+  it("writes the decimal mark of the language", () => {
+    expect(formatMm(1.234, "nl")).toBe("1,2");
+    expect(formatMm(1.234, "en")).toBe("1.2");
+    expect(formatMm(1.234, "fr")).toBe("1,2");
+    expect(formatMm(1.234, "de")).toBe("1,2");
+    expect(formatFixed(52.1, "en", 2)).toBe("52.10");
   });
 
-  it("renders zero with one decimal", () => {
-    expect(formatMmPerHour(0)).toBe("0,0 mm/u");
+  it("puts a space before the percent sign in French and German", () => {
+    expect(formatPercent(40, "nl")).toBe("40%");
+    expect(formatPercent(40, "en")).toBe("40%");
+    expect(formatPercent(40, "fr")).toMatch(/^40\s%$/);
+    expect(formatPercent(40, "de")).toMatch(/^40\s%$/);
   });
 });
 
@@ -23,18 +30,5 @@ describe("rainVerdict", () => {
     [50, "zwaar"],
   ])("%p -> %s", (mm, verdict) => {
     expect(rainVerdict(mm)).toBe(verdict);
-  });
-});
-
-describe("formatRelativeOffset", () => {
-  it.each([
-    [0, "+0m"],
-    [5, "+5m"],
-    [60, "+1u"],
-    [95, "+1u 35m"],
-    [-30, "-30m"],
-    [-120, "-2u"],
-  ])("%p -> %s", (mins, expected) => {
-    expect(formatRelativeOffset(mins)).toBe(expected);
   });
 });

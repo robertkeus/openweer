@@ -5,7 +5,11 @@
  */
 
 import { useEffect, useState } from "react";
-import { RAIN_LABELS, rainColorVar } from "~/lib/rain-scale";
+import type { Lang } from "~/i18n/languages";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
+import { decimalMark } from "~/lib/format";
+import { RAIN_BOUNDS, rainBoundLabel, rainColorVar } from "~/lib/rain-scale";
 import type { MapScale } from "~/lib/radar-tiles";
 import { Icon } from "./icons";
 import type { RadarMapProps } from "./RadarMap.client";
@@ -23,6 +27,8 @@ export function MapFrame({
   children,
   ...map
 }: Props) {
+  const lang = useLanguage();
+  const t = useTexts(radarTexts);
   const [RadarMap, setRadarMap] =
     useState<React.ComponentType<RadarMapProps> | null>(null);
   const [scale, setScale] = useState<MapScale | null>(null);
@@ -51,7 +57,7 @@ export function MapFrame({
           <RadarMap {...map} onScale={setScale} onControls={setControls} />
         ) : (
           <p role="status" className="sr-only">
-            Kaart laden
+            {t.mapLoading}
           </p>
         )}
         {zoomButtons && controls ? (
@@ -59,7 +65,7 @@ export function MapFrame({
             <button
               type="button"
               className="btn-square"
-              aria-label="Zoom in"
+              aria-label={t.zoomIn}
               onClick={controls.zoomIn}
             >
               <Icon name="Plus" className="size-5" />
@@ -67,7 +73,7 @@ export function MapFrame({
             <button
               type="button"
               className="btn-square -mt-px"
-              aria-label="Zoom uit"
+              aria-label={t.zoomOut}
               onClick={controls.zoomOut}
             >
               <Icon name="Minus" className="size-5" />
@@ -79,7 +85,7 @@ export function MapFrame({
           <p
             className={`label absolute bottom-0 left-0 bg-bg px-2 py-1 text-[11px] text-muted ${strip ? "lg:hidden" : ""}`}
           >
-            © <Knmi />, <Dwd />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <MetOffice />, <Omt />, <Osm />
           </p>
         ) : null}
       </div>
@@ -91,7 +97,7 @@ export function MapFrame({
           {scale ? (
             <>
               <p className="hidden whitespace-nowrap xl:block">
-                Eén vakje is {formatKm(scale.cellKm)}
+                {t.cellSize(formatKm(scale.cellKm, lang))}
               </p>
               <p className="hidden items-center gap-2 whitespace-nowrap xl:flex">
                 <span
@@ -104,7 +110,7 @@ export function MapFrame({
             </>
           ) : null}
           <p className="ml-auto min-w-0 text-right leading-tight">
-            © <Knmi />, <Dwd />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <MetOffice />, <Omt />, <Osm />
           </p>
         </div>
       ) : null}
@@ -113,31 +119,30 @@ export function MapFrame({
 }
 
 function Legend() {
+  const lang = useLanguage();
+  const t = useTexts(radarTexts);
   return (
-    <div
-      className="flex gap-3"
-      role="img"
-      aria-label="Legenda: blauw is regen, van 0,1 tot meer dan 10 millimeter per uur; hoe donkerder, hoe harder. In het donkere thema is lichter harder."
-    >
+    <div className="flex gap-3" role="img" aria-label={t.legend}>
       <div className="flex">
-        {RAIN_LABELS.map((label, i) => (
-          <span key={label} className="w-[34px] text-ink">
+        {RAIN_BOUNDS.map((bound, i) => (
+          <span key={bound} className="w-[34px] text-ink">
             <span
               className="mb-1 block h-2 w-8"
               style={{ background: rainColorVar(i + 1) }}
             />
-            {label}
+            {rainBoundLabel(i + 1, lang)}
+            {i === RAIN_BOUNDS.length - 1 ? "+" : ""}
           </span>
         ))}
       </div>
-      <span className="self-end">mm/u</span>
+      <span className="self-end">{t.perHour}</span>
     </div>
   );
 }
 
-function formatKm(km: number): string {
+function formatKm(km: number, lang: Lang): string {
   const rounded = km < 2 ? Math.round(km * 2) / 2 : Math.round(km);
-  return `${String(Math.max(1, rounded)).replace(".", ",")} km`;
+  return `${decimalMark(String(Math.max(1, rounded)), lang)} km`;
 }
 
 const Knmi = () => (
@@ -158,6 +163,16 @@ const Dwd = () => (
     rel="noopener noreferrer"
   >
     DWD
+  </a>
+);
+const MetOffice = () => (
+  <a
+    className="hover:underline"
+    href="https://www.metoffice.gov.uk"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Met Office
   </a>
 );
 const Omt = () => (

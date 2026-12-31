@@ -63,10 +63,11 @@ fun FavoritesScreen(onAdd: () -> Unit, onEdit: (Favorite) -> Unit, onBack: () ->
     }
 }
 
-/** "Regen, nu tot 16:20", from the first place that has an answer. */
+/** "Regen, nu tot 16:20", from the first place that has an answer. One time cannot stand above places with different clocks. */
 private fun period(favorites: List<Favorite>): String =
-    favorites.firstNotNullOfOrNull { PlaceAnswers[it.place.at]?.answer }
-        ?.let { tr("Regen, nu tot %s", "Rain, now to %s", Fmt.time(it.horizon)) }
+    favorites.takeIf { all -> all.distinctBy { it.place.at.zone }.size == 1 }
+        ?.firstNotNullOfOrNull { PlaceAnswers[it.place.at]?.answer }
+        ?.let { tr("Regen, nu tot %s", "Rain, now to %s", Fmt.time(it.horizon, it.zone)) }
         ?: tr("Regen, komende twee uur", "Rain, next two hours")
 
 @Composable

@@ -10,7 +10,7 @@ final class RainActivityStoryTests: LanguageTestCase {
     }
 
     private func story(_ values: [Double], after minutes: Int = 0) -> RainActivityStory {
-        RainActivityStory(state(values), now: RainFixtures.at(minutes))
+        RainActivityStory(state(values), in: .amsterdam, now: RainFixtures.at(minutes))
     }
 
     func test_beforeTheShower() {
@@ -44,8 +44,8 @@ final class RainActivityStoryTests: LanguageTestCase {
 
     func test_aRedrawThatComesAMomentEarly_alreadyKnows() {
         let early = RainFixtures.at(70).addingTimeInterval(-5)
-        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), isStale: true, at: early).headline, "Droog vanaf 15:30")
-        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), isStale: false, at: early).headline, "Regen tot 15:30")
+        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), in: .amsterdam, isStale: true, at: early).headline, "Droog vanaf 15:30")
+        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), in: .amsterdam, isStale: false, at: early).headline, "Regen tot 15:30")
     }
 
     func test_aSecondShower_isNotCalledDry() {

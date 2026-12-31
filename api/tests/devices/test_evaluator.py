@@ -138,8 +138,8 @@ def test_quiet_hours_suppress_alert(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     _patch_nowcast(monkeypatch, {(52.37, 4.89): [0, 0, 2.0, 2.0]})
-    # NOW is 14:00 UTC; quiet hours 13–15 cover it.
-    fav = _favorite(quiet_start=13, quiet_end=15)
+    # NOW is 14:00 UTC, 16:00 in Amsterdam; quiet hours 15–17 cover it.
+    fav = _favorite(quiet_start=15, quiet_end=17)
     alerts = evaluate(
         hdf5_path=tmp_path / "x.h5",
         devices=[_device(favorites=[fav])],
@@ -160,6 +160,21 @@ def test_quiet_hours_wrap_midnight(
         now=midnight,
     )
     assert alerts == []
+
+
+@pytest.mark.parametrize(
+    "lat, lon, quiet",
+    [(52.37, 4.89, False), (51.51, -0.13, True)],  # 16:00 in Amsterdam, 15:00 in London
+)
+def test_quiet_hours_follow_the_clock_of_the_place(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lat: float, lon: float, quiet: bool
+) -> None:
+    _patch_nowcast(monkeypatch, {(lat, lon): [0, 0, 2.0, 2.0]})
+    fav = _favorite(lat=lat, lon=lon, quiet_start=15, quiet_end=16)
+    alerts = evaluate(
+        hdf5_path=tmp_path / "x.h5", devices=[_device(favorites=[fav])], now=NOW
+    )
+    assert (alerts == []) is quiet
 
 
 def test_dedupe_key_is_stable_for_same_bucket(

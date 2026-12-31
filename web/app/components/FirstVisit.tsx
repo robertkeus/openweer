@@ -3,6 +3,9 @@
  * where the answer will be; three cities show what it will look like.
  */
 
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { homeTexts } from "~/i18n/texts/home";
+import { placeTexts } from "~/i18n/texts/place";
 import type { PlacesResponse } from "~/lib/api";
 import { shortAnswer } from "~/lib/answer";
 import { useGeolocation } from "~/lib/use-geolocation";
@@ -19,6 +22,8 @@ interface Props {
 }
 
 export function FirstVisit({ places, onSelect, onSearch }: Props) {
+  const lang = useLanguage();
+  const t = useTexts(homeTexts).first;
   const { resolving, error, resolve } = useGeolocation(onSelect);
   const examples = EXAMPLES.flatMap(
     (name) => places?.places.find((p) => p.name === name) ?? [],
@@ -26,12 +31,11 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
   return (
     <div className="grid gap-2 lg:gap-[18px]">
       <h1 className={HEADLINE}>
-        Waar is <br className="max-lg:hidden" />
-        het droog?
+        {t.headline[0]} <br className="max-lg:hidden" />
+        {t.headline[1]}
       </h1>
       <p className="max-w-[380px] text-sm leading-normal lg:text-base">
-        Kies je plek, dan zeggen we tot hoe laat. We gebruiken je locatie alleen
-        om het weer op te halen.
+        {t.detail}
       </p>
       <div className="grid grid-cols-[1fr_auto] gap-2 pt-1 lg:grid-cols-1 lg:gap-3 lg:pt-1.5">
         <button
@@ -40,11 +44,11 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
           onClick={() => void resolve()}
           disabled={resolving}
         >
-          {resolving ? "Locatie zoeken" : "Gebruik mijn locatie"}
+          {resolving ? t.locating : t.useLocation}
           <Icon name="ArrowRight" className="size-[18px]" />
         </button>
         <button type="button" className="btn btn-ghost" onClick={onSearch}>
-          <span className="max-lg:sr-only">Zoek een plaats</span>
+          <span className="max-lg:sr-only">{placeTexts[lang].search}</span>
           <Icon name="Search" className="size-[18px]" />
         </button>
       </div>
@@ -65,7 +69,9 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
                 className="flex h-[43px] w-full cursor-pointer items-center justify-between hover:underline"
               >
                 <span>{p.name}</span>
-                <span className="font-medium">{shortAnswer(p.samples)}</span>
+                <span className="font-medium">
+                  {shortAnswer(p.samples, lang)}
+                </span>
               </button>
             </li>
           ))}

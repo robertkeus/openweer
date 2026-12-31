@@ -2,12 +2,12 @@ import CoreLocation
 import SwiftUI
 
 /// The Netherlands as plain outlines, for places without a live map: the
-/// welcome screen, and with Belgium and Germany the widgets. Same look as the basemap in the app.
+/// welcome screen, and with the other countries we cover the widgets. Same look as the basemap in the app.
 struct OutlineMap: View {
     /// Rain to draw, as squares in map kilometres.
     let cells: [Cell]
     let window: Window
-    /// Belgium and Germany as countries of their own, instead of part of what lies around.
+    /// Belgium, Germany and the United Kingdom as countries of their own, instead of part of what lies around.
     var showsAllCountries = false
     /// Outlines and rain in one ink, for tinted widgets.
     var monochrome = false
@@ -50,8 +50,7 @@ struct OutlineMap: View {
             }
             if !monochrome {
                 fill(outline.neighbours, .owAbroad)
-                fill(outline.belgium, showsAllCountries ? .owLand : .owAbroad)
-                fill(outline.germany, showsAllCountries ? .owLand : .owAbroad)
+                outline.countries.forEach { fill($0, showsAllCountries ? .owLand : .owAbroad) }
                 fill(outline.land, .owLand)
                 stroke(outline.graticule, .owGraticule, 0.35)
                 stroke(outline.rivers, .owRiver, 0.7)
@@ -65,10 +64,7 @@ struct OutlineMap: View {
                                                            : RainClass.color(level)))
             }
             var borders = outline.coast
-            if showsAllCountries { // in one stroke: they share borders
-                borders.addPath(outline.belgium)
-                borders.addPath(outline.germany)
-            }
+            if showsAllCountries { outline.countries.forEach { borders.addPath($0) } } // in one stroke: they share borders
             stroke(borders, monochrome ? .primary : .owCoast, 0.5)
         }
         .background(monochrome ? Color.clear : Color.owSea)
@@ -107,13 +103,15 @@ enum OutlineProjection {
 
 /// Natural Earth outlines, clipped to the area around the radar.
 private struct Outline {
-    let neighbours, belgium, germany, land, rivers, lakes, narrows, coast, graticule: Path
+    let neighbours, land, rivers, lakes, narrows, coast, graticule: Path
+    /// Belgium, Germany and the United Kingdom.
+    let countries: [Path]
     let shower: [OutlineMap.Cell]
 
     static let shared = Outline()
 
     private struct File: Decodable {
-        let neighbours, belgium, germany, land, rivers, lakes, narrows, coast: String
+        let neighbours, belgium, germany, unitedKingdom, land, rivers, lakes, narrows, coast: String
         let shower: [String]
     }
 
@@ -124,23 +122,23 @@ private struct Outline {
             preconditionFailure("outline.json is missing from the bundle")
         }
         neighbours = Path(outline: file.neighbours)
-        belgium = Path(outline: file.belgium)
-        germany = Path(outline: file.germany)
+        countries = [file.belgium, file.germany, file.unitedKingdom].map(Path.init(outline:))
         land = Path(outline: file.land)
         rivers = Path(outline: file.rivers)
         lakes = Path(outline: file.lakes)
         narrows = Path(outline: file.narrows)
         coast = Path(outline: file.coast)
         var lines = Path()
-        for longitude in 2...17 {
+        let area = CGRect(x: -900, y: -1060, width: 2100, height: 2210)
+        for longitude in -11...17 {
             let x = OutlineProjection.point(.init(latitude: 52, longitude: Double(longitude))).x
-            lines.move(to: CGPoint(x: x, y: -300))
-            lines.addLine(to: CGPoint(x: x, y: 1150))
+            lines.move(to: CGPoint(x: x, y: area.minY))
+            lines.addLine(to: CGPoint(x: x, y: area.maxY))
         }
-        for latitude in 46...56 {
+        for latitude in 46...62 {
             let y = OutlineProjection.point(.init(latitude: Double(latitude), longitude: 5)).y
-            lines.move(to: CGPoint(x: 0, y: y))
-            lines.addLine(to: CGPoint(x: 1200, y: y))
+            lines.move(to: CGPoint(x: area.minX, y: y))
+            lines.addLine(to: CGPoint(x: area.maxX, y: y))
         }
         graticule = lines
         shower = file.shower.enumerated().flatMap { row, levels in

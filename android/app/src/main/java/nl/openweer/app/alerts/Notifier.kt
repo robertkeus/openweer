@@ -18,7 +18,6 @@ import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.Palette
 import java.time.Duration
-import java.time.Instant
 
 /** Shows rain alerts as ordinary Android notifications, with the next two hours when you open them up. */
 object Notifier {
@@ -58,9 +57,9 @@ object Notifier {
     /** The next two hours as rain columns, with the time below both ends. */
     private fun picture(context: Context, alert: RainAlert): Bitmap = Sheet.bitmap(context, 360f, 150f, Palette.system(context)) {
         fill(palette.surface)
-        val answer = RainAnswer.of(alert.rain, Instant.now()) ?: return@bitmap
+        val answer = RainAnswer.of(alert.rain, alert.favorite.place.at.zone) ?: return@bitmap
         columns(answer.levels, RectF(16f, 16f, width - 16, 116f))
-        label(Fmt.time(answer.now), 16f, 126f, palette.muted)
-        label(Fmt.time(answer.horizon), width - 16, 126f, palette.muted, right = true)
+        label(Fmt.time(answer.now, answer.zone), 16f, 126f, palette.muted)
+        label(Fmt.time(answer.horizon, answer.zone), width - 16, 126f, palette.muted, right = true)
     }
 }

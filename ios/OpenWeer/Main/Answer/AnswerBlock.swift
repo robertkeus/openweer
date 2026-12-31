@@ -96,11 +96,11 @@ private struct FailureBlock: View {
     private var explanation: String {
         switch failure {
         case .silent:
-            return L("Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel.")
+            return L("Er komen even geen radarbeelden binnen. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel.")
         case .offline:
             return L("Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw.")
         case .outsideRadar:
-            return L("De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek.")
+            return L("De radar dekt alleen Nederland, België, Duitsland en het Verenigd Koninkrijk. Schuif de kaart terug of kies een plek.")
         }
     }
 }

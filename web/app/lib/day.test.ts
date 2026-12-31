@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { HourlySlot } from "~/lib/api";
 import {
   compassFor,
-  conditionLabelNl,
+  conditionLabel,
   fmtTemp,
   formatHHmmFromIso,
   hourOfSlot,
   parseHourFromIso,
   slotsForDate,
+  translateCompass,
   wmoToCondition,
   dayFacts,
   rainSummary,
@@ -50,14 +51,27 @@ describe("hourOfSlot", () => {
 
 describe("compassFor", () => {
   it("maps cardinals", () => {
-    expect(compassFor(0)).toBe("N");
-    expect(compassFor(90)).toBe("O");
-    expect(compassFor(180)).toBe("Z");
-    expect(compassFor(270)).toBe("W");
+    expect(compassFor(0, "nl")).toBe("N");
+    expect(compassFor(90, "nl")).toBe("O");
+    expect(compassFor(180, "nl")).toBe("Z");
+    expect(compassFor(270, "nl")).toBe("W");
   });
+  it.each([
+    ["en", "NE", "SW"],
+    ["fr", "NE", "SO"],
+    ["de", "NO", "SW"],
+  ] as const)(
+    "writes the wind the way %s does",
+    (lang, northEast, southWest) => {
+      expect(compassFor(45, lang)).toBe(northEast);
+      expect(compassFor(225, lang)).toBe(southWest);
+      expect(translateCompass("NO", lang)).toBe(northEast);
+      expect(translateCompass("ZW", lang)).toBe(southWest);
+    },
+  );
   it("returns null for nullish input", () => {
-    expect(compassFor(null)).toBeNull();
-    expect(compassFor(undefined)).toBeNull();
+    expect(compassFor(null, "nl")).toBeNull();
+    expect(compassFor(undefined, "nl")).toBeNull();
   });
 });
 
@@ -72,7 +86,7 @@ describe("formatHHmmFromIso / parseHourFromIso", () => {
   });
 });
 
-describe("conditionLabelNl / wmoToCondition / fmtTemp", () => {
+describe("conditionLabel / wmoToCondition / fmtTemp", () => {
   it("maps WMO codes to condition kinds", () => {
     expect(wmoToCondition(0)).toBe("clear");
     expect(wmoToCondition(2)).toBe("partly-cloudy");
@@ -83,8 +97,8 @@ describe("conditionLabelNl / wmoToCondition / fmtTemp", () => {
   });
 
   it("renders Dutch labels", () => {
-    expect(conditionLabelNl("rain")).toBe("Regen");
-    expect(conditionLabelNl("unknown")).toBe("—");
+    expect(conditionLabel("rain", "nl")).toBe("Regen");
+    expect(conditionLabel("unknown", "nl")).toBe("—");
   });
 
   it("formats temperature with negative sign and °", () => {
@@ -109,16 +123,18 @@ describe("dayFacts and rainSummary", () => {
   };
 
   it("falls back to the daily figures without hours", () => {
-    const [wind, humidity, uv, sun] = dayFacts(day, []);
+    const [wind, humidity, uv, sun] = dayFacts(day, [], "nl");
     expect(wind).toEqual({ name: "Wind", value: "24 km/u", note: "ZW" });
     expect([humidity.value, uv.value]).toEqual(["—", "—"]);
     expect(sun).toEqual({ name: "Zon", value: "05:43", note: "Onder 21:51" });
-    expect(rainSummary(day, [])).toBe("1,7 mm verwacht");
+    expect(rainSummary(day, [], "nl")).toBe("1,7 mm verwacht");
   });
 
   it("averages compass bearings across north", () => {
     const slot = (deg: number) => ({ ...HOUR, wind_direction_deg: deg });
-    expect(dayFacts(day, [slot(350), slot(10)])[0].note).toBe("N, stoten 40");
+    expect(dayFacts(day, [slot(350), slot(10)], "nl")[0].note).toBe(
+      "N, stoten 40",
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import type { Route } from "./+types/kennis.artikel";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 import { type Clause, Clauses } from "~/components/Clauses";
@@ -8,6 +8,11 @@ import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { findArticle, relatedArticles } from "~/content/kennis.server";
 import type { Article } from "~/content/kennis.server/article";
+import type { Lang } from "~/i18n/languages";
+import { useLanguage } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { langOf } from "~/i18n/paths";
+import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { formatFullDate } from "~/lib/format";
 import { knowledgeMarkdown } from "~/lib/kennis-response.server";
 import {
@@ -15,20 +20,23 @@ import {
   articleNodes,
   articlePath,
   crumbsTo,
+  GLOSSARY_PATH,
 } from "~/lib/kennis-seo";
 
 export const middleware = [knowledgeMarkdown];
 
-export function meta({ data: loaderData }: Route.MetaArgs) {
+export function meta({ data: loaderData, location }: Route.MetaArgs) {
+  const lang = langOf(location.pathname);
   return loaderData
-    ? articleMeta(loaderData.article)
-    : [{ title: "Pagina niet gevonden | OpenWeer" }];
+    ? articleMeta(loaderData.article, lang)
+    : [{ title: knowledgeTexts[lang].missing }];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const article = findArticle(params.slug);
+export function loader({ params, request }: Route.LoaderArgs) {
+  const lang = langOf(new URL(request.url).pathname);
+  const article = findArticle(params.slug, lang);
   if (!article) throw data("Artikel onbekend", { status: 404 });
-  const related = relatedArticles(article).map(({ slug, heading }) => ({
+  const related = relatedArticles(article, lang).map(({ slug, heading }) => ({
     path: articlePath(slug),
     heading,
   }));
@@ -37,14 +45,15 @@ export function loader({ params }: Route.LoaderArgs) {
 
 export default function KennisArtikel({ loaderData }: Route.ComponentProps) {
   const { article, related } = loaderData;
+  const lang = useLanguage();
   return (
     <>
       <SiteHeader active="kennis" />
       <main className="wrap pb-12 lg:pb-[120px]">
-        <JsonLd nodes={articleNodes(article)} />
+        <JsonLd nodes={articleNodes(article, lang)} />
         <div className="pt-5 lg:pt-10">
           <Breadcrumbs
-            crumbs={crumbsTo(article.name, articlePath(article.slug))}
+            crumbs={crumbsTo(article.name, articlePath(article.slug), lang)}
           />
         </div>
         <div className="grid gap-6 pb-10 pt-6 lg:grid-cols-[1fr_648px] lg:gap-6 lg:pb-20 lg:pt-10">
@@ -54,14 +63,14 @@ export default function KennisArtikel({ loaderData }: Route.ComponentProps) {
           <div className="grid content-start gap-4">
             <p className="title text-xl lg:text-[28px]">{article.answer}</p>
             <p className="label text-muted">
-              Door OpenWeer, laatst bijgewerkt op{" "}
+              {knowledgeTexts[lang].byline}{" "}
               <time dateTime={article.updated}>
-                {formatFullDate(article.updated)}
+                {formatFullDate(article.updated, lang)}
               </time>
             </p>
           </div>
         </div>
-        <Clauses clauses={clausesOf(article, related)} />
+        <Clauses clauses={clausesOf(article, related, lang)} />
       </main>
       <SiteFooter />
     </>
@@ -71,7 +80,9 @@ export default function KennisArtikel({ loaderData }: Route.ComponentProps) {
 function clausesOf(
   article: Article,
   related: { path: string; heading: string }[],
+  lang: Lang,
 ): Clause[] {
+  const t = knowledgeTexts[lang];
   return [
     ...article.sections.map((section) => ({
       title: section.heading,
@@ -80,7 +91,7 @@ function clausesOf(
       )),
     })),
     {
-      title: "Veelgestelde vragen",
+      title: t.questions,
       body: article.questions.map((item) => (
         <div key={item.question}>
           <h3>{item.question}</h3>
@@ -89,7 +100,7 @@ function clausesOf(
       )),
     },
     {
-      title: "Bronnen",
+      title: t.sources,
       body: (
         <ul>
           {article.sources.map((source) => (
@@ -103,7 +114,7 @@ function clausesOf(
       ),
     },
     {
-      title: "Lees ook",
+      title: t.readNext,
       body: (
         <ul>
           {related.map((other) => (
@@ -112,7 +123,7 @@ function clausesOf(
             </li>
           ))}
           <li>
-            <Link to="/kennis/begrippen">Weerbegrippen uitgelegd</Link>
+            <Link to={GLOSSARY_PATH}>{t.glossary.link}</Link>
           </li>
         </ul>
       ),

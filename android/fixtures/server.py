@@ -6,7 +6,9 @@ of the Android and iPhone apps, and of the website.
     ./gradlew installDebug -PapiBase=http://10.0.2.2:8099   (10.0.2.2 is this Mac, seen from the emulator)
 
 The shower is over Amsterdam. For the store pages of other countries, FIXTURE_PLACE
-moves it: FIXTURE_PLACE="Berlin,52.52,13.405".
+moves it: FIXTURE_PLACE="Berlin,52.52,13.405". A place in the United Kingdom gets
+London's time, a radar image per quarter of an hour, and a Met Office station.
+FIXTURE_PORT makes room for a second server beside this one.
 
 Open http://localhost:8099/mode/<name> to switch: shower, dry, slow (five
 seconds per call), silent (no new radar images) or broken (every call fails).
@@ -28,8 +30,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from PIL import Image
 
-PORT = 8099
-AMSTERDAM = ZoneInfo("Europe/Amsterdam")
+PORT = int(os.environ.get("FIXTURE_PORT", "8099"))
 PALETTE = [(155, 195, 241), (92, 142, 232), (31, 93, 208), (245, 213, 45), (245, 159, 45), (230, 53, 61)]
 CLASS_MM = np.array([0, 0.5, 1.2, 2.4, 5.5, 11, 22])
 STEPS = [0.1, 0.5, 1, 2, 5, 10]
@@ -81,6 +82,14 @@ def iso(at: datetime) -> str:
     return at.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def is_british(lat: float, lon: float) -> bool:
+    return 49.8 <= lat <= 60.9 and -8.7 <= lon < 2.4
+
+
+def zone(lat: float, lon: float) -> ZoneInfo:
+    return ZoneInfo("Europe/London" if is_british(lat, lon) else "Europe/Amsterdam")
+
+
 def frames() -> list[dict]:
     start = now() - timedelta(hours=3 if mode == "silent" else 0)
     radar = [(start + timedelta(minutes=5 * i), "observed" if i <= 0 else "nowcast") for i in range(-24, 25)]
@@ -93,7 +102,7 @@ def frames() -> list[dict]:
 
 
 def samples(lat: float, lon: float) -> list[dict]:
-    ahead = [*range(-120, 121, 5), *range(180, 1441, 60)]
+    ahead = [*range(-120, 0, 15 if is_british(lat, lon) else 5), *range(0, 121, 5), *range(180, 1441, 60)]
     return [
         {"minutes_ahead": m, "mm_per_h": round(float(rain(lat, lon, m)), 2), "valid_at": iso(now() + timedelta(minutes=m))}
         for m in ahead
@@ -116,8 +125,8 @@ def tile(frame: str, z: int, x: int, y: int) -> bytes | None:
     return out.getvalue()
 
 
-def forecast() -> list[dict]:
-    today = datetime.now(AMSTERDAM).date()
+def forecast(local: ZoneInfo) -> list[dict]:
+    today = datetime.now(local).date()
     days = [(61, 9, 4, 1.7), (2, 8, 3, 0), (0, 7, 1, 0), (0, 8, 2, 0), (61, 11, 7, 11.2), (61, 10, 6, 4.6), (3, 8, 4, 0.4), (2, 9, 3, 0)]
     return [
         {
@@ -129,9 +138,9 @@ def forecast() -> list[dict]:
     ]  # fmt: skip
 
 
-def hours() -> list[dict]:
-    start = datetime.now(AMSTERDAM).replace(hour=0, minute=0, second=0, microsecond=0)
-    this = datetime.now(AMSTERDAM).hour
+def hours(local: ZoneInfo) -> list[dict]:
+    start = datetime.now(local).replace(hour=0, minute=0, second=0, microsecond=0)
+    this = datetime.now(local).hour
     wet = {this: 0.5, this + 1: 1.2}
     return [
         {
@@ -171,18 +180,21 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"analysis_at": iso(now()), "places": places})
             case ["api", "rain", lat, lon]:
                 self.send({"lat": float(lat), "lon": float(lon), "analysis_at": iso(now()), "samples": samples(float(lat), float(lon))})
-            case ["api", "weather", _, _]:
+            case ["api", "weather", lat, lon]:
                 current = {
                     "observed_at": iso(now()), "condition_label": "Half bewolkt",
                     "temperature_c": 8.1, "feels_like_c": 5.2, "condition": "partly-cloudy", "wind_speed_bft": 4,
                     "wind_direction_deg": 225, "humidity_pct": 72, "rainfall_24h_mm": 1.8,
                 }  # fmt: skip
-                station = {"name": "Schiphol", "id": "06240", "lat": 52.32, "lon": 4.79, "distance_km": 9.5}
+                station = {"name": "Schiphol", "id": "06240", "lat": 52.32, "lon": 4.79, "distance_km": 9.5, "network": "knmi"}
+                if is_british(float(lat), float(lon)):
+                    station |= {"name": "Heathrow", "id": "03772", "lat": 51.48, "lon": -0.45, "network": "metoffice"}
                 self.send({"station": station, "current": current})
             case ["api", "forecast", lat, lon]:
-                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "days": forecast()})
+                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "days": forecast(zone(float(lat), float(lon)))})
             case ["api", "forecast", lat, lon, "hourly"]:
-                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "timezone": "Europe/Amsterdam", "hours": hours()})
+                local = zone(float(lat), float(lon))
+                self.send({"lat": float(lat), "lon": float(lon), "source": "fixture", "timezone": local.key, "hours": hours(local)})
             case ["tiles", frame, z, x, y]:
                 png = tile(frame, int(z), int(x), int(y.removesuffix(".png")))
                 self.send(png, "image/png") if png else self.send_error(404)

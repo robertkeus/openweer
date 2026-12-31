@@ -57,15 +57,7 @@ struct MapPanel: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.horizontal, 20)
-                // Its own line: beside the buttons it is too wide for a phone.
-                Text(verbatim: "© KNMI, DWD, OpenMapTiles, OpenStreetMap")
-                    .label(11)
-                    .foregroundStyle(Color.owMuted)
-                    .fixedSize() // a credit is only a credit when all of it is there
-                    .dynamicTypeSize(...DynamicTypeSize.large)
-                    .padding(.horizontal, 7)
-                    .frame(minHeight: 22)
-                    .background(Color.owPaper)
+                MapCredit()
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.owInk)
@@ -116,5 +108,25 @@ private struct PlacePin: View {
                     .offset(x: 26)
             }
             .accessibilityHidden(true)
+    }
+}
+
+/// Its own line: beside the buttons it is too wide for a phone. A credit is only
+/// a credit when all of it is there, so on the narrowest phones it takes two.
+private struct MapCredit: View {
+    private static let weather = "© KNMI, DWD, Met Office,"
+    private static let map = "OpenMapTiles, OpenStreetMap"
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(verbatim: "\(Self.weather) \(Self.map)").fixedSize()
+            Text(verbatim: "\(Self.weather)\n\(Self.map)").fixedSize()
+        }
+        .label(11)
+        .foregroundStyle(Color.owMuted)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .padding(.horizontal, 7)
+        .frame(minHeight: 22)
+        .background(Color.owPaper)
     }
 }

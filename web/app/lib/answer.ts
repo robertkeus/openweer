@@ -1,10 +1,14 @@
 /**
  * Turns the rain samples for one place into the sentence that opens the page:
- * "Droog tot 14:45." Pure, so every wording is covered by tests.
+ * "Droog tot 14:45." Pure, so every wording is covered by tests. The words per
+ * language are in i18n/texts/answer.ts.
  */
 
+import type { Lang } from "~/i18n/languages";
+import { answerTexts } from "~/i18n/texts/answer";
 import type { RainSample } from "./api";
-import { formatHm, formatMm, rainVerdict } from "./format";
+import { formatHm, formatMm, type RainVerdict, rainVerdict } from "./format";
+import { DUTCH_TIME, type TimeZone } from "./time-zone";
 
 /** Radar looks two hours ahead; the answer never claims more than that. */
 export const NOWCAST_MINUTES = 120;
@@ -52,43 +56,49 @@ function nextShower(samples: readonly RainSample[]): Shower | null {
 }
 
 /** The answer for right now. Null when there is no nowcast to base it on. */
-export function answerNow(samples: readonly RainSample[]): Answer | null {
+export function answerNow(
+  samples: readonly RainSample[],
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): Answer | null {
+  const t = answerTexts[lang];
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const nowcast = nowcastOf(samples);
   if (nowcast.length === 0) return null;
-  const horizon = formatHm(nowcast[nowcast.length - 1].valid_at);
+  const horizon = clock(nowcast[nowcast.length - 1].valid_at);
   const shower = nextShower(nowcast);
 
   if (!shower) {
-    return {
-      headline: ["Het blijft", "droog."],
-      detail: `Zeker tot ${horizon} valt er geen regen.`,
-    };
+    return { headline: t.staysDry, detail: t.noRainUntil(horizon) };
   }
 
-  const peakAt = formatHm(shower.peak.valid_at);
+  const peakAt = clock(shower.peak.valid_at);
   if (shower.start !== nowcast[0]) {
-    const after = shower.end
-      ? `${showerNoun(shower)} van ${duration(shower)}, het hardst rond ${peakAt}. Vanaf ${formatHm(shower.end.valid_at)} is het weer droog.`
-      : `${showerNoun(shower)}, het hardst rond ${peakAt}. Het blijft zeker tot ${horizon} nat.`;
+    const strength = strengthOf(shower);
     return {
-      headline: ["Droog tot", `${formatHm(shower.start.valid_at)}.`],
-      detail: `Daarna ${after}`,
+      headline: t.dryUntil(clock(shower.start.valid_at)),
+      detail: shower.end
+        ? t.thenShower({
+            strength,
+            minutes: shower.end.minutes_ahead - shower.start.minutes_ahead,
+            peak: peakAt,
+            dryFrom: clock(shower.end.valid_at),
+          })
+        : t.thenRain(strength, peakAt, horizon),
     };
   }
 
-  const hardest = `Het hardst rond ${peakAt}, met ${formatMm(shower.peak.mm_per_h)} mm per uur.`;
+  const hardest = t.heaviest(peakAt, formatMm(shower.peak.mm_per_h, lang));
   if (!shower.end) {
     return {
-      headline: ["Het blijft", "regenen."],
-      detail: `Zeker tot ${horizon}. ${hardest}`,
+      headline: t.keepsRaining,
+      detail: `${t.atLeastUntil(horizon)} ${hardest}`,
     };
   }
   const rest = nextShower(nowcast.slice(nowcast.indexOf(shower.end)));
   return {
-    headline: ["Regen tot", `${formatHm(shower.end.valid_at)}.`],
-    detail: rest
-      ? `${hardest} Om ${formatHm(rest.start.valid_at)} begint het opnieuw.`
-      : `${hardest} Daarna is het droog, zeker tot ${horizon}.`,
+    headline: t.rainUntil(clock(shower.end.valid_at)),
+    detail: `${hardest} ${rest ? t.startsAgain(clock(rest.start.valid_at)) : t.thenDry(horizon)}`,
   };
 }
 
@@ -96,7 +106,11 @@ export function answerNow(samples: readonly RainSample[]): Answer | null {
 export function answerAt(
   samples: readonly RainSample[],
   at: RainSample,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
 ): Answer {
+  const t = answerTexts[lang];
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const past = at.minutes_ahead < 0;
   const verdict = rainVerdict(at.mm_per_h);
   if (verdict === "droog") {
@@ -104,10 +118,12 @@ export function answerAt(
       samples.filter((s) => s.minutes_ahead > at.minutes_ahead),
     );
     return {
-      headline: past ? ["Toen was", "het droog."] : ["Dan is", "het droog."],
+      headline: past ? t.wasDry : t.willBeDry,
       detail:
         later && later.start.minutes_ahead <= NOWCAST_MINUTES
-          ? `Om ${formatHm(later.start.valid_at)} ${later.start.minutes_ahead < 0 ? "begon" : "begint"} het te regenen.`
+          ? (later.start.minutes_ahead < 0 ? t.rainStarted : t.rainStarts)(
+              clock(later.start.valid_at),
+            )
           : "",
     };
   }
@@ -120,50 +136,36 @@ export function answerAt(
     (s) => s.minutes_ahead > at.minutes_ahead && s.mm_per_h < WET,
   );
   const parts = [
-    hardest?.minutes_ahead === at.minutes_ahead
-      ? "Dit is het hardste moment."
-      : "",
-    dryAgain ? `Om ${formatHm(dryAgain.valid_at)} is het droog.` : "",
+    hardest?.minutes_ahead === at.minutes_ahead ? t.peak : "",
+    dryAgain ? t.dryAt(clock(dryAgain.valid_at)) : "",
   ];
   return {
-    headline: [
-      { licht: "Lichte bui,", matig: "Matige bui,", zwaar: "Zware bui," }[
-        verdict
-      ],
-      `${formatMm(at.mm_per_h)} mm/u.`,
-    ],
+    headline: [t.shower[verdict], t.showerAmount(formatMm(at.mm_per_h, lang))],
     detail: parts.filter(Boolean).join(" "),
   };
 }
 
 /** One line for lists: "Droog tot 14:45", "Regen tot 14:25". */
-export function shortAnswer(samples: readonly RainSample[]): string | null {
+export function shortAnswer(
+  samples: readonly RainSample[],
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string | null {
+  const t = answerTexts[lang].short;
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const nowcast = nowcastOf(samples);
   if (nowcast.length === 0) return null;
-  const horizon = formatHm(nowcast[nowcast.length - 1].valid_at);
+  const horizon = clock(nowcast[nowcast.length - 1].valid_at);
   const shower = nextShower(nowcast);
-  if (!shower) return `Zeker tot ${horizon} droog`;
-  if (shower.start !== nowcast[0])
-    return `Droog tot ${formatHm(shower.start.valid_at)}`;
+  if (!shower) return t.dryAtLeast(horizon);
+  if (shower.start !== nowcast[0]) return t.dry(clock(shower.start.valid_at));
   return shower.end
-    ? `Regen tot ${formatHm(shower.end.valid_at)}`
-    : `Zeker tot ${horizon} regen`;
+    ? t.rain(clock(shower.end.valid_at))
+    : t.rainAtLeast(horizon);
 }
 
-function showerNoun(shower: Shower): string {
+/** The class of the shower's hardest moment. */
+function strengthOf(shower: Shower): Exclude<RainVerdict, "droog"> {
   const verdict = rainVerdict(shower.peak.mm_per_h);
-  if (verdict === "licht") return "een lichte bui";
-  return verdict === "zwaar" ? "een zware bui" : "een bui";
-}
-
-function duration({ start, end }: Shower): string {
-  const minutes = (end?.minutes_ahead ?? NOWCAST_MINUTES) - start.minutes_ahead;
-  const words: Record<number, string> = {
-    15: "een kwartier",
-    30: "een half uur",
-    45: "drie kwartier",
-    60: "een uur",
-    90: "anderhalf uur",
-  };
-  return words[minutes] ?? `${minutes} minuten`;
+  return verdict === "droog" ? "matig" : verdict;
 }

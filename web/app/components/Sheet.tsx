@@ -1,3 +1,5 @@
+import { useTexts } from "~/i18n/LanguageContext";
+import { siteTexts } from "~/i18n/texts/site";
 import { Icon } from "./icons";
 
 /**
@@ -15,12 +17,13 @@ export function Sheet({
   aside?: string;
   children: React.ReactNode;
 }) {
+  const t = useTexts(siteTexts);
   return (
     <dialog ref={ref} aria-label={title} className="sheet">
       <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-ink bg-bg pl-2 pr-5">
         <form method="dialog">
           <button
-            aria-label="Sluit"
+            aria-label={t.close}
             className="grid size-11 cursor-pointer place-items-center"
           >
             <Icon name="Close" className="size-6" />

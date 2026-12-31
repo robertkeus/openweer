@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from openweer.api._bbox import LatPath, LonPath, require_covered
 from openweer.api.dependencies import AppState, get_state
+from openweer.api.routes.forecast_hourly import forecast_hourly
 from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import (
     StationObservation,
@@ -26,6 +27,7 @@ router = APIRouter(prefix="/api", tags=["weather"])
 # KNMI measures in the Netherlands, DWD in Germany and the Met Office in the UK. Further
 # away, as in the Ardennes, the nearest station says nothing about the place itself.
 _MAX_STATION_KM = 75.0
+_FORECAST_PATIENCE_S = 3.0
 
 ConditionKind = Literal[
     "clear",
@@ -95,7 +97,24 @@ async def weather(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Er staat geen weerstation in de buurt van deze plek.",
         )
-    return _to_response(obs, network)
+    sky = obs.cloud_cover_octas
+    if _classify_condition(obs.weather_code, sky, obs.rainfall_1h_mm) == "unknown":
+        sky = await _expected_clouds(lat, lon)
+    return _to_response(obs, network, sky)
+
+
+async def _expected_clouds(lat: float, lon: float) -> float | None:
+    """How cloudy the forecast says it is, in eighths. British stations do not report the sky."""
+    try:
+        async with asyncio.timeout(_FORECAST_PATIENCE_S):
+            forecast = await forecast_hourly(lat, lon)
+    except (HTTPException, TimeoutError):
+        return None
+    now = datetime.now(UTC)
+    for hour in forecast.hours:
+        if hour.time <= now < hour.time + timedelta(hours=1) and hour.cloud_cover_pct is not None:
+            return hour.cloud_cover_pct * 8 / 100
+    return None
 
 
 def _nearest(data_dir: Path, lat: float, lon: float) -> dict[Network, StationObservation]:
@@ -118,7 +137,10 @@ def _nearest(data_dir: Path, lat: float, lon: float) -> dict[Network, StationObs
     return found
 
 
-def _to_response(obs: StationObservation, network: Network) -> WeatherResponse:
+def _to_response(
+    obs: StationObservation, network: Network, sky_octas: float | None
+) -> WeatherResponse:
+    kind = _classify_condition(obs.weather_code, sky_octas, obs.rainfall_1h_mm)
     return WeatherResponse(
         station=WeatherStation(
             name=obs.station_name,
@@ -132,12 +154,8 @@ def _to_response(obs: StationObservation, network: Network) -> WeatherResponse:
             observed_at=obs.observed_at,
             temperature_c=obs.temperature_c,
             feels_like_c=_feels_like(obs.temperature_c, obs.wind_speed_mps, obs.humidity_pct),
-            condition=_classify_condition(
-                obs.weather_code, obs.cloud_cover_octas, obs.rainfall_1h_mm
-            ),
-            condition_label=_condition_label_nl(
-                obs.weather_code, obs.cloud_cover_octas, obs.rainfall_1h_mm
-            ),
+            condition=kind,
+            condition_label=_CONDITION_NL[kind],
             wind_speed_mps=obs.wind_speed_mps,
             wind_speed_bft=_beaufort(obs.wind_speed_mps),
             wind_direction_deg=obs.wind_direction_deg,
@@ -185,21 +203,17 @@ def _classify_condition(
     return "unknown"
 
 
-def _condition_label_nl(
-    ww: int | None, cloud_octas: float | None, rain_1h: float | None
-) -> str:
-    kind = _classify_condition(ww, cloud_octas, rain_1h)
-    return {
-        "clear": "Helder",
-        "partly-cloudy": "Half bewolkt",
-        "cloudy": "Bewolkt",
-        "fog": "Mist",
-        "drizzle": "Motregen",
-        "rain": "Regen",
-        "thunder": "Onweer",
-        "snow": "Sneeuw",
-        "unknown": "Onbekend",
-    }[kind]
+_CONDITION_NL: dict[ConditionKind, str] = {
+    "clear": "Helder",
+    "partly-cloudy": "Half bewolkt",
+    "cloudy": "Bewolkt",
+    "fog": "Mist",
+    "drizzle": "Motregen",
+    "rain": "Regen",
+    "thunder": "Onweer",
+    "snow": "Sneeuw",
+    "unknown": "Onbekend",
+}
 
 
 # Beaufort cut-offs in m/s (lower bound of each force).

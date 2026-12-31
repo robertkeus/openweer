@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LANGUAGES } from "~/i18n/languages";
 import type { WeatherEvent } from "./api";
 import {
   articlesFor,
@@ -29,25 +30,47 @@ const EVENT: WeatherEvent = {
 
 describe("formatEventDates", () => {
   it("collapses same-month ranges", () => {
-    expect(formatEventDates("2026-06-19", "2026-06-21")).toBe(
+    expect(formatEventDates("2026-06-19", "2026-06-21", "nl")).toBe(
       "19 – 21 juni 2026",
     );
   });
 
   it("formats a single day", () => {
-    expect(formatEventDates("2026-06-19", "2026-06-19")).toBe("19 juni 2026");
+    expect(formatEventDates("2026-06-19", "2026-06-19", "nl")).toBe(
+      "19 juni 2026",
+    );
   });
 
   it("spells out cross-month ranges", () => {
-    expect(formatEventDates("2026-06-30", "2026-07-02")).toBe(
+    expect(formatEventDates("2026-06-30", "2026-07-02", "nl")).toBe(
       "30 juni 2026 – 2 juli 2026",
     );
   });
 });
 
+describe("events in other languages", () => {
+  it.each([
+    ["en", "19 – 21 June 2026"],
+    ["fr", "19 – 21 juin 2026"],
+    ["de", "19. – 21. Juni 2026"],
+  ] as const)("writes the dates the way %s does", (lang, dates) => {
+    expect(formatEventDates("2026-06-19", "2026-06-21", lang)).toBe(dates);
+  });
+
+  it.each(LANGUAGES)("fits in a search result in %s", (lang) => {
+    for (const kind of ["festival", "national"] as const) {
+      const meta = eventMeta({ ...EVENT, kind }, lang);
+      const description = meta.find((m) => m.name === "description")?.content;
+      expect(meta[0].title.length).toBeLessThanOrEqual(60);
+      expect(description?.length).toBeGreaterThanOrEqual(90);
+      expect(description?.length).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
 describe("eventMeta", () => {
   it("builds title, description, and canonical", () => {
-    const meta = eventMeta(EVENT);
+    const meta = eventMeta(EVENT, "nl");
     expect(meta[0]).toEqual({
       title: "Weer Pinkpop 2026: verwachting en regenradar | OpenWeer",
     });
@@ -59,17 +82,20 @@ describe("eventMeta", () => {
   });
 
   it("gives a national day no place", () => {
-    const meta = eventMeta({ ...EVENT, kind: "national" });
+    const meta = eventMeta({ ...EVENT, kind: "national" }, "nl");
     const description = meta.find((m) => m.name === "description");
     expect(description?.content).not.toContain("Landgraaf");
   });
 
   it("keeps the title and description of a long name within bounds", () => {
-    const meta = eventMeta({
-      ...EVENT,
-      name: "Into The Great Wide Open op Vlieland 2027",
-      municipality: "Een gemeente met een bijzonder lange naam aan zee",
-    });
+    const meta = eventMeta(
+      {
+        ...EVENT,
+        name: "Into The Great Wide Open op Vlieland 2027",
+        municipality: "Een gemeente met een bijzonder lange naam aan zee",
+      },
+      "nl",
+    );
     expect(meta[0].title.length).toBeLessThanOrEqual(60);
     const description = meta.find((m) => m.name === "description");
     expect(description?.content.length).toBeLessThanOrEqual(160);
@@ -94,7 +120,7 @@ const HISTORY = {
 
 describe("historyQuestion", () => {
   it("says what was measured, and that it isn't a forecast", () => {
-    const past = historyQuestion({ ...EVENT, history: HISTORY });
+    const past = historyQuestion({ ...EVENT, history: HISTORY }, "nl");
     expect(past?.question).toContain("Pinkpop?");
     expect(past?.answer).toContain("gemiddeld 26,5 graden");
     expect(past?.answer).toContain("geen verwachting");
@@ -102,11 +128,14 @@ describe("historyQuestion", () => {
 
   it("names the calendar dates used for each historical year", () => {
     const event = { ...EVENT, history: HISTORY };
-    const past = historyQuestion(event);
+    const past = historyQuestion(event, "nl");
     expect(past?.answer).toMatch(
       /Voor Pinkpop vergelijken we elk jaar de metingen van 19 t\/m 21 jun/,
     );
-    const oneDay = historyQuestion({ ...event, end_date: event.start_date });
+    const oneDay = historyQuestion(
+      { ...event, end_date: event.start_date },
+      "nl",
+    );
     expect(oneDay?.answer).toMatch(/van 19 jun.*?\. In Maastricht/);
     expect(oneDay?.answer).not.toContain("..");
     expect(oneDay?.answer).not.toContain("t/m");
@@ -114,20 +143,22 @@ describe("historyQuestion", () => {
 
   it("explains that the days move with Easter", () => {
     const history = { ...HISTORY, basis: "easter" as const };
-    expect(historyQuestion({ ...EVENT, history })?.answer).toContain("Pasen");
-    expect(historyQuestion({ ...EVENT, history })?.answer).not.toContain(
+    expect(historyQuestion({ ...EVENT, history }, "nl")?.answer).toContain(
+      "Pasen",
+    );
+    expect(historyQuestion({ ...EVENT, history }, "nl")?.answer).not.toContain(
       "19 t/m 21",
     );
   });
 
   it("is null without measurements", () => {
-    expect(historyQuestion(EVENT)).toBeNull();
+    expect(historyQuestion(EVENT, "nl")).toBeNull();
   });
 });
 
 describe("eventNodes", () => {
   const nodeOf = (event: WeatherEvent, type: string) =>
-    (eventNodes(event) as Record<string, any>[]).find(
+    (eventNodes(event, "nl") as Record<string, any>[]).find(
       (n) => n["@type"] === type,
     );
 
@@ -140,7 +171,7 @@ describe("eventNodes", () => {
 
   it("uses SportsEvent for sport and no event for a public holiday", () => {
     expect(nodeOf({ ...EVENT, kind: "sport" }, "SportsEvent")).toBeDefined();
-    const types = eventNodes({ ...EVENT, kind: "national" }).map(
+    const types = eventNodes({ ...EVENT, kind: "national" }, "nl").map(
       (n) => (n as Record<string, any>)["@type"],
     );
     expect(types).toEqual([
@@ -161,7 +192,7 @@ describe("eventNodes", () => {
 
 describe("articlesFor", () => {
   it("fits the season", () => {
-    const paths = (date: string) => articlesFor(date).map((a) => a.path);
+    const paths = (date: string) => articlesFor(date, "nl").map((a) => a.path);
     expect(paths("2027-06-18")).toContain("/kennis/hittegolf");
     expect(paths("2027-01-24")).toContain("/kennis/ijzel");
     expect(paths("2027-04-27")).toContain("/kennis/klimaat-nederland");
@@ -170,12 +201,14 @@ describe("articlesFor", () => {
 
 describe("formatEventRange", () => {
   it("is short enough for a list, and names both months only when needed", () => {
-    expect(formatEventRange("2027-07-20", "2027-07-23")).toMatch(
+    expect(formatEventRange("2027-07-20", "2027-07-23", "nl")).toMatch(
       /^20 t\/m 23 jul/,
     );
-    expect(formatEventRange("2027-07-31", "2027-08-08")).toMatch(
+    expect(formatEventRange("2027-07-31", "2027-08-08", "nl")).toMatch(
       /^31 jul.* t\/m 8 aug/,
     );
-    expect(formatEventRange("2027-09-19", "2027-09-19")).toMatch(/^19 sep/);
+    expect(formatEventRange("2027-09-19", "2027-09-19", "nl")).toMatch(
+      /^19 sep/,
+    );
   });
 });

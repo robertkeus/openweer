@@ -75,7 +75,7 @@ describe("relativeTime", () => {
     [-20, "20 minuten geleden"],
     [180, "over 3 uur"],
   ])("%i minutes reads as %s", (m, text) => {
-    expect(relativeTime(m)).toBe(text);
+    expect(relativeTime(m, "nl")).toBe(text);
   });
 });
 
@@ -86,8 +86,8 @@ describe("the moment on the map", () => {
   });
 
   it("says it as a sentence with the clock", () => {
-    expect(momentText(0, iso(60))).toBe("Nu, 14:20");
-    expect(momentText(40, iso(100))).toBe("Over 40 minuten, 15:00");
-    expect(momentText(-20, iso(40))).toBe("20 minuten geleden, 14:00");
+    expect(momentText(0, iso(60), "nl")).toBe("Nu, 14:20");
+    expect(momentText(40, iso(100), "nl")).toBe("Over 40 minuten, 15:00");
+    expect(momentText(-20, iso(40), "nl")).toBe("20 minuten geleden, 14:00");
   });
 });

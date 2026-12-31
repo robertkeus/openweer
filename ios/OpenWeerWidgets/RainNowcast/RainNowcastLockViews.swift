@@ -9,7 +9,7 @@ struct RainAccessoryRectangular: View {
             Text(entry.answer?.status ?? entry.fallback).display(17).lineLimit(1).minimumScaleFactor(0.6)
             if let answer = entry.answer {
                 RainColumns(mmPerHour: RainColumns.halved(answer.values), palette: .mono).widgetAccentable()
-                Text(L("Nu tot \(Fmt.time(answer.horizon))")).label(11)
+                Text(L("Nu tot \(Fmt.time(answer.horizon, in: answer.zone))")).label(11)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

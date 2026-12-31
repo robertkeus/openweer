@@ -3,9 +3,12 @@
  * plainly when there is no radar to base an answer on.
  */
 
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { homeTexts } from "~/i18n/texts/home";
 import type { RainSample } from "~/lib/api";
 import { answerAt, answerNow } from "~/lib/answer";
 import { formatHm } from "~/lib/format";
+import { useTimeZone } from "~/lib/time-zone";
 import { Icon } from "./icons";
 import { Block, MomentLabel, nowText } from "./parts";
 import { momentText } from "./timeline-model";
@@ -22,16 +25,20 @@ interface Props {
 }
 
 export function AnswerBlock({ samples, cursor, unknown }: Props) {
+  const lang = useLanguage();
+  const timeZone = useTimeZone();
   if (unknown) return <AnswerUnknown {...unknown} />;
-  const answer = cursor ? answerAt(samples, cursor) : answerNow(samples);
+  const answer = cursor
+    ? answerAt(samples, cursor, lang, timeZone)
+    : answerNow(samples, lang, timeZone);
   const now = samples.find((s) => s.minutes_ahead === 0);
   if (!answer || !now) return null;
   return (
     <Frame>
       <Moment now={!cursor}>
         {cursor
-          ? momentText(cursor.minutes_ahead, cursor.valid_at)
-          : nowText(now.valid_at)}
+          ? momentText(cursor.minutes_ahead, cursor.valid_at, lang, timeZone)
+          : nowText(now.valid_at, lang, timeZone)}
       </Moment>
       <h1 className={HEADLINE}>
         {answer.headline.map((line) => (
@@ -45,7 +52,7 @@ export function AnswerBlock({ samples, cursor, unknown }: Props) {
         {cursor ? (
           // Keeps the height of the answer for now, so scrubbing never moves the map.
           <span aria-hidden="true" className="invisible [grid-area:1/1]">
-            {answerNow(samples)?.detail}
+            {answerNow(samples, lang, timeZone)?.detail}
           </span>
         ) : null}
       </p>
@@ -53,30 +60,32 @@ export function AnswerBlock({ samples, cursor, unknown }: Props) {
   );
 }
 
-/** Past the radar, in the parts of Germany the weather model does not reach. */
+/** Past the radar, in the parts of the map the weather model does not reach. */
 function AnswerUnknown({ minutes, iso }: { minutes: number; iso: string }) {
+  const lang = useLanguage();
+  const timeZone = useTimeZone();
+  const t = useTexts(homeTexts).unknown;
   return (
     <Frame>
-      <Moment>{momentText(minutes, iso)}</Moment>
+      <Moment>{momentText(minutes, iso, lang, timeZone)}</Moment>
       <h1 className={HEADLINE}>
-        <span className="lg:block">Hier nog </span>
-        <span className="lg:block">onbekend.</span>
+        <TwoLines lines={t.headline} />
       </h1>
       <p className="max-w-[410px] text-sm leading-normal lg:min-h-[3em] lg:text-base">
-        Voor deze plek kijkt de kaart twee uur vooruit. De verwachting per uur
-        staat onder de kaart.
+        {t.detail}
       </p>
     </Frame>
   );
 }
 
 export function AnswerLoading() {
+  const t = useTexts(homeTexts).loading;
   return (
     <Frame>
       {/* The server doesn't know your place yet, so this is the page's title. */}
-      <h1 className="sr-only">Regenradar: tot hoe laat blijft het droog?</h1>
+      <h1 className="sr-only">{t.title}</h1>
       <p className="sr-only" role="status">
-        Voorspelling laden
+        {t.status}
       </p>
       <Block className="my-px hidden h-3.5 w-[220px] lg:block" />
       <Block className="h-10 w-[290px] max-w-full lg:h-[60px] lg:w-[296px]" />
@@ -94,32 +103,38 @@ export function AnswerUnavailable({
   since: string | null;
   onRetry: () => void;
 }) {
+  const t = useTexts(homeTexts).outage;
+  const timeZone = useTimeZone();
   return (
     <Frame>
-      <Moment>
-        {since
-          ? `Geen nieuw radarbeeld sinds ${formatHm(since)}`
-          : "Geen radarbeeld"}
-      </Moment>
+      <Moment>{since ? t.since(formatHm(since, timeZone)) : t.noImage}</Moment>
       <h1 className={HEADLINE}>
-        <span className="lg:block">De radar </span>
-        <span className="lg:block">ligt stil.</span>
+        <TwoLines lines={t.headline} />
       </h1>
       <p className="max-w-[410px] text-sm leading-normal lg:text-base">
-        Er komen even geen nieuwe beelden binnen. We proberen het elke minuut
-        opnieuw. De verwachting voor de komende dagen werkt nog wel.
+        {t.detail}
       </p>
       <div className="grid gap-3">
         <button type="button" onClick={onRetry} className="btn">
-          Nu opnieuw proberen
+          {t.retry}
           <Icon name="Renew" className="size-[18px]" />
         </button>
         <a href="#dagen" className="btn btn-ghost max-lg:hidden">
-          Bekijk de komende dagen
+          {t.toDays}
           <Icon name="ArrowRight" className="size-[18px]" />
         </a>
       </div>
     </Frame>
+  );
+}
+
+/** Side by side on phones, under each other beside the map. */
+function TwoLines({ lines }: { lines: readonly [string, string] }) {
+  return (
+    <>
+      <span className="lg:block">{lines[0]} </span>
+      <span className="lg:block">{lines[1]}</span>
+    </>
   );
 }
 

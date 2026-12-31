@@ -51,7 +51,7 @@ final class TimelineTests: LanguageTestCase {
 
     func test_ticks_asInTheDesign() {
         let columns = TimelineColumn.make(frames: PlayableFrames.filter(frames, horizon: .h2), samples: [])
-        let ticks = TimelineColumn.ticks(columns, pitch: 10.839).map { Fmt.time(columns[$0].date) }
+        let ticks = TimelineColumn.ticks(columns, pitch: 10.839).map { Fmt.time(columns[$0].date, in: .amsterdam) }
         XCTAssertEqual(ticks, ["14:00", "14:30", "15:00", "15:30", "16:00"])
     }
 

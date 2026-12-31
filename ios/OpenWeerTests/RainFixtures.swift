@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 @testable import OpenWeer
 
@@ -12,10 +13,20 @@ enum RainFixtures {
 
     static func at(_ minutes: Int) -> Date { now.addingTimeInterval(TimeInterval(minutes * 60)) }
 
-    static func rain(_ values: [Double], from start: Int = 0, hourly: [Double] = []) -> RainResponse {
+    static let london = CLLocationCoordinate2D(latitude: 51.51, longitude: -0.13)
+
+    static func rain(_ values: [Double], from start: Int = 0, hourly: [Double] = [],
+                     at place: CLLocationCoordinate2D = .init(latitude: 52.37, longitude: 4.9)) -> RainResponse {
         let radar = values.enumerated().map { sample(start + $0.offset * 5, $0.element) }
         let model = hourly.enumerated().map { sample(180 + $0.offset * 60, $0.element) }
-        return RainResponse(lat: 52.37, lon: 4.9, analysisAt: now, samples: radar + model)
+        return RainResponse(lat: place.latitude, lon: place.longitude, analysisAt: now, samples: radar + model)
+    }
+
+    /// As the server answers for the United Kingdom: an image per quarter of an hour until now.
+    static func britishRain(history: [Double], ahead: [Double]) -> RainResponse {
+        let past = history.enumerated().map { sample(($0.offset - history.count) * 15, $0.element) }
+        let radar = ahead.enumerated().map { sample($0.offset * 5, $0.element) }
+        return RainResponse(lat: london.latitude, lon: london.longitude, analysisAt: now, samples: past + radar)
     }
 
     private static func sample(_ minutes: Int, _ mm: Double) -> RainSample {

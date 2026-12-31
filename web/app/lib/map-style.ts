@@ -4,7 +4,9 @@
  */
 
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
-import { MODEL_AREA } from "./geolocation";
+import type { Lang } from "~/i18n/languages";
+import { radarTexts } from "~/i18n/texts/radar";
+import { MODEL_AREA, UK } from "./geolocation";
 
 const COLORS = {
   light: {
@@ -56,12 +58,12 @@ const graticule: GeoJSON.Feature = {
   geometry: {
     type: "MultiLineString",
     coordinates: [
-      ...Array.from({ length: 16 }, (_, i) => [
-        [i + 1, 47],
-        [i + 1, 56],
+      ...Array.from({ length: 26 }, (_, i) => [
+        [i - 9, 47],
+        [i - 9, 61],
       ]),
-      ...Array.from({ length: 9 }, (_, i) => [
-        [0.5, i + 47],
+      ...Array.from({ length: 15 }, (_, i) => [
+        [-9, i + 47],
         [16, i + 47],
       ]),
     ],
@@ -86,15 +88,27 @@ export function pinSpace(
   };
 }
 
-/** Everything around the model's area, and where to say so. */
+/** Everything around the area of KNMI's model and the UK's, and where to say so. */
 function modelGap(): GeoJSON.FeatureCollection {
   const { minLon, minLat, maxLon, maxLat } = MODEL_AREA;
-  const box = (w: number, s: number, e: number, n: number) => [
-    [w, s],
-    [e, s],
-    [e, n],
-    [w, n],
-    [w, s],
+  const around = [
+    [-30, 30],
+    [50, 30],
+    [50, 70],
+    [-30, 70],
+    [-30, 30],
+  ];
+  // Both areas as one outline, because they overlap.
+  const known = [
+    [minLon, minLat],
+    [minLon, UK.minLat],
+    [UK.minLon, UK.minLat],
+    [UK.minLon, UK.maxLat],
+    [UK.maxLon, UK.maxLat],
+    [UK.maxLon, maxLat],
+    [maxLon, maxLat],
+    [maxLon, minLat],
+    [minLon, minLat],
   ];
   return {
     type: "FeatureCollection",
@@ -104,10 +118,7 @@ function modelGap(): GeoJSON.FeatureCollection {
         properties: {},
         geometry: {
           type: "Polygon",
-          coordinates: [
-            box(-30, 30, 50, 70),
-            box(minLon, minLat, maxLon, maxLat).reverse(),
-          ],
+          coordinates: [around, known],
         },
       },
       {
@@ -126,7 +137,17 @@ function modelGap(): GeoJSON.FeatureCollection {
   };
 }
 
-export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
+/** A place's name in the language of the page, or else its own. */
+export function placeLabel(
+  lang: Lang,
+): ["coalesce", ["get", string], ["get", string]] {
+  return ["coalesce", ["get", `name:${lang}`], ["get", "name"]];
+}
+
+export function mapStyle(
+  theme: keyof typeof COLORS,
+  lang: Lang,
+): StyleSpecification {
   const c = COLORS[theme];
 
   const places = (
@@ -141,7 +162,7 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     minzoom,
     filter: ["==", ["get", "class"], id],
     layout: {
-      "text-field": ["coalesce", ["get", "name:nl"], ["get", "name"]],
+      "text-field": placeLabel(lang),
       "text-font": ["Noto Sans Regular"],
       "text-size": size,
       "text-variable-anchor": ["left", "right", "top", "bottom"],
@@ -234,7 +255,7 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     source: MODEL_GAP,
     filter: ["!=", ["geometry-type"], "Polygon"],
     layout: {
-      "text-field": "Geen gegevens",
+      "text-field": radarTexts[lang].noData,
       "text-font": ["Noto Sans Regular"],
       "text-size": 13,
     },

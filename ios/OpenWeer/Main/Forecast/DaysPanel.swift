@@ -35,7 +35,7 @@ struct DaysPanel: View {
             if let forecast = appState.forecast {
                 ForEach(forecast.days) { day in
                     Rule.hairline
-                    Button { onSelect(day) } label: { DayRow(day: day) }
+                    Button { onSelect(day) } label: { DayRow(day: day, zone: appState.coordinate.timeZone) }
                         .buttonStyle(.plain)
                         .accessibilityHint(L("Toont deze dag per uur"))
                 }

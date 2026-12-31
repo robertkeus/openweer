@@ -48,8 +48,8 @@ data class Starter(val label: String, val prompt: String) {
                 Starter(
                     tr("Vergelijk met steden in de buurt", "Compare with nearby cities"),
                     tr(
-                        "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?",
-                        "Compare the rain at my location with other large cities in the Netherlands. Where is it drier?",
+                        "Vergelijk de regen op mijn locatie met andere grote steden in de buurt. Waar is het droger?",
+                        "Compare the rain at my location with other large cities nearby. Where is it drier?",
                     ),
                 ),
             )

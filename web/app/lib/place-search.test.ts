@@ -1,5 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { LanguageContext } from "~/i18n/LanguageContext";
 import { usePlaceSuggestions } from "./place-search";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -26,8 +28,8 @@ it("finds places in Belgium and says so", async () => {
     detail: "Luik, België",
   });
   const query = fetched.mock.calls[0][0].searchParams;
-  expect(query.get("countrycodes")).toBe("nl,be,de");
-  expect(query.get("viewbox")).toBe("2.4,55.1,15.1,47.2");
+  expect(query.get("countrycodes")).toBe("nl,be,de,gb");
+  expect(query.get("viewbox")).toBe("-8.7,60.9,15.1,47.2");
 });
 
 it("finds places in Germany and says so", async () => {
@@ -47,6 +49,23 @@ it("finds places in Germany and says so", async () => {
     name: "München",
     detail: "Beieren, Duitsland",
   });
+});
+
+it("finds places in the UK, and none between both areas", async () => {
+  const place = (osm_id: number, lat: string, lon: string) => ({
+    osm_id,
+    lat,
+    lon,
+    address: { city: "Leeds", state: "Engeland", country_code: "gb" },
+  });
+  vi.stubGlobal("fetch", async () =>
+    Response.json([place(1, "53.8", "-1.55"), place(2, "48.85", "2.35")]),
+  );
+  const { result } = renderHook(() => usePlaceSuggestions("Leeds"));
+  await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
+  expect(result.current.suggestions[0].detail).toBe(
+    "Engeland, Verenigd Koninkrijk",
+  );
 });
 
 it("shows a town and its district once, and a namesake elsewhere too", async () => {
@@ -71,4 +90,30 @@ it("shows a town and its district once, and a namesake elsewhere too", async () 
     "osm-1",
     "osm-3",
   ]);
+});
+
+it("finds a city by its Dutch name and by its own in the language", () => {
+  const search = (q: string) =>
+    renderHook(() => usePlaceSuggestions(q), {
+      wrapper: ({ children }) =>
+        createElement(LanguageContext, { value: "fr" }, children),
+    }).result.current.suggestions.map((s) => s.name);
+  vi.stubGlobal("fetch", async () => Response.json([]));
+  expect(search("La Haye")).toEqual(["La Haye"]);
+  expect(search("Den Haag")).toEqual(["La Haye"]);
+});
+
+it("asks OpenStreetMap for names in the language of the page", async () => {
+  const fetched = vi.fn(async (_url: URL, _init: RequestInit) =>
+    Response.json([]),
+  );
+  vi.stubGlobal("fetch", fetched);
+  renderHook(() => usePlaceSuggestions("Aachen"), {
+    wrapper: ({ children }) =>
+      createElement(LanguageContext, { value: "de" }, children),
+  });
+  await waitFor(() => expect(fetched).toHaveBeenCalled());
+  expect(fetched.mock.calls[0][1].headers).toEqual({
+    "Accept-Language": "de,en",
+  });
 });

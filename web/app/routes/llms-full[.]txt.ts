@@ -1,13 +1,13 @@
-/** Resource route: GET /llms-full.txt — the whole knowledge base as Markdown. */
+/** Resource route: GET /llms-full.txt — the whole knowledge base as Markdown, in Dutch. */
 
-import { ARTICLES } from "~/content/kennis.server";
-import { TERMS } from "~/content/kennis.server/glossary";
+import { articlesIn } from "~/content/kennis.server";
+import { termsIn } from "~/content/kennis.server/glossary";
 import { articleToMarkdown, termsToMarkdown } from "~/lib/kennis-markdown";
 
 export function loader() {
   const body = [
-    ...ARTICLES.map(articleToMarkdown),
-    termsToMarkdown(TERMS),
+    ...articlesIn("nl").map((article) => articleToMarkdown(article, "nl")),
+    termsToMarkdown(termsIn("nl"), "nl"),
   ].join("\n\n---\n\n");
   return new Response(`${body}\n`, {
     headers: {

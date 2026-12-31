@@ -63,7 +63,7 @@ fun Onboarding(askLocation: (then: () -> Unit) -> Unit, askAlerts: (then: () -> 
         },
     ) { shown ->
         when (shown) {
-            0 -> Page(tr("Het weer voor\nNederland.", "Weather for the\nNetherlands."), tr("Helder en open. Aangedreven door KNMI open data.", "Clear and open. Powered by KNMI open data."), 48, { Country() }) {
+            0 -> Page(tr("Het weer\nbij jou.", "The weather\nnear you."), tr("Helder en open. Met open data van KNMI, DWD en het Met Office.", "Clear and open. With open data from KNMI, DWD and the Met Office."), 48, { Country() }) {
                 WideButton(tr("Aan de slag", "Get started"), R.drawable.ic_arrow_right) { page = 1 }
             }
             1 -> Page(tr("Locatie\ndelen.", "Share your\nlocation."), tr("Zo zie je meteen de regen voor jouw plek. Een locatie bij benadering is genoeg.", "So you see the rain for your place right away. An approximate location is enough."), 72, { ClosingIn() }) {

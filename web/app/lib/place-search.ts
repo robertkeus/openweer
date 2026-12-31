@@ -1,8 +1,11 @@
 /** Finding a place: the known cities at once, OpenStreetMap after a pause. */
 
 import { useEffect, useMemo, useState } from "react";
-import { COVERAGE } from "./geolocation";
-import { KNOWN_LOCATIONS } from "./locations";
+import type { Lang } from "~/i18n/languages";
+import { useLanguage } from "~/i18n/LanguageContext";
+import { placeTexts } from "~/i18n/texts/place";
+import { COVERAGE, isCovered } from "./geolocation";
+import { KNOWN_LOCATIONS, localName } from "./locations";
 
 export interface PlaceSuggestion {
   key: string;
@@ -35,11 +38,14 @@ interface NominatimResult {
 
 const { minLon, maxLat, maxLon, minLat } = COVERAGE;
 const VIEWBOX = [minLon, maxLat, maxLon, minLat].join(); // left,top,right,bottom
-/** Places at home need no country. */
-const ABROAD: Record<string, string> = { be: "België", de: "Duitsland" };
 const DEBOUNCE_MS = 280;
 const MAX_RESULTS = 8;
 const SAME_PLACE_DEGREES = 0.1; // about 10 km
+
+/** OpenStreetMap in the language of the page, English where that is missing. */
+export function nominatimHeaders(lang: Lang): HeadersInit {
+  return { "Accept-Language": lang === "en" ? "en" : `${lang},en` };
+}
 
 /** OpenStreetMap lists a town, its district and its municipality apart. */
 function isSamePlace(a: PlaceSuggestion, b: PlaceSuggestion): boolean {
@@ -52,12 +58,13 @@ function isSamePlace(a: PlaceSuggestion, b: PlaceSuggestion): boolean {
 
 async function searchNominatim(
   q: string,
+  lang: Lang,
   signal: AbortSignal,
 ): Promise<PlaceSuggestion[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
     q,
-    countrycodes: "nl,be,de",
+    countrycodes: "nl,be,de,gb",
     limit: "6",
     format: "jsonv2",
     addressdetails: "1",
@@ -66,13 +73,15 @@ async function searchNominatim(
   }).toString();
   const res = await fetch(url, {
     signal,
-    headers: { "Accept-Language": "nl,en" },
+    headers: nominatimHeaders(lang),
   });
   if (!res.ok) return [];
   const data = (await res.json()) as NominatimResult[];
-  return data.map((r) => {
+  const t = placeTexts[lang];
+  const abroad: Record<string, string> = t.country;
+  const places = data.map((r) => {
     const a = r.address ?? {};
-    const country = ABROAD[a.country_code ?? ""];
+    const country = abroad[a.country_code ?? ""];
     return {
       key: `osm-${r.osm_id ?? r.place_id ?? `${r.lat}-${r.lon}`}`,
       name:
@@ -82,7 +91,7 @@ async function searchNominatim(
         a.municipality ??
         r.name ??
         r.display_name?.split(",")[0] ??
-        "Onbekend",
+        t.unknown,
       detail: country
         ? [a.state, country].filter(Boolean).join(", ")
         : (a.state ?? a.county),
@@ -90,12 +99,15 @@ async function searchNominatim(
       lon: parseFloat(r.lon),
     };
   });
+  // The search box also holds what lies between both areas.
+  return places.filter(isCovered);
 }
 
 export function usePlaceSuggestions(query: string): {
   suggestions: PlaceSuggestion[];
   searching: boolean;
 } {
+  const lang = useLanguage();
   const q = query.trim();
   const [remote, setRemote] = useState<{
     q: string;
@@ -109,7 +121,7 @@ export function usePlaceSuggestions(query: string): {
     if (q.length < 2) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
-      searchNominatim(q, ctrl.signal)
+      searchNominatim(q, lang, ctrl.signal)
         .catch(() => [])
         .then((results) => {
           if (!ctrl.signal.aborted) setRemote({ q, results });
@@ -119,22 +131,24 @@ export function usePlaceSuggestions(query: string): {
       ctrl.abort();
       window.clearTimeout(timer);
     };
-  }, [q]);
+  }, [q, lang]);
 
   const suggestions = useMemo(() => {
     const needle = q.toLowerCase();
     const known = KNOWN_LOCATIONS.filter((l) =>
-      l.name.toLowerCase().includes(needle),
+      [l.name, localName(l.name, lang)].some((name) =>
+        name.toLowerCase().includes(needle),
+      ),
     ).map((l) => ({
       key: l.slug,
-      name: l.name,
+      name: localName(l.name, lang),
       lat: l.lat,
       lon: l.lon,
     }));
     return [...known, ...(remote.q === q ? remote.results : [])]
       .filter((s, i, all) => !all.slice(0, i).some((t) => isSamePlace(s, t)))
       .slice(0, MAX_RESULTS);
-  }, [q, remote]);
+  }, [q, remote, lang]);
 
   return { suggestions, searching: q.length >= 2 && remote.q !== q };
 }

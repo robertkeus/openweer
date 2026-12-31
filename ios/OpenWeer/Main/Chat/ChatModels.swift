@@ -36,7 +36,7 @@ struct ChatStarter: Identifiable, Hashable, Sendable {
             ChatStarter(label: L("Leg het weer uit"),
                         prompt: L("Leg het huidige weerbeeld op mijn locatie in begrijpelijke taal uit. Geef ook tips voor de komende 2 uur.")),
             ChatStarter(label: L("Vergelijk met steden in de buurt"),
-                        prompt: L("Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?"))
+                        prompt: L("Vergelijk de regen op mijn locatie met andere grote steden in de buurt. Waar is het droger?"))
         ]
     }
 }
