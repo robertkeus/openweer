@@ -1,3 +1,4 @@
+import type { Lang } from "~/i18n/languages";
 import type { Frame, RainResponse } from "./api";
 
 export interface ChatTurn {
@@ -17,7 +18,8 @@ export interface ChatContext {
     mm_per_h: number;
     valid_at: string;
   }>;
-  language: "nl" | "en";
+  /** The API answers in Dutch and English; see `answerIn` in the texts. */
+  language: Lang;
   theme: "light" | "dark";
 }
 
@@ -26,40 +28,11 @@ export interface ChatRequestBody {
   context: ChatContext;
 }
 
-/** Quick-shortcut chips: visible label vs the prompt the model actually receives. */
-export interface ShortcutChip {
-  label: string;
-  prompt: string;
-}
-
-export const SHORTCUT_CHIPS: readonly ShortcutChip[] = [
-  {
-    label: "Wanneer kan ik droog naar buiten?",
-    prompt:
-      "Op basis van de huidige neerslagverwachting voor mijn locatie, wanneer is het komende 2 uur het meest droog?",
-  },
-  {
-    label: "Kan ik nu fietsen?",
-    prompt:
-      "Is het verstandig om de komende 30 minuten te fietsen op mijn locatie? Houd rekening met regen en intensiteit.",
-  },
-  {
-    label: "Leg het weer uit",
-    prompt:
-      "Leg het huidige weerbeeld op mijn locatie in begrijpelijke taal uit. Geef ook tips voor de komende 2 uur.",
-  },
-  {
-    label: "Vergelijk met steden in de buurt",
-    prompt:
-      "Vergelijk de regen op mijn locatie met andere grote steden in Nederland. Waar is het droger?",
-  },
-];
-
 export function buildContext(opts: {
   location: { name: string; lat: number; lon: number };
   rain: RainResponse | null;
   cursorFrame: Frame | undefined;
-  language?: "nl" | "en";
+  language: Lang;
   theme?: "light" | "dark";
 }): ChatContext {
   return {
@@ -73,7 +46,7 @@ export function buildContext(opts: {
       mm_per_h: s.mm_per_h,
       valid_at: s.valid_at,
     })),
-    language: opts.language ?? "nl",
+    language: opts.language,
     theme: opts.theme ?? "light",
   };
 }

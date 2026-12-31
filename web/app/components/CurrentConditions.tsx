@@ -1,6 +1,8 @@
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { daysTexts } from "~/i18n/texts/days";
 import type { WeatherResponse } from "~/lib/api";
-import { fmtTemp } from "~/lib/day";
-import { formatHm, formatMm } from "~/lib/format";
+import { conditionLabel, fmtTemp, translateCompass } from "~/lib/day";
+import { formatHm, formatMm, formatPercent } from "~/lib/format";
 import { WeatherIcon } from "./icons";
 import { Block, Pair } from "./parts";
 
@@ -13,6 +15,8 @@ export function CurrentConditions({
   /** Adds air pressure and the station's name. */
   detailed?: boolean;
 }) {
+  const lang = useLanguage();
+  const t = useTexts(daysTexts);
   if (weather === undefined) {
     return (
       <div className="border-t border-ink">
@@ -27,28 +31,32 @@ export function CurrentConditions({
   if (weather === null) {
     return (
       <p className="border-t border-ink py-6 text-sm text-muted">
-        Voor deze plek zijn er nu geen metingen.
+        {t.noMeasurements}
       </p>
     );
   }
   const { current: c, station } = weather;
   const rows: [string, string | null][] = [
     [
-      "Wind",
+      t.wind,
       c.wind_speed_bft === null
         ? null
-        : `${c.wind_direction_compass ?? ""} ${c.wind_speed_bft} Bft`.trim(),
+        : `${translateCompass(c.wind_direction_compass ?? "", lang)} ${c.wind_speed_bft} Bft`.trim(),
     ],
     [
-      "Luchtvochtigheid",
-      c.humidity_pct === null ? null : `${Math.round(c.humidity_pct)}%`,
+      t.airHumidity,
+      c.humidity_pct === null
+        ? null
+        : formatPercent(Math.round(c.humidity_pct), lang),
     ],
     [
-      "Regen, laatste 24 uur",
-      c.rainfall_24h_mm === null ? null : `${formatMm(c.rainfall_24h_mm)} mm`,
+      t.rainLast24h,
+      c.rainfall_24h_mm === null
+        ? null
+        : `${formatMm(c.rainfall_24h_mm, lang)} mm`,
     ],
     [
-      "Luchtdruk",
+      t.pressure,
       c.pressure_hpa === null || !detailed
         ? null
         : `${Math.round(c.pressure_hpa)} hPa`,
@@ -60,10 +68,14 @@ export function CurrentConditions({
         <WeatherIcon kind={c.condition} className="size-11" />
         <p className="display text-[56px]">{fmtTemp(c.temperature_c)}</p>
         <p className="text-sm leading-normal">
-          <span className="font-medium">{c.condition_label}</span>
+          <span className="font-medium">
+            {c.condition === "unknown"
+              ? t.conditionUnknown
+              : conditionLabel(c.condition, lang)}
+          </span>
           {c.feels_like_c !== null ? (
             <span className="block text-muted">
-              Voelt als {fmtTemp(c.feels_like_c)}
+              {t.feelsLike(fmtTemp(c.feels_like_c))}
             </span>
           ) : null}
         </p>
@@ -75,7 +87,7 @@ export function CurrentConditions({
       </dl>
       {detailed ? (
         <p className="label pt-3 text-muted">
-          {station.network === "dwd" ? "DWD" : "KNMI"}-station {station.name},{" "}
+          {t.station(station.network === "dwd" ? "DWD" : "KNMI", station.name)},{" "}
           {formatHm(c.observed_at)}
         </p>
       ) : null}

@@ -1,7 +1,11 @@
 /** Small shared pieces of the design: labels, section heads, rows, rain squares. */
 
+import type { Lang } from "~/i18n/languages";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { daysTexts } from "~/i18n/texts/days";
+import { homeTexts } from "~/i18n/texts/home";
 import { dayRainLevel, rainColorVar } from "~/lib/rain-scale";
-import { formatDay, formatHm } from "~/lib/format";
+import { formatDay, formatFixed, formatHm, formatPercent } from "~/lib/format";
 
 /** A red (now) or ink (another moment) square with a line of mono type. */
 export function MomentLabel({
@@ -23,8 +27,8 @@ export function MomentLabel({
 }
 
 /** "Nu, dinsdag 20 juli 14:20" for the time the radar was measured. */
-export function nowText(iso: string): string {
-  return `Nu, ${formatDay(new Date(iso))} ${formatHm(iso)}`;
+export function nowText(iso: string, lang: Lang): string {
+  return homeTexts[lang].nowAt(formatDay(new Date(iso), lang), formatHm(iso));
 }
 
 /** Black rule, index, name and an aside: opens every numbered section. */
@@ -85,18 +89,19 @@ export function DayRain({
   mm: number | null;
   chance?: number | null;
 }) {
+  const lang = useLanguage();
+  const t = useTexts(daysTexts);
   const level = dayRainLevel(mm);
   return (
     <span className="flex items-center gap-2 text-sm lg:max-xl:gap-1">
       <RainSquare level={level} />
       <span className={level === 0 ? "text-muted lg:text-ink" : ""}>
-        {level === 0 || mm === null
-          ? "Droog"
-          : `${mm.toFixed(1).replace(".", ",")} mm`}
+        {level === 0 || mm === null ? t.dry : `${formatFixed(mm, lang)} mm`}
       </span>
       {chance !== undefined && chance !== null && chance >= 10 ? (
         <span className="text-muted">
-          {chance}%<span className="sr-only"> kans op regen</span>
+          {formatPercent(chance, lang)}
+          <span className="sr-only"> {t.chanceOfRain}</span>
         </span>
       ) : null}
     </span>

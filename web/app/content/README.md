@@ -5,15 +5,30 @@ What still has to be written is in [PLANNING.md](PLANNING.md).
 
 ## What is where
 
-| What                         | Where                                                         |
-| ---------------------------- | ------------------------------------------------------------- |
-| Articles in `/kennis`        | `kennis.server/<slug>.ts`, listed in `kennis.server/index.ts` |
-| Words in `/kennis/begrippen` | `kennis.server/glossary.ts`                                   |
-| Climate of the twelve cities | `city-climate.server.ts`                                      |
-| Events we checked ourselves  | `api/src/openweer/events/curated.json`                        |
+| What                         | Where                                                       |
+| ---------------------------- | ----------------------------------------------------------- |
+| Articles in `/kennis`        | `kennis.server/<slug>/`, listed in `kennis.server/index.ts` |
+| Words in `/kennis/begrippen` | `kennis.server/glossary/`                                   |
+| Climate of the twelve cities | `city-climate.server/`                                      |
+| Privacy, terms, docs         | `legal/privacy/`, `legal/terms/`, `docs/`                   |
+| Events we checked ourselves  | `api/src/openweer/events/curated.json`                      |
 
 The menu, the sitemap, `llms.txt`, `llms-full.txt` and schema.org follow from these files.
 An article is live as soon as it is in `index.ts`.
+
+## Languages
+
+Dutch comes first; English, French and German are translations of it. Each article, page and the
+glossary is a folder with `nl`, `en`, `fr` and `de` next to each other, and TypeScript complains
+when one is missing. So a new article needs all four, and so does a change to a text.
+
+- Write for someone who reads that language, not word for word. French says "vous", German "du".
+- Same facts, numbers, links and sources as the Dutch text; `translations.test.ts` checks it.
+  Explain a Dutch word or institute a reader abroad won't know, and don't add anything else.
+- Links in the text are the Dutch path (`/kennis/ijzel`). The site adds the language.
+- Event names and texts stay Dutch in every language.
+
+The short texts of the site itself (buttons, labels, answers) are in `../i18n/texts/`.
 
 ## Rules for facts
 
@@ -33,7 +48,8 @@ An article is live as soon as it is in `index.ts`.
 4. A table where people compare; at least two questions and two sources.
 5. `related`: articles that fit. Link to the new one from an older article too.
 6. `title` 30 to 60 characters, `description` 110 to 160.
-7. `published` and `updated` are real days. Change `updated` only when the facts or text change.
+7. Translate it into `en.ts`, `fr.ts` and `de.ts`. The same lengths count there.
+8. `published` and `updated` are real days. Change `updated` only when the facts or text change.
 
 `content.test.ts` checks the lengths, links and sources.
 

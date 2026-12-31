@@ -1,5 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { LanguageContext } from "~/i18n/LanguageContext";
 import { usePlaceSuggestions } from "./place-search";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -71,4 +73,30 @@ it("shows a town and its district once, and a namesake elsewhere too", async () 
     "osm-1",
     "osm-3",
   ]);
+});
+
+it("finds a city by its Dutch name and by its own in the language", () => {
+  const search = (q: string) =>
+    renderHook(() => usePlaceSuggestions(q), {
+      wrapper: ({ children }) =>
+        createElement(LanguageContext, { value: "fr" }, children),
+    }).result.current.suggestions.map((s) => s.name);
+  vi.stubGlobal("fetch", async () => Response.json([]));
+  expect(search("La Haye")).toEqual(["La Haye"]);
+  expect(search("Den Haag")).toEqual(["La Haye"]);
+});
+
+it("asks OpenStreetMap for names in the language of the page", async () => {
+  const fetched = vi.fn(async (_url: URL, _init: RequestInit) =>
+    Response.json([]),
+  );
+  vi.stubGlobal("fetch", fetched);
+  renderHook(() => usePlaceSuggestions("Aachen"), {
+    wrapper: ({ children }) =>
+      createElement(LanguageContext, { value: "de" }, children),
+  });
+  await waitFor(() => expect(fetched).toHaveBeenCalled());
+  expect(fetched.mock.calls[0][1].headers).toEqual({
+    "Accept-Language": "de,en",
+  });
 });

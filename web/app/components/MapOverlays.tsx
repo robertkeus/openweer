@@ -3,6 +3,8 @@
  * screens the answer and the timeline have room for both, so these hide.
  */
 
+import { useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
 import {
   FORECAST_HORIZON_HOURS,
   type ForecastHorizonHours,
@@ -40,19 +42,20 @@ export function MapPlayer({
   horizonHours: ForecastHorizonHours;
   onHorizonChange: (next: ForecastHorizonHours) => void;
 }) {
+  const t = useTexts(radarTexts);
   return (
     <div className="absolute bottom-8 left-5 flex border border-ink bg-bg lg:hidden">
       <button
         type="button"
         onClick={onTogglePlay}
         aria-pressed={isPlaying}
-        aria-label={isPlaying ? "Pauzeer" : "Speel af"}
+        aria-label={isPlaying ? t.pause : t.play}
         className="grid size-[46px] place-items-center bg-ink text-on-ink"
       >
         <Icon name={isPlaying ? "Pause" : "Play"} className="size-5" />
       </button>
       <label className="relative flex items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
-        <span className="sr-only">Hoe ver vooruit</span>
+        <span className="sr-only">{t.howFarAhead}</span>
         <select
           value={horizonHours}
           onChange={(e) =>
@@ -62,7 +65,7 @@ export function MapPlayer({
         >
           {FORECAST_HORIZON_HOURS.map((h) => (
             <option key={h} value={h}>
-              {h} uur
+              {t.horizonOption(h)}
             </option>
           ))}
         </select>

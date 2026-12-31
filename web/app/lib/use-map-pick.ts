@@ -1,6 +1,9 @@
 /** Double-click or double-tap on the map picks a place instead of zooming. */
 
 import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Lang } from "~/i18n/languages";
+import { placeTexts } from "~/i18n/texts/place";
+import { formatFixed } from "./format";
 import { isCovered, roundCoord } from "./geolocation";
 import { reverseGeocode } from "./use-geolocation";
 
@@ -16,6 +19,7 @@ const DOUBLE_TAP_PX = 24;
 /** Returns a function that removes the listeners again. */
 export function listenForPicks(
   map: MapLibreMap,
+  lang: Lang,
   onPick: (place: PickedPlace) => void,
 ): () => void {
   const canvas = map.getCanvasContainer();
@@ -24,8 +28,11 @@ export function listenForPicks(
     const { lng, lat } = map.unproject([x, y]);
     if (!isCovered({ lat, lon: lng })) return;
     const place = { lat: roundCoord(lat), lon: roundCoord(lng) };
-    const fallback = `${place.lat.toFixed(2).replace(".", ",")}° N, ${place.lon.toFixed(2).replace(".", ",")}° O`;
-    void reverseGeocode(place.lat, place.lon).then((name) =>
+    const fallback = placeTexts[lang].coordinates(
+      formatFixed(place.lat, lang, 2),
+      formatFixed(place.lon, lang, 2),
+    );
+    void reverseGeocode(place.lat, place.lon, lang).then((name) =>
       onPick({ ...place, name: name ?? fallback }),
     );
   };

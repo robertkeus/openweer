@@ -1,8 +1,11 @@
-import { Link } from "react-router";
+import { markDutch } from "~/i18n/languages";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { eventsTexts } from "~/i18n/texts/events";
 import type { WeatherEvent } from "~/lib/api";
 import { articlesFor } from "~/lib/event-seo";
 import { formatFullDate } from "~/lib/format";
-import { KNOWN_LOCATIONS } from "~/lib/locations";
+import { KNOWN_LOCATIONS, localName } from "~/lib/locations";
 import { SectionHead } from "./parts";
 
 /** What the event is, where its date comes from, and the questions about it. */
@@ -13,6 +16,8 @@ export function EventAbout({
   event: WeatherEvent;
   index: string;
 }) {
+  const lang = useLanguage();
+  const t = useTexts(eventsTexts).about;
   const [lead, ...paragraphs] = event.description_nl?.split("\n\n") ?? [];
   const nearestCity = findNearestCity(event.lat, event.lon);
   return (
@@ -20,34 +25,40 @@ export function EventAbout({
       <SectionHead
         id="over"
         index={index}
-        title="Over het evenement"
+        title={t.title}
         aside={
           event.checked_at
-            ? `Gecontroleerd op ${formatFullDate(event.checked_at)}`
+            ? t.checked(formatFullDate(event.checked_at, lang))
             : "Wikidata (CC0)"
         }
       />
       <div className="grid gap-x-6 gap-y-8 pt-5 lg:grid-cols-[546px_1fr] lg:pt-12">
         <div>
           {lead ? (
-            <p className="title max-w-[500px] text-xl lg:text-[28px]">{lead}</p>
+            <p
+              {...markDutch(lang)}
+              className="title max-w-[500px] text-xl lg:text-[28px]"
+            >
+              {lead}
+            </p>
           ) : null}
           {paragraphs.map((p) => (
-            <p key={p} className="max-w-[460px] pt-5 text-muted">
+            <p
+              key={p}
+              {...markDutch(lang)}
+              className="max-w-[460px] pt-5 text-muted"
+            >
               {p}
             </p>
           ))}
           <ul className="pt-5">
             {event.website ? (
-              <OutsideLink
-                href={event.website}
-                label={`Website van ${event.name}`}
-              />
+              <OutsideLink href={event.website} label={t.website(event.name)} />
             ) : null}
             {event.source_url && event.source_url !== event.website ? (
-              <OutsideLink href={event.source_url} label="Bron van de datum" />
+              <OutsideLink href={event.source_url} label={t.dateSource} />
             ) : null}
-            {articlesFor(event.start_date).map((article) => (
+            {articlesFor(event.start_date, lang).map((article) => (
               <li key={article.path}>
                 <Link
                   to={article.path}
@@ -63,7 +74,7 @@ export function EventAbout({
                   to={`/locatie/${nearestCity.slug}`}
                   className="link inline-flex min-h-11 items-center"
                 >
-                  Weer in {nearestCity.name}
+                  {t.weatherIn(localName(nearestCity.name, lang))}
                 </Link>
               </li>
             ) : null}
@@ -72,13 +83,13 @@ export function EventAbout({
                 to="/evenementen"
                 className="link inline-flex min-h-11 items-center"
               >
-                Alle evenementen
+                {t.all}
               </Link>
             </li>
           </ul>
         </div>
         {event.faq.length > 0 ? (
-          <dl className="border-t border-ink">
+          <dl {...markDutch(lang)} className="border-t border-ink">
             {event.faq.map((item) => (
               <div
                 key={item.question}

@@ -1,9 +1,10 @@
 import type { MiddlewareFunction } from "react-router";
 import { findArticle } from "~/content/kennis.server";
-import { TERMS } from "~/content/kennis.server/glossary";
+import { termsIn } from "~/content/kennis.server/glossary";
+import { langOf } from "~/i18n/paths";
 import { articleToMarkdown, termsToMarkdown } from "./kennis-markdown";
 import { articlePath } from "./kennis-seo";
-import { SITE_URL } from "./seo";
+import { pageUrl } from "./seo";
 
 /** Only an explicit preference for Markdown overrides the usual HTML response. */
 export function prefersMarkdown(accept: string | null): boolean {
@@ -39,17 +40,20 @@ export const knowledgeMarkdown: MiddlewareFunction<Response> = async (
 
   const raw = params.slug ?? "begrippen";
   const alias = raw.endsWith(".md");
+  const lang = langOf(pathname);
   const slug = alias ? raw.slice(0, -3) : raw;
-  const article = findArticle(slug);
+  const article = findArticle(slug, lang);
   if (!article && slug !== "begrippen") return next();
 
-  const canonical = SITE_URL + articlePath(slug);
+  const canonical = pageUrl(lang, articlePath(slug));
   if (alias || prefersMarkdown(request.headers.get("Accept"))) {
-    const text = article ? articleToMarkdown(article) : termsToMarkdown(TERMS);
+    const text = article
+      ? articleToMarkdown(article, lang)
+      : termsToMarkdown(termsIn(lang), lang);
     return new Response(request.method === "HEAD" ? null : text + "\n", {
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
-        "Content-Language": "nl",
+        "Content-Language": lang,
         "Cache-Control": "no-cache",
         Vary: "Accept",
         Link: `<${canonical}>; rel="canonical"`,

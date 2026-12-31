@@ -3,6 +3,8 @@
  * the same timeline as the home page, in normal document flow.
  */
 
+import { useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { FramesResponse, RainResponse } from "~/lib/api";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
@@ -17,11 +19,12 @@ interface Props {
 }
 
 export function EventRadarPanel({ initialFrames, place, rain }: Props) {
+  const t = useTexts(radarTexts);
   const liveFrames = useLiveFrames(initialFrames);
   const timeline = useRadarTimeline(liveFrames);
   if (timeline.frames.length === 0) return null;
   return (
-    <section aria-label="Regenradar" className="border-t border-ink">
+    <section aria-label={t.radar} className="border-t border-ink">
       <StaticRadar
         frames={timeline.frames}
         currentIndex={timeline.currentIndex}

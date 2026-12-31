@@ -22,11 +22,15 @@ import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { Timeline } from "~/components/Timeline";
 import {
-  KIND_LABEL,
   minutesFrom,
   momentText,
   sampleForFrame,
 } from "~/components/timeline-model";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { langOf } from "~/i18n/paths";
+import { askTexts } from "~/i18n/texts/ask";
+import { homeTexts } from "~/i18n/texts/home";
+import { radarTexts } from "~/i18n/texts/radar";
 import { api } from "~/lib/api";
 import { buildContext } from "~/lib/ai-chat";
 import { answerNow, shortAnswer } from "~/lib/answer";
@@ -34,7 +38,11 @@ import {
   DEFAULT_FORECAST_HORIZON_HOURS,
   type ForecastHorizonHours,
 } from "~/lib/frames";
-import { DEFAULT_LOCATION, findLocationBySlug } from "~/lib/locations";
+import {
+  DEFAULT_LOCATION,
+  findLocationBySlug,
+  localName,
+} from "~/lib/locations";
 import { getStoredLocation, setStoredLocation } from "~/lib/location-store";
 import { useTheme } from "~/lib/theme";
 import { useAiChat } from "~/lib/use-ai-chat";
@@ -48,13 +56,10 @@ export const headers: Route.HeadersFunction = () => ({
   Link: `<${SITE_URL}/sitemap.xml>; rel="sitemap", <${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
 });
 
-export function meta() {
-  return pageMeta({
-    title: "Gratis regenradar zonder reclame voor Nederland | OpenWeer",
-    description:
-      "Bekijk de KNMI-regenradar zonder reclame of account. Kies je plaats en zie per vijf minuten hoe hard het er de komende twee uur kan regenen.",
-    path: "/",
-  });
+export function meta({ location }: Route.MetaArgs) {
+  const lang = langOf(location.pathname);
+  const { title, description } = homeTexts[lang];
+  return pageMeta({ title, description, path: "/", lang });
 }
 
 export async function loader() {
@@ -75,6 +80,9 @@ export async function loader() {
 const STALE_AFTER_MS = 30 * 60_000;
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const lang = useLanguage();
+  const t = useTexts(homeTexts);
+  const askTitle = useTexts(askTexts).title;
   // undefined until we know whether this browser remembers a place.
   const [place, setPlace] = useState<SelectedPlace | null | undefined>(
     undefined,
@@ -101,8 +109,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     const linked = slug ? findLocationBySlug(slug) : null;
     const stored = getStoredLocation();
     const next = linked ?? stored;
-    setPlace(next ? { name: next.name, lat: next.lat, lon: next.lon } : null);
-  }, [slug]);
+    setPlace(
+      next
+        ? { name: localName(next.name, lang), lat: next.lat, lon: next.lon }
+        : null,
+    );
+  }, [slug, lang]);
 
   const openSearch = () => {
     if (window.matchMedia("(min-width: 1024px)").matches)
@@ -147,16 +159,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     rain === null ||
     (rain !== undefined &&
       (Date.now() - Date.parse(rain.analysis_at) > STALE_AFTER_MS ||
-        !answerNow(samples)));
+        !answerNow(samples, lang)));
 
   const context = buildContext({
     location: place ?? DEFAULT_LOCATION,
     rain: rain ?? null,
     cursorFrame: timeline.current,
-    language: "nl",
+    language: lang,
     theme,
   });
-  const summary = shortAnswer(samples);
+  const summary = shortAnswer(samples, lang);
 
   return (
     <>
@@ -166,7 +178,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         onSearch={openSearch}
       />
       <main>
-        <JsonLd nodes={siteNodes()} />
+        <JsonLd nodes={siteNodes(lang)} />
         <div
           id="radar"
           className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
@@ -219,8 +231,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   now
                   text={
                     lastRadar
-                      ? `Geen nieuw radarbeeld sinds ${formatHm(lastRadar)}`
-                      : "Geen radarbeeld"
+                      ? t.outage.since(formatHm(lastRadar))
+                      : t.outage.noImage
                   }
                 />
               ) : timeline.current && nowFrame ? (
@@ -229,8 +241,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   text={momentText(
                     minutesFrom(nowFrame, timeline.current),
                     timeline.current.ts,
+                    lang,
                   )}
-                  kind={KIND_LABEL[timeline.current.kind]}
+                  kind={radarTexts[lang].kind[timeline.current.kind]}
                 />
               ) : null}
               {timeline.current ? (
@@ -256,18 +269,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               onSeek={timeline.seek}
               onTogglePlay={timeline.togglePlay}
               playerOnMap
-              hint={
-                place === null
-                  ? "Kies een plek om de regen per vijf minuten te zien."
-                  : undefined
-              }
+              hint={place === null ? t.hint : undefined}
             />
           </div>
 
           <div className="flex h-12 flex-none border-t border-ink px-5 text-sm font-medium lg:hidden">
             {place ? (
               <a href="#weer" className="flex items-center gap-2">
-                Komende dagen
+                {t.comingDays}
                 <Icon name="ChevronDown" className="size-[18px]" />
               </a>
             ) : null}
@@ -278,7 +287,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               className="ml-auto flex items-center gap-2"
             >
               <Icon name="Chat" className="size-5" />
-              Vraag het
+              {askTitle}
             </button>
           </div>
         </div>
@@ -291,10 +300,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             >
               <span aria-hidden="true" className="size-2.5 bg-now" />
               <span className="title text-xl">
-                {outage ? "Geen radarbeeld" : (summary ?? place.name)}
+                {outage ? t.outage.noImage : (summary ?? place.name)}
               </span>
               <span className="ml-auto flex items-center gap-1.5 text-sm font-medium">
-                Kaart
+                {t.map}
                 <Icon name="ChevronUp" className="size-[18px]" />
               </span>
             </a>
@@ -313,10 +322,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </main>
       <SiteFooter />
 
-      <Sheet ref={searchSheet} title="Kies een plek">
+      <Sheet ref={searchSheet} title={t.choosePlace}>
         <PlaceSearch current={place ?? null} onSelect={choose} inline />
       </Sheet>
-      <Sheet ref={askSheet} title="Vraag het" aside={place?.name}>
+      <Sheet ref={askSheet} title={askTitle} aside={place?.name}>
         <AskPanel chat={chat} context={context} />
       </Sheet>
     </>

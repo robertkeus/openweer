@@ -1,6 +1,8 @@
 /** The place on a line: shows where you are, becomes a search when you type. */
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useTexts } from "~/i18n/LanguageContext";
+import { placeTexts } from "~/i18n/texts/place";
 import { type PlaceSuggestion, usePlaceSuggestions } from "~/lib/place-search";
 import { useGeolocation } from "~/lib/use-geolocation";
 import { Icon } from "./icons";
@@ -25,6 +27,7 @@ export function PlaceSearch({
   inputRef,
   inline = false,
 }: Props) {
+  const t = useTexts(placeTexts);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(inline);
   const [active, setActive] = useState(-1);
@@ -75,7 +78,7 @@ export function PlaceSearch({
   };
 
   return (
-    <div ref={wrapRef} role="search" aria-label="Plaats" className="relative">
+    <div ref={wrapRef} role="search" aria-label={t.label} className="relative">
       <div className="flex h-16 items-center gap-3.5 border-b border-ink">
         <Icon name="Search" className="size-5 flex-none" />
         <input
@@ -83,12 +86,12 @@ export function PlaceSearch({
           type="search"
           role="combobox"
           autoComplete="off"
-          aria-label="Zoek een plaats"
+          aria-label={t.search}
           aria-expanded={open}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
-          placeholder={current?.name ?? "Zoek een plaats"}
+          placeholder={current?.name ?? t.search}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -103,7 +106,7 @@ export function PlaceSearch({
           type="button"
           onClick={() => void resolve()}
           disabled={resolving}
-          aria-label="Gebruik mijn huidige locatie"
+          aria-label={t.useCurrent}
           aria-describedby={error ? `${id}-error` : undefined}
           className="-mr-3 grid size-11 flex-none cursor-pointer place-items-center disabled:opacity-50"
         >
@@ -115,7 +118,7 @@ export function PlaceSearch({
         <ul
           id={`${id}-list`}
           role="listbox"
-          aria-label="Plaatsen"
+          aria-label={t.results}
           className={
             inline
               ? ""
@@ -151,9 +154,7 @@ export function PlaceSearch({
               role="none"
               className={`py-3.5 text-sm text-muted ${inline ? "" : "px-4"}`}
             >
-              {searching
-                ? "Zoeken"
-                : "Geen plaats gevonden in Nederland, België of Duitsland."}
+              {searching ? t.searching : t.notFound}
             </li>
           ) : null}
         </ul>

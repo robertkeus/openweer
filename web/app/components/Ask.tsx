@@ -1,7 +1,9 @@
 /** Weather questions: four starters, one field, answers from the AI assistant. */
 
 import { useEffect, useId, useRef, useState } from "react";
-import { type ChatContext, SHORTCUT_CHIPS } from "~/lib/ai-chat";
+import { useTexts } from "~/i18n/LanguageContext";
+import { askTexts } from "~/i18n/texts/ask";
+import type { ChatContext } from "~/lib/ai-chat";
 import type { useAiChat } from "~/lib/use-ai-chat";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { Icon } from "./icons";
@@ -17,6 +19,7 @@ export function AskSection({
   context,
   index,
 }: Props & { index: string }) {
+  const t = useTexts(askTexts);
   return (
     <section
       aria-labelledby="vraag-kop"
@@ -25,15 +28,15 @@ export function AskSection({
       <SectionHead
         id="vraag-kop"
         index={index}
-        title="Vraag het"
-        aside="AI-antwoord op basis van KNMI-data"
+        title={t.title}
+        aside={t.aside}
       />
       <div className="grid grid-cols-[432px_1fr] gap-x-[138px] pt-12">
         <div>
           <p className="display text-[56px]">
-            Stel een
+            {t.headline[0]}
             <br />
-            weervraag.
+            {t.headline[1]}
           </p>
           <div className="pt-10">
             <Starters chat={chat} context={context} />
@@ -52,14 +55,15 @@ export function AskSection({
 
 /** The same, stacked for the phone sheet. */
 export function AskPanel({ chat, context }: Props) {
+  const t = useTexts(askTexts);
   const started = chat.messages.length > 0;
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col pb-5 pt-6">
       {started ? null : (
         <p className="display pb-6 text-[46px]">
-          Stel een
+          {t.headline[0]}
           <br />
-          weervraag.
+          {t.headline[1]}
         </p>
       )}
       <div className="flex-1">
@@ -74,9 +78,10 @@ export function AskPanel({ chat, context }: Props) {
 }
 
 function Starters({ chat, context }: Props) {
+  const { starters } = useTexts(askTexts);
   return (
     <ul>
-      {SHORTCUT_CHIPS.map((s) => (
+      {starters.map((s) => (
         <li key={s.label} className="border-t border-line">
           <button
             type="button"
@@ -103,6 +108,7 @@ function Conversation({
   chat: Props["chat"];
   roomy?: boolean;
 }) {
+  const t = useTexts(askTexts);
   const { messages, pending, error } = chat;
   const row = roomy
     ? "grid grid-cols-[90px_1fr] gap-6 py-[22px]"
@@ -112,7 +118,7 @@ function Conversation({
       {messages.map((m, i) => (
         <div key={i} className={`${row} border-b border-line`}>
           <p className="label pt-1 text-muted">
-            {m.role === "user" ? "Jij" : "OpenWeer"}
+            {m.role === "user" ? t.you : "OpenWeer"}
           </p>
           {m.role === "user" ? (
             <p className={`title ${roomy ? "text-[28px]" : "text-xl"}`}>
@@ -136,14 +142,14 @@ function Conversation({
             {pending ? (
               <ChatMarkdown text={pending} />
             ) : (
-              <p className="text-muted">Even kijken</p>
+              <p className="text-muted">{t.thinking}</p>
             )}
           </div>
         </div>
       ) : null}
       {error ? (
         <p role="alert" className="my-4 border-l-4 border-now py-1 pl-3">
-          {error}
+          {t.error[error]}
         </p>
       ) : null}
     </div>
@@ -155,6 +161,7 @@ function Composer({
   context,
   short = false,
 }: Props & { short?: boolean }) {
+  const t = useTexts(askTexts);
   const [draft, setDraft] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
@@ -184,7 +191,7 @@ function Composer({
         }}
       >
         <label htmlFor={id} className="sr-only">
-          Stel een vraag aan de AI
+          {t.label}
         </label>
         <textarea
           ref={ref}
@@ -198,16 +205,14 @@ function Composer({
             submit();
           }}
           placeholder={
-            short
-              ? "Stel een vraag"
-              : `Stel een vraag over het weer in ${context.location_name}`
+            short ? t.placeholder : t.placeholderIn(context.location_name)
           }
           className="min-h-[52px] min-w-0 flex-1 resize-none bg-transparent px-4 py-3.5 leading-normal outline-none placeholder:text-muted lg:min-h-[62px] lg:px-5 lg:py-[19px]"
         />
         <button
           type={chat.isStreaming ? "button" : "submit"}
           onClick={chat.isStreaming ? chat.cancel : undefined}
-          aria-label={chat.isStreaming ? "Stop het antwoord" : "Verstuur"}
+          aria-label={chat.isStreaming ? t.stop : t.send}
           className="grid w-[52px] flex-none cursor-pointer place-items-center self-stretch bg-ink text-on-ink lg:w-16"
         >
           <Icon
@@ -222,7 +227,7 @@ function Composer({
           onClick={chat.reset}
           className="link mt-2 min-h-11 cursor-pointer text-sm"
         >
-          Wis het gesprek
+          {t.clear}
         </button>
       ) : null}
     </>

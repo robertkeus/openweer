@@ -1,5 +1,5 @@
 /**
- * Browser geolocation, the area OpenWeer covers, and Dutch error messages.
+ * Browser geolocation and the area OpenWeer covers.
  *
  * `getCurrentPosition` resolves with `{ lat, lon }` rounded to 4 decimals
  * (~10 m precision — enough for the 1 km radar grid, plus a privacy nudge).
@@ -26,7 +26,22 @@ export const MODEL_AREA = {
   maxLon: 11.3,
 } as const;
 
-export class GeolocationError extends Error {}
+/** Why there is no location; the texts are in i18n/texts/place.ts. */
+export type GeolocationProblem =
+  | "unsupported"
+  | "denied"
+  | "unavailable"
+  | "timeout"
+  | "failed";
+
+export class GeolocationError extends Error {
+  readonly problem: GeolocationProblem;
+
+  constructor(problem: GeolocationProblem) {
+    super(problem);
+    this.problem = problem;
+  }
+}
 
 /** Whether the radar covers this place. */
 export function isCovered(c: Coords): boolean {
@@ -47,7 +62,7 @@ export async function getCurrentPosition(
   options: PositionOptions = { timeout: 15000, maximumAge: 60_000 },
 ): Promise<Coords> {
   if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-    throw new GeolocationError("Je browser ondersteunt geen locatiebepaling.");
+    throw new GeolocationError("unsupported");
   }
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
@@ -56,33 +71,24 @@ export async function getCurrentPosition(
           lat: roundCoord(pos.coords.latitude),
           lon: roundCoord(pos.coords.longitude),
         }),
-      (err) => reject(translate(err)),
+      (err) => reject(new GeolocationError(problemOf(err))),
       options,
     );
   });
 }
 
-function translate(err: GeolocationPositionError): GeolocationError {
+function problemOf(err: GeolocationPositionError): GeolocationProblem {
   switch (err.code) {
     case err.PERMISSION_DENIED:
-      return new GeolocationError(
-        "Geen toestemming gekregen voor je locatie. Kies hieronder “Niet nu” en zoek je plaats via de balk bovenaan.",
-      );
+      return "denied";
     case err.POSITION_UNAVAILABLE:
       // macOS-Chrome in particular returns this whenever Location Services
-      // is off for the browser, or CoreLocation can't get a WiFi fix.
-      // "Probeer later opnieuw" is a dead end — point the user at the
-      // search bar so they can pick a place by name instead.
-      return new GeolocationError(
-        "Je browser kon je locatie niet bepalen. Kies “Niet nu” en zoek je plaats via de balk bovenaan.",
-      );
+      // is off for the browser, or CoreLocation can't get a WiFi fix. Trying
+      // again won't help, so the text points at the search bar instead.
+      return "unavailable";
     case err.TIMEOUT:
-      return new GeolocationError(
-        "Het bepalen van je locatie duurde te lang. Probeer het opnieuw, of zoek je plaats via de balk bovenaan.",
-      );
+      return "timeout";
     default:
-      return new GeolocationError(
-        "Er ging iets mis bij het ophalen van je locatie. Zoek je plaats via de balk bovenaan.",
-      );
+      return "failed";
   }
 }

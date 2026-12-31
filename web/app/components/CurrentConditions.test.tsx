@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { LanguageContext } from "~/i18n/LanguageContext";
 import type { WeatherResponse } from "~/lib/api";
 import { CurrentConditions } from "./CurrentConditions";
 
@@ -46,5 +47,20 @@ describe("CurrentConditions", () => {
   it("says so when there are no measurements", () => {
     render(<CurrentConditions weather={null} />);
     expect(screen.getByText(/geen metingen/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", "Rain", "SW 3 Bft", /DWD station/],
+    ["fr", "Pluie", "SO 3 Bft", /DWD/],
+    ["de", "Regen", "SW 3 Bft", /DWD-Station/],
+  ] as const)("translates what the API says in %s", (lang, sky, wind, by) => {
+    render(
+      <LanguageContext value={lang}>
+        <CurrentConditions weather={weather("dwd")} detailed />
+      </LanguageContext>,
+    );
+    expect(screen.getByText(sky)).toBeInTheDocument();
+    expect(screen.getByText(wind)).toBeInTheDocument();
+    expect(screen.getByText(by)).toBeInTheDocument();
   });
 });

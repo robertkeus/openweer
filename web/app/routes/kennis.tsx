@@ -1,65 +1,68 @@
-import { Link } from "react-router";
 import type { Route } from "./+types/kennis";
 import { Icon } from "~/components/icons";
 import { JsonLd } from "~/components/JsonLd";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
-import { ARTICLES } from "~/content/kennis.server";
+import { articlesIn } from "~/content/kennis.server";
 import { TOPICS } from "~/content/kennis.server/article";
-import { TERMS } from "~/content/kennis.server/glossary";
-import { articlePath, KENNIS } from "~/lib/kennis-seo";
-import { pageMeta, SITE_URL, siteNodes } from "~/lib/seo";
+import { termsIn } from "~/content/kennis.server/glossary";
+import type { Lang } from "~/i18n/languages";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { langOf } from "~/i18n/paths";
+import { knowledgeTexts } from "~/i18n/texts/knowledge";
+import { articlePath, GLOSSARY_PATH, KENNIS_PATH } from "~/lib/kennis-seo";
+import { pageMeta, pageUrl, siteNodes } from "~/lib/seo";
 
-export function meta() {
-  return pageMeta({
-    title: "Kennis over weer en klimaat in Nederland | OpenWeer",
-    description:
-      "Uitleg over het weer en het klimaat in Nederland: hittegolven, onweer, ijzel, windkracht, klimaatverandering en de zeespiegel. Kort, met cijfers en bronnen.",
-    path: KENNIS.path,
-  });
+export function meta({ location }: Route.MetaArgs) {
+  const lang = langOf(location.pathname);
+  const { title, description } = knowledgeTexts[lang];
+  return pageMeta({ title, description, path: KENNIS_PATH, lang });
 }
 
-export function loader() {
+export function loader({ request }: Route.LoaderArgs) {
+  const lang = langOf(new URL(request.url).pathname);
+  const articles = articlesIn(lang);
   const topics = TOPICS.map((topic) => ({
     topic,
-    articles: ARTICLES.filter((a) => a.topic === topic).map((a) => ({
-      name: a.name,
-      heading: a.heading,
-      path: articlePath(a.slug),
-    })),
+    articles: articles
+      .filter((a) => a.topic === topic)
+      .map((a) => ({
+        name: a.name,
+        heading: a.heading,
+        path: articlePath(a.slug),
+      })),
   }));
-  return { topics, termCount: TERMS.length };
+  return { topics, termCount: termsIn(lang).length };
 }
 
 export default function Kennis({ loaderData }: Route.ComponentProps) {
   const { topics, termCount } = loaderData;
-  const articles = topics.flatMap((t) => t.articles);
+  const lang = useLanguage();
+  const t = useTexts(knowledgeTexts);
+  const articles = topics.flatMap((topic) => topic.articles);
   return (
     <>
       <SiteHeader active="kennis" />
       <main className="wrap pb-12 lg:pb-[120px]">
-        <JsonLd nodes={[...siteNodes(), itemList(articles)]} />
+        <JsonLd nodes={[...siteNodes(lang), itemList(articles, lang)]} />
         <div className="grid gap-[18px] pb-9 pt-6 lg:grid-cols-[1fr_300px] xl:grid-cols-[1fr_432px] lg:items-end lg:gap-6 lg:pb-20 lg:pt-[72px]">
           <h1 className="display text-[min(56px,14.4vw)] lg:text-[min(132px,9.2vw)] lg:leading-[0.96]">
-            Weer en klimaat uitgelegd.
+            {t.heading}
           </h1>
-          <p className="lg:pb-3.5">
-            Korte antwoorden op vragen over het weer in Nederland. De cijfers
-            komen van het KNMI en andere onderzoekers, met een link naar de
-            bron. Wat onzeker is, staat er ook bij.
-          </p>
+          <p className="lg:pb-3.5">{t.intro}</p>
         </div>
         <div className="grid gap-7 lg:gap-14">
-          {topics.map((t) => (
-            <Topic key={t.topic} name={t.topic} links={t.articles} />
+          {topics.map(({ topic, articles: links }) => (
+            <Topic key={topic} name={t.topic[topic]} links={links} />
           ))}
           <Topic
-            name="Woorden"
+            name={t.words}
             links={[
               {
-                name: "Begrippen",
-                heading: `${termCount} weerwoorden in een of twee zinnen uitgelegd`,
-                path: `${KENNIS.path}/begrippen`,
+                name: t.glossary.name,
+                heading: t.glossary.count(termCount),
+                path: GLOSSARY_PATH,
               },
             ]}
           />
@@ -108,14 +111,14 @@ function Topic({ name, links }: { name: string; links: TopicLink[] }) {
   );
 }
 
-function itemList(articles: TopicLink[]): object {
+function itemList(articles: TopicLink[], lang: Lang): object {
   return {
     "@type": "ItemList",
     itemListElement: articles.map((article, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: article.name,
-      url: `${SITE_URL}${article.path}`,
+      url: pageUrl(lang, article.path),
     })),
   };
 }

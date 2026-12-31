@@ -1,15 +1,10 @@
 /** Pure view-model for the timeline: one column per radar frame, plus ticks. */
 
+import type { Lang } from "~/i18n/languages";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame, RainSample } from "~/lib/api";
 import { formatHm } from "~/lib/format";
 import { type RainLevel, rainLevel } from "~/lib/rain-scale";
-
-/** Where a frame comes from. */
-export const KIND_LABEL: Record<Frame["kind"], string> = {
-  observed: "Radarmeting",
-  nowcast: "Verwachting",
-  hourly: "Weermodel",
-};
 
 const MINUTE = 60_000;
 const MAX_TICKS = 7;
@@ -73,16 +68,18 @@ export function buildTicks(times: readonly string[]): Tick[] {
 }
 
 /** "over 40 minuten", "20 minuten geleden", "over 3 uur". */
-export function relativeTime(minutes: number): string {
+export function relativeTime(minutes: number, lang: Lang): string {
+  const t = radarTexts[lang];
   const abs = Math.abs(minutes);
-  if (abs === 0) return "nu";
-  const amount = abs < 90 ? `${abs} minuten` : `${Math.round(abs / 60)} uur`;
-  return minutes > 0 ? `over ${amount}` : `${amount} geleden`;
+  if (abs === 0) return t.now;
+  return abs < 90
+    ? t.relative(abs, "minutes", minutes < 0)
+    : t.relative(Math.round(abs / 60), "hours", minutes < 0);
 }
 
 /** "Nu, 14:20", "Over 40 minuten, 15:00". */
-export function momentText(minutes: number, iso: string): string {
-  const relative = relativeTime(minutes);
+export function momentText(minutes: number, iso: string, lang: Lang): string {
+  const relative = relativeTime(minutes, lang);
   return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso)}`;
 }
 

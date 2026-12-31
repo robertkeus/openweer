@@ -1,75 +1,76 @@
-import { Link } from "react-router";
 import type { Route } from "./+types/kennis.begrippen";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 import { JsonLd } from "~/components/JsonLd";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
 import { findArticle, GLOSSARY_UPDATED } from "~/content/kennis.server";
-import { TERMS } from "~/content/kennis.server/glossary";
+import { termsIn } from "~/content/kennis.server/glossary";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { langOf } from "~/i18n/paths";
+import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { formatFullDate } from "~/lib/format";
 import { knowledgeMarkdown } from "~/lib/kennis-response.server";
 import {
   articlePath,
   crumbsTo,
+  GLOSSARY_PATH,
   glossaryNodes,
-  KENNIS,
   markdownAlternate,
 } from "~/lib/kennis-seo";
 import { pageMeta } from "~/lib/seo";
 
-const PATH = `${KENNIS.path}/begrippen`;
-const CRUMBS = crumbsTo("Begrippen", PATH);
-
 export const middleware = [knowledgeMarkdown];
 
-export function meta() {
+export function meta({ location }: Route.MetaArgs) {
+  const lang = langOf(location.pathname);
+  const { title, description } = knowledgeTexts[lang].glossary;
   return [
-    ...pageMeta({
-      title: "Weerbegrippen: van Beaufort tot witte kerst | OpenWeer",
-      description:
-        "Weerwoorden kort uitgelegd: wat is een nowcast, een ijsdag, een hoosbui, het neerslagtekort of een tropische dag? Elk begrip in een of twee zinnen.",
-      path: PATH,
-    }),
-    markdownAlternate(PATH),
+    ...pageMeta({ title, description, path: GLOSSARY_PATH, lang }),
+    markdownAlternate(GLOSSARY_PATH, lang),
   ];
 }
 
-export function loader() {
-  const terms = TERMS.map((term) => {
-    const article = term.article ? findArticle(term.article) : undefined;
-    return {
-      ...term,
-      more: article && {
-        name: article.name,
-        path: articlePath(article.slug),
-      },
-    };
-  }).sort((a, b) => a.name.localeCompare(b.name, "nl"));
+export function loader({ request }: Route.LoaderArgs) {
+  const lang = langOf(new URL(request.url).pathname);
+  const terms = termsIn(lang)
+    .map((term) => {
+      const article = term.article
+        ? findArticle(term.article, lang)
+        : undefined;
+      return {
+        ...term,
+        more: article && {
+          name: article.name,
+          path: articlePath(article.slug),
+        },
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, lang));
   return { terms, updated: GLOSSARY_UPDATED };
 }
 
 export default function Begrippen({ loaderData }: Route.ComponentProps) {
   const { terms, updated } = loaderData;
+  const lang = useLanguage();
+  const { glossary: t, updatedOn } = useTexts(knowledgeTexts);
   return (
     <>
       <SiteHeader active="kennis" />
       <main className="wrap pb-12 lg:pb-[120px]">
-        <JsonLd nodes={glossaryNodes(terms, CRUMBS)} />
+        <JsonLd nodes={glossaryNodes(terms, lang)} />
         <div className="pt-5 lg:pt-10">
-          <Breadcrumbs crumbs={CRUMBS} />
+          <Breadcrumbs crumbs={crumbsTo(t.name, GLOSSARY_PATH, lang)} />
         </div>
         <div className="grid gap-4 pb-10 pt-6 lg:grid-cols-[1fr_300px] xl:grid-cols-[1fr_432px] lg:items-end lg:gap-6 lg:pb-20 lg:pt-10">
           <h1 className="display text-[clamp(2.4rem,11vw,56px)] [overflow-wrap:anywhere] lg:text-[min(104px,7.4vw)]">
-            Weerbegrippen.
+            {t.heading}.
           </h1>
           <div className="grid gap-3 lg:pb-3">
-            <p>
-              Woorden uit het weerbericht en uit onze artikelen, elk in een of
-              twee zinnen.
-            </p>
+            <p>{t.intro}</p>
             <p className="label text-muted">
-              Laatst bijgewerkt op{" "}
-              <time dateTime={updated}>{formatFullDate(updated)}</time>
+              {updatedOn}{" "}
+              <time dateTime={updated}>{formatFullDate(updated, lang)}</time>
             </p>
           </div>
         </div>
@@ -89,7 +90,7 @@ export default function Begrippen({ loaderData }: Route.ComponentProps) {
                       to={term.more.path}
                       className="link inline-flex min-h-11 items-center text-sm"
                     >
-                      Meer over {lowerFirst(term.more.name)}
+                      {t.more(term.more.name)}
                     </Link>
                   </p>
                 ) : null}
@@ -101,10 +102,4 @@ export default function Begrippen({ loaderData }: Route.ComponentProps) {
       <SiteFooter />
     </>
   );
-}
-
-/** "Hittegolf" inside a sentence; "IJzel" and names keep their capitals. */
-function lowerFirst(name: string): string {
-  if (name.startsWith("IJ")) return `ij${name.slice(2)}`;
-  return name.charAt(0).toLowerCase() + name.slice(1);
 }

@@ -1,10 +1,14 @@
 import { useCallback, useRef, useState } from "react";
+import { useTexts } from "~/i18n/LanguageContext";
+import { askTexts } from "~/i18n/texts/ask";
 import type { ChatContext, ChatRequestBody, ChatTurn } from "./ai-chat";
+
+export type ChatError = keyof (typeof askTexts)["nl"]["error"];
 
 interface UseAiChatResult {
   messages: ChatTurn[];
   pending: string | null;
-  error: string | null;
+  error: ChatError | null;
   isStreaming: boolean;
   send: (prompt: string, ctx: ChatContext, label?: string) => Promise<void>;
   cancel: () => void;
@@ -17,9 +21,10 @@ interface UseAiChatResult {
  * own `{error: "..."}` envelope from the proxy.
  */
 export function useAiChat(): UseAiChatResult {
+  const { answerIn } = useTexts(askTexts);
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ChatError | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -55,7 +60,7 @@ export function useAiChat(): UseAiChatResult {
       abortRef.current = ctrl;
 
       const body: ChatRequestBody = {
-        messages: history.map(({ role, content }) => ({ role, content })),
+        messages: withoutLabels(history, answerIn),
         context: ctx,
       };
 
@@ -70,11 +75,7 @@ export function useAiChat(): UseAiChatResult {
           signal: ctrl.signal,
         });
         if (!res.ok || !res.body) {
-          setError(
-            res.status === 503
-              ? "De AI-assistent is nog niet geconfigureerd."
-              : "De AI-assistent kon je vraag niet beantwoorden.",
-          );
+          setError(res.status === 503 ? "notConfigured" : "failed");
           setPending(null);
           setIsStreaming(false);
           return;
@@ -102,7 +103,7 @@ export function useAiChat(): UseAiChatResult {
               try {
                 const json = JSON.parse(data);
                 if (typeof json.error === "string") {
-                  setError(json.error);
+                  setError(chatErrorOf(json.error));
                   continue;
                 }
                 const delta = json?.choices?.[0]?.delta?.content;
@@ -131,15 +132,35 @@ export function useAiChat(): UseAiChatResult {
           setIsStreaming(false);
           return;
         }
-        setError("De verbinding met de AI viel weg.");
+        setError("lost");
         setPending(null);
         setIsStreaming(false);
       } finally {
         abortRef.current = null;
       }
     },
-    [messages, isStreaming],
+    [messages, isStreaming, answerIn],
   );
 
   return { messages, pending, error, isStreaming, send, cancel, reset };
+}
+
+/** The API sends its errors as Dutch text; ours say the same in each language. */
+export function chatErrorOf(text: string): ChatError {
+  const known = Object.entries(askTexts.nl.error) as [ChatError, string][];
+  return known.find(([, dutch]) => dutch === text)?.[0] ?? "failed";
+}
+
+/** What the API gets: no labels, and the last question asks for the language. */
+function withoutLabels(
+  turns: readonly ChatTurn[],
+  answerIn: string | null,
+): ChatTurn[] {
+  return turns.map(({ role, content }, i) => ({
+    role,
+    content:
+      answerIn && i === turns.length - 1
+        ? `${content}\n\n${answerIn}`
+        : content,
+  }));
 }

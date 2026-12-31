@@ -4,6 +4,8 @@
  */
 
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type { Lang } from "~/i18n/languages";
+import { radarTexts } from "~/i18n/texts/radar";
 import { MODEL_AREA } from "./geolocation";
 
 const COLORS = {
@@ -126,7 +128,17 @@ function modelGap(): GeoJSON.FeatureCollection {
   };
 }
 
-export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
+/** A place's name in the language of the page, or else its own. */
+export function placeLabel(
+  lang: Lang,
+): ["coalesce", ["get", string], ["get", string]] {
+  return ["coalesce", ["get", `name:${lang}`], ["get", "name"]];
+}
+
+export function mapStyle(
+  theme: keyof typeof COLORS,
+  lang: Lang,
+): StyleSpecification {
   const c = COLORS[theme];
 
   const places = (
@@ -141,7 +153,7 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     minzoom,
     filter: ["==", ["get", "class"], id],
     layout: {
-      "text-field": ["coalesce", ["get", "name:nl"], ["get", "name"]],
+      "text-field": placeLabel(lang),
       "text-font": ["Noto Sans Regular"],
       "text-size": size,
       "text-variable-anchor": ["left", "right", "top", "bottom"],
@@ -234,7 +246,7 @@ export function mapStyle(theme: keyof typeof COLORS): StyleSpecification {
     source: MODEL_GAP,
     filter: ["!=", ["geometry-type"], "Polygon"],
     layout: {
-      "text-field": "Geen gegevens",
+      "text-field": radarTexts[lang].noData,
       "text-font": ["Noto Sans Regular"],
       "text-size": 13,
     },

@@ -1,6 +1,6 @@
-/** Resource route: GET /llms.txt — what this site is, for AI assistants. */
+/** Resource route: GET /llms.txt — what this site is, for AI assistants. In Dutch. */
 
-import { ARTICLES } from "~/content/kennis.server";
+import { articlesIn } from "~/content/kennis.server";
 import { articlePath } from "~/lib/kennis-seo";
 import { SITE_URL } from "~/lib/seo";
 
@@ -16,10 +16,11 @@ export function loader() {
       `- [API en MCP-server](${SITE_URL}/docs): actuele gegevens ophalen, zonder sleutel. MCP-adres: ${SITE_URL}/api/mcp`,
     ].join("\n"),
     "## Kennis",
-    ARTICLES.map(
-      (a) =>
-        `- [${a.heading}](${SITE_URL}${articlePath(a.slug)}): ${a.description}`,
-    )
+    articlesIn("nl")
+      .map(
+        (a) =>
+          `- [${a.heading}](${SITE_URL}${articlePath(a.slug)}): ${a.description}`,
+      )
       .concat(
         `- [Weerbegrippen](${SITE_URL}/kennis/begrippen): weerwoorden kort uitgelegd`,
       )
