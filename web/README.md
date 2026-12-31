@@ -20,6 +20,8 @@ app/
 ├── routes.ts             # route table
 ├── routes/               # route modules (loaders + components)
 ├── components/           # UI components (see below)
+├── content/              # articles, glossary, privacy, terms and docs per language
+├── i18n/                 # languages, addresses, and the texts of the interface
 └── lib/                  # formatting, API client, hooks
 ```
 
@@ -63,7 +65,9 @@ All four (`typecheck`, `lint`, `format:check`, `test`) run in CI on every push �
 ## Conventions
 
 - Strict TypeScript; no `any`. Validate external data (KNMI, API responses) with Zod at the boundary.
-- Microcopy in Dutch; keep English fallback strings where they exist.
+- Four languages: Dutch at the plain address (`/kennis`), English, French and German behind a prefix (`/de/kennis`). The address alone decides; there is no redirect by browser or IP.
+- No text in components: it comes from `app/i18n/texts/` with `useTexts(...)`. A missing language or key is a type error. Sentences with a number or time in them are functions.
+- Pure functions take the language as an argument. Link with `~/i18n/Link` and the Dutch path; it keeps the language.
 - Accessibility: WCAG 2.2 AA. Keyboard-reachable controls, visible focus, ARIA on map controls, `prefers-reduced-motion` disables animation.
 - Performance budget: LCP < 1.5 s on 4G; Lighthouse ≥ 95.
 

@@ -1,5 +1,7 @@
 /** Checks on one page. Each returns [severity, message] pairs. */
 
+import { barePath, langOf, TRANSLATIONS } from "./language.mjs";
+
 const SITE = "https://openweer.nl";
 
 export function checkPage(path, page) {
@@ -44,8 +46,30 @@ function checkHead(doc, path, robots) {
       found.push(["medium", `no og:${name}`]);
   if (/noindex/.test(metaOf(doc, "name", "robots") + robots))
     found.push(["high", "is noindex"]);
-  if (doc.documentElement.lang !== "nl") found.push(["medium", "no lang=nl"]);
-  return found;
+  if (doc.documentElement.lang !== langOf(path))
+    found.push(["medium", `no lang=${langOf(path)}`]);
+  return [...found, ...checkTranslations(doc, path)];
+}
+
+/** Every page names itself and its translations, and Dutch for all others. */
+function checkTranslations(doc, path) {
+  const dutch = barePath(path);
+  const wanted = {
+    nl: dutch,
+    ...Object.fromEntries(
+      TRANSLATIONS.map((lang) => [
+        lang,
+        `/${lang}${dutch === "/" ? "" : dutch}`,
+      ]),
+    ),
+    "x-default": dutch,
+  };
+  return Object.entries(wanted).flatMap(([lang, address]) => {
+    const link = doc.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+    return link?.getAttribute("href") === SITE + address
+      ? []
+      : [["high", `hreflang ${lang} is ${link?.getAttribute("href")}`]];
+  });
 }
 
 function checkHeadings(doc) {
