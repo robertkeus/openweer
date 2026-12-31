@@ -100,7 +100,7 @@ private struct FailureBlock: View {
         case .offline:
             return L("Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw.")
         case .outsideRadar:
-            return L("De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek.")
+            return L("De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek.")
         }
     }
 }

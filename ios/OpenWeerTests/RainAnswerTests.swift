@@ -98,7 +98,9 @@ final class RainAnswerTests: LanguageTestCase {
         let a = answer(F.shower)
         XCTAssertEqual(a.headline(at: F.at(10)), "Droog.")
         XCTAssertEqual(a.detail(at: F.at(10)), "Om 14:45 begint het te regenen.")
-        XCTAssertEqual(a.detail(at: F.at(90)), "Daarna blijft het droog.")
+        // Never more certain than the last sample.
+        XCTAssertEqual(a.detail(at: F.at(90)), "Zeker tot 16:20 droog.")
+        XCTAssertEqual(answer(F.shower, hourly: [0, 0]).detail(at: F.at(90)), "Daarna blijft het droog.")
     }
 
     func test_scrubIntoThePast() {
@@ -116,7 +118,17 @@ final class RainAnswerTests: LanguageTestCase {
     }
 
     func test_momentWithoutASample() {
-        XCTAssertEqual(answer(F.shower).headline(at: F.at(400)), "Geen\nregenbeeld.")
+        let a = answer([0, 0] + F.shower, from: -10)
+        XCTAssertEqual(a.headline(at: F.at(-60)), "Geen\nregenbeeld.")
+        XCTAssertEqual(a.detail(at: F.at(-60)), "Voor dit moment is er geen meting.")
+    }
+
+    /// South and east Germany: radar for two hours, no weather model after that.
+    func test_pastTheRadarWithoutTheHourlyModel() {
+        let a = answer(F.shower)
+        XCTAssertEqual(a.headline(at: F.at(400)), "Hier nog\nonbekend.")
+        XCTAssertEqual(a.detail(at: F.at(400)),
+                       "De kaart kijkt hier twee uur vooruit. De verwachting per uur staat bij Komende dagen.")
     }
 
     // MARK: English

@@ -58,7 +58,7 @@ struct MapPanel: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.horizontal, 20)
                 // Its own line: beside the buttons it is too wide for a phone.
-                Text(verbatim: "© KNMI, OpenMapTiles, OpenStreetMap")
+                Text(verbatim: "© KNMI, DWD, OpenMapTiles, OpenStreetMap")
                     .label(11)
                     .foregroundStyle(Color.owMuted)
                     .fixedSize() // a credit is only a credit when all of it is there

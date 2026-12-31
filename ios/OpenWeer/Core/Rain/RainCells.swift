@@ -12,14 +12,14 @@ struct RainColumns: View {
         case mono
     }
 
-    /// Rain class (0...6) per column.
-    let levels: [Int]
+    /// Rain class (0...6) per column; nil leaves it empty.
+    let levels: [Int?]
     let gap: CGFloat
     let palette: Palette
 
     static let rows = CGFloat(RainClass.levels.count)
 
-    init(levels: [Int], gap: CGFloat = 2, palette: Palette = .paper) {
+    init(levels: [Int?], gap: CGFloat = 2, palette: Palette = .paper) {
         self.levels = levels
         self.gap = gap
         self.palette = palette
@@ -39,7 +39,8 @@ struct RainColumns: View {
             guard !levels.isEmpty else { return }
             let column = (size.width + gap) / CGFloat(levels.count)
             let row = (size.height + gap) / Self.rows
-            for (i, level) in levels.enumerated() {
+            for (i, known) in levels.enumerated() {
+                guard let level = known else { continue }
                 let x = CGFloat(i) * column
                 if level == 0 {
                     let dash = CGRect(x: x, y: size.height - 2, width: column - gap, height: 2)
