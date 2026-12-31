@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import os
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 from openweer._logging import get_logger
@@ -19,7 +20,8 @@ from openweer.dwd.radar import rv_folder
 from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.datasets import Dataset, get_dataset
 from openweer.tiler.manifest import ManifestStore
-from openweer.tiler.pipeline import RadarTilePipeline
+from openweer.tiler.pipeline import DEFAULT_ZOOMS, RadarTilePipeline
+from openweer.tiler.uk_layer import UkLayer
 
 log = get_logger(__name__)
 
@@ -48,7 +50,22 @@ class TilerWorker:
                     self._maybe_render(dataset)
                 except Exception:
                     log.exception("tiler.poll_failed", dataset=dataset.key)
-            await asyncio.sleep(self.poll_interval_s)
+            # One UK frame at a time, so a new Dutch image never waits long.
+            drew = self._draw_uk()
+            await asyncio.sleep(0 if drew else self.poll_interval_s)
+
+    def _draw_uk(self) -> bool:
+        uk = self.pipeline.uk
+        if uk is None:
+            return False
+        try:
+            frame = uk.draw_next(self.pipeline.manifest.read().frames, now=datetime.now(UTC))
+        except Exception:
+            log.exception("tiler.uk_failed")
+            return False
+        if frame is not None:
+            log.debug("tiler.uk_drawn", frame_id=frame.id)
+        return frame is not None
 
     def _prune(self, *, at_boot: bool = False) -> None:
         try:
@@ -116,6 +133,12 @@ def build_default_worker(
         manifest=ManifestStore(manifest_path),
         dwd_dir=rv_folder(data_dir),
         icon_dir=icon_folder(data_dir),
+        uk=UkLayer(
+            data_dir=data_dir,
+            tiles_dir=tiles_dir,
+            layer_dir=data_dir / "tiles_uk",
+            zoom_levels=DEFAULT_ZOOMS,
+        ),
     )
     return TilerWorker(
         ingest_storage=ingest,

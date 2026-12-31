@@ -27,6 +27,8 @@ WEB_MERCATOR = CRS.from_epsg(3857)
 def reproject_to_3857(
     sub: RadarSubImage,
     bbox_ll: tuple[float, float, float, float],
+    *,
+    grid_m: int = _GRID_M,
 ) -> tuple[np.ndarray, Affine, tuple[float, float, float, float]]:
     from rasterio.warp import transform_bounds
 
@@ -38,8 +40,8 @@ def reproject_to_3857(
         src_w,
         src_h,
         *_src_bounds_from(sub.transform, src_w, src_h),
-        dst_width=int((dst_bounds_3857[2] - dst_bounds_3857[0]) / _GRID_M),
-        dst_height=int((dst_bounds_3857[3] - dst_bounds_3857[1]) / _GRID_M),
+        dst_width=int((dst_bounds_3857[2] - dst_bounds_3857[0]) / grid_m),
+        dst_height=int((dst_bounds_3857[3] - dst_bounds_3857[1]) / grid_m),
     )
     # We pin the destination grid to that bbox so every frame shares an exact extent.
     px_x = (dst_bounds_3857[2] - dst_bounds_3857[0]) / dst_w
@@ -185,6 +187,12 @@ def _blend_columns(rows: np.ndarray, c0: np.ndarray, c1: np.ndarray, fx: np.ndar
 # Tile math (Web Mercator XYZ) — small, dependency-free helpers.
 
 
+def tile_position(lon: float, lat: float, z: int) -> tuple[int, float]:
+    """The tile column at `lon`, and how far into that tile it lies, from 0 to 1."""
+    column = _lonlat_to_tile(lon, lat, z)[0]
+    return column, (lon + 180.0) / 360.0 * 2**z - column
+
+
 def _lonlat_to_tile(lon: float, lat: float, z: int) -> tuple[int, int]:
     n = 2**z
     x = int((lon + 180.0) / 360.0 * n)
@@ -204,4 +212,4 @@ def _tile_bounds_3857(z: int, x: int, y: int) -> tuple[float, float, float, floa
     return (left, bottom, right, top)
 
 
-__all__ = ["TILE_SIZE", "WEB_MERCATOR", "reproject_to_3857", "write_zoom"]
+__all__ = ["TILE_SIZE", "WEB_MERCATOR", "reproject_to_3857", "tile_position", "write_zoom"]
