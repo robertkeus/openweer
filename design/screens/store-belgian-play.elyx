@@ -1,0 +1,245 @@
+import "screens/store-play.elyx" as P
+import "screens/store-play-tablet.elyx" as B
+import "screens/store-play-assets.elyx" as F
+import "store/play-main-be.png" as playMain
+import "store/play-ahead-be.png" as playAhead
+import "store/play-alert-be.png" as playAlert
+import "store/play-days-be.png" as playDays
+import "store/play-ask-be.png" as playAsk
+import "store/play-widget-rain-be.png" as playWRain
+import "store/play-widget-now-be.png" as playWNow
+import "store/play-widget-map-be.png" as playWMap
+import "store/play-widget-days-be.png" as playWDays
+import "store/play-dark-be.png" as playDark
+import "store/play-tab-main-be.png" as playTabMain
+import "store/play-tab-ahead-be.png" as playTabAhead
+import "store/play-tab-ask-be.png" as playTabAsk
+import "store/play-feature-be.png" as playFeature
+
+// Store artwork for Dutch-speaking Belgium, only on Google Play: the App Store has one Dutch page for all countries.
+// Only words and captures differ from the Dutch panels; the export scripts are the same.
+export playABe = frame : P.playA {
+  left: 0px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: playMain
+    }
+  }
+
+  ask {
+    contents: "Blijf ik\ndroog?"
+  }
+
+  say {
+    contents: "Het radarbeeld voor België,\nvertaald naar één zin."
+  }
+}
+
+export playBBe = frame : P.playB {
+  left: 528px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: playAhead
+    }
+  }
+
+  times {
+    shot {
+      fill[0].image.ref: playAhead
+    }
+  }
+
+  ask {
+    contents: "Hoe hard gaat\nhet regenen?"
+  }
+
+  say {
+    contents: "Schuif tot twee uur vooruit,\nper vijf minuten."
+  }
+}
+
+export playCBe = frame : P.playC {
+  left: 1056px,
+  top: 0px,
+
+  card {
+    fill[0].image.ref: playAlert
+  }
+
+  ask {
+    contents: "Wanneer\nbegint het?"
+  }
+
+  say {
+    contents: "Eén melding, net vóór de bui.\nJe toestel kijkt zelf."
+  }
+}
+
+export playDBe = frame : P.playD {
+  left: 1584px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: playDays
+    }
+  }
+
+  ask {
+    contents: "En dit\nweekend?"
+  }
+
+  say {
+    contents: "Acht dagen vooruit.\nTik op een dag voor het weer per uur."
+  }
+}
+
+export playEBe = frame : P.playE {
+  left: 2112px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: playAsk
+    }
+  }
+
+  ask {
+    contents: "Kan ik nu\nfietsen?"
+  }
+
+  say {
+    contents: "Vraag het in gewone taal.\nEen AI-model antwoordt."
+  }
+}
+
+export playFBe = frame : P.playF {
+  left: 2640px,
+  top: 0px,
+
+  answer {
+    fill[0].image.ref: playWRain
+  }
+
+  now {
+    fill[0].image.ref: playWNow
+  }
+
+  map {
+    fill[0].image.ref: playWMap
+  }
+
+  days {
+    fill[0].image.ref: playWDays
+  }
+
+  ask {
+    contents: "Nog\nsneller?"
+  }
+
+  say {
+    contents: "Vier widgets voor je beginscherm."
+  }
+}
+
+export playGBe = frame : P.playG {
+  left: 3168px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: playDark
+    }
+  }
+
+  ask {
+    contents: "Ook in\nhet donker."
+  }
+
+  say {
+    contents: "Hoe lichter het blauw,\nhoe harder de regen."
+  }
+}
+
+export playTabletABe = frame : B.playTabletA {
+  left: 0px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: playTabMain
+    }
+  }
+
+  ask {
+    contents: "Blijf ik droog?"
+  }
+
+  say {
+    contents: "Het radarbeeld voor België, vertaald naar één zin."
+  }
+}
+
+export playTabletBBe = frame : B.playTabletB {
+  left: 1536px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: playTabAhead
+    }
+  }
+
+  ask {
+    contents: "Hoe hard gaat het regenen?"
+  }
+
+  say {
+    contents: "Schuif tot twee uur vooruit, per vijf minuten."
+  }
+}
+
+export playTabletCBe = frame : B.playTabletC {
+  left: 3072px,
+  top: 928px,
+
+  device {
+    screen {
+      fill[0].image.ref: playTabAsk
+    }
+  }
+
+  ask {
+    contents: "Kan ik nu fietsen?"
+  }
+
+  say {
+    contents: "Vraag het in gewone taal. Een AI-model antwoordt."
+  }
+}
+
+export playFeatureBe = frame : F.playFeature {
+  left: 0px,
+  top: 1792px,
+
+  map {
+    overrides: [insert(shot, after = F.playFeature.map.world)]
+  }
+
+  ask {
+    contents: "Blijf ik\ndroog?",
+    font-size: 124
+  }
+}
+
+shot = frame {
+  left: 0px,
+  top: 0px,
+  width: 428px,
+  height: 500px,
+  fill: {image: {ref: playFeature}}
+}

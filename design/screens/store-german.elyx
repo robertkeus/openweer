@@ -1,0 +1,302 @@
+import "screens/store-iphone.elyx" as I
+import "screens/store-ipad.elyx" as D
+import "screens/store-assets.elyx" as A
+import "store/phone-main-de.png" as phoneMain
+import "store/phone-ahead-de.png" as phoneAhead
+import "store/widget-lock-de.png" as wLock
+import "store/phone-days-de.png" as phoneDays
+import "store/phone-ask-de.png" as phoneAsk
+import "store/widget-rainS-de.png" as wRains
+import "store/widget-nowS-de.png" as wNows
+import "store/widget-daysM-de.png" as wDaysm
+import "store/widget-mapL-de.png" as wMapl
+import "store/pad-main-de.png" as padMain
+import "store/pad-ahead-de.png" as padAhead
+import "store/pad-ask-de.png" as padAsk
+import "store/widget-rainM-de.png" as wRainm
+import "store/widget-daysL-de.png" as wDaysl
+import "store/widget-nowM-de.png" as wNowm
+import "store/widget-mapM-de.png" as wMapm
+
+// Store artwork for Germany. The app speaks Dutch and English, so a German place in the English app.
+// Only words and captures differ from the Dutch panels; the export scripts are the same.
+export iphoneADe = frame : I.iphoneA {
+  left: 0px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneMain
+    }
+  }
+
+  ask {
+    contents: "Bleibe ich\ntrocken?"
+  }
+
+  say {
+    contents: "Regenradar des DWD,\nübersetzt in einen Satz."
+  }
+}
+
+export iphoneBDe = frame : I.iphoneB {
+  left: 528px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneAhead
+    }
+  }
+
+  ask {
+    contents: "Wie stark\nregnet es?"
+  }
+
+  say {
+    contents: "Bis zu zwei Stunden voraus,\nin Schritten von fünf Minuten."
+  }
+}
+
+export iphoneCDe = frame : I.iphoneC {
+  left: 1056px,
+  top: 0px,
+
+  card {
+    fill[0].image.ref: wLock
+  }
+
+  ask {
+    contents: "Wann geht\nes los?"
+  }
+
+  say {
+    contents: "Eine Meldung, kurz vor dem Schauer.\nUnd live auf dem Sperrbildschirm."
+  }
+
+  date {
+    contents: "Donnerstag, 24. Dezember"
+  }
+}
+
+export iphoneDDe = frame : I.iphoneD {
+  left: 1584px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneDays
+    }
+  }
+
+  ask {
+    contents: "Und am\nWochenende?"
+  }
+
+  say {
+    contents: "Acht Tage voraus.\nTippe auf einen Tag für jede Stunde."
+  }
+}
+
+export iphoneEDe = frame : I.iphoneE {
+  left: 2112px,
+  top: 0px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneAsk
+    }
+  }
+
+  ask {
+    contents: "Kann ich jetzt\nRad fahren?"
+  }
+
+  say {
+    contents: "Frag in eigenen Worten.\nAntwort aus der letzten Messung."
+  }
+}
+
+export iphoneFDe = frame : I.iphoneF {
+  left: 2640px,
+  top: 0px,
+
+  a {
+    fill[0].image.ref: wRains
+  }
+
+  b {
+    fill[0].image.ref: wNows
+  }
+
+  d {
+    fill[0].image.ref: wDaysm
+  }
+
+  c {
+    fill[0].image.ref: wMapl
+  }
+
+  ask {
+    contents: "Noch\nschneller?"
+  }
+
+  say {
+    contents: "Die Antwort steht auch\nauf dem Home-Bildschirm."
+  }
+}
+
+export ipadADe = frame : D.ipadA {
+  left: 0px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padMain
+    }
+  }
+
+  ask {
+    contents: "Bleibe ich\ntrocken?"
+  }
+
+  say {
+    contents: "Regenradar des DWD,\nübersetzt in einen Satz."
+  }
+}
+
+export ipadBDe = frame : D.ipadB {
+  left: 1652px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padAhead
+    }
+  }
+
+  ask {
+    contents: "Wie stark\nregnet es?"
+  }
+
+  say {
+    contents: "Bis zu zwei Stunden voraus,\nin Schritten von fünf Minuten."
+  }
+}
+
+export ipadCDe = frame : D.ipadC {
+  left: 3304px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padMain
+    }
+  }
+
+  ask {
+    contents: "Und am\nWochenende?"
+  }
+
+  say {
+    contents: "Acht Tage, immer\nneben dem Radar."
+  }
+}
+
+export ipadDDe = frame : D.ipadD {
+  left: 4956px,
+  top: 1148px,
+
+  device {
+    screen {
+      fill[0].image.ref: padAsk
+    }
+  }
+
+  ask {
+    contents: "Kann ich jetzt\nRad fahren?"
+  }
+
+  say {
+    contents: "Frag in eigenen Worten.\nDie Antwort kommt aus\nder letzten Messung."
+  }
+}
+
+export ipadEDe = frame : D.ipadE {
+  left: 6608px,
+  top: 1148px,
+
+  a {
+    fill[0].image.ref: wMapl
+  }
+
+  b {
+    fill[0].image.ref: wRainm
+  }
+
+  d {
+    fill[0].image.ref: wRains
+  }
+
+  e {
+    fill[0].image.ref: wNows
+  }
+
+  f {
+    fill[0].image.ref: wDaysl
+  }
+
+  h {
+    fill[0].image.ref: wNowm
+  }
+
+  i {
+    fill[0].image.ref: wDaysm
+  }
+
+  j {
+    fill[0].image.ref: wMapm
+  }
+
+  ask {
+    contents: "Noch\nschneller?"
+  }
+
+  say {
+    contents: "Die Antwort steht auch\nauf dem Home-Bildschirm."
+  }
+}
+
+export headerDe = frame : A.header {
+  left: 0px,
+  top: 2388px,
+
+  now {
+    contents: "Jetzt, Berlin 14:05"
+  }
+
+  answer {
+    contents: "Trocken bis\n14:45.",
+    font-size: 140
+  }
+}
+
+export searchResultDe = frame : A.searchResult {
+  left: 2304px,
+  top: 2388px,
+
+  device {
+    screen {
+      fill[0].image.ref: phoneMain
+    }
+  }
+
+  ask {
+    contents: "Bleibe ich\ntrocken?",
+    font-size: 124
+  }
+
+  say {
+    contents: "Regenradar des DWD,\nübersetzt in einen Satz."
+  }
+}
