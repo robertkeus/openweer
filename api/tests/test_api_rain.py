@@ -41,9 +41,9 @@ async def test_rain_503_when_no_radar_file_yet(client: httpx.AsyncClient) -> Non
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.99, 4.89),  # too far south
+        (49.39, 4.89),  # too far south
         (54.01, 4.89),  # too far north
-        (52.37, 2.99),  # too far west
+        (52.37, 2.39),  # too far west
         (52.37, 8.01),  # too far east
         (-91, 0),  # nonsense
     ],
@@ -134,3 +134,23 @@ async def test_reads_files_before_anyone_asks(
     settings = Settings(_env_file=None, OPENWEER_DATA_DIR=tmp_path)  # type: ignore[call-arg]
     async with LifespanManager(create_app(settings=settings)):
         assert await asyncio.to_thread(read.wait, 5)
+
+
+@pytest.mark.parametrize("lat, lon", [(50.85, 4.35), (49.68, 5.81), (51.09, 2.59)])
+async def test_answers_for_belgium(
+    client: httpx.AsyncClient, tmp_path: Path, lat: float, lon: float
+) -> None:
+    """Brussels, Arlon and De Panne: the middle and both far corners."""
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    r = await client.get(f"/api/rain/{lat}/{lon}")
+    assert r.status_code == 200
+    assert [s["mm_per_h"] for s in r.json()["samples"]] == pytest.approx([12.0] * 3)
+
+
+async def test_503_instead_of_dry_without_radar_data(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_radar(tmp_path, 1, 0, pv=65534)  # KNMI's code for "no measurement"
+    r = await client.get("/api/rain/52.37/4.89")
+    assert r.status_code == 503
+    assert "geen radargegevens" in r.text

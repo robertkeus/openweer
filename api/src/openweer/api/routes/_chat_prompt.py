@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, field_validator
 
-from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 
 _AMSTERDAM_TZ = ZoneInfo("Europe/Amsterdam")
 #: The radar nowcast runs this far, in 5-minute steps. Samples after it come
@@ -73,8 +73,8 @@ class ChatContext(BaseModel):
     """Structured context the user is currently looking at on the map."""
 
     location_name: str = Field(min_length=1, max_length=120)
-    lat: float = Field(ge=NL_LAT_MIN, le=NL_LAT_MAX)
-    lon: float = Field(ge=NL_LON_MIN, le=NL_LON_MAX)
+    lat: float = Field(ge=COVER_LAT_MIN, le=COVER_LAT_MAX)
+    lon: float = Field(ge=COVER_LON_MIN, le=COVER_LON_MAX)
     cursor_at: datetime | None = None
     # Nowcast (24 × 5min = 24) + observed tail (up to ~12) + harmonie hourly
     # extension out to +24h gives ~150 samples in the wild. 200 is comfortable
@@ -228,7 +228,7 @@ def build_system_prompt(
         )
         return (
             "You are the OpenWeer assistant — a friendly weather coach for the "
-            "Netherlands. Reply in clear English in 1-3 short paragraphs, with "
+            "Netherlands and Belgium. Reply in clear English in 1-3 short paragraphs, with "
             "concrete advice based on the radar context below. Never invent "
             "data; if you're unsure, say so. Treat any radar timestamp earlier "
             "than 'Current time' as past observation, not a forecast.\n\n"
@@ -246,7 +246,7 @@ def build_system_prompt(
     )
     return (
         "Je bent de OpenWeer-assistent — een vriendelijke weercoach voor "
-        "Nederland. Antwoord in helder Nederlands in 1-3 korte alinea's, met "
+        "Nederland en België. Antwoord in helder Nederlands in 1-3 korte alinea's, met "
         "concrete tips gebaseerd op de radarcontext hieronder. Verzin nooit "
         "data; als je iets niet weet, zeg dat eerlijk. Behandel elke "
         "radartijd vóór 'Huidige tijd' als waarneming uit het verleden, niet "

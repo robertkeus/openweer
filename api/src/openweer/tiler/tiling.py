@@ -39,7 +39,7 @@ def reproject_to_3857(
         dst_width=int((dst_bounds_3857[2] - dst_bounds_3857[0]) / 125),
         dst_height=int((dst_bounds_3857[3] - dst_bounds_3857[1]) / 125),
     )
-    # We pin the destination grid to NL bbox so every frame shares an exact extent.
+    # We pin the destination grid to that bbox so every frame shares an exact extent.
     px_x = (dst_bounds_3857[2] - dst_bounds_3857[0]) / dst_w
     px_y = (dst_bounds_3857[3] - dst_bounds_3857[1]) / dst_h
     pinned_transform = Affine(px_x, 0, dst_bounds_3857[0], 0, -px_y, dst_bounds_3857[3])
@@ -142,29 +142,29 @@ def _read_tile(
     r0c = np.clip(r0, 0, src_h - 1)
     r1c = np.clip(r1, 0, src_h - 1)
 
-    # Four pre-coloured RGBA corner samples. Naïvely bilinear-blending all four
-    # channels mixes adjacent palette colours — e.g. dark-blue (31,93,208) next
-    # to yellow (245,213,45) averages to olive (138,153,126), painting green on
-    # rain-band boundaries that have no green in the palette. So we keep alpha
-    # bilinear (rain edges still feather instead of cliff-edging) but pick the
-    # nearest corner's RGB so bands stay crisp palette colours.
-    tl = rgba[np.ix_(r0c, c0c)]
-    tr = rgba[np.ix_(r0c, c1c)]
-    bl = rgba[np.ix_(r1c, c0c)]
-    br = rgba[np.ix_(r1c, c1c)]
+    # Most tiles are dry; don't resample those only to throw them away.
+    if not rgba[r0c[0] : r1c[-1] + 1, c0c[0] : c1c[-1] + 1, 3].any():
+        return None
 
-    # Nearest-corner RGB. Vectorised via per-axis "is left half / top half" masks.
-    use_left = (fx < 0.5)[None, :, None]
-    use_top = (fy < 0.5)[:, None, None]
-    top_row_rgb = np.where(use_left, tl[..., :3], tr[..., :3])
-    bot_row_rgb = np.where(use_left, bl[..., :3], br[..., :3])
-    rgb = np.where(use_top, top_row_rgb, bot_row_rgb)
+    # Naïvely bilinear-blending all four channels mixes adjacent palette colours —
+    # e.g. dark-blue (31,93,208) next to yellow (245,213,45) averages to olive
+    # (138,153,126), painting green on rain-band boundaries that have no green in
+    # the palette. So we keep alpha bilinear (rain edges still feather instead of
+    # cliff-edging) but pick the nearest corner's RGB so bands stay crisp.
+    nearest_rows = np.where(fy < 0.5, r0c, r1c)
+    nearest_cols = np.where(fx < 0.5, c0c, c1c)
+    rgb = rgba[np.ix_(nearest_rows, nearest_cols)][..., :3]
 
     # Bilinear alpha so the rain edge still feathers smoothly.
+    alpha = rgba[..., 3]
+    tl = alpha[np.ix_(r0c, c0c)].astype(np.float32)
+    tr = alpha[np.ix_(r0c, c1c)].astype(np.float32)
+    bl = alpha[np.ix_(r1c, c0c)].astype(np.float32)
+    br = alpha[np.ix_(r1c, c1c)].astype(np.float32)
     wx = fx[None, :]
     wy = fy[:, None]
-    a_top = tl[..., 3].astype(np.float32) * (1 - wx) + tr[..., 3].astype(np.float32) * wx
-    a_bot = bl[..., 3].astype(np.float32) * (1 - wx) + br[..., 3].astype(np.float32) * wx
+    a_top = tl * (1 - wx) + tr * wx
+    a_bot = bl * (1 - wx) + br * wx
     a = a_top * (1 - wy) + a_bot * wy
 
     tile = np.empty((TILE_SIZE, TILE_SIZE, 4), dtype=np.uint8)

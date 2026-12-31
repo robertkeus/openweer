@@ -1,11 +1,19 @@
-"""NL bounding box used for API-boundary coordinate validation.
+"""Bounding boxes for coordinate validation at the API boundary (OWASP A03).
 
-A coordinate outside this box is rejected at the route level (OWASP A03).
-The box is intentionally a few tenths of a degree wider than the political
-border so that nearby coastal/border requests still resolve to a station.
+`COVER_*` is where OpenWeer answers: the Netherlands and Belgium. All of it lies
+inside the grid of KNMI's radar composite, which includes the Belgian radars,
+and inside that of the HARMONIE model.
+
+`NL_*` is for what stays Dutch, such as the events. That box is a few tenths of
+a degree wider than the border, so places on the coast still fit.
 """
 
 from __future__ import annotations
+
+COVER_LAT_MIN: float = 49.4
+COVER_LAT_MAX: float = 54.0
+COVER_LON_MIN: float = 2.4
+COVER_LON_MAX: float = 8.0
 
 NL_LAT_MIN: float = 50.0
 NL_LAT_MAX: float = 54.0

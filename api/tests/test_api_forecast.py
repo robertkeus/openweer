@@ -169,9 +169,9 @@ async def test_forecast_503_when_ecmwf_fails(
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.99, 4.89),  # too far south
+        (49.39, 4.89),  # too far south
         (54.01, 4.89),  # too far north
-        (52.37, 2.99),  # too far west
+        (52.37, 2.39),  # too far west
         (52.37, 8.01),  # too far east
     ],
 )

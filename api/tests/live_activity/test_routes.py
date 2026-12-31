@@ -40,6 +40,14 @@ async def test_follow_and_unfollow(client: httpx.AsyncClient, tmp_path: Path) ->
     assert (await client.delete(URL)).status_code == 204
 
 
+@pytest.mark.parametrize(("latitude", "longitude"), [(51.23, 2.92), (49.68, 5.81)])
+async def test_follows_a_place_in_belgium(
+    client: httpx.AsyncClient, latitude: float, longitude: float
+) -> None:
+    body = {"latitude": latitude, "longitude": longitude}  # Ostend and Arlon
+    assert (await client.put(URL, json=body)).status_code == 204
+
+
 @pytest.mark.parametrize(
     "body",
     [

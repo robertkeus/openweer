@@ -19,7 +19,7 @@ from fastapi import Path as PathParam
 from pydantic import BaseModel
 
 from openweer._logging import get_logger
-from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.api.dependencies import (
     AppState,
     get_state,
@@ -36,6 +36,7 @@ log = get_logger(__name__)
 router = APIRouter(prefix="/api", tags=["rain"])
 
 _WARM_EVERY_S = 20.0
+_WARM_PLACE = (52.1, 5.18)  # De Bilt; any place will do, the files are what counts
 
 
 class RainSampleOut(BaseModel):
@@ -55,8 +56,8 @@ class RainResponse(BaseModel):
 async def rain(
     state: Annotated[AppState, Depends(get_state)],
     response: Response,
-    lat: Annotated[float, PathParam(ge=NL_LAT_MIN, le=NL_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=NL_LON_MIN, le=NL_LON_MAX, examples=[4.89])],
+    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
+    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
 ) -> RainResponse:
     hdf5_path = latest_radar_forecast_path(state)
     if hdf5_path is None:
@@ -67,11 +68,20 @@ async def rain(
 
     response.headers["Cache-Control"] = "public, max-age=60"
     # Sampling is file and CPU work; in a thread it leaves the event loop free.
-    return await asyncio.to_thread(_answer, state, hdf5_path, lat, lon)
+    answer = await asyncio.to_thread(_answer, state, hdf5_path, lat, lon)
+    if answer is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Voor deze plek zijn er nu geen radargegevens.",
+        )
+    return answer
 
 
-def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainResponse:
+def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainResponse | None:
+    """The timeline for one place; None where the radar has no data."""
     nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon)
+    if not nowcast.samples:
+        return None
     analysis_at = nowcast.analysis_at
     # History fills the slider's bars to the left of "Nu", HARMONIE those past the
     # nowcast. Both are extras: files that are missing or broken only leave gaps.
@@ -100,7 +110,7 @@ async def keep_warm(state: AppState) -> None:
         try:
             hdf5_path = latest_radar_forecast_path(state)
             if hdf5_path is not None:
-                await asyncio.to_thread(_answer, state, hdf5_path, NL_LAT_MIN, NL_LON_MIN)
+                await asyncio.to_thread(_answer, state, hdf5_path, *_WARM_PLACE)
         except Exception:
             log.exception("rain.warm_failed")
         await asyncio.sleep(_WARM_EVERY_S)

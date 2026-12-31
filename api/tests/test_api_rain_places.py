@@ -32,12 +32,12 @@ async def client(tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
             yield c
 
 
-def _ingest_radar(tmp_path: Path) -> None:
+def _ingest_radar(tmp_path: Path, *, pv: int = 0) -> None:
     storage = IngestStorage(tmp_path)
     radar = get_dataset("radar_forecast")
     path = storage.raw_path(radar, "rad.h5")
     path.parent.mkdir(parents=True, exist_ok=True)
-    _make_radar(path)
+    _make_radar(path, pv=pv)
     storage.write_manifest(
         radar,
         ManifestEntry(
@@ -75,3 +75,12 @@ async def test_returns_every_city_and_parses_the_file_once(
     assert [p["name"] for p in body["places"]] == [c.name for c in MAJOR_CITIES]
     assert body["places"][0]["temperature_c"] is None
     assert [s["minutes_ahead"] for s in body["places"][0]["samples"]] == [0, 5, 10]
+
+
+async def test_leaves_out_cities_without_radar_data(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_radar(tmp_path, pv=65534)
+    r = await client.get("/api/rain/places")
+    assert r.status_code == 200
+    assert r.json()["places"] == []

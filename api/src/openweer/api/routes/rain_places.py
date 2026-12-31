@@ -85,6 +85,7 @@ def _build(radar_path: Path, obs_path: Path | None) -> PlacesResponse:
                 ],
             )
             for city, nowcast in zip(MAJOR_CITIES, nowcasts, strict=True)
+            if nowcast.samples
         ],
     )
 

@@ -7,7 +7,9 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+import pytest
 
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.forecast.rain_2h import sample_rain_nowcast
 
 
@@ -64,3 +66,30 @@ def test_dict_serialisation_round_trip(tmp_path: Path) -> None:
     assert d["lon"] == 5.0
     assert isinstance(d["samples"], list)
     assert {"minutes_ahead", "mm_per_h", "valid_at"} <= set(d["samples"][0])
+
+
+@pytest.mark.parametrize("lat", [COVER_LAT_MIN, COVER_LAT_MAX])
+@pytest.mark.parametrize("lon", [COVER_LON_MIN, COVER_LON_MAX])
+def test_the_whole_coverage_area_lies_inside_the_radar_grid(
+    tmp_path: Path, lat: float, lon: float
+) -> None:
+    path = tmp_path / "rad.h5"
+    _make_radar_with_rain_at(path, col=350, row=400)
+    assert len(sample_rain_nowcast(path, lat=lat, lon=lon).samples) == 3
+
+
+def test_no_samples_outside_the_grid(tmp_path: Path) -> None:
+    """Berlin must not come back as dry."""
+    path = tmp_path / "rad.h5"
+    _make_radar_with_rain_at(path, col=350, row=400)
+    assert sample_rain_nowcast(path, lat=52.52, lon=13.4).samples == ()
+
+
+@pytest.mark.parametrize("missing", [65534, 65535])
+def test_missing_pixels_leave_a_gap(tmp_path: Path, missing: int) -> None:
+    path = tmp_path / "rad.h5"
+    _make_radar_with_rain_at(path, col=350, row=400)
+    with h5py.File(path, "r+") as f:
+        f["image2/image_data"][...] = missing
+    nc = sample_rain_nowcast(path, lat=52.0, lon=5.0)
+    assert [s.minutes_ahead for s in nc.samples] == [0, 10]
