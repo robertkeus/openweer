@@ -39,11 +39,12 @@ _MAX_HOURS = 192
 _MAX_BODY_BYTES = 64 * 1024
 
 _INSTRUCTIONS = (
-    "Weather for the Netherlands and Belgium only, from KNMI open data. Tools take "
-    "the coordinates of a place, so look up or estimate those first. All times are "
-    "local time, which is the same in both countries. Name KNMI (CC BY 4.0) as the "
-    "source when you share the data. For safety decisions, refer people to the "
-    "official warnings: knmi.nl for the Netherlands, meteo.be for Belgium."
+    "Weather for the Netherlands, Belgium and Germany only, from KNMI and DWD open "
+    "data. Tools take the coordinates of a place, so look up or estimate those first. "
+    "All times are local time, which is the same in all three countries. Name KNMI, "
+    "and for Germany also DWD (both CC BY 4.0), as the source when you share the data. "
+    "For safety decisions, refer people to the official warnings: knmi.nl for the "
+    "Netherlands, meteo.be for Belgium, dwd.de for Germany."
 )
 
 Lat = Annotated[
@@ -85,9 +86,10 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
 
     @mcp.tool(title="Rain at a place", annotations=read_only)
     async def get_rain(lat: Lat, lon: Lon) -> RainForecast:
-        """Rain at a place in the Netherlands or Belgium: every 5 minutes for the next
-        2 hours from the radar, then every hour for about a day. Use it for "will it rain
-        soon" and "when does it stop". Below 0.1 mm per hour counts as dry."""
+        """Rain at a place in the Netherlands, Belgium or Germany: every 5 minutes for the
+        next 2 hours from the radar, then every hour for about a day. An empty
+        `later` means unknown, not dry: use the forecast per hour then. Below
+        0.1 mm per hour counts as dry."""
         with _tool_errors():
             result = await rain.rain(state(), Response(), lat, lon)
         ahead = [s for s in result.samples if s.minutes_ahead >= 0]
@@ -116,10 +118,10 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
 
     @mcp.tool(title="Current weather", annotations=read_only)
     async def get_current_weather(lat: Lat, lon: Lon) -> weather.WeatherResponse:
-        """The latest measurements from the KNMI station nearest to a place: temperature,
+        """The latest measurements from the weather station nearest to a place: temperature,
         wind, humidity, pressure, rainfall, clouds and visibility. The answer names the
-        station and how far away it is. KNMI only measures in the Netherlands, so in
-        Belgium this works near the Dutch border and gives an error further south."""
+        station, how far away it is, and its owner: KNMI in the Netherlands or DWD in
+        Germany. Far from both, as in the south of Belgium, this gives an error."""
         with _tool_errors():
             result = await weather.weather(state(), lat, lon)
         current = result.current
@@ -131,8 +133,8 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
 
     @mcp.tool(title="Forecast per day", annotations=read_only)
     async def get_daily_forecast(lat: Lat, lon: Lon) -> forecast.ForecastResponse:
-        """The forecast per day for a place in the Netherlands or Belgium, for 8 days
-        starting today. `weather_code` is a WMO code."""
+        """The forecast per day for a place in the Netherlands, Belgium or Germany, for 8
+        days starting today. `weather_code` is a WMO code."""
         with _tool_errors():
             return await forecast.forecast(lat, lon)
 
@@ -144,8 +146,8 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
             int, Field(ge=1, le=_MAX_HOURS, description="How many hours, from the current one")
         ] = 24,
     ) -> forecast_hourly.HourlyForecastResponse:
-        """The forecast per hour for a place in the Netherlands or Belgium, starting with
-        the current hour. `weather_code` is a WMO code. For a whole week, the forecast per
+        """The forecast per hour for a place in the Netherlands, Belgium or Germany, starting
+        with the current hour. `weather_code` is a WMO code. For a whole week, the forecast per
         day is much shorter."""
         with _tool_errors():
             result = await forecast_hourly.forecast_hourly(lat, lon)

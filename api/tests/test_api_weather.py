@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -12,6 +13,7 @@ from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
 from openweer.api.routes import weather
+from openweer.dwd.stations import stations_file, write_stations
 from openweer.forecast.observations import StationObservation
 from openweer.settings import Settings
 
@@ -38,10 +40,10 @@ async def test_weather_503_when_no_observations_yet(
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.39, 4.89),  # too far south
-        (54.01, 4.89),  # too far north
+        (47.19, 4.89),  # too far south
+        (55.11, 4.89),  # too far north
         (52.37, 2.39),  # too far west
-        (52.37, 8.01),  # too far east
+        (52.37, 15.11),  # too far east
     ],
 )
 async def test_weather_rejects_out_of_bbox(
@@ -84,3 +86,48 @@ async def test_only_uses_a_station_nearby(
         weather, "nearest_station_observation", lambda *_: _observation(distance_km)
     )
     assert (await client.get("/api/weather/50.85/4.35")).status_code == status
+
+
+def _write_munich(data_dir: Path, *, age: timedelta = timedelta(minutes=20)) -> None:
+    munich = replace(
+        _observation(0.0),
+        station_id="10865",
+        station_name="München-Stadt",
+        lat=48.16,
+        lon=11.54,
+        observed_at=datetime.now(UTC) - age,
+        weather_code=61,
+    )
+    write_stations(stations_file(data_dir), [munich])
+
+
+async def test_german_places_get_a_german_station(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _write_munich(tmp_path)
+    r = await client.get("/api/weather/48.14/11.58")
+    assert r.status_code == 200
+    station, current = r.json()["station"], r.json()["current"]
+    assert (station["name"], station["network"]) == ("München-Stadt", "dwd")
+    assert station["distance_km"] == pytest.approx(3.7, abs=0.2)
+    assert (current["condition"], current["wind_speed_bft"]) == ("rain", 3)
+    assert current["rainfall_24h_mm"] == 1.2
+
+
+async def test_the_nearest_of_both_networks_counts(
+    client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_munich(tmp_path)
+    monkeypatch.setattr(weather, "latest_observation_path", lambda _: Path("obs.nc"))
+    monkeypatch.setattr(weather, "nearest_station_observation", lambda *_: _observation(12.0))
+    near_munich = (await client.get("/api/weather/48.14/11.58")).json()
+    assert near_munich["station"]["network"] == "dwd"
+    maastricht = (await client.get("/api/weather/50.85/5.69")).json()
+    assert maastricht["station"]["network"] == "knmi"
+
+
+async def test_old_german_measurements_do_not_count(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _write_munich(tmp_path, age=timedelta(hours=3))
+    assert (await client.get("/api/weather/48.14/11.58")).status_code == 503

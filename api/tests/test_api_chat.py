@@ -196,6 +196,6 @@ async def test_chat_rejects_client_supplied_system_role(
 
 async def test_chat_rejects_out_of_bbox_context(client: httpx.AsyncClient) -> None:
     body = _basic_body()
-    body["context"]["lat"] = 49.0  # south of Belgium
+    body["context"]["lat"] = 47.0  # south of Germany
     r = await client.post("/api/chat", json=body)
     assert r.status_code == 422

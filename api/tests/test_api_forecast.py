@@ -155,6 +155,20 @@ async def test_forecast_falls_back_to_ecmwf_only(
 
 
 @respx.mock
+async def test_forecast_adds_the_german_model_in_germany(client: httpx.AsyncClient) -> None:
+    route = _mock_both()
+    r = await client.get("/api/forecast/48.14/11.58")
+    assert r.status_code == 200
+    assert route.call_count == 3
+    assert {c.request.url.params["models"] for c in route.calls} == {
+        "knmi_harmonie_arome_europe",
+        "icon_d2",
+        "ecmwf_ifs025",
+    }
+    assert r.json()["days"][0]["source"] == "dwd-icon+knmi-harmonie"
+
+
+@respx.mock
 async def test_forecast_503_when_ecmwf_fails(
     client: httpx.AsyncClient,
 ) -> None:
@@ -169,10 +183,10 @@ async def test_forecast_503_when_ecmwf_fails(
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.39, 4.89),  # too far south
-        (54.01, 4.89),  # too far north
+        (47.19, 4.89),  # too far south
+        (55.11, 4.89),  # too far north
         (52.37, 2.39),  # too far west
-        (52.37, 8.01),  # too far east
+        (52.37, 15.11),  # too far east
     ],
 )
 async def test_forecast_rejects_out_of_bbox(

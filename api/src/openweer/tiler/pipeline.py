@@ -1,8 +1,9 @@
-"""Reproject KNMI radar HDF5 sub-images to EPSG:3857 PNG XYZ tiles.
+"""Reproject radar sub-images to EPSG:3857 PNG XYZ tiles.
 
 Per sub-image:
 1. Reproject the `mm/h` array from KNMI stereographic to Web Mercator (EPSG:3857)
-   over the bounding box of the Netherlands and Belgium (see `tiler/tiling.py`).
+   over the bounding box of the area we cover (see `tiler/tiling.py`), and add
+   DWD's radar or forecast where KNMI does not count (see `tiler/radar_choice.py`).
 2. Apply the rain colormap (RGBA uint8).
 3. Write 256x256 PNG tiles for zoom levels 6..10 inside `data/tiles_staging/<frame_id>/`.
 4. Atomic-rename staging dir into `data/tiles/<frame_id>/`.
@@ -24,16 +25,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from openweer._logging import get_logger
+from openweer.dwd.icon import latest_icon_run
 from openweer.tiler.colormap import apply_rain_colormap
 from openweer.tiler.harmonie_grib import read_harmonie_tar
+from openweer.tiler.icon_grib import read_icon_run
 from openweer.tiler.manifest import Frame, FrameKind, ManifestStore, retained_frames
+from openweer.tiler.radar_choice import combine_warped, dwd_steps
+from openweer.tiler.radar_dwd import read_radar_dwd
 from openweer.tiler.radar_hdf5 import RadarSubImage, read_radar_hdf5
 from openweer.tiler.tiling import reproject_to_3857, write_zoom
 
 log = get_logger(__name__)
 
-# The Netherlands and Belgium (lon_min, lat_min, lon_max, lat_max).
-COVER_BBOX_LL: tuple[float, float, float, float] = (2.4, 49.4, 7.4, 53.7)
+# The Netherlands, Belgium and Germany (lon_min, lat_min, lon_max, lat_max).
+COVER_BBOX_LL: tuple[float, float, float, float] = (2.4, 47.2, 15.1, 55.1)
 DEFAULT_ZOOMS: tuple[int, ...] = (6, 7, 8, 9, 10)
 
 # Forecast hours of KNMI HARMONIE total precipitation to read from the tarball.
@@ -64,6 +69,7 @@ class FramePlan:
     frame_id: str
     kind: FrameKind
     cadence_minutes: int
+    german: RadarSubImage | None = None
 
 
 @dataclass(slots=True)
@@ -77,6 +83,8 @@ class RadarTilePipeline:
     zoom_levels: tuple[int, ...] = DEFAULT_ZOOMS
     bbox: tuple[float, float, float, float] = COVER_BBOX_LL
     cadence_minutes: int = 5
+    dwd_dir: Path | None = None
+    icon_dir: Path | None = None
     written_frames: list[Frame] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -166,14 +174,29 @@ class RadarTilePipeline:
         sub_images = read_radar_hdf5(path)
         if not sub_images:
             return []
-        analysis_ts = sub_images[0].valid_at
-        return list(self._plan_frames(sub_images, analysis_ts))
+        plans = list(self._plan_frames(sub_images, sub_images[0].valid_at))
+        for plan, german in zip(plans, self._german_images(sub_images), strict=True):
+            plan.german = german
+        return plans
+
+    def _german_images(self, sub_images: list[RadarSubImage]) -> list[RadarSubImage | None]:
+        """DWD's image per KNMI image. Without DWD the rest of the map still goes out."""
+        moments = [s.valid_at for s in sub_images]
+        try:
+            steps = dwd_steps(self.dwd_dir, moments, read_radar_dwd)
+        except Exception:
+            log.exception("tiler.dwd_failed")
+            steps = {}
+        if self.dwd_dir is not None and not steps:
+            log.warning("tiler.dwd_missing", analysis_at=moments[0].isoformat())
+        return [steps.get(moment) for moment in moments]
 
     def _plan_harmonie_tar(self, path: Path) -> list[FramePlan]:
         sub_images = read_harmonie_tar(path, forecast_hours=HARMONIE_FORECAST_HOURS)
         # Skip any HARMONIE frame whose timestamp is already covered by a
         # higher-fidelity observed or nowcast frame. The radar nowcast is the
         # ground truth out to +2 h; HARMONIE is only useful past that horizon.
+        german = self._german_hours()
         existing_radar_ids = {
             f.id for f in self.manifest.read().frames if f.kind in ("observed", "nowcast")
         }
@@ -188,9 +211,21 @@ class RadarTilePipeline:
                     frame_id=frame_id,
                     kind="hourly",
                     cadence_minutes=HARMONIE_CADENCE_MINUTES,
+                    german=german.get(sub.valid_at),
                 )
             )
         return plans
+
+    def _german_hours(self) -> dict[datetime, RadarSubImage]:
+        """DWD's forecast per hour. Without it HARMONIE still covers the north-west."""
+        run = latest_icon_run(self.icon_dir) if self.icon_dir is not None else None
+        if run is None:
+            return {}
+        try:
+            return {image.valid_at: image for image in read_icon_run(run)}
+        except Exception:
+            log.exception("tiler.icon_failed", run=run.name)
+            return {}
 
     def _plan_frames(
         self, sub_images: Iterable[RadarSubImage], analysis_ts: datetime
@@ -223,6 +258,7 @@ class RadarTilePipeline:
             kind=plan.kind,
             cadence_minutes=plan.cadence_minutes,
             max_zoom=max(self.zoom_levels),
+            gap=plan.kind == "hourly" and plan.german is None,
         )
 
     def _render_tiles(self, plan: FramePlan) -> None:
@@ -233,6 +269,9 @@ class RadarTilePipeline:
             dir=self.staging_dir, prefix=f"{plan.frame_id}-"
         ) as work_dir:
             warped, dst_transform, dst_bounds = reproject_to_3857(sub, self.bbox)
+            if plan.german is not None:
+                german, _, _ = reproject_to_3857(plan.german, self.bbox)
+                warped = combine_warped(warped, german, dst_transform)
             rgba = apply_rain_colormap(warped)
             staging_root = Path(work_dir) / plan.frame_id
             staging_root.mkdir(parents=True, exist_ok=True)

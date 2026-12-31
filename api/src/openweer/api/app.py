@@ -53,8 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="OpenWeer API",
         version=__version__,
         description=(
-            "Open-source weather data for the Netherlands and Belgium, "
-            "powered by KNMI open data (CC-BY-4.0)."
+            "Open-source weather data for the Netherlands, Belgium and Germany, "
+            "powered by open data from KNMI and DWD (CC-BY-4.0)."
         ),
         docs_url="/api/docs",
         redoc_url=None,

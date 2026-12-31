@@ -1,8 +1,9 @@
 """GET /api/forecast/{lat}/{lon}/hourly — 8-day hourly forecast.
 
-Hours 0–48 use KNMI HARMONIE-AROME (high-resolution NL model) via Open-Meteo.
+Hours 0–48 use KNMI HARMONIE-AROME (high-resolution NL model) via Open-Meteo, in
+Germany mixed with DWD's ICON-D2 (see `_near_range.py`).
 Hours beyond fall back to ECMWF IFS (the same global model KNMI.nl uses for
-its extended forecast). Both requests go through Open-Meteo's free API so
+its extended forecast). All requests go through Open-Meteo's free API so
 no extra key is needed.
 
 A small in-memory cache (15 min TTL keyed on coords rounded to 2 decimals)
@@ -12,7 +13,6 @@ prevents redundant upstream calls. The merge strategy mirrors
 
 from __future__ import annotations
 
-import asyncio
 import time
 from datetime import datetime
 from typing import Annotated
@@ -24,17 +24,13 @@ from pydantic import BaseModel, Field
 
 from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.api._errors import upstream_url_guard
+from openweer.api.routes._near_range import NearRange, fetch_forecast
 from openweer.api.routes._open_meteo import (
     CACHE_TTL_S,
-    ECMWF_MODEL,
-    FORECAST_DAYS,
-    HARMONIE_DAYS,
-    HARMONIE_MODEL,
     OPEN_METEO_URL,
     Series,
     at,
     at_bool,
-    fetch_model,
 )
 from openweer.knmi._security import assert_open_meteo_url
 
@@ -105,22 +101,15 @@ async def forecast_hourly(
     with upstream_url_guard("De voorspellingsbron is niet toegestaan."):
         url = assert_open_meteo_url(OPEN_METEO_URL)
 
-    harmonie_data, ecmwf_data = await asyncio.gather(
-        fetch_model(
-            url, rlat, rlon, HARMONIE_MODEL, HARMONIE_DAYS, section="hourly", fields=_HOURLY_FIELDS
-        ),
-        fetch_model(
-            url, rlat, rlon, ECMWF_MODEL, FORECAST_DAYS, section="hourly", fields=_HOURLY_FIELDS
-        ),
-    )
+    near, ecmwf = await fetch_forecast(url, rlat, rlon, section="hourly", fields=_HOURLY_FIELDS)
 
-    if ecmwf_data is None:
+    if ecmwf is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="De per-uur verwachting is even niet bereikbaar.",
         )
 
-    response = _merge(rlat, rlon, harmonie_data, ecmwf_data)
+    response = _merge(rlat, rlon, near, ecmwf)
     _cache[cache_key] = (now + CACHE_TTL_S, response)
     return response
 
@@ -128,23 +117,18 @@ async def forecast_hourly(
 def _merge(
     lat: float,
     lon: float,
-    harmonie: Series | None,
+    near: NearRange,
     ecmwf: Series,
 ) -> HourlyForecastResponse:
-    ecmwf_hourly: Series = ecmwf.get("hourly") or {}
-    harmonie_hourly: Series = (harmonie.get("hourly") or {}) if harmonie else {}
-
-    ecmwf_times: list[str] = ecmwf_hourly.get("time") or []
-    harmonie_times: list[str] = harmonie_hourly.get("time") or []
-    harmonie_by_time = {t: i for i, t in enumerate(harmonie_times)}
+    ecmwf_times: list[str] = ecmwf.get("time") or []
 
     hours: list[HourlySlot] = []
     for ei, t in enumerate(ecmwf_times):
-        hi = harmonie_by_time.get(t)
-        if hi is not None and at(harmonie_hourly, "temperature_2m", hi, float) is not None:
-            src, si, source = harmonie_hourly, hi, "knmi-harmonie"
+        found = near.find(t)
+        if found is not None:
+            src, si, source = near.series, found, near.sources[found]
         else:
-            src, si, source = ecmwf_hourly, ei, "ecmwf"
+            src, si, source = ecmwf, ei, "ecmwf"
 
         hours.append(
             HourlySlot(
@@ -153,9 +137,9 @@ def _merge(
                 temperature_c=at(src, "temperature_2m", si, float),
                 apparent_temperature_c=at(src, "apparent_temperature", si, float),
                 precipitation_mm=at(src, "precipitation", si, float),
-                # HARMONIE is deterministic — always take probability from ECMWF.
+                # The near-range models are deterministic — always take probability from ECMWF.
                 precipitation_probability_pct=at(
-                    ecmwf_hourly, "precipitation_probability", ei, int
+                    ecmwf, "precipitation_probability", ei, int
                 ),
                 wind_speed_kph=at(src, "windspeed_10m", si, float),
                 wind_direction_deg=at(src, "winddirection_10m", si, int),

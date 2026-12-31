@@ -44,7 +44,7 @@ async def repo(tmp_path: Path) -> AsyncIterator[DeviceRepository]:
 
 
 def _stub_nowcast(monkeypatch: pytest.MonkeyPatch, mm_per_h: list[float]) -> None:
-    def fake(_path: Path, points):  # type: ignore[no-untyped-def]
+    def fake(_path: Path, points, *, dwd_dir: Path):  # type: ignore[no-untyped-def]
         return [
             RainNowcast(
                 lat=lat,

@@ -74,7 +74,9 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Setup]:
     )
     radar = Radar(values=SHOWER)
 
-    def sample(_path: Path, points: list[tuple[float, float]]) -> list[object]:
+    def sample(
+        _path: Path, points: list[tuple[float, float]], *, dwd_dir: Path
+    ) -> list[object]:
         if radar.broken:
             raise ValueError("unreadable")
         n = nowcast(radar.values)

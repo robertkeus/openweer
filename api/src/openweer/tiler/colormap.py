@@ -28,6 +28,8 @@ _STOPS: Final[tuple[tuple[float, int, int, int, int], ...]] = (
     (50.0, 192, 38, 211, 255),
 )
 
+_ROWS_AT_ONCE = 256
+
 #: Public, read-only view of the colormap stops for documentation/inspection.
 RAIN_COLORMAP: Final = _STOPS
 
@@ -40,21 +42,15 @@ def apply_rain_colormap(mm_per_h: np.ndarray) -> np.ndarray:
     if mm_per_h.ndim != 2:
         raise ValueError(f"Expected 2D array, got shape {mm_per_h.shape}")
 
-    height, width = mm_per_h.shape
-    rgba = np.zeros((height, width, 4), dtype=np.uint8)
-
-    safe = np.where(np.isnan(mm_per_h), 0.0, mm_per_h)
-    safe = np.clip(safe, 0.0, np.inf)
-
-    bounds = np.array([s[0] for s in _STOPS], dtype=np.float32)
-    colors = np.array([s[1:] for s in _STOPS], dtype=np.uint8)
-
-    # `np.searchsorted` returns the index where `safe` would be inserted; using
-    # side="right" then subtracting 1 gives us the largest stop ≤ safe.
-    idx = np.searchsorted(bounds, safe, side="right") - 1
-    idx = np.clip(idx, 0, len(_STOPS) - 1)
-    rgba[:] = colors[idx]
-
-    # NaNs are forced transparent.
-    rgba[np.isnan(mm_per_h)] = (0, 0, 0, 0)
+    bounds = np.array([stop[0] for stop in _STOPS], dtype=np.float32)
+    colors = np.array([stop[1:] for stop in _STOPS], dtype=np.uint8)
+    rgba = np.empty((*mm_per_h.shape, 4), dtype=np.uint8)
+    # A few rows at a time: the index takes eight bytes per pixel, which adds up
+    # to hundreds of megabytes for the whole map.
+    for top in range(0, len(mm_per_h), _ROWS_AT_ONCE):
+        rows = slice(top, top + _ROWS_AT_ONCE)
+        # `side="right"` minus 1 gives the largest stop that is not above the
+        # value. The smallest is 0, so negative and missing values count as dry.
+        wet = np.nan_to_num(mm_per_h[rows], nan=0.0).clip(min=0.0)
+        rgba[rows] = colors[np.searchsorted(bounds, wet, side="right") - 1]
     return rgba

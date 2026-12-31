@@ -15,8 +15,9 @@ Failures in any single ingest are logged and swallowed so the worker keeps runni
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+from typing import Protocol
 
 from openweer._logging import get_logger
 from openweer.devices.worker import PusherLoop
@@ -34,6 +35,12 @@ DEFAULT_RETENTION_SWEEP_INTERVAL_S = 300.0
 log = get_logger(__name__)
 
 
+class Loop(Protocol):
+    """Something that keeps itself going next to the KNMI loops."""
+
+    async def run(self) -> None: ...
+
+
 @dataclass(slots=True)
 class IngestWorker:
     """Drives KNMI ingestion from MQTT events + HTTP polling fallback."""
@@ -48,6 +55,7 @@ class IngestWorker:
     pusher: PusherLoop | None = None
     live_activities: LiveActivityLoop | None = None
     events_research: EventsResearchLoop | None = None
+    dwd_loops: Mapping[str, Loop] = field(default_factory=dict)
 
     async def run(self) -> None:
         """Run all loops concurrently until cancelled."""
@@ -69,6 +77,8 @@ class IngestWorker:
                 tg.create_task(self.live_activities.run(), name="ingest.live_activities")
             if self.events_research is not None:
                 tg.create_task(self.events_research.run(), name="ingest.events")
+            for name, loop in self.dwd_loops.items():
+                tg.create_task(loop.run(), name=f"ingest.dwd_{name}")
 
     # ---- loops ----
 

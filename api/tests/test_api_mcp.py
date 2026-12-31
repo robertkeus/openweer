@@ -74,7 +74,7 @@ async def _error(client: httpx.AsyncClient, tool: str, **arguments: Any) -> str:
     return text
 
 
-async def test_initialize_needs_no_key_and_credits_knmi(client: httpx.AsyncClient) -> None:
+async def test_initialize_needs_no_key_and_credits_the_sources(client: httpx.AsyncClient) -> None:
     result = await _rpc(
         client,
         "initialize",
@@ -83,7 +83,7 @@ async def test_initialize_needs_no_key_and_credits_knmi(client: httpx.AsyncClien
         clientInfo={"name": "test", "version": "1"},
     )
     assert result["serverInfo"]["name"] == "openweer"
-    assert "KNMI (CC BY 4.0)" in result["instructions"]
+    assert "KNMI, and for Germany also DWD (both CC BY 4.0)" in result["instructions"]
 
 
 async def test_lists_read_only_tools(client: httpx.AsyncClient) -> None:
@@ -185,8 +185,8 @@ async def test_no_data_yet_is_explained(client: httpx.AsyncClient) -> None:
 @pytest.mark.parametrize(
     ("tool", "arguments", "field"),
     [
-        ("get_rain", {"lat": 48.85, "lon": 4.89}, "lat"),  # Paris
-        ("get_rain", {"lat": 52.37, "lon": 13.4}, "lon"),  # Berlin
+        ("get_rain", {"lat": 43.3, "lon": 5.37}, "lat"),  # Marseille
+        ("get_rain", {"lat": 52.23, "lon": 21.01}, "lon"),  # Warsaw
         ("get_hourly_forecast", {**AMSTERDAM, "hours": 0}, "hours"),
         ("get_hourly_forecast", {**AMSTERDAM, "hours": 193}, "hours"),
     ],

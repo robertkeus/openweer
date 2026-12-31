@@ -26,6 +26,8 @@ class Frame(BaseModel):
     kind: FrameKind
     cadence_minutes: int
     max_zoom: int
+    #: The forecast model behind this frame leaves part of the map without data.
+    gap: bool = False
 
 
 class FramesManifest(BaseModel):

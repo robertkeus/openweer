@@ -9,8 +9,8 @@ import h5py
 import numpy as np
 import pytest
 
-from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.forecast.rain_2h import sample_rain_nowcast
+from openweer.tiler.radar_choice import KNMI_AREA
 
 
 def _make_radar_with_rain_at(path: Path, *, col: int, row: int, pv: int = 200) -> None:
@@ -68,9 +68,9 @@ def test_dict_serialisation_round_trip(tmp_path: Path) -> None:
     assert {"minutes_ahead", "mm_per_h", "valid_at"} <= set(d["samples"][0])
 
 
-@pytest.mark.parametrize("lat", [COVER_LAT_MIN, COVER_LAT_MAX])
-@pytest.mark.parametrize("lon", [COVER_LON_MIN, COVER_LON_MAX])
-def test_the_whole_coverage_area_lies_inside_the_radar_grid(
+@pytest.mark.parametrize("lat", KNMI_AREA[1::2])
+@pytest.mark.parametrize("lon", KNMI_AREA[0::2])
+def test_the_whole_knmi_area_lies_inside_the_radar_grid(
     tmp_path: Path, lat: float, lon: float
 ) -> None:
     path = tmp_path / "rad.h5"
@@ -79,7 +79,7 @@ def test_the_whole_coverage_area_lies_inside_the_radar_grid(
 
 
 def test_no_samples_outside_the_grid(tmp_path: Path) -> None:
-    """Berlin must not come back as dry."""
+    """Without the German radar, Berlin must not come back as dry."""
     path = tmp_path / "rad.h5"
     _make_radar_with_rain_at(path, col=350, row=400)
     assert sample_rain_nowcast(path, lat=52.52, lon=13.4).samples == ()

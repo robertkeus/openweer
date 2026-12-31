@@ -19,6 +19,8 @@ from rasterio.warp import Resampling, calculate_default_transform, reproject
 from openweer.tiler.radar_hdf5 import RadarSubImage
 
 TILE_SIZE: int = 256
+# Metres per pixel of the drawing grid. The radars measure per kilometre.
+_GRID_M = 250
 WEB_MERCATOR = CRS.from_epsg(3857)
 
 
@@ -36,8 +38,8 @@ def reproject_to_3857(
         src_w,
         src_h,
         *_src_bounds_from(sub.transform, src_w, src_h),
-        dst_width=int((dst_bounds_3857[2] - dst_bounds_3857[0]) / 125),
-        dst_height=int((dst_bounds_3857[3] - dst_bounds_3857[1]) / 125),
+        dst_width=int((dst_bounds_3857[2] - dst_bounds_3857[0]) / _GRID_M),
+        dst_height=int((dst_bounds_3857[3] - dst_bounds_3857[1]) / _GRID_M),
     )
     # We pin the destination grid to that bbox so every frame shares an exact extent.
     px_x = (dst_bounds_3857[2] - dst_bounds_3857[0]) / dst_w
@@ -46,13 +48,14 @@ def reproject_to_3857(
 
     dst = np.full((dst_h, dst_w), np.nan, dtype=np.float32)
     reproject(
-        source=sub.mm_per_h,
+        source=sub.mm_per_h.astype(np.float32, copy=False),
         destination=dst,
         src_transform=sub.transform,
         src_crs=sub.crs,
         dst_transform=pinned_transform,
         dst_crs=WEB_MERCATOR,
         resampling=Resampling.bilinear,
+        num_threads=2,
         src_nodata=np.nan,
         dst_nodata=np.nan,
     )
@@ -86,7 +89,7 @@ def write_zoom(
             tile_dir = staging_root / str(zoom) / str(x)
             tile_dir.mkdir(parents=True, exist_ok=True)
             path = tile_dir / f"{y}.png"
-            Image.fromarray(tile, mode="RGBA").save(path, "PNG", optimize=True)
+            Image.fromarray(tile, mode="RGBA").save(path, "PNG", compress_level=6)
             written += 1
     return written
 
@@ -142,9 +145,12 @@ def _read_tile(
     r0c = np.clip(r0, 0, src_h - 1)
     r1c = np.clip(r1, 0, src_h - 1)
 
-    # Most tiles are dry; don't resample those only to throw them away.
-    if not rgba[r0c[0] : r1c[-1] + 1, c0c[0] : c1c[-1] + 1, 3].any():
+    # Only the part under this tile: cheap to look at, and most tiles are dry.
+    top, left = r0c[0], c0c[0]
+    window = rgba[top : r1c[-1] + 1, left : c1c[-1] + 1]
+    if not window[..., 3].any():
         return None
+    r0c, r1c, c0c, c1c = r0c - top, r1c - top, c0c - left, c1c - left
 
     # Naïvely bilinear-blending all four channels mixes adjacent palette colours —
     # e.g. dark-blue (31,93,208) next to yellow (245,213,45) averages to olive
@@ -153,23 +159,15 @@ def _read_tile(
     # cliff-edging) but pick the nearest corner's RGB so bands stay crisp.
     nearest_rows = np.where(fy < 0.5, r0c, r1c)
     nearest_cols = np.where(fx < 0.5, c0c, c1c)
-    rgb = rgba[np.ix_(nearest_rows, nearest_cols)][..., :3]
+    tile: np.ndarray = window.take(nearest_rows, axis=0).take(nearest_cols, axis=1)
 
-    # Bilinear alpha so the rain edge still feathers smoothly.
-    alpha = rgba[..., 3]
-    tl = alpha[np.ix_(r0c, c0c)].astype(np.float32)
-    tr = alpha[np.ix_(r0c, c1c)].astype(np.float32)
-    bl = alpha[np.ix_(r1c, c0c)].astype(np.float32)
-    br = alpha[np.ix_(r1c, c1c)].astype(np.float32)
-    wx = fx[None, :]
+    # Bilinear alpha so the rain edge still feathers smoothly. Across first, then
+    # down: that is one small blend per axis instead of four reads per pixel.
+    alpha = window[..., 3]
     wy = fy[:, None]
-    a_top = tl * (1 - wx) + tr * wx
-    a_bot = bl * (1 - wx) + br * wx
-    a = a_top * (1 - wy) + a_bot * wy
-
-    tile = np.empty((TILE_SIZE, TILE_SIZE, 4), dtype=np.uint8)
-    tile[..., :3] = rgb
-    tile[..., 3] = (a + 0.5).astype(np.uint8)
+    above = _blend_columns(alpha.take(r0c, axis=0), c0c, c1c, fx)
+    below = _blend_columns(alpha.take(r1c, axis=0), c0c, c1c, fx)
+    tile[..., 3] = (above * (1 - wy) + below * wy + 0.5).astype(np.uint8)
 
     full_mask = row_mask[:, None] & col_mask[None, :]
     tile[~full_mask] = 0
@@ -177,6 +175,11 @@ def _read_tile(
     if not tile[..., 3].any():
         return None
     return tile
+
+
+def _blend_columns(rows: np.ndarray, c0: np.ndarray, c1: np.ndarray, fx: np.ndarray) -> np.ndarray:
+    blended: np.ndarray = rows.take(c0, axis=1) * (1 - fx) + rows.take(c1, axis=1) * fx
+    return blended
 
 
 # Tile math (Web Mercator XYZ) — small, dependency-free helpers.

@@ -7,6 +7,7 @@ import pytest
 from openweer.knmi._security import (
     UrlNotAllowedError,
     assert_download_url,
+    assert_dwd_url,
     assert_knmi_api_url,
     assert_wikidata_url,
 )
@@ -65,3 +66,21 @@ class TestWikidataUrl:
     def test_rejects_http_scheme(self) -> None:
         with pytest.raises(UrlNotAllowedError, match="non-https"):
             assert_wikidata_url("http://query.wikidata.org/sparql")
+
+
+class TestDwdUrl:
+    def test_accepts_the_open_data_server(self) -> None:
+        url = "https://opendata.dwd.de/weather/radar/composite/rv/x.tar"
+        assert assert_dwd_url(url) == url
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://www.dwd.de/x.tar",
+            "https://opendata.dwd.de.evil.com/x.tar",
+            "http://opendata.dwd.de/x.tar",
+        ],
+    )
+    def test_rejects_anything_else(self, url: str) -> None:
+        with pytest.raises(UrlNotAllowedError):
+            assert_dwd_url(url)
