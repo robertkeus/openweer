@@ -4,7 +4,9 @@
  * the legend. Purely visual: the slider around it carries the accessible text.
  */
 
-import { RAIN_LABELS, rainColorVar } from "~/lib/rain-scale";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
+import { rainBoundLabel, rainColorVar } from "~/lib/rain-scale";
 import type { Column, Tick } from "./timeline-model";
 
 interface Props {
@@ -28,6 +30,8 @@ export function RainColumns({
   cursorLabel,
   showSpans = true,
 }: Props) {
+  const lang = useLanguage();
+  const t = useTexts(radarTexts);
   const count = columns.length;
   const left = (index: number) => `${(index / count) * 100}%`;
   const scrubbing = cursorIndex !== undefined && cursorIndex !== nowIndex;
@@ -37,22 +41,26 @@ export function RainColumns({
     <div aria-hidden="true" className="relative select-none pl-7 lg:pl-11">
       <div className="label relative h-[26px] text-muted">
         <span className="absolute -left-11 top-1 hidden w-[34px] text-right lg:block">
-          mm/u
+          {t.perHour}
         </span>
         {showSpans && nowIndex / count > 0.18 ? (
           <span
             className="absolute top-1 -translate-x-full pr-2"
             style={{ left: left(nowIndex) }}
           >
-            Gemeten
+            {t.measured}
           </span>
         ) : null}
         {showSpans && !scrubbing ? (
           <span
-            className="absolute top-1 pl-12"
-            style={{ left: left(nowIndex) }}
+            className="absolute top-1"
+            // Clear of the "now" flag, which is wider in other languages.
+            style={{
+              left: left(nowIndex),
+              paddingLeft: `max(3rem, ${t.now.length}ch + 1.5rem)`,
+            }}
           >
-            Verwacht
+            {t.expected}
           </span>
         ) : null}
         {modelIndex > nowIndex + 12 ? (
@@ -60,7 +68,7 @@ export function RainColumns({
             className="absolute top-1 hidden border-l border-line pl-2 lg:block"
             style={{ left: left(modelIndex) }}
           >
-            Weermodel
+            {t.model}
           </span>
         ) : null}
       </div>
@@ -72,7 +80,7 @@ export function RainColumns({
               key={level}
               className={`label flex h-[11px] items-center justify-end text-muted lg:h-[15px] ${level % 2 === 0 ? "invisible lg:visible" : ""}`}
             >
-              {level === 6 ? "10" : RAIN_LABELS[level - 1]}
+              {rainBoundLabel(level, lang)}
             </span>
           ))}
         </div>
@@ -117,7 +125,7 @@ export function RainColumns({
             className="label absolute -top-[26px] -translate-x-[3px] bg-now px-2 py-[3px] font-medium text-on-now"
             style={{ left: left(nowIndex) }}
           >
-            Nu
+            {t.now.charAt(0).toUpperCase() + t.now.slice(1)}
           </b>
         )}
       </div>

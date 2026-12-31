@@ -1,15 +1,11 @@
 /** Pure view-model for the timeline: one column per radar frame, plus ticks. */
 
+import type { Lang } from "~/i18n/languages";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame, RainSample } from "~/lib/api";
 import { formatHm } from "~/lib/format";
 import { type RainLevel, rainLevel } from "~/lib/rain-scale";
-
-/** Where a frame comes from. */
-export const KIND_LABEL: Record<Frame["kind"], string> = {
-  observed: "Radarmeting",
-  nowcast: "Verwachting",
-  hourly: "Weermodel",
-};
+import { DUTCH_TIME, type TimeZone } from "~/lib/time-zone";
 
 const MINUTE = 60_000;
 const MAX_TICKS = 7;
@@ -58,14 +54,17 @@ export interface Tick {
 }
 
 /** Time labels on round clock times, as dense as fits. */
-export function buildTicks(times: readonly string[]): Tick[] {
+export function buildTicks(
+  times: readonly string[],
+  timeZone: TimeZone = DUTCH_TIME,
+): Tick[] {
   const minutes = times.map((iso) => {
-    const [h, m] = formatHm(iso).split(":").map(Number);
+    const [h, m] = formatHm(iso, timeZone).split(":").map(Number);
     return h * 60 + m;
   });
   for (const step of TICK_STEPS_MIN) {
     const ticks = times
-      .map((iso, index) => ({ index, label: formatHm(iso) }))
+      .map((iso, index) => ({ index, label: formatHm(iso, timeZone) }))
       .filter(({ index }) => minutes[index] % step === 0);
     if (ticks.length <= MAX_TICKS) return ticks;
   }
@@ -73,17 +72,24 @@ export function buildTicks(times: readonly string[]): Tick[] {
 }
 
 /** "over 40 minuten", "20 minuten geleden", "over 3 uur". */
-export function relativeTime(minutes: number): string {
+export function relativeTime(minutes: number, lang: Lang): string {
+  const t = radarTexts[lang];
   const abs = Math.abs(minutes);
-  if (abs === 0) return "nu";
-  const amount = abs < 90 ? `${abs} minuten` : `${Math.round(abs / 60)} uur`;
-  return minutes > 0 ? `over ${amount}` : `${amount} geleden`;
+  if (abs === 0) return t.now;
+  return abs < 90
+    ? t.relative(abs, "minutes", minutes < 0)
+    : t.relative(Math.round(abs / 60), "hours", minutes < 0);
 }
 
 /** "Nu, 14:20", "Over 40 minuten, 15:00". */
-export function momentText(minutes: number, iso: string): string {
-  const relative = relativeTime(minutes);
-  return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso)}`;
+export function momentText(
+  minutes: number,
+  iso: string,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
+  const relative = relativeTime(minutes, lang);
+  return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso, timeZone)}`;
 }
 
 /** Minutes from the "now" frame to this one. */

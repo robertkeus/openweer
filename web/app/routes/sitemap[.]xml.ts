@@ -1,15 +1,18 @@
 /**
  * Resource route: GET /sitemap.xml — every page that is live, with the date
- * its text last changed. Referenced from public/robots.txt.
+ * its text last changed and its address in the other languages. Referenced
+ * from public/robots.txt.
  */
 
 import {
-  ARTICLES,
+  articlesIn,
   GLOSSARY_UPDATED,
   lastUpdated,
 } from "~/content/kennis.server";
+import { DEFAULT_LANG } from "~/i18n/languages";
+import { translationsOf } from "~/i18n/paths";
 import { api, type WeatherEvent } from "~/lib/api";
-import { articlePath, KENNIS } from "~/lib/kennis-seo";
+import { articlePath, GLOSSARY_PATH, KENNIS_PATH } from "~/lib/kennis-seo";
 import { KNOWN_LOCATIONS } from "~/lib/locations";
 import { SITE_URL } from "~/lib/seo";
 
@@ -24,9 +27,9 @@ export async function loader() {
   const entries: Entry[] = [
     { path: "/" },
     { path: "/evenementen" },
-    { path: KENNIS.path, modified: lastUpdated() },
-    { path: `${KENNIS.path}/begrippen`, modified: GLOSSARY_UPDATED },
-    ...ARTICLES.map((a) => ({
+    { path: KENNIS_PATH, modified: lastUpdated() },
+    { path: GLOSSARY_PATH, modified: GLOSSARY_UPDATED },
+    ...articlesIn(DEFAULT_LANG).map((a) => ({
       path: articlePath(a.slug),
       modified: a.updated,
     })),
@@ -38,8 +41,8 @@ export async function loader() {
   ];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries.map(toXml),
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...entries.flatMap(toXml),
     "</urlset>",
   ].join("\n");
   return new Response(body, {
@@ -58,9 +61,24 @@ function eventEntry(event: WeatherEvent): Entry {
   };
 }
 
-function toXml({ path, modified }: Entry): string {
+/** One <url> per language, each naming all of them, as Google asks. */
+function toXml({ path, modified }: Entry): string[] {
   const lastmod = modified ? `<lastmod>${modified}</lastmod>` : "";
-  return `  <url><loc>${escapeXml(SITE_URL + path)}</loc>${lastmod}</url>`;
+  const pages = translationsOf(path).map((page) => ({
+    ...page,
+    url: escapeXml(SITE_URL + page.path),
+  }));
+  const links = pages
+    .map((p) => alternate(p.lang, p.url))
+    .concat(alternate("x-default", pages[0].url))
+    .join("");
+  return pages.map(
+    ({ url }) => `  <url><loc>${url}</loc>${lastmod}${links}</url>`,
+  );
+}
+
+function alternate(hreflang: string, url: string): string {
+  return `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${url}"/>`;
 }
 
 function escapeXml(value: string): string {

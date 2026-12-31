@@ -1,3 +1,6 @@
+import { useTexts } from "~/i18n/LanguageContext";
+import { siteTexts } from "~/i18n/texts/site";
+
 export interface Clause {
   title: string;
   body: React.ReactNode;
@@ -5,9 +8,10 @@ export interface Clause {
 
 /** Running text: an index on the left, numbered clauses on the right. */
 export function Clauses({ clauses }: { clauses: readonly Clause[] }) {
+  const t = useTexts(siteTexts);
   return (
     <div className="grid lg:grid-cols-[318px_1fr] lg:gap-x-[138px]">
-      <nav aria-label="Inhoud" className="hidden lg:block">
+      <nav aria-label={t.contents} className="hidden lg:block">
         <ol className="sticky top-6 border-t border-ink">
           {clauses.map((c, i) => (
             <li key={c.title} className="border-t border-line first:border-0">

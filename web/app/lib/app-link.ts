@@ -9,12 +9,10 @@ export const STORAGE_KEY = "openweer-app-link";
 export const STORES = [
   {
     os: "ios",
-    label: "Download de app in de App Store",
     href: "https://apps.apple.com/app/id6769989014",
   },
   {
     os: "android",
-    label: "Download de app op Google Play",
     href: "https://play.google.com/store/apps/details?id=nl.openweer.app",
   },
 ] as const;

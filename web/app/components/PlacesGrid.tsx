@@ -1,9 +1,11 @@
-import { Link } from "react-router";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { placeTexts } from "~/i18n/texts/place";
 import type { PlacesResponse } from "~/lib/api";
 import { shortAnswer } from "~/lib/answer";
 import { fmtTemp } from "~/lib/day";
 import { formatHm } from "~/lib/format";
-import { KNOWN_LOCATIONS } from "~/lib/locations";
+import { KNOWN_LOCATIONS, localName } from "~/lib/locations";
 import { rainLevel } from "~/lib/rain-scale";
 import { Icon } from "./icons";
 import { RainSquare, SectionHead } from "./parts";
@@ -18,6 +20,8 @@ export function PlacesGrid({
   except: string;
   index: string;
 }) {
+  const lang = useLanguage();
+  const t = useTexts(placeTexts);
   return (
     <section
       id="plaatsen"
@@ -27,8 +31,8 @@ export function PlacesGrid({
       <SectionHead
         id="plaatsen-kop"
         index={index}
-        title="Andere plaatsen"
-        aside={places ? `Radar ${formatHm(places.analysis_at)}` : undefined}
+        title={t.others}
+        aside={places ? t.radarAt(formatHm(places.analysis_at)) : undefined}
       />
       <ul className="grid gap-x-6 pt-3 md:grid-cols-2 lg:grid-cols-4 lg:pt-10">
         {KNOWN_LOCATIONS.filter((l) => l.slug !== except).map((l) => {
@@ -45,12 +49,12 @@ export function PlacesGrid({
               >
                 <span>
                   <span className="block font-medium group-hover:underline lg:title lg:text-xl">
-                    {l.name}
+                    {localName(l.name, lang)}
                   </span>
                   {place ? (
                     <span className="mt-0.5 flex items-center gap-2 text-sm text-muted">
                       <RainSquare level={rainLevel(now?.mm_per_h ?? 0)} />
-                      {shortAnswer(place.samples)}
+                      {shortAnswer(place.samples, lang)}
                     </span>
                   ) : null}
                 </span>
@@ -68,7 +72,7 @@ export function PlacesGrid({
             to="/?zoek"
             className="flex h-[68px] items-center justify-between font-medium hover:underline lg:h-[84px]"
           >
-            Zoek een plaats
+            {t.search}
             <Icon name="Search" className="size-5" />
           </Link>
         </li>

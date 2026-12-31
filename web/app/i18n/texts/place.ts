@@ -1,0 +1,281 @@
+/** Finding a place, and the page of one city. */
+
+import type { GeolocationProblem } from "~/lib/geolocation";
+import type { Texts } from "../languages";
+
+interface PlaceTexts {
+  label: string;
+  search: string;
+  useCurrent: string;
+  results: string;
+  searching: string;
+  notFound: string;
+  unknown: string;
+  /** Places at home need no country. */
+  country: { be: string; de: string; gb: string };
+  yourLocation: string;
+  coordinates: (lat: string, lon: string) => string;
+  problem: Record<GeolocationProblem, string>;
+  outside: string;
+  others: string;
+  radarAt: (time: string) => string;
+  page: {
+    missing: string;
+    title: (place: string, eightDays: boolean) => string;
+    description: (place: string) => string;
+    openRadar: string;
+    toDays: string;
+    nextHours: string;
+  };
+  climate: {
+    title: (place: string) => string;
+    basis: string;
+    compare: string;
+    mean: string;
+    rain: string;
+    sun: string;
+    hours: (hours: number) => string;
+    on: (value: string, date: string) => string;
+    summerDays: string;
+    tropicalDays: string;
+    frostDays: string;
+    wettest: string;
+    driest: string;
+    hottest: string;
+    coldest: string;
+    wettestDay: string;
+  };
+}
+
+const nl: PlaceTexts = {
+  label: "Plaats",
+  search: "Zoek een plaats",
+  useCurrent: "Gebruik mijn huidige locatie",
+  results: "Plaatsen",
+  searching: "Zoeken",
+  notFound:
+    "Geen plaats gevonden in Nederland, België, Duitsland of het Verenigd Koninkrijk.",
+  unknown: "Onbekend",
+  country: { be: "België", de: "Duitsland", gb: "Verenigd Koninkrijk" },
+  yourLocation: "Jouw locatie",
+  coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
+  problem: {
+    unsupported: "Je browser ondersteunt geen locatiebepaling.",
+    denied:
+      "Geen toestemming gekregen voor je locatie. Kies hieronder “Niet nu” en zoek je plaats via de balk bovenaan.",
+    unavailable:
+      "Je browser kon je locatie niet bepalen. Kies “Niet nu” en zoek je plaats via de balk bovenaan.",
+    timeout:
+      "Het bepalen van je locatie duurde te lang. Probeer het opnieuw, of zoek je plaats via de balk bovenaan.",
+    failed:
+      "Er ging iets mis bij het ophalen van je locatie. Zoek je plaats via de balk bovenaan.",
+  },
+  outside:
+    "Je locatie ligt buiten Nederland, België, Duitsland en het Verenigd Koninkrijk. Daar hebben we geen radar.",
+  others: "Andere plaatsen",
+  radarAt: (time) => `Radar ${time}`,
+  page: {
+    missing: "Plaats niet gevonden | OpenWeer",
+    title: (place, eightDays) =>
+      `Weer ${place}: regenradar en ${eightDays ? "8 dagen vooruit" : "verwachting"}`,
+    description: (place) =>
+      `Hoe laat regent het in ${place}? Bekijk de KNMI-regenradar per vijf minuten en de verwachting per dag en per uur via Open-Meteo.`,
+    openRadar: "Open op de radar",
+    toDays: "Naar het weer per dag en uur",
+    nextHours: "Regen komende 2 uur, mm/u",
+  },
+  climate: {
+    title: (place) => `Het klimaat in ${place}`,
+    basis:
+      "Gemiddelden over 1991-2020 en uitersten sinds 1991, door OpenWeer berekend uit de dagwaarden van het KNMI.",
+    compare: "Vergelijk met de rest van Nederland",
+    mean: "Gemiddeld per jaar",
+    rain: "Regen per jaar",
+    sun: "Zon per jaar",
+    hours: (hours) => `${hours} uur`,
+    on: (value, date) => `${value} op ${date}`,
+    summerDays: "Dagen van 25 °C of meer",
+    tropicalDays: "Dagen van 30 °C of meer",
+    frostDays: "Dagen met vorst",
+    wettest: "Natste maand",
+    driest: "Droogste maand",
+    hottest: "Warmste dag",
+    coldest: "Koudste dag",
+    wettestDay: "Natste dag",
+  },
+};
+
+const en: PlaceTexts = {
+  label: "Place",
+  search: "Search for a place",
+  useCurrent: "Use my current location",
+  results: "Places",
+  searching: "Searching",
+  notFound: "No place found in the Netherlands, Belgium, Germany or the UK.",
+  unknown: "Unknown",
+  country: { be: "Belgium", de: "Germany", gb: "United Kingdom" },
+  yourLocation: "Your location",
+  coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
+  problem: {
+    unsupported: "Your browser can’t find your location.",
+    denied:
+      "We don’t have permission to use your location. Search for your place instead.",
+    unavailable:
+      "Your browser couldn’t find your location. Search for your place instead.",
+    timeout:
+      "Finding your location took too long. Try again, or search for your place.",
+    failed:
+      "Something went wrong while finding your location. Search for your place instead.",
+  },
+  outside:
+    "Your location is outside the Netherlands, Belgium, Germany and the UK. We have no radar there.",
+  others: "Other places",
+  radarAt: (time) => `Radar ${time}`,
+  page: {
+    missing: "Place not found | OpenWeer",
+    title: (place, eightDays) =>
+      `Weather ${place}: rain radar and ${eightDays ? "8-day forecast" : "forecast"}`,
+    description: (place) =>
+      `When will it rain in ${place}? See the KNMI rain radar in five-minute steps and the forecast by day and by hour from Open-Meteo.`,
+    openRadar: "Open on the radar",
+    toDays: "Weather by day and hour",
+    nextHours: "Rain in the next 2 hours, mm/h",
+  },
+  climate: {
+    title: (place) => `The climate in ${place}`,
+    basis:
+      "Averages for 1991-2020 and extremes since 1991, calculated by OpenWeer from KNMI’s daily values.",
+    compare: "Compare with the rest of the Netherlands",
+    mean: "Average over the year",
+    rain: "Rain per year",
+    sun: "Sunshine per year",
+    hours: (hours) => `${hours} hours`,
+    on: (value, date) => `${value} on ${date}`,
+    summerDays: "Days of 25 °C or more",
+    tropicalDays: "Days of 30 °C or more",
+    frostDays: "Days with frost",
+    wettest: "Wettest month",
+    driest: "Driest month",
+    hottest: "Hottest day",
+    coldest: "Coldest day",
+    wettestDay: "Wettest day",
+  },
+};
+
+const fr: PlaceTexts = {
+  label: "Lieu",
+  search: "Chercher un lieu",
+  useCurrent: "Utiliser ma position actuelle",
+  results: "Lieux",
+  searching: "Recherche",
+  notFound:
+    "Aucun lieu trouvé en Belgique, aux Pays-Bas, en Allemagne ou au Royaume-Uni.",
+  unknown: "Inconnu",
+  country: { be: "Belgique", de: "Allemagne", gb: "Royaume-Uni" },
+  yourLocation: "Votre position",
+  coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
+  problem: {
+    unsupported: "Votre navigateur ne permet pas de déterminer votre position.",
+    denied:
+      "Nous n’avons pas l’autorisation d’utiliser votre position. Cherchez plutôt votre lieu par son nom.",
+    unavailable:
+      "Votre navigateur n’a pas pu déterminer votre position. Cherchez plutôt votre lieu par son nom.",
+    timeout:
+      "La recherche de votre position a pris trop de temps. Réessayez ou cherchez votre lieu par son nom.",
+    failed:
+      "Un problème est survenu en cherchant votre position. Cherchez plutôt votre lieu par son nom.",
+  },
+  outside:
+    "Votre position se trouve hors de la Belgique, des Pays-Bas, de l’Allemagne et du Royaume-Uni. Nous n’y avons pas de radar.",
+  others: "Autres villes",
+  radarAt: (time) => `Radar ${time}`,
+  page: {
+    missing: "Lieu introuvable | OpenWeer",
+    title: (place, eightDays) =>
+      `Météo ${place} : radar et ${eightDays ? "prévisions à 8 jours" : "prévisions"}`,
+    description: (place) =>
+      `Quand va-t-il pleuvoir à ${place} ? Suivez le radar de pluie du KNMI par cinq minutes et les prévisions par jour et par heure d’Open-Meteo.`,
+    openRadar: "Ouvrir sur le radar",
+    toDays: "Voir la météo par jour et par heure",
+    nextHours: "Pluie, 2 prochaines heures, mm/h",
+  },
+  climate: {
+    title: (place) => `Le climat à ${place}`,
+    basis:
+      "Moyennes de 1991 à 2020 et extrêmes depuis 1991, calculés par OpenWeer à partir des valeurs quotidiennes du KNMI.",
+    compare: "Comparer avec le reste des Pays-Bas",
+    mean: "Moyenne annuelle",
+    rain: "Pluie par an",
+    sun: "Soleil par an",
+    hours: (hours) => `${hours} heures`,
+    on: (value, date) => `${value} le ${date}`,
+    summerDays: "Jours à 25 °C ou plus",
+    tropicalDays: "Jours à 30 °C ou plus",
+    frostDays: "Jours de gel",
+    wettest: "Mois le plus humide",
+    driest: "Mois le plus sec",
+    hottest: "Jour le plus chaud",
+    coldest: "Jour le plus froid",
+    wettestDay: "Jour le plus humide",
+  },
+};
+
+const de: PlaceTexts = {
+  label: "Ort",
+  search: "Ort suchen",
+  useCurrent: "Meinen aktuellen Standort verwenden",
+  results: "Orte",
+  searching: "Suche läuft",
+  notFound:
+    "Kein Ort in Deutschland, den Niederlanden, Belgien oder Großbritannien gefunden.",
+  unknown: "Unbekannt",
+  country: { be: "Belgien", de: "Deutschland", gb: "Großbritannien" },
+  yourLocation: "Dein Standort",
+  coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
+  problem: {
+    unsupported: "Dein Browser kann deinen Standort nicht bestimmen.",
+    denied:
+      "Wir dürfen deinen Standort nicht verwenden. Such deinen Ort stattdessen über den Namen.",
+    unavailable:
+      "Dein Browser konnte deinen Standort nicht bestimmen. Such deinen Ort stattdessen über den Namen.",
+    timeout:
+      "Die Suche nach deinem Standort hat zu lange gedauert. Versuch es noch einmal oder such deinen Ort über den Namen.",
+    failed:
+      "Beim Bestimmen deines Standorts ist etwas schiefgelaufen. Such deinen Ort stattdessen über den Namen.",
+  },
+  outside:
+    "Dein Standort liegt außerhalb von Deutschland, den Niederlanden, Belgien und Großbritannien. Dort haben wir kein Radar.",
+  others: "Andere Orte",
+  radarAt: (time) => `Radar ${time}`,
+  page: {
+    missing: "Ort nicht gefunden | OpenWeer",
+    title: (place, eightDays) =>
+      `Wetter ${place}: Regenradar und ${eightDays ? "8-Tage-Vorhersage" : "Vorhersage"}`,
+    description: (place) =>
+      `Wann regnet es in ${place}? Sieh dir das KNMI-Regenradar in Schritten von fünf Minuten und die Vorhersage pro Tag und Stunde von Open-Meteo an.`,
+    openRadar: "Auf dem Radar öffnen",
+    toDays: "Zum Wetter pro Tag und Stunde",
+    nextHours: "Regen, nächste 2 Stunden, mm/h",
+  },
+  climate: {
+    title: (place) => `Das Klima in ${place}`,
+    basis:
+      "Mittelwerte für 1991 bis 2020 und Extremwerte seit 1991, von OpenWeer aus den Tageswerten des KNMI berechnet.",
+    compare: "Mit den übrigen Niederlanden vergleichen",
+    mean: "Jahresmittel",
+    rain: "Regen pro Jahr",
+    sun: "Sonne pro Jahr",
+    hours: (hours) => `${hours} Stunden`,
+    on: (value, date) => `${value} am ${date}`,
+    summerDays: "Tage mit 25 °C oder mehr",
+    tropicalDays: "Tage mit 30 °C oder mehr",
+    frostDays: "Tage mit Frost",
+    wettest: "Nassester Monat",
+    driest: "Trockenster Monat",
+    hottest: "Wärmster Tag",
+    coldest: "Kältester Tag",
+    wettestDay: "Nassester Tag",
+  },
+};
+
+export const placeTexts: Texts<PlaceTexts> = { nl, en, fr, de };

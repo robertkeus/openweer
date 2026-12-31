@@ -3,18 +3,21 @@
  * summarise a day.
  */
 
+import type { Lang } from "~/i18n/languages";
+import { daysTexts } from "~/i18n/texts/days";
 import type { ConditionKind, DailyForecast, HourlySlot } from "~/lib/api";
+import { formatDate, formatFixed, formatPercent } from "~/lib/format";
+import { DUTCH_TIME, type TimeZone } from "./time-zone";
 
-const AMS_TZ = "Europe/Amsterdam";
-
-/** Slots whose `time` falls on the given `yyyy-MM-dd` date in Europe/Amsterdam. */
+/** Slots whose `time` falls on the given `yyyy-MM-dd` date where the place is. */
 export function slotsForDate(
   slots: readonly HourlySlot[],
   isoDate: string,
+  timeZone: TimeZone = DUTCH_TIME,
 ): HourlySlot[] {
   const target = isoDate;
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -26,56 +29,52 @@ export function slotsForDate(
   });
 }
 
-/** "yyyy-MM-dd" for today in Europe/Amsterdam. */
-export function todayIso(): string {
+/** "yyyy-MM-dd" for today, where the place is. */
+export function todayIso(timeZone: TimeZone = DUTCH_TIME): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
 }
 
-/** "yyyy-MM-dd" for tomorrow in Europe/Amsterdam. */
-export function tomorrowIso(): string {
+/** "yyyy-MM-dd" for tomorrow, where the place is. */
+export function tomorrowIso(timeZone: TimeZone = DUTCH_TIME): string {
   const t = new Date(Date.now() + 86_400_000);
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(t);
 }
 
-/** "Vandaag", "Morgen", or "Zaterdag 17 mei". */
-export function navigationTitleFor(day: DailyForecast): string {
-  if (day.date === todayIso()) return "Vandaag";
-  if (day.date === tomorrowIso()) return "Morgen";
-  return formatLongDate(day.date);
+/** "Zaterdag" for a yyyy-MM-dd date. */
+export function weekdayOf(isoDate: string, lang: Lang): string {
+  const d = parseIsoDate(isoDate);
+  if (!d) return isoDate;
+  return formatDate(d, lang, { timeZone: DUTCH_TIME, weekday: "long" }).replace(
+    /^./,
+    (c) => c.toUpperCase(),
+  );
 }
 
-export function formatLongDate(
+/** "17 mei" for a yyyy-MM-dd date. */
+export function monthDayOf(
   isoDate: string,
+  lang: Lang,
   month: "long" | "short" = "long",
 ): string {
   const d = parseIsoDate(isoDate);
-  if (!d) return isoDate;
-  return new Intl.DateTimeFormat("nl-NL", {
-    timeZone: AMS_TZ,
-    weekday: "long",
-    day: "numeric",
-    month,
-  })
-    .format(d)
-    .replace(/^./, (c) => c.toUpperCase());
+  if (!d) return "";
+  return formatDate(d, lang, { timeZone: DUTCH_TIME, day: "numeric", month });
 }
 
-/** Parses a "yyyy-MM-dd" string as Europe/Amsterdam midnight, returns Date. */
+/** Parses a "yyyy-MM-dd" string as noon UTC: the same day on every clock here. */
 function parseIsoDate(isoDate: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!m) return null;
-  // Construct using UTC midnight; for display via Intl.DateTimeFormat in
-  // Europe/Amsterdam this lands on the right calendar day.
   return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
 }
 
@@ -98,47 +97,48 @@ export function wmoToCondition(code: number | null | undefined): ConditionKind {
   return "cloudy";
 }
 
-export function conditionLabelNl(kind: ConditionKind): string {
-  return {
-    clear: "Helder",
-    "partly-cloudy": "Half bewolkt",
-    cloudy: "Bewolkt",
-    fog: "Mist",
-    drizzle: "Motregen",
-    rain: "Regen",
-    thunder: "Onweer",
-    snow: "Sneeuw",
-    unknown: "—",
-  }[kind];
+export function conditionLabel(kind: ConditionKind, lang: Lang): string {
+  return daysTexts[lang].condition[kind];
 }
 
 const COMPASS = ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"];
 
-export function compassFor(deg: number | null | undefined): string | null {
+/** What the Dutch letters are in the other languages. */
+const COMPASS_LETTERS: Record<Lang, Record<string, string>> = {
+  nl: {},
+  en: { O: "E", Z: "S" },
+  fr: { O: "E", Z: "S", W: "O" },
+  de: { Z: "S" },
+};
+
+/** "ZW" as "SW", "SO" (French) or "SW": for the bearings the API sends. */
+export function translateCompass(dutch: string, lang: Lang): string {
+  return dutch.replace(/[OZW]/g, (c) => COMPASS_LETTERS[lang][c] ?? c);
+}
+
+export function compassFor(
+  deg: number | null | undefined,
+  lang: Lang,
+): string | null {
   if (deg === null || deg === undefined) return null;
   const normalised = ((deg % 360) + 360) % 360;
   const idx = Math.floor((normalised + 22.5) / 45) % 8;
-  return COMPASS[idx] ?? null;
+  return translateCompass(COMPASS[idx], lang);
 }
 
-/** "HH" (24h) in Europe/Amsterdam. */
-export function hourOfSlot(slot: HourlySlot): number {
+/** "HH" (24h) where the place is. */
+export function hourOfSlot(
+  slot: Pick<HourlySlot, "time">,
+  timeZone: TimeZone = DUTCH_TIME,
+): number {
   const d = new Date(slot.time);
   if (Number.isNaN(d.getTime())) return -1;
   const fmt = new Intl.DateTimeFormat("nl-NL", {
-    timeZone: AMS_TZ,
+    timeZone,
     hour: "2-digit",
     hour12: false,
   });
   return Number.parseInt(fmt.format(d), 10);
-}
-
-export function formatHourLabel(slot: HourlySlot): string {
-  return new Intl.DateTimeFormat("nl-NL", {
-    timeZone: AMS_TZ,
-    hour: "2-digit",
-    hour12: false,
-  }).format(new Date(slot.time));
 }
 
 export function formatHHmmFromIso(
@@ -161,34 +161,45 @@ export function parseHourFromIso(
 }
 
 /** "Donderdag" for the strip; today and tomorrow by name. */
-export function dayName(day: DailyForecast): string {
-  if (day.date === todayIso()) return "Vandaag";
-  if (day.date === tomorrowIso()) return "Morgen";
-  return formatLongDate(day.date).split(" ")[0];
+export function dayName(
+  day: DailyForecast,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
+  if (day.date === todayIso(timeZone)) return daysTexts[lang].today;
+  if (day.date === tomorrowIso(timeZone)) return daysTexts[lang].tomorrow;
+  return weekdayOf(day.date, lang);
 }
 
 /** "22 juli", with the weekday where the name does not already say it. */
 export function dayDate(
   day: DailyForecast,
+  lang: Lang,
   month: "long" | "short" = "long",
+  timeZone: TimeZone = DUTCH_TIME,
 ): string {
-  const [weekday, ...date] = formatLongDate(day.date, month).split(" ");
-  const named = day.date === todayIso() || day.date === tomorrowIso();
-  return `${named ? `${weekday.slice(0, 2).toLowerCase()} ` : ""}${date.join(" ")}`;
+  const date = monthDayOf(day.date, lang, month);
+  const named =
+    day.date === todayIso(timeZone) || day.date === tomorrowIso(timeZone);
+  const parsed = named ? parseIsoDate(day.date) : null;
+  if (!parsed) return date;
+  return `${formatDate(parsed, lang, { timeZone: DUTCH_TIME, weekday: "short" })} ${date}`;
 }
 
 /** "1,7 mm verwacht" or "Geen regen verwacht", from the hours when we have them. */
 export function rainSummary(
   day: DailyForecast,
   slots: readonly HourlySlot[],
+  lang: Lang,
 ): string {
+  const t = daysTexts[lang];
   const total = slots.length
     ? slots.reduce((sum, s) => sum + (s.precipitation_mm ?? 0), 0)
     : day.precipitation_sum_mm;
-  if (total === null) return "Neerslag onbekend";
+  if (total === null) return t.rainUnknown;
   return total >= 0.1
-    ? `${total.toFixed(1).replace(".", ",")} mm verwacht`
-    : "Geen regen verwacht";
+    ? t.rainExpected(formatFixed(total, lang))
+    : t.noRainExpected;
 }
 
 export interface DayFact {
@@ -201,52 +212,62 @@ export interface DayFact {
 export function dayFacts(
   day: DailyForecast,
   slots: readonly HourlySlot[],
+  lang: Lang,
 ): DayFact[] {
+  const t = daysTexts[lang];
+  const percent = (value: number) => formatPercent(value, lang);
   const wind = maxOf(slots.map((s) => s.wind_speed_kph)) ?? day.wind_max_kph;
   const gust = maxOf(slots.map((s) => s.wind_gusts_kph));
   const compass = compassFor(
     circularMean(slots.map((s) => s.wind_direction_deg)) ??
       day.wind_direction_deg,
+    lang,
   );
   const humidity = present(slots.map((s) => s.relative_humidity_pct));
   const uv = maxOf(slots.map((s) => s.uv_index));
   const sunset = formatHHmmFromIso(day.sunset);
   return [
     {
-      name: "Wind",
-      value: wind === null ? "—" : `${Math.round(wind)} km/u`,
-      note: [compass, gust ? `stoten ${Math.round(gust)}` : null]
+      name: t.wind,
+      value: wind === null ? "—" : t.windSpeed(Math.round(wind)),
+      note: [compass, gust ? t.gusts(Math.round(gust)) : null]
         .filter(Boolean)
         .join(", "),
     },
     {
-      name: "Vochtigheid",
+      name: t.humidity,
       value: humidity.length
-        ? `${Math.round(humidity.reduce((a, b) => a + b, 0) / humidity.length)}%`
+        ? percent(
+            Math.round(humidity.reduce((a, b) => a + b, 0) / humidity.length),
+          )
         : "—",
       note: humidity.length
-        ? `${Math.min(...humidity)}% tot ${Math.max(...humidity)}%`
+        ? t.range(
+            percent(Math.min(...humidity)),
+            percent(Math.max(...humidity)),
+          )
         : "",
     },
     {
-      name: "UV-index",
+      name: t.uv,
       value: uv === null ? "—" : `${Math.round(uv)}`,
-      note: uvWord(uv),
+      note: uvWord(uv, lang),
     },
     {
-      name: "Zon",
+      name: t.sun,
       value: formatHHmmFromIso(day.sunrise) ?? "—",
-      note: sunset ? `Onder ${sunset}` : "",
+      note: sunset ? t.sunset(sunset) : "",
     },
   ];
 }
 
-function uvWord(uv: number | null): string {
+function uvWord(uv: number | null, lang: Lang): string {
+  const word = daysTexts[lang].uvWord;
   if (uv === null) return "";
-  if (uv < 3) return "Laag";
-  if (uv < 6) return "Matig";
-  if (uv < 8) return "Hoog";
-  return uv < 11 ? "Zeer hoog" : "Extreem";
+  if (uv < 3) return word.low;
+  if (uv < 6) return word.moderate;
+  if (uv < 8) return word.high;
+  return uv < 11 ? word.veryHigh : word.extreme;
 }
 
 function present(values: readonly (number | null)[]): number[] {

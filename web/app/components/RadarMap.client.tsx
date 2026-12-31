@@ -6,6 +6,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame } from "~/lib/api";
 import { COVERAGE } from "~/lib/geolocation";
 import {
@@ -24,6 +26,7 @@ import {
   PIN_SPACE,
   pinSpace,
   PLACE_LAYERS,
+  placeLabel,
   RADAR_BEFORE,
 } from "~/lib/map-style";
 import { listenForPicks, type PickedPlace } from "~/lib/use-map-pick";
@@ -78,6 +81,8 @@ export function RadarMap({
   onScale,
   onControls,
 }: RadarMapProps) {
+  const lang = useLanguage();
+  const t = useTexts(radarTexts);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -114,7 +119,7 @@ export function RadarMap({
 
       const m = new maplibre.Map({
         container: containerRef.current,
-        style: mapStyle(theme),
+        style: mapStyle(theme, lang),
         ...camera,
         minZoom: 5.2,
         maxZoom: 10,
@@ -133,7 +138,9 @@ export function RadarMap({
         latest.current.onScale?.(mapScale(m.getZoom(), m.getCenter().lat));
       m.on("zoom", reportScale);
       reportScale();
-      stopPicking = listenForPicks(m, (p) => latest.current.onPlacePick?.(p));
+      stopPicking = listenForPicks(m, lang, (p) =>
+        latest.current.onPlacePick?.(p),
+      );
       latest.current.onControls?.({
         zoomIn: () => m.zoomIn(),
         zoomOut: () => m.zoomOut(),
@@ -151,7 +158,7 @@ export function RadarMap({
       stopPicking?.();
       setMap(null);
     };
-  }, [theme]);
+  }, [theme, lang]);
 
   useEffect(() => () => mapRef.current?.remove(), []);
 
@@ -241,7 +248,7 @@ export function RadarMap({
       map.setFilter(layer, [
         "all",
         ["==", ["get", "class"], layer],
-        ["!=", ["get", "name"], name ?? ""],
+        ["!=", placeLabel(lang), name ?? ""],
       ]);
     }
     void import("maplibre-gl").then((maplibre) => {
@@ -256,7 +263,7 @@ export function RadarMap({
         .setLngLat([lon, lat])
         .addTo(map);
       // MapLibre names every marker "Map marker".
-      pin.setAttribute("aria-label", name ?? "Jouw plek");
+      pin.setAttribute("aria-label", name ?? t.yourPlace);
     });
     if (
       showsRegion(latest.current.view, map.getContainer()) ||
@@ -272,14 +279,14 @@ export function RadarMap({
     return () => {
       cancelled = true;
     };
-  }, [map, lat, lon, name]);
+  }, [map, lat, lon, name, lang, t]);
 
   return (
     <div
       ref={containerRef}
       className="size-full"
       role="region"
-      aria-label="Regenradar Nederland, België en Duitsland"
+      aria-label={t.mapLabel}
     />
   );
 }

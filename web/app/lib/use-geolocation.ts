@@ -1,10 +1,14 @@
 import { useCallback, useState, useTransition } from "react";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import type { Lang } from "~/i18n/languages";
+import { placeTexts } from "~/i18n/texts/place";
 import {
   GeolocationError,
   getCurrentPosition,
   isCovered,
   type Coords,
 } from "./geolocation";
+import { nominatimHeaders } from "./place-search";
 import { setStoredLocation } from "./location-store";
 
 export interface ResolvedLocation extends Coords {
@@ -32,12 +36,13 @@ interface NominatimReverseResult {
 }
 
 /**
- * Reverse-geocode lat/lon to a place name in Dutch via Nominatim. Returns null
+ * Reverse-geocode lat/lon to a place name in one language via Nominatim. Returns null
  * on any failure — callers should fall back to a generic label.
  */
 export async function reverseGeocode(
   lat: number,
   lon: number,
+  lang: Lang,
   signal?: AbortSignal,
 ): Promise<string | null> {
   try {
@@ -49,7 +54,7 @@ export async function reverseGeocode(
     url.searchParams.set("addressdetails", "1");
     const res = await fetch(url, {
       signal,
-      headers: { "Accept-Language": "nl,en" },
+      headers: nominatimHeaders(lang),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as NominatimReverseResult;
@@ -70,10 +75,12 @@ export async function reverseGeocode(
   }
 }
 
-/** Wraps the browser geolocation flow with the coverage check and Dutch errors. */
+/** Wraps the browser geolocation flow with the coverage check and readable errors. */
 export function useGeolocation(
   onResolved: (loc: ResolvedLocation) => void,
 ): UseGeolocationResult {
+  const lang = useLanguage();
+  const t = useTexts(placeTexts);
   const [resolving, setResolving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -84,16 +91,14 @@ export function useGeolocation(
     try {
       const pos = await getCurrentPosition();
       if (!isCovered(pos)) {
-        setError(
-          "Je locatie ligt buiten Nederland, België en Duitsland. Daar hebben we geen radar.",
-        );
+        setError(t.outside);
         return null;
       }
       // Reverse-geocode so the search bar shows the city (e.g. "Groningen")
       // instead of the generic "Jouw locatie" placeholder.
-      const placeName = await reverseGeocode(pos.lat, pos.lon);
+      const placeName = await reverseGeocode(pos.lat, pos.lon, lang);
       const resolved: ResolvedLocation = {
-        name: placeName ?? "Jouw locatie",
+        name: placeName ?? t.yourLocation,
         lat: pos.lat,
         lon: pos.lon,
       };
@@ -101,16 +106,12 @@ export function useGeolocation(
       startTransition(() => onResolved(resolved));
       return resolved;
     } catch (e) {
-      setError(
-        e instanceof GeolocationError
-          ? e.message
-          : "Er ging iets mis bij het ophalen van je locatie.",
-      );
+      setError(t.problem[e instanceof GeolocationError ? e.problem : "failed"]);
       return null;
     } finally {
       setResolving(false);
     }
-  }, [onResolved]);
+  }, [onResolved, lang, t]);
 
   return {
     resolving,

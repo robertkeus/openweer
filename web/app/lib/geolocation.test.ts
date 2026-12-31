@@ -14,7 +14,11 @@ describe("isCovered", () => {
     [{ lat: 51.15, lon: 14.99 }, true], // Görlitz, the east of Germany
     [{ lat: 54.91, lon: 8.31 }, true], // Sylt, the north of Germany
     [{ lat: 48.85, lon: 2.35 }, false], // Paris
-    [{ lat: 52.5, lon: 1.7 }, false], // too far west (UK)
+    [{ lat: 51.51, lon: -0.13 }, true], // London
+    [{ lat: 54.6, lon: -5.93 }, true], // Belfast
+    [{ lat: 60.15, lon: -1.15 }, true], // Lerwick, the north of the UK
+    [{ lat: 56, lon: 5 }, false], // between both areas (the North Sea)
+    [{ lat: 40.42, lon: -3.7 }, false], // too far south (Madrid)
     [{ lat: 52.23, lon: 21.01 }, false], // too far east (Warsaw)
     [{ lat: 55.68, lon: 12.57 }, false], // too far north (Copenhagen)
   ])("%j -> %s", (c, expected) => {

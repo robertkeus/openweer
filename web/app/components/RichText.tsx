@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/i18n/Link";
 import type { Block } from "~/content/kennis.server/article";
 import { parseRichText } from "~/lib/rich-text";
 

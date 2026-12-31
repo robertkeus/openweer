@@ -1,9 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { LanguageContext } from "~/i18n/LanguageContext";
 import type { WeatherResponse } from "~/lib/api";
+import { formatHm } from "~/lib/format";
+import { TimeZoneContext } from "~/lib/time-zone";
 import { CurrentConditions } from "./CurrentConditions";
 
-const weather = (network?: "knmi" | "dwd"): WeatherResponse => ({
+const weather = (
+  network?: WeatherResponse["station"]["network"],
+): WeatherResponse => ({
   station: {
     name: "München-Stadt",
     id: "10865",
@@ -38,6 +43,19 @@ describe("CurrentConditions", () => {
     expect(screen.getByText("ZW 3 Bft")).toBeInTheDocument();
   });
 
+  it("shows a British station in British time", () => {
+    render(
+      <TimeZoneContext value="Europe/London">
+        <CurrentConditions weather={weather("metoffice")} detailed />
+      </TimeZoneContext>,
+    );
+    expect(
+      screen.getByText(/Met Office-station .*, \d\d:\d\d/),
+    ).toHaveTextContent(
+      formatHm(weather().current.observed_at, "Europe/London"),
+    );
+  });
+
   it("takes KNMI for granted when the server does not say", () => {
     render(<CurrentConditions weather={weather()} detailed />);
     expect(screen.getByText(/KNMI-station/)).toBeInTheDocument();
@@ -46,5 +64,20 @@ describe("CurrentConditions", () => {
   it("says so when there are no measurements", () => {
     render(<CurrentConditions weather={null} />);
     expect(screen.getByText(/geen metingen/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", "Rain", "SW 3 Bft", /DWD station/],
+    ["fr", "Pluie", "SO 3 Bft", /DWD/],
+    ["de", "Regen", "SW 3 Bft", /DWD-Station/],
+  ] as const)("translates what the API says in %s", (lang, sky, wind, by) => {
+    render(
+      <LanguageContext value={lang}>
+        <CurrentConditions weather={weather("dwd")} detailed />
+      </LanguageContext>,
+    );
+    expect(screen.getByText(sky)).toBeInTheDocument();
+    expect(screen.getByText(wind)).toBeInTheDocument();
+    expect(screen.getByText(by)).toBeInTheDocument();
   });
 });

@@ -1,7 +1,11 @@
 /** Site navigation: a numbered index on wide screens, a full menu on phones. */
 
 import { useRef } from "react";
-import { Link } from "react-router";
+import { useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { LanguageSwitcher } from "~/i18n/LanguageSwitcher";
+import { placeTexts } from "~/i18n/texts/place";
+import { siteTexts } from "~/i18n/texts/site";
 import { type ThemeMode, useTheme } from "~/lib/theme";
 import { Icon } from "./icons";
 import { Mark } from "./Mark";
@@ -9,17 +13,13 @@ import { Sheet } from "./Sheet";
 
 const REPO = "https://github.com/robertkeus/openweer";
 const LINKS = [
-  { id: "radar", label: "Radar", to: "/" },
-  { id: "evenementen", label: "Evenementen", to: "/evenementen" },
-  { id: "kennis", label: "Kennis", to: "/kennis" },
-  { id: "github", label: "GitHub", to: REPO },
+  { id: "radar", to: "/" },
+  { id: "evenementen", to: "/evenementen" },
+  { id: "kennis", to: "/kennis" },
+  { id: "github", to: REPO },
 ] as const;
 
-const THEMES: { mode: ThemeMode; label: string }[] = [
-  { mode: "system", label: "Systeem" },
-  { mode: "light", label: "Licht" },
-  { mode: "dark", label: "Donker" },
-];
+const THEMES: readonly ThemeMode[] = ["system", "light", "dark"];
 
 interface Props {
   active?: "radar" | "evenementen" | "kennis";
@@ -32,6 +32,14 @@ interface Props {
 export function SiteHeader({ active, placeName, onSearch }: Props) {
   const menuRef = useRef<HTMLDialogElement>(null);
   const { mode, resolved, setMode } = useTheme();
+  const t = useTexts(siteTexts);
+  const searchLabel = useTexts(placeTexts).search;
+  const labels = {
+    radar: t.menu.radar,
+    evenementen: t.menu.events,
+    kennis: t.menu.knowledge,
+    github: "GitHub",
+  };
 
   return (
     // On the phone's radar the answer follows the place name without a line.
@@ -50,10 +58,13 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
             "OpenWeer"
           )}
         </span>
-        <span className="sr-only">, naar de radar</span>
+        <span className="sr-only">{t.menu.toRadar}</span>
       </Link>
 
-      <nav aria-label="Hoofdmenu" className="hidden gap-6 self-stretch lg:flex">
+      <nav
+        aria-label={t.menu.main}
+        className="hidden gap-6 self-stretch lg:flex"
+      >
         {LINKS.map((link, i) => (
           <NavLink
             key={link.id}
@@ -67,7 +78,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
             >
               0{i + 1}
             </span>
-            {link.label}
+            {labels[link.id]}
           </NavLink>
         ))}
       </nav>
@@ -75,7 +86,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
       <button
         type="button"
         onClick={() => setMode(resolved === "dark" ? "light" : "dark")}
-        aria-label={resolved === "dark" ? "Licht thema" : "Donker thema"}
+        aria-label={resolved === "dark" ? t.theme.toLight : t.theme.toDark}
         className="-mr-3 ml-auto hidden size-11 cursor-pointer place-items-center lg:grid"
       >
         <Icon
@@ -89,7 +100,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
           <button
             type="button"
             onClick={onSearch}
-            aria-label="Zoek een plaats"
+            aria-label={searchLabel}
             className="grid size-12 place-items-center"
           >
             <Icon name="Search" className="size-5" />
@@ -97,7 +108,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
         ) : (
           <Link
             to="/?zoek"
-            aria-label="Zoek een plaats"
+            aria-label={searchLabel}
             className="grid size-12 place-items-center"
           >
             <Icon name="Search" className="size-5" />
@@ -106,7 +117,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
         <button
           type="button"
           onClick={() => menuRef.current?.showModal()}
-          aria-label="Menu"
+          aria-label={t.menu.title}
           aria-haspopup="dialog"
           className="grid size-12 place-items-center"
         >
@@ -114,8 +125,8 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
         </button>
       </div>
 
-      <Sheet ref={menuRef} title="Menu">
-        <nav aria-label="Menu" className="pt-10">
+      <Sheet ref={menuRef} title={t.menu.title}>
+        <nav aria-label={t.menu.title} className="pt-10">
           {LINKS.map((link, i) => (
             <NavLink
               key={link.id}
@@ -130,30 +141,34 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
               <span
                 className={`display text-[40px] ${link.id === active ? "underline decoration-2 underline-offset-8" : ""}`}
               >
-                {link.label}
+                {labels[link.id]}
               </span>
             </NavLink>
           ))}
         </nav>
         <fieldset className="mt-16 flex min-h-[60px] items-center border-b border-line">
-          <legend className="float-left mr-auto">Thema</legend>
-          {THEMES.map((t) => (
+          <legend className="float-left mr-auto">{t.theme.title}</legend>
+          {THEMES.map((option) => (
             <label
-              key={t.mode}
+              key={option}
               className="flex min-h-11 cursor-pointer items-center px-2.5 text-sm text-muted last:pr-0 has-[:checked]:font-medium has-[:checked]:text-ink has-[:checked]:underline has-[:checked]:underline-offset-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink"
             >
               <input
                 type="radio"
                 name="theme"
                 className="sr-only"
-                checked={mode === t.mode}
-                onChange={() => setMode(t.mode)}
+                checked={mode === option}
+                onChange={() => setMode(option)}
               />
-              {t.label}
+              {t.theme[option]}
             </label>
           ))}
         </fieldset>
-        <p className="label py-6 text-muted">Weerdata © KNMI, CC BY 4.0</p>
+        <LanguageSwitcher
+          className="border-b border-line py-2"
+          linkClassName="flex min-h-11 items-center text-sm text-muted aria-[current]:font-medium aria-[current]:text-ink"
+        />
+        <p className="label py-6 text-muted">{t.menu.credit}</p>
       </Sheet>
     </header>
   );

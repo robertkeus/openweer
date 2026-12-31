@@ -138,7 +138,7 @@ const WeatherStationSchema = z.object({
   lat: z.number(),
   lon: z.number(),
   distance_km: z.number(),
-  network: z.enum(["knmi", "dwd"]).optional(),
+  network: z.enum(["knmi", "dwd", "metoffice"]).optional(),
 });
 
 const CurrentWeatherSchema = z.object({

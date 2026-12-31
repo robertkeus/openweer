@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { buildContext, SHORTCUT_CHIPS } from "~/lib/ai-chat";
+import { askTexts } from "~/i18n/texts/ask";
+import { buildContext } from "~/lib/ai-chat";
 import type { useAiChat } from "~/lib/use-ai-chat";
 import { AskPanel } from "./Ask";
 
@@ -9,8 +10,11 @@ const context = buildContext({
   location: { name: "Utrecht", lat: 52.09, lon: 5.12 },
   rain: null,
   cursorFrame: undefined,
+  language: "nl",
 });
-const chatWith = (over: Partial<ReturnType<typeof useAiChat>> = {}) => ({
+const chatWith = (
+  over: Partial<ReturnType<typeof useAiChat>> = {},
+): ReturnType<typeof useAiChat> => ({
   messages: [],
   pending: null,
   error: null,
@@ -25,7 +29,7 @@ describe("AskPanel", () => {
   it("sends a starter's full prompt but shows its short label", async () => {
     const chat = chatWith();
     render(<AskPanel chat={chat} context={context} />);
-    const [starter] = SHORTCUT_CHIPS;
+    const [starter] = askTexts.nl.starters;
     await userEvent.click(screen.getByRole("button", { name: starter.label }));
     expect(chat.send).toHaveBeenCalledWith(
       starter.prompt,
@@ -50,7 +54,7 @@ describe("AskPanel", () => {
     const chat = chatWith({
       isStreaming: true,
       pending: "Ja",
-      error: "De verbinding viel weg.",
+      error: "lost",
     });
     render(<AskPanel chat={chat} context={context} />);
     await userEvent.click(
@@ -58,7 +62,7 @@ describe("AskPanel", () => {
     );
     expect(chat.cancel).toHaveBeenCalledOnce();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "De verbinding viel weg.",
+      "De verbinding met de AI viel weg.",
     );
   });
 });

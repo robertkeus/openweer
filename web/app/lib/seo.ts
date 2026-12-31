@@ -1,18 +1,21 @@
 /**
  * What every page shares for search engines: address, meta tags and the
  * schema.org nodes that say who publishes this. Pure, so it tests cheaply.
+ * Paths come in without a language; `lang` adds it.
  */
+
+import { DEFAULT_LANG, type Lang, LANGUAGE } from "~/i18n/languages";
+import { localePath, translationsOf } from "~/i18n/paths";
+import { siteTexts } from "~/i18n/texts/site";
 
 export const SITE_URL = "https://openweer.nl";
 export const SITE_NAME = "OpenWeer";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organisatie`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
 const IMAGE = {
   url: `${SITE_URL}/og.png`,
   width: "1200",
   height: "630",
-  alt: "OpenWeer, weer voor Nederland op basis van KNMI-data",
 };
 
 export interface MetaDescriptor {
@@ -22,28 +25,50 @@ export interface MetaDescriptor {
 interface PageSeo {
   title: string;
   description: string;
-  /** Path on the site, starting with a slash. */
+  /** The Dutch path, starting with a slash. */
   path: string;
+  lang: Lang;
   type?: "website" | "article";
 }
 
-/** Title, description, canonical address and the card for shared links. */
+/** The full address of a page in a language. */
+export function pageUrl(lang: Lang, path: string): string {
+  return SITE_URL + localePath(lang, path);
+}
+
+/** The page in every language; Dutch is for readers of any other one. */
+function alternates(path: string): MetaDescriptor[] {
+  const link = (hrefLang: string, href: string) => ({
+    tagName: "link",
+    rel: "alternate",
+    hrefLang,
+    href: SITE_URL + href,
+  });
+  return [
+    ...translationsOf(path).map((t) => link(t.lang, t.path)),
+    link("x-default", localePath(DEFAULT_LANG, path)),
+  ];
+}
+
+/** Title, description, addresses and the card for shared links. */
 export function pageMeta(page: PageSeo): MetaDescriptor[] {
-  const url = `${SITE_URL}${page.path}`;
+  const { lang } = page;
+  const url = pageUrl(lang, page.path);
   return [
     { title: page.title },
     { name: "description", content: page.description },
     { tagName: "link", rel: "canonical", href: url },
+    ...alternates(page.path),
     { property: "og:type", content: page.type ?? "website" },
     { property: "og:site_name", content: SITE_NAME },
-    { property: "og:locale", content: "nl_NL" },
+    { property: "og:locale", content: LANGUAGE[lang].openGraph },
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },
     { property: "og:url", content: url },
     { property: "og:image", content: IMAGE.url },
     { property: "og:image:width", content: IMAGE.width },
     { property: "og:image:height", content: IMAGE.height },
-    { property: "og:image:alt", content: IMAGE.alt },
+    { property: "og:image:alt", content: siteTexts[lang].imageAlt },
     { name: "twitter:card", content: "summary_large_image" },
   ];
 }
@@ -78,10 +103,19 @@ export function jsonLdGraph(nodes: readonly object[]): object {
 }
 
 export const publisherRef = { "@id": ORGANIZATION_ID };
-export const websiteRef = { "@id": WEBSITE_ID };
+
+/** The site in one language, as schema.org sees it. */
+export function websiteRef(lang: Lang): { "@id": string } {
+  return { "@id": `${homeUrl(lang)}#website` };
+}
+
+/** With a slash at the end: "https://openweer.nl/", "https://openweer.nl/de/". */
+function homeUrl(lang: Lang): string {
+  return `${pageUrl(lang, "/").replace(/\/$/, "")}/`;
+}
 
 /** Who we are. Only what the site itself shows: no address, no phone. */
-export function siteNodes(): object[] {
+export function siteNodes(lang: Lang): object[] {
   return [
     {
       "@type": "Organization",
@@ -93,10 +127,10 @@ export function siteNodes(): object[] {
     },
     {
       "@type": "WebSite",
-      "@id": WEBSITE_ID,
+      ...websiteRef(lang),
       name: SITE_NAME,
-      url: `${SITE_URL}/`,
-      inLanguage: "nl-NL",
+      url: pageUrl(lang, "/"),
+      inLanguage: LANGUAGE[lang].locale,
       publisher: publisherRef,
     },
   ];
@@ -104,17 +138,18 @@ export function siteNodes(): object[] {
 
 export interface Crumb {
   name: string;
+  /** The Dutch path, like every path in the code. */
   path: string;
 }
 
-export function breadcrumbNode(crumbs: readonly Crumb[]): object {
+export function breadcrumbNode(crumbs: readonly Crumb[], lang: Lang): object {
   return {
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((crumb, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: crumb.name,
-      item: `${SITE_URL}${crumb.path}`,
+      item: pageUrl(lang, crumb.path),
     })),
   };
 }

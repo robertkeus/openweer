@@ -1,7 +1,7 @@
 import { RouterContextProvider } from "react-router";
 import { describe, expect, it } from "vitest";
-import { ARTICLES, GLOSSARY_UPDATED } from "~/content/kennis.server";
-import { TERMS } from "~/content/kennis.server/glossary";
+import { articlesIn, GLOSSARY_UPDATED } from "~/content/kennis.server";
+import { termsIn } from "~/content/kennis.server/glossary";
 import { loader as fullText } from "~/routes/llms-full[.]txt";
 import { articleMeta } from "./kennis-seo";
 import { knowledgeMarkdown, prefersMarkdown } from "./kennis-response.server";
@@ -43,13 +43,15 @@ async function requestPage(path: string, accept = "*/*", method = "GET") {
 }
 
 describe("knowledge base representations", () => {
-  it.each(ARTICLES)(
+  it.each(articlesIn("nl"))(
     "keeps $slug in sync with HTML and llms-full.txt",
     async (article) => {
       const html = await requestPage(article.slug);
       expect(await html.text()).toBe("router");
       expect(html.headers.get("Vary")).toBe("Accept-Encoding, Accept");
-      const alt = articleMeta(article).find((tag) => tag.rel === "alternate");
+      const alt = articleMeta(article, "nl").find(
+        (tag) => tag.type === "text/markdown",
+      );
       expect(alt?.href).toBe(`${SITE_URL}/kennis/${article.slug}.md`);
       expect(html.headers.get("Link")).toContain(`<${alt?.href}>`);
       const alias = await requestPage(article.slug + ".md");
@@ -84,7 +86,7 @@ describe("knowledge base representations", () => {
     );
     expect(await fullText().text()).toContain(text);
     expect(text).toContain(GLOSSARY_UPDATED);
-    for (const term of TERMS) {
+    for (const term of termsIn("nl")) {
       expect(text).toContain(term.text);
       if (term.article)
         expect(text).toContain(SITE_URL + "/kennis/" + term.article);

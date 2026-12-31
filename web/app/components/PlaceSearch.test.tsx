@@ -62,7 +62,7 @@ describe("PlaceSearch", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /buiten Nederland, België en Duitsland/,
+      /buiten Nederland, België, Duitsland en het Verenigd Koninkrijk/,
     );
 
     Object.defineProperty(global, "navigator", {

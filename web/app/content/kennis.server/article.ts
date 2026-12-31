@@ -1,7 +1,8 @@
 /**
- * One article of the knowledge base. Text is plain Dutch with two marks:
+ * One article of the knowledge base. Text is plain language with two marks:
  * `**vet**` and `[label](/pad)`. That is also Markdown, so llms-full.txt can
- * use it as it is.
+ * use it as it is. Links are Dutch paths in every language; the page adds
+ * the prefix.
  */
 
 export type Block =
@@ -29,10 +30,12 @@ export interface Source {
 
 export const TOPICS = ["Klimaat", "Gevaarlijk weer", "Meten"] as const;
 
+export type Topic = (typeof TOPICS)[number];
+
 export interface Article {
   /** Lowercase words and hyphens: the last part of the address. */
   slug: string;
-  topic: (typeof TOPICS)[number];
+  topic: Topic;
   /** Short name for lists, links and the breadcrumb. */
   name: string;
   /** For search results: 30 to 60 characters. */
@@ -50,4 +53,22 @@ export interface Article {
   /** yyyy-MM-dd. `updated` only changes when the text does. */
   published: string;
   updated: string;
+}
+
+/** Everything a reader sees. The rest is the same in every language. */
+type ArticleText = Pick<
+  Article,
+  | "name"
+  | "title"
+  | "description"
+  | "heading"
+  | "answer"
+  | "sections"
+  | "questions"
+  | "sources"
+>;
+
+/** A translation: all of the text, with the address and dates of the Dutch article. */
+export function translated(dutch: Article, text: ArticleText): Article {
+  return { ...dutch, ...text };
 }

@@ -1,5 +1,8 @@
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { daysTexts } from "~/i18n/texts/days";
+import { eventsTexts } from "~/i18n/texts/events";
 import type { ForecastResponse, WeatherEvent } from "~/lib/api";
-import { conditionLabelNl, fmtTemp, wmoToCondition } from "~/lib/day";
+import { conditionLabel, fmtTemp, wmoToCondition } from "~/lib/day";
 import { WeatherIcon } from "./icons";
 
 /** The weather column of the events list: now, a forecast, or days to go. */
@@ -12,6 +15,8 @@ export function EventWeather({
   forecast: ForecastResponse | null;
   daysUntil: number;
 }) {
+  const lang = useLanguage();
+  const t = useTexts(eventsTexts);
   const days = forecast?.days.filter(
     (d) =>
       d.date >= event.start_date &&
@@ -22,10 +27,10 @@ export function EventWeather({
     return (
       <span className="text-sm text-muted">
         {daysUntil <= 0
-          ? "Nu bezig"
+          ? t.ongoing
           : daysUntil === 1
-            ? "Morgen"
-            : `Over ${daysUntil} dagen`}
+            ? daysTexts[lang].tomorrow
+            : t.inDays(daysUntil)}
       </span>
     );
   }
@@ -42,11 +47,11 @@ export function EventWeather({
         <span aria-hidden="true" className="size-2.5 bg-now" />
       ) : null}
       <WeatherIcon kind={kind} className="size-[22px]" />
-      <span className="sr-only">{conditionLabelNl(kind)}, </span>
+      <span className="sr-only">{conditionLabel(kind, lang)}, </span>
       {Math.round(low) === Math.round(high)
         ? fmtTemp(low)
-        : `${fmtTemp(low)} tot ${fmtTemp(high)}`}
-      {daysUntil <= 0 ? ", nu bezig" : ""}
+        : t.highs(fmtTemp(low), fmtTemp(high))}
+      {daysUntil <= 0 ? t.alsoOngoing : ""}
     </span>
   );
 }

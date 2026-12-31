@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import type { Route } from "./+types/locatie";
 import { AnswerUnavailable } from "~/components/AnswerBlock";
 import { ClimateSection } from "~/components/ClimateSection";
@@ -14,34 +14,41 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { StaticRadar } from "~/components/StaticRadar";
 import { buildTicks } from "~/components/timeline-model";
 import { climateOf } from "~/content/city-climate.server";
+import { Link } from "~/i18n/Link";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { langOf } from "~/i18n/paths";
+import { answerTexts } from "~/i18n/texts/answer";
+import { placeTexts } from "~/i18n/texts/place";
 import { api, type RainSample } from "~/lib/api";
 import { answerNow, nowcastOf } from "~/lib/answer";
-import { findLocationBySlug } from "~/lib/locations";
+import { findLocationBySlug, localName } from "~/lib/locations";
 import { rainLevel } from "~/lib/rain-scale";
 import { brandedTitle, pageMeta } from "~/lib/seo";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
 
-export function meta({ data: loaderData }: Route.MetaArgs) {
+export function meta({ data: loaderData, location: url }: Route.MetaArgs) {
+  const lang = langOf(url.pathname);
+  const t = placeTexts[lang].page;
   const location = loaderData?.location;
-  if (!location) return [{ title: "Plaats niet gevonden | OpenWeer" }];
-  const outlook =
-    (loaderData.forecast?.days.length ?? 0) >= 8
-      ? "8 dagen vooruit"
-      : "verwachting";
+  if (!location) return [{ title: t.missing }];
+  const eightDays = (loaderData.forecast?.days.length ?? 0) >= 8;
   return pageMeta({
-    title: brandedTitle(`Weer ${location.name}: regenradar en ${outlook}`),
-    description: `Hoe laat regent het in ${location.name}? Bekijk de KNMI-regenradar per vijf minuten en de verwachting per dag en per uur via Open-Meteo.`,
+    title: brandedTitle(t.title(location.name, eightDays)),
+    description: t.description(location.name),
     path: `/locatie/${location.slug}`,
+    lang,
   });
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const location = findLocationBySlug(params.slug);
-  if (!location) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const lang = langOf(new URL(request.url).pathname);
+  const known = findLocationBySlug(params.slug);
+  if (!known) {
     throw data("Locatie onbekend", { status: 404 });
   }
+  const location = { ...known, name: localName(known.name, lang) };
   const { lat, lon } = location;
   const [frames, rain, weather, forecast, places] = await Promise.all([
     api.frames().catch(() => ({ frames: [], generated_at: "" })),
@@ -50,19 +57,21 @@ export async function loader({ params }: Route.LoaderArgs) {
     api.forecast(lat, lon).catch(() => null),
     api.places().catch(() => null),
   ]);
-  const climate = climateOf(location.slug);
+  const climate = climateOf(location.slug, lang);
   return { location, climate, frames, rain, weather, forecast, places };
 }
 
 export default function Locatie({ loaderData }: Route.ComponentProps) {
   const { location, places, climate } = loaderData;
+  const lang = useLanguage();
+  const t = useTexts(placeTexts).page;
   const { rain, weather, forecast, hourly, retry } = usePlaceWeather(
     location,
     loaderData,
   );
   const timeline = useRadarTimeline(useLiveFrames(loaderData.frames));
   const samples = useMemo(() => nowcastOf(rain?.samples ?? []), [rain]);
-  const answer = answerNow(samples);
+  const answer = answerNow(samples, lang);
 
   return (
     <>
@@ -72,17 +81,17 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
           {answer ? (
             <>
               <div className="grid gap-3.5 lg:gap-6">
-                <MomentLabel>{nowText(samples[0].valid_at)}</MomentLabel>
+                <MomentLabel>{nowText(samples[0].valid_at, lang)}</MomentLabel>
                 <h1 className="display text-[min(15vw,56px)] lg:text-[clamp(72px,8vw,104px)]">
                   <span className="block">{location.name}, </span>
-                  {lowerFirst(answer.headline.join(" "))}
+                  {answerTexts[lang].inPlace(answer.headline.join(" "))}
                 </h1>
               </div>
               <div className="grid gap-6 lg:pb-3">
                 <p className="max-w-[60ch]">{answer.detail}</p>
                 <div className="grid gap-2">
                   <Link to={`/?plaats=${location.slug}`} className="btn">
-                    Open op de radar
+                    {t.openRadar}
                     <Icon name="ArrowRight" className="size-[18px]" />
                   </Link>
                   {forecast?.days.length && hourly !== null ? (
@@ -90,7 +99,7 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
                       href="#dagen"
                       className="link flex min-h-11 w-fit items-center text-sm font-medium"
                     >
-                      Naar het weer per dag en uur
+                      {t.toDays}
                     </a>
                   ) : null}
                 </div>
@@ -119,7 +128,7 @@ export default function Locatie({ loaderData }: Route.ComponentProps) {
           <div className="border-t border-ink px-5 pb-6 pt-4 lg:border-l lg:border-t-0 lg:pl-12 lg:pr-[var(--gutter)] lg:pt-8">
             {samples.length ? (
               <>
-                <h2 className="label">Regen komende 2 uur, mm/u</h2>
+                <h2 className="label">{t.nextHours}</h2>
                 <div className="pb-6 pt-2">
                   <RainColumns
                     columns={samples.map(toColumn)}
@@ -161,8 +170,4 @@ function toColumn(s: RainSample) {
     level: rainLevel(s.mm_per_h),
     kind: "nowcast" as const,
   };
-}
-
-function lowerFirst(s: string): string {
-  return s.charAt(0).toLowerCase() + s.slice(1);
 }

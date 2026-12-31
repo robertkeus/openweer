@@ -1,9 +1,12 @@
 /** Check what a reader actually receives through each public Markdown URL. */
 import { get, inBatches } from "./crawl.mjs";
+import { barePath, langOf } from "./language.mjs";
 
 export async function checkMarkdown(base, pages) {
   const full = await (await get(base + "/llms-full.txt")).text();
-  const entries = [...pages].filter(([path]) => path.startsWith("/kennis/"));
+  const entries = [...pages].filter(([path]) =>
+    barePath(path).startsWith("/kennis/"),
+  );
   const checks = await inBatches(entries, async ([path, { document }]) => {
     const canonical = document.querySelector('link[rel="canonical"]')?.href;
     const alternate = document.querySelector(
@@ -38,7 +41,8 @@ export async function checkMarkdown(base, pages) {
     if (
       !text.trim() ||
       text !== (await negotiated.text()) ||
-      !full.includes(text.trim())
+      // llms-full.txt is Dutch.
+      (langOf(path) === "nl" && !full.includes(text.trim()))
     )
       issues.push([
         "medium",

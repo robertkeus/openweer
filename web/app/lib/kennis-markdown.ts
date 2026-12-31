@@ -7,56 +7,62 @@ import {
 } from "~/content/kennis.server";
 import type { Article, Block } from "~/content/kennis.server/article";
 import type { Term } from "~/content/kennis.server/glossary";
-import { articlePath } from "./kennis-seo";
-import { SITE_URL } from "./seo";
+import type { Lang } from "~/i18n/languages";
+import { knowledgeTexts } from "~/i18n/texts/knowledge";
+import { articlePath, GLOSSARY_PATH } from "./kennis-seo";
+import { pageUrl } from "./seo";
 
-export function articleToMarkdown(article: Article): string {
+export function articleToMarkdown(article: Article, lang: Lang): string {
+  const t = knowledgeTexts[lang];
   return [
     `# ${article.heading}`,
-    `Adres: ${SITE_URL}${articlePath(article.slug)}`,
-    `Door OpenWeer · Gepubliceerd op ${article.published} · Bijgewerkt: ${article.updated}`,
+    `${t.markdown.address} ${pageUrl(lang, articlePath(article.slug))}`,
+    t.markdown.byline(article.published, article.updated),
     article.answer,
     ...article.sections.flatMap((s) => [
       `## ${s.heading}`,
-      ...s.body.map(blockToMarkdown),
+      ...s.body.map((block) => blockToMarkdown(block, lang)),
     ]),
-    "## Veelgestelde vragen",
+    `## ${t.questions}`,
     ...article.questions.map((q) => `### ${q.question}\n\n${q.answer}`),
-    "## Bronnen",
+    `## ${t.sources}`,
     article.sources.map((s) => `- [${s.label}](${s.url})`).join("\n"),
-    "## Lees ook",
+    `## ${t.readNext}`,
     [
-      ...relatedArticles(article).map(
+      ...relatedArticles(article, lang).map(
         (other) =>
-          `- [${other.heading}](${SITE_URL}${articlePath(other.slug)})`,
+          `- [${other.heading}](${pageUrl(lang, articlePath(other.slug))})`,
       ),
-      `- [Weerbegrippen uitgelegd](${SITE_URL}/kennis/begrippen)`,
+      `- [${t.glossary.link}](${pageUrl(lang, GLOSSARY_PATH)})`,
     ].join("\n"),
   ].join("\n\n");
 }
 
-export function termsToMarkdown(terms: readonly Term[]): string {
+export function termsToMarkdown(terms: readonly Term[], lang: Lang): string {
+  const t = knowledgeTexts[lang];
   return [
-    "# Weerbegrippen",
-    `Adres: ${SITE_URL}/kennis/begrippen`,
-    `Bijgewerkt: ${GLOSSARY_UPDATED}`,
+    `# ${t.glossary.heading}`,
+    `${t.markdown.address} ${pageUrl(lang, GLOSSARY_PATH)}`,
+    t.markdown.updated(GLOSSARY_UPDATED),
     [...terms]
-      .sort((a, b) => a.name.localeCompare(b.name, "nl"))
-      .map((t) => {
-        const article = t.article && findArticle(t.article);
+      .sort((a, b) => a.name.localeCompare(b.name, lang))
+      .map((term) => {
+        const article = term.article && findArticle(term.article, lang);
         const more = article
-          ? ` [${article.name}](${SITE_URL}${articlePath(article.slug)})`
+          ? ` [${article.name}](${pageUrl(lang, articlePath(article.slug))})`
           : "";
-        return `- **${t.name}:** ${t.text}${more}`;
+        return `- **${term.name}:** ${term.text}${more}`;
       })
       .join("\n"),
   ].join("\n\n");
 }
 
-function blockToMarkdown(block: Block): string {
-  if (typeof block === "string") return absoluteLinks(block);
+function blockToMarkdown(block: Block, lang: Lang): string {
+  if (typeof block === "string") return absoluteLinks(block, lang);
   if ("list" in block) {
-    return block.list.map((item) => `- ${absoluteLinks(item)}`).join("\n");
+    return block.list
+      .map((item) => `- ${absoluteLinks(item, lang)}`)
+      .join("\n");
   }
   const { caption, head, rows } = block.table;
   return [
@@ -72,6 +78,9 @@ function row(cells: readonly string[]): string {
   return `| ${cells.join(" | ")} |`;
 }
 
-function absoluteLinks(text: string): string {
-  return text.replaceAll("](/", `](${SITE_URL}/`);
+function absoluteLinks(text: string, lang: Lang): string {
+  return text.replace(
+    /\]\((\/[^)]*)\)/g,
+    (_, path: string) => `](${pageUrl(lang, path)})`,
+  );
 }

@@ -4,13 +4,17 @@
  */
 
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
+import { useTexts } from "~/i18n/LanguageContext";
+import { Link } from "~/i18n/Link";
+import { siteTexts } from "~/i18n/texts/site";
 import { type Consent, setConsent, trackPage } from "~/lib/analytics";
 
 const REFUSE_ID = "cookies-refuse";
 
 export function CookieBanner() {
   const { pathname } = useLocation();
+  const t = useTexts(siteTexts).cookies;
   useEffect(trackPage, [pathname]);
 
   const choose = (choice: Consent) => {
@@ -24,10 +28,9 @@ export function CookieBanner() {
       className="fixed inset-x-0 bottom-0 z-40 hidden gap-4 border-t border-ink bg-bg px-[var(--gutter)] pb-[max(20px,env(safe-area-inset-bottom))] pt-5 in-data-[consent=ask]:grid sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[432px] sm:border sm:p-6 lg:bottom-auto lg:right-[calc(var(--gutter)+72px)] lg:top-[calc(var(--header)+16px)]"
     >
       <p className="text-sm">
-        Mogen we met Google Analytics meten welke pagina’s je bekijkt? Zo zien
-        we wat er beter kan. Daar zijn cookies voor nodig.{" "}
+        {t.text}{" "}
         <Link to="/privacy" className="link">
-          Lees meer
+          {t.more}
         </Link>
       </p>
       <div className="grid grid-cols-2 gap-3">
@@ -37,14 +40,14 @@ export function CookieBanner() {
           className="btn justify-center"
           onClick={() => choose("no")}
         >
-          Weigeren
+          {t.refuse}
         </button>
         <button
           type="button"
           className="btn justify-center"
           onClick={() => choose("yes")}
         >
-          Toestaan
+          {t.allow}
         </button>
       </div>
     </aside>
