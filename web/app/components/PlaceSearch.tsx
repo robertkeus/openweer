@@ -151,7 +151,9 @@ export function PlaceSearch({
               role="none"
               className={`py-3.5 text-sm text-muted ${inline ? "" : "px-4"}`}
             >
-              {searching ? "Zoeken" : "Geen plaats gevonden in Nederland."}
+              {searching
+                ? "Zoeken"
+                : "Geen plaats gevonden in Nederland of België."}
             </li>
           ) : null}
         </ul>

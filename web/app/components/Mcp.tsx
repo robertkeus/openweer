@@ -26,7 +26,7 @@ export function McpSection({ index }: { index: string }) {
           <p className="max-w-[600px] lg:text-lg">
             Koppel OpenWeer aan Claude of een andere AI-app die MCP ondersteunt.
             Die kijkt dan zelf op de regenradar en in de verwachting, voor elke
-            plek in Nederland.
+            plek in Nederland en België.
           </p>
           <McpAddress />
           <Link

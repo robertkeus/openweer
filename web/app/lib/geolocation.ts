@@ -1,5 +1,5 @@
 /**
- * Browser geolocation, with NL-bbox guard and Dutch error messages.
+ * Browser geolocation, the area OpenWeer covers, and Dutch error messages.
  *
  * `getCurrentPosition` resolves with `{ lat, lon }` rounded to 4 decimals
  * (~10 m precision — enough for the 1 km radar grid, plus a privacy nudge).
@@ -10,22 +10,23 @@ export interface Coords {
   lon: number;
 }
 
-export const NL_BBOX = {
-  minLat: 50.6,
+/** The Netherlands and Belgium. The same box as the radar tiles (tiler/pipeline.py). */
+export const COVERAGE = {
+  minLat: 49.4,
   maxLat: 53.7,
-  minLon: 3.0,
+  minLon: 2.4,
   maxLon: 7.4,
 } as const;
 
 export class GeolocationError extends Error {}
 
-/** Returns `true` if `c` lies within the NL bounding box used by the radar. */
-export function isInNetherlands(c: Coords): boolean {
+/** Whether the radar covers this place. */
+export function isCovered(c: Coords): boolean {
   return (
-    c.lat >= NL_BBOX.minLat &&
-    c.lat <= NL_BBOX.maxLat &&
-    c.lon >= NL_BBOX.minLon &&
-    c.lon <= NL_BBOX.maxLon
+    c.lat >= COVERAGE.minLat &&
+    c.lat <= COVERAGE.maxLat &&
+    c.lon >= COVERAGE.minLon &&
+    c.lon <= COVERAGE.maxLon
   );
 }
 

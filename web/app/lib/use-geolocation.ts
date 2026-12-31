@@ -2,7 +2,7 @@ import { useCallback, useState, useTransition } from "react";
 import {
   GeolocationError,
   getCurrentPosition,
-  isInNetherlands,
+  isCovered,
   type Coords,
 } from "./geolocation";
 import { setStoredLocation } from "./location-store";
@@ -32,7 +32,7 @@ interface NominatimReverseResult {
 }
 
 /**
- * Reverse-geocode lat/lon to a Dutch place name via Nominatim. Returns null
+ * Reverse-geocode lat/lon to a place name in Dutch via Nominatim. Returns null
  * on any failure — callers should fall back to a generic label.
  */
 export async function reverseGeocode(
@@ -70,7 +70,7 @@ export async function reverseGeocode(
   }
 }
 
-/** Wraps the browser geolocation flow with the NL-bbox guard and Dutch errors. */
+/** Wraps the browser geolocation flow with the coverage check and Dutch errors. */
 export function useGeolocation(
   onResolved: (loc: ResolvedLocation) => void,
 ): UseGeolocationResult {
@@ -83,9 +83,9 @@ export function useGeolocation(
     setResolving(true);
     try {
       const pos = await getCurrentPosition();
-      if (!isInNetherlands(pos)) {
+      if (!isCovered(pos)) {
         setError(
-          "Je locatie ligt buiten Nederland — de radar dekt alleen de Lage Landen.",
+          "Je locatie ligt buiten Nederland en België. Daar hebben we geen radar.",
         );
         return null;
       }

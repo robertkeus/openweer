@@ -1,6 +1,7 @@
 /** Finding a place: the known cities at once, OpenStreetMap after a pause. */
 
 import { useEffect, useMemo, useState } from "react";
+import { COVERAGE } from "./geolocation";
 import { KNOWN_LOCATIONS } from "./locations";
 
 export interface PlaceSuggestion {
@@ -20,15 +21,32 @@ interface NominatimResult {
   place_id?: number;
   address?: Partial<
     Record<
-      "state" | "county" | "city" | "town" | "village" | "municipality",
+      | "state"
+      | "county"
+      | "city"
+      | "town"
+      | "village"
+      | "municipality"
+      | "country_code",
       string
     >
   >;
 }
 
-const NL_VIEWBOX = "3.0,53.7,7.4,50.6"; // left,top,right,bottom
+const { minLon, maxLat, maxLon, minLat } = COVERAGE;
+const VIEWBOX = [minLon, maxLat, maxLon, minLat].join(); // left,top,right,bottom
 const DEBOUNCE_MS = 280;
 const MAX_RESULTS = 8;
+const SAME_PLACE_DEGREES = 0.1; // about 10 km
+
+/** OpenStreetMap lists a town, its district and its municipality apart. */
+function isSamePlace(a: PlaceSuggestion, b: PlaceSuggestion): boolean {
+  return (
+    a.name.toLowerCase() === b.name.toLowerCase() &&
+    Math.abs(a.lat - b.lat) < SAME_PLACE_DEGREES &&
+    Math.abs(a.lon - b.lon) < SAME_PLACE_DEGREES
+  );
+}
 
 async function searchNominatim(
   q: string,
@@ -37,11 +55,11 @@ async function searchNominatim(
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
     q,
-    countrycodes: "nl",
+    countrycodes: "nl,be",
     limit: "6",
     format: "jsonv2",
     addressdetails: "1",
-    viewbox: NL_VIEWBOX,
+    viewbox: VIEWBOX,
     bounded: "1",
   }).toString();
   const res = await fetch(url, {
@@ -62,7 +80,10 @@ async function searchNominatim(
         r.name ??
         r.display_name?.split(",")[0] ??
         "Onbekend",
-      detail: a.state ?? a.county,
+      detail:
+        a.country_code === "be"
+          ? [a.state, "België"].filter(Boolean).join(", ")
+          : (a.state ?? a.county),
       lat: parseFloat(r.lat),
       lon: parseFloat(r.lon),
     };
@@ -108,14 +129,8 @@ export function usePlaceSuggestions(query: string): {
       lat: l.lat,
       lon: l.lon,
     }));
-    const seen = new Set<string>();
     return [...known, ...(remote.q === q ? remote.results : [])]
-      .filter((s) => {
-        const id = `${s.name.toLowerCase()}|${s.lat.toFixed(1)}|${s.lon.toFixed(1)}`;
-        if (seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      })
+      .filter((s, i, all) => !all.slice(0, i).some((t) => isSamePlace(s, t)))
       .slice(0, MAX_RESULTS);
   }, [q, remote]);
 

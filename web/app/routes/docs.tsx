@@ -42,9 +42,9 @@ const CLAUSES: Clause[] = [
       <>
         <p>
           Met MCP (Model Context Protocol) haalt een AI-app zelf gegevens op. De
-          MCP-server van OpenWeer geeft het weer voor elke plek in Nederland.
-          Hij is gratis, je hebt geen account of sleutel nodig, en hij kan
-          alleen lezen. Dit is het adres:
+          MCP-server van OpenWeer geeft het weer voor elke plek in Nederland en
+          België. Hij is gratis, je hebt geen account of sleutel nodig, en hij
+          kan alleen lezen. Dit is het adres:
         </p>
         <McpAddress />
       </>
@@ -131,13 +131,22 @@ const CLAUSES: Clause[] = [
           krijg je even geen antwoord.
         </li>
         <li>
-          Alleen voor Nederland. Kijk voor waarschuwingen altijd op{" "}
+          Alleen voor Nederland en België. Metingen van weerstations zijn er tot
+          75 kilometer van een KNMI-station. Kijk voor waarschuwingen altijd op{" "}
           <a
             href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
             target="_blank"
             rel="noopener noreferrer"
           >
             knmi.nl
+          </a>{" "}
+          of, voor België, op{" "}
+          <a
+            href="https://www.meteo.be/nl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            meteo.be
           </a>
           .
         </li>

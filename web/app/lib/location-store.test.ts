@@ -28,7 +28,7 @@ describe("getStoredLocation", () => {
     expect(getStoredLocation()).toBeNull();
   });
 
-  it("returns null when coords fall outside the NL bbox", () => {
+  it("returns null when coords fall outside the coverage area", () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
