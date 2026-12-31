@@ -34,18 +34,11 @@ const answer = () =>
   new Response('data: {"choices":[{"delta":{"content":"Nein."}}]}\n\n');
 
 describe("useAiChat", () => {
-  it("asks for an answer in the language of the page, unseen", async () => {
+  it("asks for an answer in the language of the page", async () => {
     const { chat, sent } = await ask("de", answer());
     expect(sent.context.language).toBe("de");
-    expect(sent.messages[0].content).toBe(
-      `Regen?\n\n${askTexts.de.answerIn ?? "missing"}`,
-    );
-    expect(chat.messages.map((m) => m.content)).toEqual(["Regen?", "Nein."]);
-  });
-
-  it("sends a Dutch question as it is", async () => {
-    const { sent } = await ask("nl", answer());
     expect(sent.messages[0].content).toBe("Regen?");
+    expect(chat.messages.map((m) => m.content)).toEqual(["Regen?", "Nein."]);
   });
 
   it("knows why there is no answer", async () => {

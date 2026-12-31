@@ -3,8 +3,11 @@ import { daysTexts } from "~/i18n/texts/days";
 import type { WeatherResponse } from "~/lib/api";
 import { conditionLabel, fmtTemp, translateCompass } from "~/lib/day";
 import { formatHm, formatMm, formatPercent } from "~/lib/format";
+import { useTimeZone } from "~/lib/time-zone";
 import { WeatherIcon } from "./icons";
 import { Block, Pair } from "./parts";
+
+const NETWORK = { knmi: "KNMI", dwd: "DWD", metoffice: "Met Office" } as const;
 
 /** Station measurements for the place: temperature large, the rest as rows. */
 export function CurrentConditions({
@@ -16,6 +19,7 @@ export function CurrentConditions({
   detailed?: boolean;
 }) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(daysTexts);
   if (weather === undefined) {
     return (
@@ -87,8 +91,8 @@ export function CurrentConditions({
       </dl>
       {detailed ? (
         <p className="label pt-3 text-muted">
-          {t.station(station.network === "dwd" ? "DWD" : "KNMI", station.name)},{" "}
-          {formatHm(c.observed_at)}
+          {t.station(NETWORK[station.network ?? "knmi"], station.name)},{" "}
+          {formatHm(c.observed_at, timeZone)}
         </p>
       ) : null}
     </div>

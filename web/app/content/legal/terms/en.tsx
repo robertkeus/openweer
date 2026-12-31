@@ -4,7 +4,7 @@ export const en: LegalText = {
   meta: {
     title: "Terms of use: free, without warranty | OpenWeer",
     description:
-      "The terms of OpenWeer: free to use, with no warranty about the weather. Including the licences of the code (MIT) and the weather data (CC BY 4.0).",
+      "The terms of OpenWeer: free to use, with no warranty about the weather. With the licences of the code (MIT) and the weather data (CC BY 4.0, CC BY-SA 4.0).",
   },
   title: "Terms.",
   lead: "Free and open source, without warranties.",
@@ -13,9 +13,10 @@ export const en: LegalText = {
       title: "About OpenWeer",
       body: (
         <p>
-          OpenWeer is a free, open-source weather platform for the Netherlands.
-          It is a personal project by Robert Keus and is offered on a non-profit
-          basis. The source code is available under the{" "}
+          OpenWeer is a free, open-source weather platform for the Netherlands,
+          Belgium, Germany and the UK. It is a personal project by Robert Keus
+          and is offered on a non-profit basis. The source code is available
+          under the{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -93,7 +94,7 @@ export const en: LegalText = {
       ),
     },
     {
-      title: "Credit to KNMI",
+      title: "Credits",
       body: (
         <p>
           Weather data comes from{" "}
@@ -112,8 +113,19 @@ export const en: LegalText = {
           >
             CC&nbsp;BY&nbsp;4.0 licence
           </a>
-          . OpenWeer is not part of KNMI and is not endorsed or sponsored by
-          KNMI.
+          . The radar and measurements in Germany come from Deutscher
+          Wetterdienst (DWD), under the same licence. In the UK they come from
+          the Met Office (© Crown copyright), under the{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC&nbsp;BY-SA&nbsp;4.0 licence
+          </a>
+          . That licence also applies to the rain images and rain figures
+          OpenWeer makes from them. OpenWeer is not part of these weather
+          services and is not endorsed or sponsored by them.
         </p>
       ),
     },

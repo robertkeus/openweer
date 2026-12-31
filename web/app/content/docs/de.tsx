@@ -37,9 +37,9 @@ export const de: LegalText = {
           <p>
             Mit MCP (Model Context Protocol) holt sich eine KI-App selbst Daten.
             Der MCP-Server von OpenWeer liefert das Wetter für jeden Ort in den
-            Niederlanden, Belgien und Deutschland. Er ist gratis, du brauchst
-            weder Konto noch Schlüssel, und er kann nur lesen. Das ist die
-            Adresse:
+            Niederlanden, Belgien, Deutschland und Großbritannien. Er ist
+            gratis, du brauchst weder Konto noch Schlüssel, und er kann nur
+            lesen. Das ist die Adresse:
           </p>
           <McpAddress />
         </>
@@ -120,7 +120,8 @@ export const de: LegalText = {
         <ul>
           <li>
             Nenne das KNMI und für Deutschland auch den DWD als Quelle
-            (CC&nbsp;BY&nbsp;4.0), wenn du die Daten weitergibst.
+            (CC&nbsp;BY&nbsp;4.0), wenn du die Daten weitergibst. Für
+            Großbritannien ist das der Met Office (CC&nbsp;BY-SA&nbsp;4.0).
           </li>
           <li>
             Für die persönliche und nicht kommerzielle Nutzung gedacht, siehe{" "}
@@ -128,10 +129,11 @@ export const de: LegalText = {
             hintereinander bekommst du kurz keine Antwort.
           </li>
           <li>
-            Nur für die Niederlande, Belgien und Deutschland. Messwerte kommen
-            von der nächsten Wetterstation des KNMI oder des DWD, bis zu 75
-            Kilometer entfernt. In einem Teil Belgiens gibt es deshalb keine
-            Messwerte. Warnungen findest du immer auf{" "}
+            Nur für die Niederlande, Belgien, Deutschland und Großbritannien.
+            Messwerte kommen von der nächsten Wetterstation des KNMI, des DWD
+            oder des Met Office, bis zu 75 Kilometer entfernt. In einem Teil
+            Belgiens gibt es deshalb keine Messwerte. Warnungen findest du immer
+            auf{" "}
             <a
               href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
               target="_blank"
@@ -146,14 +148,22 @@ export const de: LegalText = {
               rel="noopener noreferrer"
             >
               meteo.be
-            </a>{" "}
-            und für Deutschland auf{" "}
+            </a>
+            , für Deutschland auf{" "}
             <a
               href="https://www.dwd.de"
               target="_blank"
               rel="noopener noreferrer"
             >
               dwd.de
+            </a>{" "}
+            und für Großbritannien auf{" "}
+            <a
+              href="https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              metoffice.gov.uk
             </a>
             .
           </li>

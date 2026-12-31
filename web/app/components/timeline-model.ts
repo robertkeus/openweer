@@ -5,6 +5,7 @@ import { radarTexts } from "~/i18n/texts/radar";
 import type { Frame, RainSample } from "~/lib/api";
 import { formatHm } from "~/lib/format";
 import { type RainLevel, rainLevel } from "~/lib/rain-scale";
+import { DUTCH_TIME, type TimeZone } from "~/lib/time-zone";
 
 const MINUTE = 60_000;
 const MAX_TICKS = 7;
@@ -53,14 +54,17 @@ export interface Tick {
 }
 
 /** Time labels on round clock times, as dense as fits. */
-export function buildTicks(times: readonly string[]): Tick[] {
+export function buildTicks(
+  times: readonly string[],
+  timeZone: TimeZone = DUTCH_TIME,
+): Tick[] {
   const minutes = times.map((iso) => {
-    const [h, m] = formatHm(iso).split(":").map(Number);
+    const [h, m] = formatHm(iso, timeZone).split(":").map(Number);
     return h * 60 + m;
   });
   for (const step of TICK_STEPS_MIN) {
     const ticks = times
-      .map((iso, index) => ({ index, label: formatHm(iso) }))
+      .map((iso, index) => ({ index, label: formatHm(iso, timeZone) }))
       .filter(({ index }) => minutes[index] % step === 0);
     if (ticks.length <= MAX_TICKS) return ticks;
   }
@@ -78,9 +82,14 @@ export function relativeTime(minutes: number, lang: Lang): string {
 }
 
 /** "Nu, 14:20", "Over 40 minuten, 15:00". */
-export function momentText(minutes: number, iso: string, lang: Lang): string {
+export function momentText(
+  minutes: number,
+  iso: string,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
   const relative = relativeTime(minutes, lang);
-  return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso)}`;
+  return `${relative.charAt(0).toUpperCase()}${relative.slice(1)}, ${formatHm(iso, timeZone)}`;
 }
 
 /** Minutes from the "now" frame to this one. */

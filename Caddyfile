@@ -35,7 +35,7 @@
 
 	# Keep public mailto links usable without JavaScript. Apply this here so
 	# the web server can still compress the HTML before it reaches Cloudflare.
-	@contact path /privacy /terms
+	@contact path /privacy /terms /en/privacy /en/terms /fr/privacy /fr/terms /de/privacy /de/terms
 	header @contact Cache-Control "no-transform"
 
 	# ---- Pre-rendered radar tiles (served straight from the bind-mount) ----

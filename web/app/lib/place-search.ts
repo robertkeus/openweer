@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Lang } from "~/i18n/languages";
 import { useLanguage } from "~/i18n/LanguageContext";
 import { placeTexts } from "~/i18n/texts/place";
-import { COVERAGE } from "./geolocation";
+import { COVERAGE, isCovered } from "./geolocation";
 import { KNOWN_LOCATIONS, localName } from "./locations";
 
 export interface PlaceSuggestion {
@@ -64,7 +64,7 @@ async function searchNominatim(
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
     q,
-    countrycodes: "nl,be,de",
+    countrycodes: "nl,be,de,gb",
     limit: "6",
     format: "jsonv2",
     addressdetails: "1",
@@ -79,7 +79,7 @@ async function searchNominatim(
   const data = (await res.json()) as NominatimResult[];
   const t = placeTexts[lang];
   const abroad: Record<string, string> = t.country;
-  return data.map((r) => {
+  const places = data.map((r) => {
     const a = r.address ?? {};
     const country = abroad[a.country_code ?? ""];
     return {
@@ -99,6 +99,8 @@ async function searchNominatim(
       lon: parseFloat(r.lon),
     };
   });
+  // The search box also holds what lies between both areas.
+  return places.filter(isCovered);
 }
 
 export function usePlaceSuggestions(query: string): {

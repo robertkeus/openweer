@@ -10,21 +10,44 @@ export interface Coords {
   lon: number;
 }
 
-/** The Netherlands, Belgium and Germany. The same box as the radar tiles (tiler/pipeline.py). */
-export const COVERAGE = {
+interface Area {
+  minLat: number;
+  maxLat: number;
+  minLon: number;
+  maxLon: number;
+}
+
+/** The Netherlands, Belgium and Germany. The same boxes as in tiler/radar_choice.py. */
+const CONTINENT: Area = {
   minLat: 47.2,
   maxLat: 55.1,
   minLon: 2.4,
   maxLon: 15.1,
-} as const;
+};
 
-/** KNMI's weather model, which draws the map past the radar's two hours. */
-export const MODEL_AREA = {
+/** The United Kingdom. It ends where the other area begins. */
+export const UK: Area = {
+  minLat: 49.8,
+  maxLat: 60.9,
+  minLon: -8.7,
+  maxLon: 2.4,
+};
+
+/** Both areas and what lies between them; see `isCovered` for a single place. */
+export const COVERAGE: Area = {
+  minLat: CONTINENT.minLat,
+  maxLat: UK.maxLat,
+  minLon: UK.minLon,
+  maxLon: CONTINENT.maxLon,
+};
+
+/** KNMI's weather model, which draws the map past the radar's two hours on the continent. */
+export const MODEL_AREA: Area = {
   minLat: 49,
   maxLat: 56,
   minLon: 0,
   maxLon: 11.3,
-} as const;
+};
 
 /** Why there is no location; the texts are in i18n/texts/place.ts. */
 export type GeolocationProblem =
@@ -43,14 +66,19 @@ export class GeolocationError extends Error {
   }
 }
 
+const contains = (area: Area, c: Coords) =>
+  c.lat >= area.minLat &&
+  c.lat <= area.maxLat &&
+  c.lon >= area.minLon &&
+  c.lon <= area.maxLon;
+
+export function isInUk(c: Coords): boolean {
+  return contains(UK, c) && c.lon < UK.maxLon;
+}
+
 /** Whether the radar covers this place. */
 export function isCovered(c: Coords): boolean {
-  return (
-    c.lat >= COVERAGE.minLat &&
-    c.lat <= COVERAGE.maxLat &&
-    c.lon >= COVERAGE.minLon &&
-    c.lon <= COVERAGE.maxLon
-  );
+  return contains(CONTINENT, c) || contains(UK, c);
 }
 
 export function roundCoord(value: number, decimals = 4): number {

@@ -12,7 +12,7 @@ interface PlaceTexts {
   notFound: string;
   unknown: string;
   /** Places at home need no country. */
-  country: { be: string; de: string };
+  country: { be: string; de: string; gb: string };
   yourLocation: string;
   coordinates: (lat: string, lon: string) => string;
   problem: Record<GeolocationProblem, string>;
@@ -53,9 +53,10 @@ const nl: PlaceTexts = {
   useCurrent: "Gebruik mijn huidige locatie",
   results: "Plaatsen",
   searching: "Zoeken",
-  notFound: "Geen plaats gevonden in Nederland, België of Duitsland.",
+  notFound:
+    "Geen plaats gevonden in Nederland, België, Duitsland of het Verenigd Koninkrijk.",
   unknown: "Onbekend",
-  country: { be: "België", de: "Duitsland" },
+  country: { be: "België", de: "Duitsland", gb: "Verenigd Koninkrijk" },
   yourLocation: "Jouw locatie",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
   problem: {
@@ -70,7 +71,7 @@ const nl: PlaceTexts = {
       "Er ging iets mis bij het ophalen van je locatie. Zoek je plaats via de balk bovenaan.",
   },
   outside:
-    "Je locatie ligt buiten Nederland, België en Duitsland. Daar hebben we geen radar.",
+    "Je locatie ligt buiten Nederland, België, Duitsland en het Verenigd Koninkrijk. Daar hebben we geen radar.",
   others: "Andere plaatsen",
   radarAt: (time) => `Radar ${time}`,
   page: {
@@ -110,9 +111,9 @@ const en: PlaceTexts = {
   useCurrent: "Use my current location",
   results: "Places",
   searching: "Searching",
-  notFound: "No place found in the Netherlands, Belgium or Germany.",
+  notFound: "No place found in the Netherlands, Belgium, Germany or the UK.",
   unknown: "Unknown",
-  country: { be: "Belgium", de: "Germany" },
+  country: { be: "Belgium", de: "Germany", gb: "United Kingdom" },
   yourLocation: "Your location",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
   problem: {
@@ -127,7 +128,7 @@ const en: PlaceTexts = {
       "Something went wrong while finding your location. Search for your place instead.",
   },
   outside:
-    "Your location is outside the Netherlands, Belgium and Germany. We have no radar there.",
+    "Your location is outside the Netherlands, Belgium, Germany and the UK. We have no radar there.",
   others: "Other places",
   radarAt: (time) => `Radar ${time}`,
   page: {
@@ -167,9 +168,10 @@ const fr: PlaceTexts = {
   useCurrent: "Utiliser ma position actuelle",
   results: "Lieux",
   searching: "Recherche",
-  notFound: "Aucun lieu trouvé en Belgique, aux Pays-Bas ou en Allemagne.",
+  notFound:
+    "Aucun lieu trouvé en Belgique, aux Pays-Bas, en Allemagne ou au Royaume-Uni.",
   unknown: "Inconnu",
-  country: { be: "Belgique", de: "Allemagne" },
+  country: { be: "Belgique", de: "Allemagne", gb: "Royaume-Uni" },
   yourLocation: "Votre position",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
   problem: {
@@ -184,7 +186,7 @@ const fr: PlaceTexts = {
       "Un problème est survenu en cherchant votre position. Cherchez plutôt votre lieu par son nom.",
   },
   outside:
-    "Votre position se trouve hors de la Belgique, des Pays-Bas et de l’Allemagne. Nous n’y avons pas de radar.",
+    "Votre position se trouve hors de la Belgique, des Pays-Bas, de l’Allemagne et du Royaume-Uni. Nous n’y avons pas de radar.",
   others: "Autres villes",
   radarAt: (time) => `Radar ${time}`,
   page: {
@@ -224,9 +226,10 @@ const de: PlaceTexts = {
   useCurrent: "Meinen aktuellen Standort verwenden",
   results: "Orte",
   searching: "Suche läuft",
-  notFound: "Kein Ort in Deutschland, den Niederlanden oder Belgien gefunden.",
+  notFound:
+    "Kein Ort in Deutschland, den Niederlanden, Belgien oder Großbritannien gefunden.",
   unknown: "Unbekannt",
-  country: { be: "Belgien", de: "Deutschland" },
+  country: { be: "Belgien", de: "Deutschland", gb: "Großbritannien" },
   yourLocation: "Dein Standort",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
   problem: {
@@ -241,7 +244,7 @@ const de: PlaceTexts = {
       "Beim Bestimmen deines Standorts ist etwas schiefgelaufen. Such deinen Ort stattdessen über den Namen.",
   },
   outside:
-    "Dein Standort liegt außerhalb von Deutschland, den Niederlanden und Belgien. Dort haben wir kein Radar.",
+    "Dein Standort liegt außerhalb von Deutschland, den Niederlanden, Belgien und Großbritannien. Dort haben wir kein Radar.",
   others: "Andere Orte",
   radarAt: (time) => `Radar ${time}`,
   page: {

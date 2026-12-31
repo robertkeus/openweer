@@ -4,7 +4,7 @@ export const de: LegalText = {
   meta: {
     title: "Nutzungsbedingungen: gratis, ohne Gewähr | OpenWeer",
     description:
-      "Die Nutzungsbedingungen von OpenWeer: gratis, ohne Gewähr für das Wetter. Mit der Lizenz des Codes (MIT) und der Wetterdaten (CC BY 4.0).",
+      "Die Nutzungsbedingungen von OpenWeer: gratis, ohne Gewähr für das Wetter. Mit der Lizenz des Codes (MIT) und der Wetterdaten (CC BY 4.0 und CC BY-SA 4.0).",
   },
   title: <>Bedin&shy;gungen.</>,
   lead: "Gratis und Open Source, ohne Gewähr.",
@@ -14,8 +14,9 @@ export const de: LegalText = {
       body: (
         <p>
           OpenWeer ist eine kostenlose Open-Source-Wetterplattform für die
-          Niederlande. Sie ist ein persönliches Projekt von Robert Keus und wird
-          ohne Gewinnabsicht angeboten. Der Quellcode steht unter der{" "}
+          Niederlande, Belgien, Deutschland und Großbritannien. Sie ist ein
+          persönliches Projekt von Robert Keus und wird ohne Gewinnabsicht
+          angeboten. Der Quellcode steht unter der{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -97,7 +98,7 @@ export const de: LegalText = {
       ),
     },
     {
-      title: "Quelle KNMI",
+      title: "Quellen",
       body: (
         <p>
           Die Wetterdaten kommen vom{" "}
@@ -116,8 +117,19 @@ export const de: LegalText = {
           >
             Lizenz CC&nbsp;BY&nbsp;4.0
           </a>
-          . OpenWeer ist kein Teil des KNMI und wird vom KNMI weder empfohlen
-          noch gesponsert.
+          . Radar und Messwerte in Deutschland kommen vom Deutschen Wetterdienst
+          (DWD), unter derselben Lizenz. In Großbritannien kommen sie vom Met
+          Office (© Crown copyright), unter der{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/deed.de"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lizenz CC&nbsp;BY-SA&nbsp;4.0
+          </a>
+          . Sie gilt auch für die Regenbilder und Regenmengen, die OpenWeer
+          daraus macht. OpenWeer ist kein Teil dieser Wetterdienste und wird von
+          ihnen weder empfohlen noch gesponsert.
         </p>
       ),
     },

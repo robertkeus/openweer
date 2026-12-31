@@ -7,9 +7,10 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          OpenWeer is een gratis, open-source weerplatform voor Nederland. Het
-          is een persoonlijk project van Robert Keus en wordt zonder
-          winstoogmerk aangeboden. De broncode staat onder de{" "}
+          OpenWeer is een gratis, open-source weerplatform voor Nederland,
+          België, Duitsland en het Verenigd Koninkrijk. Het is een persoonlijk
+          project van Robert Keus en wordt zonder winstoogmerk aangeboden. De
+          broncode staat onder de{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -97,7 +98,7 @@ const CLAUSES: Clause[] = [
     ),
   },
   {
-    title: "Bronvermelding KNMI",
+    title: "Bronvermelding",
     body: (
       <>
         <p>
@@ -117,8 +118,19 @@ const CLAUSES: Clause[] = [
           >
             CC&nbsp;BY&nbsp;4.0-licentie
           </a>
-          . OpenWeer is geen onderdeel van het KNMI en is niet door het KNMI
-          goedgekeurd of gesponsord.
+          . De radar en metingen in Duitsland komen van de Deutscher
+          Wetterdienst (DWD), onder dezelfde licentie. In het Verenigd
+          Koninkrijk komen ze van het Met Office (© Crown copyright), onder de{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC&nbsp;BY-SA&nbsp;4.0-licentie
+          </a>
+          . Die geldt ook voor de regenbeelden en regencijfers die OpenWeer
+          daarvan maakt. OpenWeer is geen onderdeel van deze weerdiensten en is
+          niet door ze goedgekeurd of gesponsord.
         </p>
       </>
     ),
@@ -166,8 +178,9 @@ const CLAUSES: Clause[] = [
           SLA, and you must rely on official KNMI warnings for safety-critical
           decisions. To the extent permitted by law, no liability is accepted
           for damages resulting from use of the service or from inaccurate
-          forecasts. Weather data is © KNMI, CC&nbsp;BY&nbsp;4.0; OpenWeer is
-          not affiliated with KNMI. Dutch law applies.
+          forecasts. Weather data is © KNMI and DWD, CC&nbsp;BY&nbsp;4.0, and ©
+          Met Office, CC&nbsp;BY-SA&nbsp;4.0; OpenWeer is not affiliated with
+          them. Dutch law applies.
         </p>
       </>
     ),
@@ -178,7 +191,7 @@ export const nl: LegalText = {
   meta: {
     title: "Voorwaarden voor het gebruik | OpenWeer",
     description:
-      "De voorwaarden van OpenWeer: gratis te gebruiken, zonder garantie op het weer. Met de licentie van de code (MIT) en van de weerdata (CC BY 4.0).",
+      "De voorwaarden van OpenWeer: gratis te gebruiken, zonder garantie op het weer. Met de licentie van de code (MIT) en van de weerdata (CC BY 4.0 en CC BY-SA 4.0).",
   },
   title: <>Voor&shy;waarden.</>,
   lead: "Gratis en open source, zonder garanties.",

@@ -85,7 +85,7 @@ export function MapFrame({
           <p
             className={`label absolute bottom-0 left-0 bg-bg px-2 py-1 text-[11px] text-muted ${strip ? "lg:hidden" : ""}`}
           >
-            © <Knmi />, <Dwd />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <MetOffice />, <Omt />, <Osm />
           </p>
         ) : null}
       </div>
@@ -110,7 +110,7 @@ export function MapFrame({
             </>
           ) : null}
           <p className="ml-auto min-w-0 text-right leading-tight">
-            © <Knmi />, <Dwd />, <Omt />, <Osm />
+            © <Knmi />, <Dwd />, <MetOffice />, <Omt />, <Osm />
           </p>
         </div>
       ) : null}
@@ -163,6 +163,16 @@ const Dwd = () => (
     rel="noopener noreferrer"
   >
     DWD
+  </a>
+);
+const MetOffice = () => (
+  <a
+    className="hover:underline"
+    href="https://www.metoffice.gov.uk"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Met Office
   </a>
 );
 const Omt = () => (

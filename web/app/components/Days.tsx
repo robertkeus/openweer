@@ -23,6 +23,7 @@ import {
   todayIso,
   wmoToCondition,
 } from "~/lib/day";
+import { useTimeZone } from "~/lib/time-zone";
 import { HoursList, HoursTable } from "./Hours";
 import { Icon, WeatherIcon } from "./icons";
 import { Block, DayRain, SectionHead } from "./parts";
@@ -38,15 +39,15 @@ interface Props {
 export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
   const lang = useLanguage();
   const t = useTexts(daysTexts);
+  const timeZone = useTimeZone();
   const [selected, setSelected] = useState(0);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const day = forecast?.days[selected];
-  const slots = day && hourly ? slotsForDate(hourly.hours, day.date) : [];
+  const slots =
+    day && hourly ? slotsForDate(hourly.hours, day.date, timeZone) : [];
   const nowHour =
-    day?.date === todayIso()
-      ? hourOfSlot({ time: new Date().toISOString() } as Parameters<
-          typeof hourOfSlot
-        >[0])
+    day?.date === todayIso(timeZone)
+      ? hourOfSlot({ time: new Date().toISOString() }, timeZone)
       : null;
 
   return (
@@ -115,7 +116,11 @@ export function Days({ forecast, hourly, placeName, index = "01" }: Props) {
             <Facts day={day} slots={slots} />
           </div>
 
-          <Sheet ref={sheetRef} title={dayName(day, lang)} aside={placeName}>
+          <Sheet
+            ref={sheetRef}
+            title={dayName(day, lang, timeZone)}
+            aside={placeName}
+          >
             <div className="flex items-center gap-4 py-4">
               <WeatherIcon
                 kind={wmoToCondition(day.weather_code)}
@@ -161,6 +166,7 @@ function DayColumn({
   onSelect: () => void;
 }) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(daysTexts);
   const kind = wmoToCondition(day.weather_code);
   return (
@@ -170,8 +176,12 @@ function DayColumn({
       onClick={onSelect}
       className={`group -mb-px block w-full cursor-pointer border-b-4 pb-6 text-left ${selected ? "border-ink" : "border-transparent hover:border-line"}`}
     >
-      <span className="title block text-xl">{dayName(day, lang)}</span>
-      <span className="label block text-muted">{dayDate(day, lang)}</span>
+      <span className="title block text-xl">
+        {dayName(day, lang, timeZone)}
+      </span>
+      <span className="label block text-muted">
+        {dayDate(day, lang, "long", timeZone)}
+      </span>
       <WeatherIcon kind={kind} className="my-[18px] size-8" />
       <span className="sr-only">{conditionLabel(kind, lang)}</span>
       <span className="flex items-baseline gap-2.5">
@@ -201,6 +211,7 @@ function DayRow({
   onSelect: () => void;
 }) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(daysTexts);
   const kind = wmoToCondition(day.weather_code);
   return (
@@ -214,9 +225,9 @@ function DayRow({
       <span
         className={`grid shrink-0 gap-0.5 ${lang === "nl" ? "w-[88px]" : "w-[108px]"}`}
       >
-        <span className="font-medium">{dayName(day, lang)}</span>
+        <span className="font-medium">{dayName(day, lang, timeZone)}</span>
         <time dateTime={day.date} className="label text-muted">
-          {dayDate(day, lang, "short")}
+          {dayDate(day, lang, "short", timeZone)}
         </time>
       </span>
       <WeatherIcon kind={kind} className="size-6" />

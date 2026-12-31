@@ -6,6 +6,7 @@ import type { HourlySlot } from "~/lib/api";
 import { conditionLabel, fmtTemp, hourOfSlot, wmoToCondition } from "~/lib/day";
 import { formatMm, formatPercent } from "~/lib/format";
 import { rainColorVar, rainLevel } from "~/lib/rain-scale";
+import { useTimeZone } from "~/lib/time-zone";
 import { WeatherIcon } from "./icons";
 
 interface Props {
@@ -19,9 +20,10 @@ const isWet = (s: HourlySlot) => (s.precipitation_mm ?? 0) >= 0.1;
 
 export function HoursTable({ slots, nowHour }: Props) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(daysTexts);
   const tone = (s: HourlySlot) =>
-    nowHour !== null && hourOfSlot(s) < nowHour ? "text-muted" : "";
+    nowHour !== null && hourOfSlot(s, timeZone) < nowHour ? "text-muted" : "";
   return (
     <table className="w-full table-fixed border-collapse text-center text-sm">
       <caption className="sr-only">{t.perHour}</caption>
@@ -32,7 +34,7 @@ export function HoursTable({ slots, nowHour }: Props) {
         <tr className="border-b border-line">
           <RowHead className="pb-2">{t.rows.time}</RowHead>
           {slots.map((s) => {
-            const hour = hourOfSlot(s);
+            const hour = hourOfSlot(s, timeZone);
             return (
               <th
                 key={s.time}
@@ -146,13 +148,16 @@ function RainStack({ level }: { level: number }) {
 
 export function HoursList({ slots, nowHour }: Props) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(daysTexts);
   const upcoming =
-    nowHour === null ? slots : slots.filter((s) => hourOfSlot(s) >= nowHour);
+    nowHour === null
+      ? slots
+      : slots.filter((s) => hourOfSlot(s, timeZone) >= nowHour);
   return (
     <ol className="border-b border-ink">
       {upcoming.map((s) => {
-        const hour = hourOfSlot(s);
+        const hour = hourOfSlot(s, timeZone);
         const kind = wmoToCondition(s.weather_code);
         return (
           <li

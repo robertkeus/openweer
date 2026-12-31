@@ -1,11 +1,10 @@
 /**
  * Number and time formatting per language. Intentionally tiny — no Intl
- * wrappers leak into components. Times are always Dutch local time.
+ * wrappers leak into components. Times are those of the place, Dutch by default.
  */
 
 import { type Lang, LANGUAGE } from "~/i18n/languages";
-
-const AMS_TZ = "Europe/Amsterdam";
+import { DUTCH_TIME, type TimeZone } from "./time-zone";
 
 /** "5,2": one decimal, with the comma or point of the language. */
 export function formatMm(mm: number, lang: Lang): string {
@@ -44,13 +43,17 @@ export function formatDate(
     .join("");
 }
 
-/** "dinsdag 20 juli" in Dutch local time. */
-export function formatDay(date: Date, lang: Lang): string {
+/** "dinsdag 20 juli" where the place is. */
+export function formatDay(
+  date: Date,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
   return formatDate(date, lang, {
     weekday: "long",
     day: "numeric",
     month: "long",
-    timeZone: AMS_TZ,
+    timeZone,
   });
 }
 
@@ -81,13 +84,13 @@ export function rainVerdict(mmPerHour: number): RainVerdict {
   return "zwaar";
 }
 
-/** "06:30" — Dutch local time from an ISO timestamp, the same in every language. */
-export function formatHm(iso: string): string {
+/** "06:30": local time from an ISO timestamp, written the same in every language. */
+export function formatHm(iso: string, timeZone: TimeZone = DUTCH_TIME): string {
   const date = new Date(iso);
   return new Intl.DateTimeFormat("nl-NL", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: AMS_TZ,
+    timeZone,
   }).format(date);
 }

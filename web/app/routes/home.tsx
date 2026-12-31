@@ -45,6 +45,7 @@ import {
 } from "~/lib/locations";
 import { getStoredLocation, setStoredLocation } from "~/lib/location-store";
 import { useTheme } from "~/lib/theme";
+import { TimeZoneContext, timeZoneOf } from "~/lib/time-zone";
 import { useAiChat } from "~/lib/use-ai-chat";
 import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
@@ -87,6 +88,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [place, setPlace] = useState<SelectedPlace | null | undefined>(
     undefined,
   );
+  const timeZone = timeZoneOf(place);
   const [params, setParams] = useSearchParams();
   const [horizon, setHorizon] = useState<ForecastHorizonHours>(
     DEFAULT_FORECAST_HORIZON_HOURS,
@@ -168,10 +170,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     language: lang,
     theme,
   });
-  const summary = shortAnswer(samples, lang);
+  const summary = shortAnswer(samples, lang, timeZone);
 
   return (
-    <>
+    <TimeZoneContext value={timeZone}>
       <SiteHeader
         active="radar"
         placeName={place?.name}
@@ -231,7 +233,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   now
                   text={
                     lastRadar
-                      ? t.outage.since(formatHm(lastRadar))
+                      ? t.outage.since(formatHm(lastRadar, timeZone))
                       : t.outage.noImage
                   }
                 />
@@ -242,6 +244,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     minutesFrom(nowFrame, timeline.current),
                     timeline.current.ts,
                     lang,
+                    timeZone,
                   )}
                   kind={radarTexts[lang].kind[timeline.current.kind]}
                 />
@@ -328,6 +331,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <Sheet ref={askSheet} title={askTitle} aside={place?.name}>
         <AskPanel chat={chat} context={context} />
       </Sheet>
-    </>
+    </TimeZoneContext>
   );
 }

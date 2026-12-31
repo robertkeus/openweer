@@ -68,7 +68,8 @@ const nl: RadarTexts = {
     `${withModel ? "Radar en weermodel" : "Radar"}, tot ${until}`,
   howFarAhead: "Hoe ver vooruit",
   radar: "Regenradar",
-  mapLabel: "Regenradar Nederland, België en Duitsland",
+  mapLabel:
+    "Regenradar Nederland, België, Duitsland en het Verenigd Koninkrijk",
   mapLoading: "Kaart laden",
   mapControl: "Kaart bedienen",
   zoomIn: "Zoom in",
@@ -108,7 +109,7 @@ const en: RadarTexts = {
     `${withModel ? "Radar and weather model" : "Radar"}, until ${until}`,
   howFarAhead: "How far ahead",
   radar: "Rain radar",
-  mapLabel: "Rain radar for the Netherlands, Belgium and Germany",
+  mapLabel: "Rain radar for the Netherlands, Belgium, Germany and the UK",
   mapLoading: "Loading map",
   mapControl: "Use the map",
   zoomIn: "Zoom in",
@@ -149,7 +150,8 @@ const fr: RadarTexts = {
     `${withModel ? "Radar et modèle météo" : "Radar"}, jusqu’à ${until}`,
   howFarAhead: "Jusqu’à quand",
   radar: "Radar de pluie",
-  mapLabel: "Radar de pluie pour la Belgique, les Pays-Bas et l’Allemagne",
+  mapLabel:
+    "Radar de pluie pour la Belgique, les Pays-Bas, l’Allemagne et le Royaume-Uni",
   mapLoading: "Chargement de la carte",
   mapControl: "Utiliser la carte",
   zoomIn: "Zoom avant",
@@ -190,7 +192,8 @@ const de: RadarTexts = {
     `${withModel ? "Radar und Wettermodell" : "Radar"}, bis ${until}`,
   howFarAhead: "Wie weit voraus",
   radar: "Regenradar",
-  mapLabel: "Regenradar für Deutschland, die Niederlande und Belgien",
+  mapLabel:
+    "Regenradar für Deutschland, die Niederlande, Belgien und Großbritannien",
   mapLoading: "Karte wird geladen",
   mapControl: "Karte bedienen",
   zoomIn: "Vergrößern",

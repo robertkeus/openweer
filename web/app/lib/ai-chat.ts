@@ -18,7 +18,6 @@ export interface ChatContext {
     mm_per_h: number;
     valid_at: string;
   }>;
-  /** The API answers in Dutch and English; see `answerIn` in the texts. */
   language: Lang;
   theme: "light" | "dark";
 }

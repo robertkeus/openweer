@@ -8,6 +8,7 @@ import type { Lang } from "~/i18n/languages";
 import { answerTexts } from "~/i18n/texts/answer";
 import type { RainSample } from "./api";
 import { formatHm, formatMm, type RainVerdict, rainVerdict } from "./format";
+import { DUTCH_TIME, type TimeZone } from "./time-zone";
 
 /** Radar looks two hours ahead; the answer never claims more than that. */
 export const NOWCAST_MINUTES = 120;
@@ -58,28 +59,30 @@ function nextShower(samples: readonly RainSample[]): Shower | null {
 export function answerNow(
   samples: readonly RainSample[],
   lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
 ): Answer | null {
   const t = answerTexts[lang];
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const nowcast = nowcastOf(samples);
   if (nowcast.length === 0) return null;
-  const horizon = formatHm(nowcast[nowcast.length - 1].valid_at);
+  const horizon = clock(nowcast[nowcast.length - 1].valid_at);
   const shower = nextShower(nowcast);
 
   if (!shower) {
     return { headline: t.staysDry, detail: t.noRainUntil(horizon) };
   }
 
-  const peakAt = formatHm(shower.peak.valid_at);
+  const peakAt = clock(shower.peak.valid_at);
   if (shower.start !== nowcast[0]) {
     const strength = strengthOf(shower);
     return {
-      headline: t.dryUntil(formatHm(shower.start.valid_at)),
+      headline: t.dryUntil(clock(shower.start.valid_at)),
       detail: shower.end
         ? t.thenShower({
             strength,
             minutes: shower.end.minutes_ahead - shower.start.minutes_ahead,
             peak: peakAt,
-            dryFrom: formatHm(shower.end.valid_at),
+            dryFrom: clock(shower.end.valid_at),
           })
         : t.thenRain(strength, peakAt, horizon),
     };
@@ -94,8 +97,8 @@ export function answerNow(
   }
   const rest = nextShower(nowcast.slice(nowcast.indexOf(shower.end)));
   return {
-    headline: t.rainUntil(formatHm(shower.end.valid_at)),
-    detail: `${hardest} ${rest ? t.startsAgain(formatHm(rest.start.valid_at)) : t.thenDry(horizon)}`,
+    headline: t.rainUntil(clock(shower.end.valid_at)),
+    detail: `${hardest} ${rest ? t.startsAgain(clock(rest.start.valid_at)) : t.thenDry(horizon)}`,
   };
 }
 
@@ -104,8 +107,10 @@ export function answerAt(
   samples: readonly RainSample[],
   at: RainSample,
   lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
 ): Answer {
   const t = answerTexts[lang];
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const past = at.minutes_ahead < 0;
   const verdict = rainVerdict(at.mm_per_h);
   if (verdict === "droog") {
@@ -117,7 +122,7 @@ export function answerAt(
       detail:
         later && later.start.minutes_ahead <= NOWCAST_MINUTES
           ? (later.start.minutes_ahead < 0 ? t.rainStarted : t.rainStarts)(
-              formatHm(later.start.valid_at),
+              clock(later.start.valid_at),
             )
           : "",
     };
@@ -132,7 +137,7 @@ export function answerAt(
   );
   const parts = [
     hardest?.minutes_ahead === at.minutes_ahead ? t.peak : "",
-    dryAgain ? t.dryAt(formatHm(dryAgain.valid_at)) : "",
+    dryAgain ? t.dryAt(clock(dryAgain.valid_at)) : "",
   ];
   return {
     headline: [t.shower[verdict], t.showerAmount(formatMm(at.mm_per_h, lang))],
@@ -144,17 +149,18 @@ export function answerAt(
 export function shortAnswer(
   samples: readonly RainSample[],
   lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
 ): string | null {
   const t = answerTexts[lang].short;
+  const clock = (iso: string) => formatHm(iso, timeZone);
   const nowcast = nowcastOf(samples);
   if (nowcast.length === 0) return null;
-  const horizon = formatHm(nowcast[nowcast.length - 1].valid_at);
+  const horizon = clock(nowcast[nowcast.length - 1].valid_at);
   const shower = nextShower(nowcast);
   if (!shower) return t.dryAtLeast(horizon);
-  if (shower.start !== nowcast[0])
-    return t.dry(formatHm(shower.start.valid_at));
+  if (shower.start !== nowcast[0]) return t.dry(clock(shower.start.valid_at));
   return shower.end
-    ? t.rain(formatHm(shower.end.valid_at))
+    ? t.rain(clock(shower.end.valid_at))
     : t.rainAtLeast(horizon);
 }
 

@@ -97,7 +97,7 @@ const nl: HomeTexts = {
   mcp: {
     aside: "Gratis, zonder account",
     headline: ["Het weer in", "je AI-app."],
-    text: "Koppel OpenWeer aan Claude of een andere AI-app die MCP ondersteunt. Die kijkt dan zelf op de regenradar en in de verwachting, voor elke plek in Nederland, België en Duitsland.",
+    text: "Koppel OpenWeer aan Claude of een andere AI-app die MCP ondersteunt. Die kijkt dan zelf op de regenradar en in de verwachting, voor elke plek in Nederland, België, Duitsland en het Verenigd Koninkrijk.",
     how: "Zo koppel je het",
     copy: "Kopieer",
     copied: "Gekopieerd",
@@ -152,7 +152,7 @@ const en: HomeTexts = {
   mcp: {
     aside: "Free, no account",
     headline: ["The weather in", "your AI app."],
-    text: "Connect OpenWeer to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the Netherlands, Belgium and Germany.",
+    text: "Connect OpenWeer to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the Netherlands, Belgium, Germany and the UK.",
     how: "How to connect it",
     copy: "Copy",
     copied: "Copied",
@@ -207,7 +207,7 @@ const fr: HomeTexts = {
   mcp: {
     aside: "Gratuit, sans compte",
     headline: ["La météo dans", "votre app d’IA."],
-    text: "Reliez OpenWeer à Claude ou à une autre application d’IA compatible avec MCP. Elle consulte alors elle-même le radar de pluie et les prévisions, pour tout lieu en Belgique, aux Pays-Bas et en Allemagne.",
+    text: "Reliez OpenWeer à Claude ou à une autre application d’IA compatible avec MCP. Elle consulte alors elle-même le radar de pluie et les prévisions, pour tout lieu en Belgique, aux Pays-Bas, en Allemagne et au Royaume-Uni.",
     how: "Comment la relier",
     copy: "Copier",
     copied: "Copié",
@@ -217,7 +217,7 @@ const fr: HomeTexts = {
 const de: HomeTexts = {
   title: "Kostenloses Regenradar ohne Werbung | OpenWeer",
   description:
-    "Regenradar ohne Werbung und ohne Konto für Deutschland, die Niederlande und Belgien. Sieh in Schritten von fünf Minuten, wie stark es gleich regnet.",
+    "Regenradar ohne Werbung und ohne Konto für Deutschland, die Niederlande, Belgien und Großbritannien. Sieh in Schritten von fünf Minuten, wie stark es gleich regnet.",
   nowAt: (day, time) => `Jetzt, ${day} ${time}`,
   unknown: {
     headline: ["Hier noch", "unbekannt."],
@@ -252,7 +252,7 @@ const de: HomeTexts = {
     title: "Regenradar ohne Werbung.",
     app: (platform) => `OpenWeer für ${platform}`,
     intro:
-      "Mit OpenWeer siehst du das Regenradar kostenlos, ohne Konto und ohne App. Die Daten kommen vom niederländischen Wetterdienst KNMI und vom DWD. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
+      "Mit OpenWeer siehst du das Regenradar kostenlos, ohne Konto und ohne App. Die Daten kommen vom niederländischen Wetterdienst KNMI, vom DWD und vom britischen Met Office. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
     howTitle: "Wie liest du das Diagramm?",
     how: "Links von „Jetzt“ siehst du, was das Radar gemessen hat. Rechts steht die Vorhersage. Je weiter du vorausschaust, desto unsicherer wird sie.",
     bars: "Die Höhe eines Balkens zeigt, wie stark es regnet, in Millimetern pro Stunde. Regnet es fünf Minuten lang mit 6 mm/h, fallen in dieser Zeit 0,5 mm.",
@@ -262,7 +262,7 @@ const de: HomeTexts = {
   mcp: {
     aside: "Kostenlos, ohne Konto",
     headline: ["Das Wetter in", "deiner KI-App."],
-    text: "Verbinde OpenWeer mit Claude oder einer anderen KI-App, die MCP unterstützt. Sie schaut dann selbst aufs Regenradar und in die Vorhersage, für jeden Ort in Deutschland, den Niederlanden und Belgien.",
+    text: "Verbinde OpenWeer mit Claude oder einer anderen KI-App, die MCP unterstützt. Sie schaut dann selbst aufs Regenradar und in die Vorhersage, für jeden Ort in Deutschland, den Niederlanden, Belgien und Großbritannien.",
     how: "So verbindest du es",
     copy: "Kopieren",
     copied: "Kopiert",

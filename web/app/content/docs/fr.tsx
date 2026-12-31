@@ -37,9 +37,9 @@ export const fr: LegalText = {
           <p>
             Avec MCP (Model Context Protocol), une application d’IA va chercher
             elle-même des données. Le serveur MCP d’OpenWeer donne la météo pour
-            n’importe quel endroit aux Pays-Bas, en Belgique et en Allemagne. Il
-            est gratuit, sans compte ni clé, et il ne peut que lire. Voici
-            l’adresse :
+            n’importe quel endroit aux Pays-Bas, en Belgique, en Allemagne et au
+            Royaume-Uni. Il est gratuit, sans compte ni clé, et il ne peut que
+            lire. Voici l’adresse :
           </p>
           <McpAddress />
         </>
@@ -120,7 +120,8 @@ export const fr: LegalText = {
         <ul>
           <li>
             Citez le KNMI, et pour l’Allemagne aussi le DWD, comme source
-            (CC&nbsp;BY&nbsp;4.0) si vous partagez les données.
+            (CC&nbsp;BY&nbsp;4.0) si vous partagez les données. Pour le
+            Royaume-Uni, c’est le Met Office (CC&nbsp;BY-SA&nbsp;4.0).
           </li>
           <li>
             Pour un usage personnel et non commercial, voir les{" "}
@@ -128,11 +129,11 @@ export const fr: LegalText = {
             requêtes à la suite, vous n’aurez pas de réponse pendant un moment.
           </li>
           <li>
-            Uniquement pour les Pays-Bas, la Belgique et l’Allemagne. Les
-            mesures viennent de la station météo du KNMI ou du DWD la plus
-            proche, jusqu’à 75 kilomètres. C’est pourquoi une partie de la
-            Belgique n’a pas de mesures. Pour les avertissements, consultez
-            toujours{" "}
+            Uniquement pour les Pays-Bas, la Belgique, l’Allemagne et le
+            Royaume-Uni. Les mesures viennent de la station météo du KNMI, du
+            DWD ou du Met Office la plus proche, jusqu’à 75 kilomètres. C’est
+            pourquoi une partie de la Belgique n’a pas de mesures. Pour les
+            avertissements, consultez toujours{" "}
             <a
               href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
               target="_blank"
@@ -147,14 +148,22 @@ export const fr: LegalText = {
               rel="noopener noreferrer"
             >
               meteo.be
-            </a>{" "}
-            et pour l’Allemagne{" "}
+            </a>
+            , pour l’Allemagne{" "}
             <a
               href="https://www.dwd.de"
               target="_blank"
               rel="noopener noreferrer"
             >
               dwd.de
+            </a>{" "}
+            et pour le Royaume-Uni{" "}
+            <a
+              href="https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              metoffice.gov.uk
             </a>
             .
           </li>

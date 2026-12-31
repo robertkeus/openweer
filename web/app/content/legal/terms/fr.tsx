@@ -4,7 +4,7 @@ export const fr: LegalText = {
   meta: {
     title: "Conditions d’utilisation du service | OpenWeer",
     description:
-      "Les conditions d’OpenWeer : gratuit, sans garantie sur la météo. Avec la licence du code (MIT) et celle des données météo (CC BY 4.0).",
+      "Les conditions d’OpenWeer : gratuit, sans garantie sur la météo. Avec la licence du code (MIT) et celle des données météo (CC BY 4.0 et CC BY-SA 4.0).",
   },
   title: "Conditions.",
   lead: "Gratuit et open source, sans garanties.",
@@ -14,8 +14,9 @@ export const fr: LegalText = {
       body: (
         <p>
           OpenWeer est une plateforme météo gratuite et open source pour les
-          Pays-Bas. C’est un projet personnel de Robert Keus, proposé sans but
-          lucratif. Le code source est publié sous{" "}
+          Pays-Bas, la Belgique, l’Allemagne et le Royaume-Uni. C’est un projet
+          personnel de Robert Keus, proposé sans but lucratif. Le code source
+          est publié sous{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -96,7 +97,7 @@ export const fr: LegalText = {
       ),
     },
     {
-      title: "Mention du KNMI",
+      title: "Mention des sources",
       body: (
         <p>
           Les données météo viennent du{" "}
@@ -115,8 +116,19 @@ export const fr: LegalText = {
           >
             licence CC&nbsp;BY&nbsp;4.0
           </a>
-          . OpenWeer ne fait pas partie du KNMI et n’est ni approuvé ni
-          sponsorisé par le KNMI.
+          . Le radar et les mesures en Allemagne viennent du Deutscher
+          Wetterdienst (DWD), sous la même licence. Au Royaume-Uni, ils viennent
+          du Met Office (© Crown copyright), sous{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            licence CC&nbsp;BY-SA&nbsp;4.0
+          </a>
+          . Cette licence vaut aussi pour les images et les chiffres de pluie
+          qu’OpenWeer en tire. OpenWeer ne fait pas partie de ces services météo
+          et n’est ni approuvé ni sponsorisé par eux.
         </p>
       ),
     },

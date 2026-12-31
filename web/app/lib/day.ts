@@ -7,17 +7,17 @@ import type { Lang } from "~/i18n/languages";
 import { daysTexts } from "~/i18n/texts/days";
 import type { ConditionKind, DailyForecast, HourlySlot } from "~/lib/api";
 import { formatDate, formatFixed, formatPercent } from "~/lib/format";
+import { DUTCH_TIME, type TimeZone } from "./time-zone";
 
-const AMS_TZ = "Europe/Amsterdam";
-
-/** Slots whose `time` falls on the given `yyyy-MM-dd` date in Europe/Amsterdam. */
+/** Slots whose `time` falls on the given `yyyy-MM-dd` date where the place is. */
 export function slotsForDate(
   slots: readonly HourlySlot[],
   isoDate: string,
+  timeZone: TimeZone = DUTCH_TIME,
 ): HourlySlot[] {
   const target = isoDate;
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -29,21 +29,21 @@ export function slotsForDate(
   });
 }
 
-/** "yyyy-MM-dd" for today in Europe/Amsterdam. */
-export function todayIso(): string {
+/** "yyyy-MM-dd" for today, where the place is. */
+export function todayIso(timeZone: TimeZone = DUTCH_TIME): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
 }
 
-/** "yyyy-MM-dd" for tomorrow in Europe/Amsterdam. */
-export function tomorrowIso(): string {
+/** "yyyy-MM-dd" for tomorrow, where the place is. */
+export function tomorrowIso(timeZone: TimeZone = DUTCH_TIME): string {
   const t = new Date(Date.now() + 86_400_000);
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: AMS_TZ,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -54,7 +54,7 @@ export function tomorrowIso(): string {
 export function weekdayOf(isoDate: string, lang: Lang): string {
   const d = parseIsoDate(isoDate);
   if (!d) return isoDate;
-  return formatDate(d, lang, { timeZone: AMS_TZ, weekday: "long" }).replace(
+  return formatDate(d, lang, { timeZone: DUTCH_TIME, weekday: "long" }).replace(
     /^./,
     (c) => c.toUpperCase(),
   );
@@ -68,15 +68,13 @@ export function monthDayOf(
 ): string {
   const d = parseIsoDate(isoDate);
   if (!d) return "";
-  return formatDate(d, lang, { timeZone: AMS_TZ, day: "numeric", month });
+  return formatDate(d, lang, { timeZone: DUTCH_TIME, day: "numeric", month });
 }
 
-/** Parses a "yyyy-MM-dd" string as Europe/Amsterdam midnight, returns Date. */
+/** Parses a "yyyy-MM-dd" string as noon UTC: the same day on every clock here. */
 function parseIsoDate(isoDate: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!m) return null;
-  // Construct using UTC midnight; for display via Intl.DateTimeFormat in
-  // Europe/Amsterdam this lands on the right calendar day.
   return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
 }
 
@@ -128,12 +126,15 @@ export function compassFor(
   return translateCompass(COMPASS[idx], lang);
 }
 
-/** "HH" (24h) in Europe/Amsterdam. */
-export function hourOfSlot(slot: HourlySlot): number {
+/** "HH" (24h) where the place is. */
+export function hourOfSlot(
+  slot: Pick<HourlySlot, "time">,
+  timeZone: TimeZone = DUTCH_TIME,
+): number {
   const d = new Date(slot.time);
   if (Number.isNaN(d.getTime())) return -1;
   const fmt = new Intl.DateTimeFormat("nl-NL", {
-    timeZone: AMS_TZ,
+    timeZone,
     hour: "2-digit",
     hour12: false,
   });
@@ -160,9 +161,13 @@ export function parseHourFromIso(
 }
 
 /** "Donderdag" for the strip; today and tomorrow by name. */
-export function dayName(day: DailyForecast, lang: Lang): string {
-  if (day.date === todayIso()) return daysTexts[lang].today;
-  if (day.date === tomorrowIso()) return daysTexts[lang].tomorrow;
+export function dayName(
+  day: DailyForecast,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
+  if (day.date === todayIso(timeZone)) return daysTexts[lang].today;
+  if (day.date === tomorrowIso(timeZone)) return daysTexts[lang].tomorrow;
   return weekdayOf(day.date, lang);
 }
 
@@ -171,12 +176,14 @@ export function dayDate(
   day: DailyForecast,
   lang: Lang,
   month: "long" | "short" = "long",
+  timeZone: TimeZone = DUTCH_TIME,
 ): string {
   const date = monthDayOf(day.date, lang, month);
-  const named = day.date === todayIso() || day.date === tomorrowIso();
+  const named =
+    day.date === todayIso(timeZone) || day.date === tomorrowIso(timeZone);
   const parsed = named ? parseIsoDate(day.date) : null;
   if (!parsed) return date;
-  return `${formatDate(parsed, lang, { timeZone: AMS_TZ, weekday: "short" })} ${date}`;
+  return `${formatDate(parsed, lang, { timeZone: DUTCH_TIME, weekday: "short" })} ${date}`;
 }
 
 /** "1,7 mm verwacht" or "Geen regen verwacht", from the hours when we have them. */

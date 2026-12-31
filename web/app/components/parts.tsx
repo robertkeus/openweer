@@ -6,6 +6,7 @@ import { daysTexts } from "~/i18n/texts/days";
 import { homeTexts } from "~/i18n/texts/home";
 import { dayRainLevel, rainColorVar } from "~/lib/rain-scale";
 import { formatDay, formatFixed, formatHm, formatPercent } from "~/lib/format";
+import { DUTCH_TIME, type TimeZone } from "~/lib/time-zone";
 
 /** A red (now) or ink (another moment) square with a line of mono type. */
 export function MomentLabel({
@@ -27,8 +28,15 @@ export function MomentLabel({
 }
 
 /** "Nu, dinsdag 20 juli 14:20" for the time the radar was measured. */
-export function nowText(iso: string, lang: Lang): string {
-  return homeTexts[lang].nowAt(formatDay(new Date(iso), lang), formatHm(iso));
+export function nowText(
+  iso: string,
+  lang: Lang,
+  timeZone: TimeZone = DUTCH_TIME,
+): string {
+  return homeTexts[lang].nowAt(
+    formatDay(new Date(iso), lang, timeZone),
+    formatHm(iso, timeZone),
+  );
 }
 
 /** Black rule, index, name and an aside: opens every numbered section. */

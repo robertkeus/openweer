@@ -10,7 +10,7 @@ const CLAUSES: Clause[] = [
           OpenWeer is een open-source weerplatform zonder accounts en zonder
           advertenties. De website meet met Google Analytics welke pagina&apos;s
           worden bekeken, maar alleen als jij dat goedvindt. De apps meten
-          niets. Weerdata komt van het KNMI (open data, CC&nbsp;BY&nbsp;4.0).
+          niets. Weerdata is open data van het KNMI, de DWD en het Met Office.
         </p>
       </>
     ),
@@ -213,7 +213,10 @@ const CLAUSES: Clause[] = [
           >
             CC&nbsp;BY&nbsp;4.0-licentie
           </a>
-          . OpenWeer is geen onderdeel van het KNMI.
+          . Voor Duitsland komt ze van de Deutscher Wetterdienst en voor het
+          Verenigd Koninkrijk van het Met Office, zie de{" "}
+          <a href="/terms">voorwaarden</a>. OpenWeer is geen onderdeel van deze
+          weerdiensten.
         </p>
       </>
     ),
@@ -251,8 +254,9 @@ const CLAUSES: Clause[] = [
           kilometre; your phone checks for rain itself, so favourites and
           settings never leave it. Place searches go to OpenStreetMap&apos;s
           Nominatim, and questions to the AI assistant go through our server to
-          GreenPT; we do not keep them. Weather data is © KNMI,
-          CC&nbsp;BY&nbsp;4.0. Questions: privacy@openweer.nl.
+          GreenPT; we do not keep them. Weather data is © KNMI and DWD,
+          CC&nbsp;BY&nbsp;4.0, and © Met Office, CC&nbsp;BY-SA&nbsp;4.0.
+          Questions: privacy@openweer.nl.
         </p>
       </>
     ),

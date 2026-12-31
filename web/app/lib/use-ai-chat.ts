@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-import { useTexts } from "~/i18n/LanguageContext";
 import { askTexts } from "~/i18n/texts/ask";
 import type { ChatContext, ChatRequestBody, ChatTurn } from "./ai-chat";
 
@@ -21,7 +20,6 @@ interface UseAiChatResult {
  * own `{error: "..."}` envelope from the proxy.
  */
 export function useAiChat(): UseAiChatResult {
-  const { answerIn } = useTexts(askTexts);
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ChatError | null>(null);
@@ -60,7 +58,7 @@ export function useAiChat(): UseAiChatResult {
       abortRef.current = ctrl;
 
       const body: ChatRequestBody = {
-        messages: withoutLabels(history, answerIn),
+        messages: withoutLabels(history),
         context: ctx,
       };
 
@@ -139,7 +137,7 @@ export function useAiChat(): UseAiChatResult {
         abortRef.current = null;
       }
     },
-    [messages, isStreaming, answerIn],
+    [messages, isStreaming],
   );
 
   return { messages, pending, error, isStreaming, send, cancel, reset };
@@ -151,16 +149,7 @@ export function chatErrorOf(text: string): ChatError {
   return known.find(([, dutch]) => dutch === text)?.[0] ?? "failed";
 }
 
-/** What the API gets: no labels, and the last question asks for the language. */
-function withoutLabels(
-  turns: readonly ChatTurn[],
-  answerIn: string | null,
-): ChatTurn[] {
-  return turns.map(({ role, content }, i) => ({
-    role,
-    content:
-      answerIn && i === turns.length - 1
-        ? `${content}\n\n${answerIn}`
-        : content,
-  }));
+/** What the API gets. */
+function withoutLabels(turns: readonly ChatTurn[]): ChatTurn[] {
+  return turns.map(({ role, content }) => ({ role, content }));
 }

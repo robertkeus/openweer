@@ -47,7 +47,7 @@ const columnsIn = ({ footer, menu }: FooterTexts): Column[] => [
 const LINK =
   "min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
 
-/** Black in both themes. Credits first (KNMI and DWD require them), name last. */
+/** Black in both themes. Credits first (KNMI, DWD and the Met Office require them), name last. */
 export function SiteFooter() {
   const texts = useTexts(siteTexts);
   const t = texts.footer;
@@ -85,6 +85,24 @@ export function SiteFooter() {
               className="whitespace-nowrap hover:underline"
             >
               CC BY 4.0
+            </a>
+            , ©{" "}
+            <a
+              href="https://www.metoffice.gov.uk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap hover:underline"
+            >
+              Met Office
+            </a>
+            {t.adapted}{" "}
+            <a
+              href={t.shareAlikeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap hover:underline"
+            >
+              CC BY-SA 4.0
             </a>
             {t.promise}
           </p>

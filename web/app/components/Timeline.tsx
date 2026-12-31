@@ -13,6 +13,7 @@ import {
   type ForecastHorizonHours,
 } from "~/lib/frames";
 import { formatHm, formatMm } from "~/lib/format";
+import { useTimeZone } from "~/lib/time-zone";
 import { Icon } from "./icons";
 import { RainColumns } from "./RainColumns";
 import {
@@ -54,13 +55,21 @@ export function Timeline({
   playerOnMap = false,
 }: Props) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(radarTexts);
   const plotRef = useRef<HTMLDivElement>(null);
   const columns = useMemo(
     () => buildColumns(frames, rainSamples ?? []),
     [frames, rainSamples],
   );
-  const ticks = useMemo(() => buildTicks(frames.map((f) => f.ts)), [frames]);
+  const ticks = useMemo(
+    () =>
+      buildTicks(
+        frames.map((f) => f.ts),
+        timeZone,
+      ),
+    [frames, timeZone],
+  );
 
   const seekToPointer = useCallback(
     (clientX: number) => {
@@ -81,7 +90,7 @@ export function Timeline({
 
   const minutes = minutesFrom(frames[nowIndex] ?? current, current);
   const mm = columns[currentIndex].mm;
-  const time = formatHm(current.ts);
+  const time = formatHm(current.ts, timeZone);
   const valueText = [
     time,
     relativeTime(minutes, lang),
@@ -184,6 +193,7 @@ function Horizon({
   onChange: (next: ForecastHorizonHours) => void;
   until: string;
 }) {
+  const timeZone = useTimeZone();
   const t = useTexts(radarTexts);
   return (
     <fieldset>
@@ -208,7 +218,7 @@ function Horizon({
         ))}
       </div>
       <p className="label mt-3 text-muted">
-        {t.horizonUntil(value !== 2, formatHm(until))}
+        {t.horizonUntil(value !== 2, formatHm(until, timeZone))}
       </p>
     </fieldset>
   );

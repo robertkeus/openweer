@@ -8,6 +8,7 @@ import { homeTexts } from "~/i18n/texts/home";
 import type { RainSample } from "~/lib/api";
 import { answerAt, answerNow } from "~/lib/answer";
 import { formatHm } from "~/lib/format";
+import { useTimeZone } from "~/lib/time-zone";
 import { Icon } from "./icons";
 import { Block, MomentLabel, nowText } from "./parts";
 import { momentText } from "./timeline-model";
@@ -25,18 +26,19 @@ interface Props {
 
 export function AnswerBlock({ samples, cursor, unknown }: Props) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   if (unknown) return <AnswerUnknown {...unknown} />;
   const answer = cursor
-    ? answerAt(samples, cursor, lang)
-    : answerNow(samples, lang);
+    ? answerAt(samples, cursor, lang, timeZone)
+    : answerNow(samples, lang, timeZone);
   const now = samples.find((s) => s.minutes_ahead === 0);
   if (!answer || !now) return null;
   return (
     <Frame>
       <Moment now={!cursor}>
         {cursor
-          ? momentText(cursor.minutes_ahead, cursor.valid_at, lang)
-          : nowText(now.valid_at, lang)}
+          ? momentText(cursor.minutes_ahead, cursor.valid_at, lang, timeZone)
+          : nowText(now.valid_at, lang, timeZone)}
       </Moment>
       <h1 className={HEADLINE}>
         {answer.headline.map((line) => (
@@ -50,7 +52,7 @@ export function AnswerBlock({ samples, cursor, unknown }: Props) {
         {cursor ? (
           // Keeps the height of the answer for now, so scrubbing never moves the map.
           <span aria-hidden="true" className="invisible [grid-area:1/1]">
-            {answerNow(samples, lang)?.detail}
+            {answerNow(samples, lang, timeZone)?.detail}
           </span>
         ) : null}
       </p>
@@ -58,13 +60,14 @@ export function AnswerBlock({ samples, cursor, unknown }: Props) {
   );
 }
 
-/** Past the radar, in the parts of Germany the weather model does not reach. */
+/** Past the radar, in the parts of the map the weather model does not reach. */
 function AnswerUnknown({ minutes, iso }: { minutes: number; iso: string }) {
   const lang = useLanguage();
+  const timeZone = useTimeZone();
   const t = useTexts(homeTexts).unknown;
   return (
     <Frame>
-      <Moment>{momentText(minutes, iso, lang)}</Moment>
+      <Moment>{momentText(minutes, iso, lang, timeZone)}</Moment>
       <h1 className={HEADLINE}>
         <TwoLines lines={t.headline} />
       </h1>
@@ -101,9 +104,10 @@ export function AnswerUnavailable({
   onRetry: () => void;
 }) {
   const t = useTexts(homeTexts).outage;
+  const timeZone = useTimeZone();
   return (
     <Frame>
-      <Moment>{since ? t.since(formatHm(since)) : t.noImage}</Moment>
+      <Moment>{since ? t.since(formatHm(since, timeZone)) : t.noImage}</Moment>
       <h1 className={HEADLINE}>
         <TwoLines lines={t.headline} />
       </h1>

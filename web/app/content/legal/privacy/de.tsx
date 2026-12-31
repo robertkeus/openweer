@@ -1,3 +1,4 @@
+import { Link } from "~/i18n/Link";
 import type { LegalText } from "../legal-text";
 
 export const de: LegalText = {
@@ -16,8 +17,8 @@ export const de: LegalText = {
           OpenWeer ist eine Open-Source-Wetterplattform ohne Konten und ohne
           Werbung. Die Website misst mit Google Analytics, welche Seiten
           aufgerufen werden, aber nur, wenn du damit einverstanden bist. Die
-          Apps messen nichts. Die Wetterdaten kommen vom niederländischen
-          Wetterdienst KNMI (offene Daten, CC&nbsp;BY&nbsp;4.0).
+          Apps messen nichts. Die Wetterdaten sind offene Daten von KNMI, DWD
+          und Met Office.
         </p>
       ),
     },
@@ -221,7 +222,10 @@ export const de: LegalText = {
           >
             Lizenz CC&nbsp;BY&nbsp;4.0
           </a>
-          . OpenWeer ist kein Teil des KNMI.
+          . Für Deutschland kommen sie vom Deutschen Wetterdienst und für
+          Großbritannien vom Met Office, siehe{" "}
+          <Link to="/terms">Nutzungsbedingungen</Link>. OpenWeer ist kein Teil
+          dieser Wetterdienste.
         </p>
       ),
     },

@@ -22,8 +22,6 @@ interface AskTexts {
   clear: string;
   starters: readonly [Starter, Starter, Starter, Starter];
   error: { notConfigured: string; failed: string; busy: string; lost: string };
-  /** Added to a question, for as long as the API can't answer in this language. */
-  answerIn: string | null;
 }
 
 const nl: AskTexts = {
@@ -66,7 +64,6 @@ const nl: AskTexts = {
     busy: "De AI-assistent is even druk. Probeer het zo opnieuw.",
     lost: "De verbinding met de AI viel weg.",
   },
-  answerIn: null,
 };
 
 const en: AskTexts = {
@@ -109,7 +106,6 @@ const en: AskTexts = {
     busy: "The AI assistant is busy right now. Try again in a moment.",
     lost: "The connection to the AI was lost.",
   },
-  answerIn: null,
 };
 
 const fr: AskTexts = {
@@ -152,7 +148,6 @@ const fr: AskTexts = {
     busy: "L’assistant IA est très demandé. Réessayez dans un instant.",
     lost: "La connexion avec l’IA a été interrompue.",
   },
-  answerIn: "Répondez en français.",
 };
 
 const de: AskTexts = {
@@ -195,7 +190,6 @@ const de: AskTexts = {
     busy: "Der KI-Assistent ist gerade ausgelastet. Versuch es gleich noch einmal.",
     lost: "Die Verbindung zur KI ist abgebrochen.",
   },
-  answerIn: "Antworte auf Deutsch.",
 };
 
 export const askTexts: Texts<AskTexts> = { nl, en, fr, de };

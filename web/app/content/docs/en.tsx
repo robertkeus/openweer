@@ -37,8 +37,8 @@ export const en: LegalText = {
           <p>
             With MCP (Model Context Protocol) an AI app fetches data by itself.
             OpenWeer’s MCP server gives the weather for any place in the
-            Netherlands, Belgium and Germany. It is free, you don’t need an
-            account or key, and it can only read. This is the address:
+            Netherlands, Belgium, Germany and the UK. It is free, you don’t need
+            an account or key, and it can only read. This is the address:
           </p>
           <McpAddress />
         </>
@@ -118,7 +118,8 @@ export const en: LegalText = {
         <ul>
           <li>
             Credit KNMI, and for Germany also DWD, as the source
-            (CC&nbsp;BY&nbsp;4.0) when you share the data.
+            (CC&nbsp;BY&nbsp;4.0) when you share the data. For the UK that is
+            the Met Office (CC&nbsp;BY-SA&nbsp;4.0).
           </li>
           <li>
             Meant for personal and non-commercial use, see the{" "}
@@ -126,10 +127,10 @@ export const en: LegalText = {
             row, you won’t get an answer for a moment.
           </li>
           <li>
-            Only for the Netherlands, Belgium and Germany. Measurements come
-            from the nearest KNMI or DWD weather station, up to 75 kilometres
-            away. That is why part of Belgium has no measurements. For warnings,
-            always check{" "}
+            Only for the Netherlands, Belgium, Germany and the UK. Measurements
+            come from the nearest KNMI, DWD or Met Office weather station, up to
+            75 kilometres away. That is why part of Belgium has no measurements.
+            For warnings, always check{" "}
             <a
               href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
               target="_blank"
@@ -144,14 +145,22 @@ export const en: LegalText = {
               rel="noopener noreferrer"
             >
               meteo.be
-            </a>{" "}
-            and for Germany{" "}
+            </a>
+            , for Germany{" "}
             <a
               href="https://www.dwd.de"
               target="_blank"
               rel="noopener noreferrer"
             >
               dwd.de
+            </a>{" "}
+            and for the UK{" "}
+            <a
+              href="https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              metoffice.gov.uk
             </a>
             .
           </li>

@@ -38,6 +38,7 @@ const nl = {
     and: "en",
     adapted: ", bewerkt,",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.nl",
+    shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.nl",
     promise: ". Zonder advertenties, zonder account.",
   },
   cookies: {
@@ -107,6 +108,7 @@ const en: SiteTexts = {
     and: "and",
     adapted: ", adapted,",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.en",
+    shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
     promise: ". No ads, no account.",
   },
   cookies: {
@@ -124,7 +126,7 @@ const en: SiteTexts = {
   contents: "Contents",
   lastUpdated: "Last updated:",
   description:
-    "Open weather platform for the Netherlands, Belgium and Germany: rain radar, rain forecast and current measurements. Open data from KNMI and DWD.",
+    "Open weather platform for the Netherlands, Belgium, Germany and the UK: rain radar, rain forecast and current measurements. Open data from KNMI, DWD and the Met Office.",
   title: "OpenWeer — open weather platform",
   imageAlt: "OpenWeer, weather based on open KNMI data",
   error: {
@@ -174,6 +176,7 @@ const fr: SiteTexts = {
     and: "et",
     adapted: ", adaptées,",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.fr",
+    shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
     promise: ". Sans publicité, sans compte.",
   },
   cookies: {
@@ -191,7 +194,7 @@ const fr: SiteTexts = {
   contents: "Sommaire",
   lastUpdated: "Dernière mise à jour :",
   description:
-    "Plateforme météo ouverte pour la Belgique, les Pays-Bas et l’Allemagne : radar de pluie, prévisions et mesures en direct. Données ouvertes du KNMI et du DWD.",
+    "Plateforme météo ouverte pour la Belgique, les Pays-Bas, l’Allemagne et le Royaume-Uni : radar de pluie, prévisions et mesures en direct. Données ouvertes du KNMI, du DWD et du Met Office.",
   title: "OpenWeer — plateforme météo ouverte",
   imageAlt: "OpenWeer, la météo à partir des données ouvertes du KNMI",
   error: {
@@ -241,6 +244,7 @@ const de: SiteTexts = {
     and: "und",
     adapted: ", bearbeitet,",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.de",
+    shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
     promise: ". Ohne Werbung, ohne Konto.",
   },
   cookies: {
@@ -258,7 +262,7 @@ const de: SiteTexts = {
   contents: "Inhalt",
   lastUpdated: "Zuletzt aktualisiert:",
   description:
-    "Offene Wetterplattform für Deutschland, die Niederlande und Belgien: Regenradar, Regenvorhersage und aktuelle Messwerte. Offene Daten von KNMI und DWD.",
+    "Offene Wetterplattform für Deutschland, die Niederlande, Belgien und Großbritannien: Regenradar, Regenvorhersage und aktuelle Messwerte. Offene Daten von KNMI, DWD und Met Office.",
   title: "OpenWeer — offene Wetterplattform",
   imageAlt: "OpenWeer, Wetter auf Basis offener KNMI-Daten",
   error: {
