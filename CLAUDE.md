@@ -5,22 +5,22 @@ This file is loaded automatically by Claude Code in every session for this repo.
 ## Identity
 - Product name: **OpenWeer** (not "buienradar"; local dir is named for legacy reasons).
 - Domain: **openweer.nl**.
-- Open-source weather platform for the Netherlands, powered by KNMI open data (CC-BY-4.0).
-- Code license: MIT. Weather data: © KNMI, CC-BY-4.0 (attribution required in README and web app footer).
+- Open-source weather platform for the Netherlands, powered by KNMI open data (CC-BY-4.0). Belgium and Germany are covered too; beyond KNMI's reach the radar, the forecast model (ICON-D2) and the weather stations are DWD's.
+- Code license: MIT. Weather data: © KNMI and © Deutscher Wetterdienst (DWD), CC-BY-4.0 (attribution required in README and web app footer).
 
 ## Engineering rules
 
 ### Security — OWASP Top 10
 - **A01 Access Control**: public read-only API; rate-limit at nginx (`limit_req`). Never expose internal file paths in errors.
 - **A02 Crypto**: HTTPS-only in production; HSTS header; no PII storage.
-- **A03 Injection**: validate every input at the API boundary with Pydantic. Reject path-traversal in filenames (`..`, `/`, `\`). Coordinates must be float in NL bbox.
+- **A03 Injection**: validate every input at the API boundary with Pydantic. Reject path-traversal in filenames (`..`, `/`, `\`). Coordinates must be float in the coverage bbox (the Netherlands, Belgium and Germany; `api/_bbox.py`).
 - **A04 Insecure Design**: design for known threats; coordinate-rounding for cache; deny-by-default in URL allowlist for SSRF.
 - **A05 Misconfiguration**: ship security headers (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Strict-Transport-Security`). Disable server tokens.
 - **A06 Vulnerable Components**: pin every dep (uv lockfile, package-lock.json). Dependabot or `uv lock --upgrade` weekly.
 - **A07 Auth**: no user accounts in v1; if added later, use Argon2id, never plain bcrypt.
 - **A08 Integrity**: verify HDF5/GRIB downloads against KNMI's `Content-MD5` if provided; atomic-mv all file writes; never write directly into a path served to the public.
 - **A09 Logging**: structured JSON logs; never log API keys, raw lat/lon (round to 2 decimals for analytics); no PII.
-- **A10 SSRF**: allowlist `api.dataplatform.knmi.nl`, `mqtt.dataplatform.knmi.nl`, `nominatim.openstreetmap.org`, `api.greenpt.ai`, `api.open-meteo.com`, `query.wikidata.org`, plus `*.amazonaws.com`/`*.dataplatform.knmi.nl` for KNMI pre-signed downloads only. Reject any other host before fetching.
+- **A10 SSRF**: allowlist `api.dataplatform.knmi.nl`, `mqtt.dataplatform.knmi.nl`, `nominatim.openstreetmap.org`, `api.greenpt.ai`, `api.open-meteo.com`, `query.wikidata.org`, `opendata.dwd.de`, plus `*.amazonaws.com`/`*.dataplatform.knmi.nl` for KNMI pre-signed downloads only. Reject any other host before fetching.
 
 ### Code quality
 - **File length**: target <250 lines per file; hard cap 400. Split by responsibility, not arbitrarily.
