@@ -53,6 +53,11 @@ class Chat(private val base: String = BuildConfig.API_BASE, client: OkHttpClient
     @Serializable
     private data class Delta(val content: String? = null)
 
+    private companion object {
+        /** A line holds one word. Whatever is longer is no answer, and would have to fit in memory. */
+        const val LONGEST_LINE = 64L * 1024
+    }
+
     private val client = client.newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
 
     fun answer(turns: List<ChatTurn>, context: ChatContext): Flow<String> = flow {
@@ -61,7 +66,9 @@ class Chat(private val base: String = BuildConfig.API_BASE, client: OkHttpClient
         client.fetch(request).use { response ->
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val line = response.body.source().readUtf8Line() ?: break
+                val source = response.body.source()
+                if (source.exhausted()) break
+                val line = source.readUtf8LineStrict(LONGEST_LINE)
                 val data = line.takeIf { it.startsWith("data:") }?.removePrefix("data:")?.trim() ?: continue
                 if (data == "[DONE]") break
                 val chunk = AppJson.decodeFromString<Chunk>(data)

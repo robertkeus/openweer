@@ -6,11 +6,11 @@ struct RainLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RainActivityAttributes.self) { context in
             RainActivityContent(place: context.attributes.locationName,
-                                story: RainActivityStory(context.state))
+                                story: RainActivityStory(context.state, isStale: context.isStale))
                 .activityBackgroundTint(Color.owPaper)
                 .activitySystemActionForegroundColor(Color.owInk)
         } dynamicIsland: { context in
-            let story = RainActivityStory(context.state)
+            let story = RainActivityStory(context.state, isStale: context.isStale)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading, priority: 1) {
                     HStack(spacing: 8) {

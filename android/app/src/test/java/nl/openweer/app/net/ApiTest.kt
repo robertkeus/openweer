@@ -101,6 +101,13 @@ class ApiTest {
         assertTrue(sent, "\"lat\":52.37,\"lon\":4.9," in sent && "\"language\":\"nl\"" in sent && "cursor_at" !in sent)
     }
 
+    @Test fun `a line without an end is refused`() {
+        answer("data: " + "a".repeat(70_000))
+        assertThrows(IOException::class.java) {
+            runBlocking { Chat(base).answer(listOf(ChatTurn("user", "?")), ChatContext(Place.amsterdam, null, null)).toList() }
+        }
+    }
+
     @Test fun `an error from the model is an error here`() {
         answer("data: {\"error\":\"De AI-assistent is even druk.\"}\n\n")
         assertThrows(IOException::class.java) {

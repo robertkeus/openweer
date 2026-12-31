@@ -56,6 +56,8 @@ final class PushService: NSObject, UNUserNotificationCenterDelegate {
                 language: AppLanguage.shared.current,
                 appVersion: appVersion
             )
+            // Turned off in the meantime: this answer may have come after the opt-out.
+            guard choice.isOn else { return await forget(token) }
             await FavoritesSync.shared.syncNow()
         } catch {
             log.error("device registration failed: \(error.localizedDescription)")
@@ -118,6 +120,7 @@ final class PushService: NSObject, UNUserNotificationCenterDelegate {
 
     private func forget(_ token: String) async {
         deviceToken = nil
+        FavoritesStore.shared.markUnsynced() // the server forgets them along with the phone
         do {
             try await APIClient.shared.deleteDevice(token: token)
             confirmForgotten()

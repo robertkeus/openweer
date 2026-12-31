@@ -64,7 +64,7 @@ actor APIClient {
     // MARK: - Internals
 
     /// Two decimals, about a kilometre: as sharp as the radar, and the
-    /// sharpest position that leaves the phone.
+    /// sharpest position our server ever gets.
     static func path(_ c: CLLocationCoordinate2D) -> String {
         String(format: "%.2f/%.2f", c.latitude, c.longitude)
     }

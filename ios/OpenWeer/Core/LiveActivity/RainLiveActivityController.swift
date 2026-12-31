@@ -55,7 +55,8 @@ final class RainLiveActivityController {
             if current.attributes.locationName == location { return await update(plan: plan) }
             await end()
         }
-        guard mayStart else { return }
+        // Someone else may have started one while the old one was ending.
+        guard mayStart, current == nil else { return }
         let attributes = RainActivityAttributes(locationName: location)
         let content = content(plan.state)
         do {

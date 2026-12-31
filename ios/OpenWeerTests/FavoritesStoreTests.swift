@@ -76,6 +76,15 @@ final class FavoritesStoreTests: XCTestCase {
         XCTAssertFalse(store.needsSync)
     }
 
+    /// Alerts off and on again: the server forgot the favourites, so they go again.
+    func test_needsSyncAfterTheServerForgot() {
+        let store = FavoritesStore(defaults: freshDefaults())
+        store.add(sampleFavorite())
+        store.markSynced()
+        store.markUnsynced()
+        XCTAssertTrue(store.needsSync)
+    }
+
     func test_moveReordersFavorites() {
         let store = FavoritesStore(defaults: freshDefaults())
         store.add(sampleFavorite(label: "A"))

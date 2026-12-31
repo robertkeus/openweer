@@ -12,6 +12,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.maplibre.android.module.http.HttpRequestUtil
+import java.io.IOException
 
 /**
  * Turns every radar tile into rain cells before the map sees it. The theme is
@@ -39,10 +40,9 @@ object RadarTiles {
             !response.isSuccessful -> response
             else -> {
                 val png = response.body.bytesUpTo(LARGEST)
-                val levels = RadarCells.levels(png)
+                val levels = RadarCells.levels(png) ?: throw IOException("Not a radar tile")
                 response.with(
                     when {
-                        levels == null -> png
                         levels.all { it == 0.toByte() } -> RadarCells.dryTile
                         else -> RadarCells.png(levels, Palette.of(dark = theme == "dark").rainArgb)
                     },

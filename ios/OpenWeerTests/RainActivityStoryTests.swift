@@ -42,6 +42,12 @@ final class RainActivityStoryTests: LanguageTestCase {
         }
     }
 
+    func test_aRedrawThatComesAMomentEarly_alreadyKnows() {
+        let early = RainFixtures.at(70).addingTimeInterval(-5)
+        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), isStale: true, at: early).headline, "Droog vanaf 15:30")
+        XCTAssertEqual(RainActivityStory(state(RainFixtures.shower), isStale: false, at: early).headline, "Regen tot 15:30")
+    }
+
     func test_aSecondShower_isNotCalledDry() {
         let two: [Double] = [2, 2, 0, 0, 0, 0.3, 0.3] + [Double](repeating: 0, count: 18)
         XCTAssertEqual(story(two).staleAt, RainFixtures.at(10))

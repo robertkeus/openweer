@@ -25,6 +25,11 @@ struct RainActivityStory {
         self.coveredUntil = start.addingTimeInterval(Double(max(state.intensities.count - 1, 0)) * Self.step)
     }
 
+    /// For the system's own redraw at `staleAt`, which may come a moment early.
+    init(_ state: RainActivityAttributes.ContentState, isStale: Bool, at now: Date = Date()) {
+        self.init(state, now: isStale ? now.addingTimeInterval(60) : now)
+    }
+
     /// When the words stop being true: the end of the shower, or of the forecast.
     var staleAt: Date {
         showers.first { ($0.stop ?? .distantFuture) > now }?.stop ?? coveredUntil
