@@ -159,12 +159,12 @@ private fun Sheet.rainAmount(day: DailyForecast, left: Float, top: Float, size: 
 private fun Sheet.map(context: Context, data: WidgetData) {
     val here = Projection.point(data.place.at)
     val window = when {
-        // Large enough for the whole country, with you in it.
+        // Large enough for your country, or in Germany a large part of it.
         width >= 250 && height >= 250 -> MapWindow(Projection.point(data.place.at.countryCentre), 1.24f * minOf(width / 364, height / 340), PointF(0.45f, 0.5f))
         width >= 250 -> MapWindow(here, 1.5f, PointF(0.36f, 0.45f))
         else -> MapWindow(here, 1.5f, PointF(0.58f, 0.5f))
     }
-    OutlineMap.load(context).draw(canvas, width, height, window, data.tiles.flatMap { it.cells }, palette, showsBelgium = true)
+    OutlineMap.load(context).draw(canvas, width, height, window, data.tiles.flatMap { it.cells }, palette, showsAllCountries = true)
     val pin = floatArrayOf(here.x, here.y).also(window.matrix(width, height)::mapPoints)
     box(pin[0] - 10, pin[1] - 10, 20f, 20f, palette.paper)
     box(pin[0] - 8, pin[1] - 8, 16f, 16f, palette.now)

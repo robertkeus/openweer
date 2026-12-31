@@ -51,9 +51,20 @@ class RainAnswerTest {
         assertEquals("Dit is het hardste moment. Om 15:30 is het droog.", detail(minutes(40)))
         assertEquals("Het hardst om 15:00. Om 15:30 is het droog.", detail(minutes(30)))
         assertEquals("Droog.", headline(minutes(80)))
-        assertEquals("Daarna blijft het droog.", detail(minutes(80)))
+        assertEquals("Zeker tot 16:20 droog.", detail(minutes(80))) // never more certain than the last sample
         assertEquals("Om 14:45 begint het te regenen.", detail(minutes(-10)))
-        assertEquals("Geen\nregenbeeld.", headline(minutes(400)))
+        assertEquals("Geen\nregenbeeld.", headline(minutes(-400)))
+    }
+
+    @Test fun `with the hourly model it can stay dry`() {
+        val longer = Rain(shower.samples + RainSample(180, 0.0, minutes(180)))
+        assertEquals("Daarna blijft het droog.", answer(longer).detail(minutes(80)))
+    }
+
+    /** South and east Germany: radar for two hours, no weather model after that. */
+    @Test fun `past the radar without the hourly model nothing is known`() = answer(shower).run {
+        assertEquals("Hier nog\nonbekend.", headline(minutes(400)))
+        assertEquals("De kaart kijkt hier twee uur vooruit. De verwachting per uur staat bij Komende dagen.", detail(minutes(400)))
     }
 
     @Test fun `moments are relative to now`() = answer(shower).run {

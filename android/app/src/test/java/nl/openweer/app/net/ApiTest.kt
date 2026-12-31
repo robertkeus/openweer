@@ -49,6 +49,8 @@ class ApiTest {
     @Test fun `frames, weather, days and hours`() = runBlocking {
         answer("""{"frames":[{"id":"a","ts":"2027-07-20T12:20:00Z","kind":"nowcast","cadence_minutes":5,"max_zoom":9}],"generated_at":"2027-07-20T12:20:00Z"}""")
         assertEquals(FrameKind.NOWCAST to 9, api.frames().single().run { kind to maxZoom })
+        answer("""{"frames":[{"id":"b","ts":"2027-07-20T15:00:00Z","kind":"hourly","cadence_minutes":60,"gap":true}]}""")
+        assertEquals(true, api.frames().single().gap)
         answer("""{"station":{"name":"Schiphol"},"current":{"temperature_c":null,"condition":"partly-cloudy","wind_speed_bft":4,"wind_direction_deg":230.1}}""")
         assertEquals("ZW 4 Bft" to Sky.PARTLY_CLOUDY, api.weather(Place.amsterdam.at).run { wind to sky })
         answer("""{"days":[{"date":"2027-07-20","weather_code":95,"temperature_max_c":21.4,"wind_direction_deg":258}]}""")
@@ -118,11 +120,11 @@ class ApiTest {
     @Test fun `search results have a name and a region`() = runBlocking {
         answer(
             """[{"place_id":1,"lat":"52.13","lon":"5.04","name":"Maarssen","display_name":"Maarssen, Stichtse Vecht, Utrecht, Nederland"},
-               {"place_id":2,"lat":"48.9","lon":"5.0","name":"Te ver","display_name":"Te ver"}]""",
+               {"place_id":2,"lat":"45.9","lon":"5.0","name":"Te ver","display_name":"Te ver"}]""",
         )
         val found = Nominatim(base).search("maars").single()
         assertEquals("Maarssen" to "Stichtse Vecht, Utrecht", found.place.name to found.region)
-        assertEquals("nl,be", server.takeRequest().url.queryParameter("countrycodes"))
+        assertEquals("nl,be,de", server.takeRequest().url.queryParameter("countrycodes"))
     }
 
     @Test fun `a town and its district are one result, a namesake elsewhere is another`() = runBlocking {

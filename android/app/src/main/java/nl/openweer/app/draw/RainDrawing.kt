@@ -11,13 +11,15 @@ private fun paint(color: Int) = Paint().apply { this.color = color }
 /**
  * Rain over time as stacked cells: a column is as tall as its class and every
  * cell wears its own class colour, so height and colour say the same thing.
+ * A null level is unknown: that column stays empty, because a dash means dry.
  * The app, the widgets and the notifications all draw their columns here.
  */
-fun Canvas.drawRainColumns(levels: List<Int>, area: RectF, gap: Float, dash: Float, colors: List<Int>) {
+fun Canvas.drawRainColumns(levels: List<Int?>, area: RectF, gap: Float, dash: Float, colors: List<Int>) {
     if (levels.isEmpty()) return
     val pitch = (area.width() + gap) / levels.size
     val row = (area.height() + gap) / RainClass.MAX
     levels.forEachIndexed { i, level ->
+        if (level == null) return@forEachIndexed
         val x = area.left + i * pitch
         if (level == 0) drawRect(x, area.bottom - dash, x + pitch - gap, area.bottom, paint(colors[0]))
         for (step in 1..level) {

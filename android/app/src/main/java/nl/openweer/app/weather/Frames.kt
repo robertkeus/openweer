@@ -28,6 +28,8 @@ data class Frame(
     @SerialName("ts") val at: Moment,
     val kind: FrameKind,
     @SerialName("max_zoom") val maxZoom: Int = 10,
+    /** Part of the map has no forecast at this moment. */
+    val gap: Boolean = false,
 )
 
 @Serializable

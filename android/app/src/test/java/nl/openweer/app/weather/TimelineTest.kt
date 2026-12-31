@@ -37,8 +37,13 @@ class TimelineTest {
 
     @Test fun `columns take the rain of their frame`() {
         val columns = TimelineColumn.of(Timeline.playable(frames, 2), shower.samples)
-        assertEquals(5, columns.maxOf { it.level })
-        assertEquals(9, columns.count { it.level > 0 })
+        assertEquals(5, columns.maxOf { it.level ?: 0 })
+        assertEquals(9, columns.count { (it.level ?: 0) > 0 })
+    }
+
+    @Test fun `a frame without a sample is unknown, not dry`() {
+        val columns = TimelineColumn.of(Timeline.playable(frames, 2), emptyList())
+        assertTrue(columns.isNotEmpty() && columns.all { it.level == null })
     }
 
     @Test fun `half hours get a time, as many as fit`() {

@@ -86,7 +86,7 @@ private val Failure.explanation: String
             "Without internet we can't fetch the radar. We try again every minute.",
         )
         Failure.OutsideRadar -> tr(
-            "De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek.",
-            "The radar only covers the Netherlands and Belgium. Move the map back or pick a place.",
+            "De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek.",
+            "The radar only covers the Netherlands, Belgium and Germany. Move the map back or pick a place.",
         )
     }
