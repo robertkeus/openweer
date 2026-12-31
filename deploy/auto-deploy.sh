@@ -21,7 +21,8 @@ ref() { git rev-parse -q --verify "$1" || true; }
 
 ci_is_green() {
     local runs
-    runs="$(curl -fsS --retry 2 --max-time 20 \
+    # -L: GitHub answers with a redirect once the repository has a new name.
+    runs="$(curl -fsSL --retry 2 --max-time 20 \
         "https://api.github.com/repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$1&branch=main&event=push&status=success&per_page=1")" \
         || return 1
     grep -Eq '"total_count": *[1-9]' <<<"$runs"
