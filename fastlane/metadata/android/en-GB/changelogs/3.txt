@@ -1,0 +1,5 @@
+OpenWeer now works in the UK, and in Belgium and Germany.
+
+• Rain radar up to two hours ahead, the weather now and eight days ahead, from Plymouth to Inverness.
+• In the UK, radar and measurements come from the Met Office.
+• The rain map widget shows the country you are in.

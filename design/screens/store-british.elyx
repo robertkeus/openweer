@@ -1,0 +1,209 @@
+import "screens/store-iphone.elyx" as I
+import "screens/store-ipad.elyx" as D
+import "screens/store-assets.elyx" as A
+import "store/phone-main-gb.png" as phoneMain
+import "store/phone-ahead-gb.png" as phoneAhead
+import "store/widget-lock-gb.png" as wLock
+import "store/phone-days-gb.png" as phoneDays
+import "store/phone-ask-gb.png" as phoneAsk
+import "store/widget-rainS-gb.png" as wRains
+import "store/widget-nowS-gb.png" as wNows
+import "store/widget-daysM-gb.png" as wDaysm
+import "store/widget-mapL-gb.png" as wMapl
+import "store/pad-main-gb.png" as padMain
+import "store/pad-ahead-gb.png" as padAhead
+import "store/pad-ask-gb.png" as padAsk
+import "store/widget-rainM-gb.png" as wRainm
+import "store/widget-daysL-gb.png" as wDaysl
+import "store/widget-nowM-gb.png" as wNowm
+import "store/widget-mapM-gb.png" as wMapm
+
+// Store artwork for the United Kingdom.
+// Only words and captures differ from the Dutch panels; the export scripts are the same.
+export iphoneAGb = frame : I.iphoneA {
+  title: "1. The answer",
+  caption: "British English",
+  left: 0px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: phoneMain } },
+
+  ask { contents: "Will I\nstay dry?" },
+
+  say { contents: "Rain radar for the UK,\nturned into one sentence." }
+}
+
+export iphoneBGb = frame : I.iphoneB {
+  title: "2. Two hours ahead",
+  caption: "British English",
+  left: 528px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: phoneAhead } },
+
+  ask { contents: "How hard\nwill it rain?" },
+
+  say { contents: "Up to two hours ahead,\nin five-minute steps." }
+}
+
+export iphoneCGb = frame : I.iphoneC {
+  title: "3. Alert and Live Activity",
+  caption: "British English",
+  left: 1056px,
+  top: 0px,
+
+  card { fill[0].image.ref: wLock },
+
+  ask { contents: "When does\nit start?" },
+
+  say { contents: "One alert, just before the shower.\nAnd live on your Lock Screen." },
+
+  date { contents: "Thursday 24 December" }
+}
+
+export iphoneDGb = frame : I.iphoneD {
+  title: "4. Eight days",
+  caption: "British English",
+  left: 1584px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: phoneDays } },
+
+  ask { contents: "And this\nweekend?" },
+
+  say { contents: "Eight days ahead.\nTap a day for every hour." }
+}
+
+export iphoneEGb = frame : I.iphoneE {
+  title: "5. Ask",
+  caption: "British English",
+  left: 2112px,
+  top: 0px,
+
+  device { screen { fill[0].image.ref: phoneAsk } },
+
+  ask { contents: "Can I cycle\nnow?" },
+
+  say { contents: "Ask in your own words.\nAnswered from the latest reading." }
+}
+
+export iphoneFGb = frame : I.iphoneF {
+  title: "6. Widgets",
+  caption: "British English",
+  left: 2640px,
+  top: 0px,
+
+  a { fill[0].image.ref: wRains },
+
+  b { fill[0].image.ref: wNows },
+
+  d { fill[0].image.ref: wDaysm },
+
+  c { fill[0].image.ref: wMapl },
+
+  ask { contents: "Even\nfaster?" },
+
+  say { contents: "The answer is on your\nHome Screen too." }
+}
+
+export ipadAGb = frame : D.ipadA {
+  title: "1. The answer",
+  caption: "British English",
+  left: 0px,
+  top: 1148px,
+
+  device { screen { fill[0].image.ref: padMain } },
+
+  ask { contents: "Will I\nstay dry?" },
+
+  say { contents: "Rain radar for the UK,\nturned into one sentence." }
+}
+
+export ipadBGb = frame : D.ipadB {
+  title: "2. Two hours ahead",
+  caption: "British English",
+  left: 1652px,
+  top: 1148px,
+
+  device { screen { fill[0].image.ref: padAhead } },
+
+  ask { contents: "How hard\nwill it rain?" },
+
+  say { contents: "Up to two hours ahead,\nin five-minute steps." }
+}
+
+export ipadCGb = frame : D.ipadC {
+  title: "3. Eight days",
+  caption: "British English",
+  left: 3304px,
+  top: 1148px,
+
+  device { screen { fill[0].image.ref: padMain } },
+
+  ask { contents: "And this\nweekend?" },
+
+  say { contents: "Eight days, always\nnext to the radar." }
+}
+
+export ipadDGb = frame : D.ipadD {
+  title: "4. Ask",
+  caption: "British English",
+  left: 4956px,
+  top: 1148px,
+
+  device { screen { fill[0].image.ref: padAsk } },
+
+  ask { contents: "Can I cycle\nnow?" },
+
+  say { contents: "Ask in your own words.\nThe answer comes from\nthe latest reading." }
+}
+
+export ipadEGb = frame : D.ipadE {
+  title: "5. Widgets",
+  caption: "British English",
+  left: 6608px,
+  top: 1148px,
+
+  a { fill[0].image.ref: wMapl },
+
+  b { fill[0].image.ref: wRainm },
+
+  d { fill[0].image.ref: wRains },
+
+  e { fill[0].image.ref: wNows },
+
+  f { fill[0].image.ref: wDaysl },
+
+  h { fill[0].image.ref: wNowm },
+
+  i { fill[0].image.ref: wDaysm },
+
+  j { fill[0].image.ref: wMapm },
+
+  ask { contents: "Even\nfaster?" },
+
+  say { contents: "The answer is on your\nHome Screen too." }
+}
+
+export headerGb = frame : A.header {
+  caption: "British English",
+  left: 0px,
+  top: 2388px,
+
+  now { contents: "Now, London 14:05" },
+
+  answer { contents: "Dry until\n14:45.", font-size: 164 }
+}
+
+export searchResultGb = frame : A.searchResult {
+  title: "Search results",
+  caption: "British English",
+  left: 2304px,
+  top: 2388px,
+
+  device { screen { fill[0].image.ref: phoneMain } },
+
+  ask { contents: "Will I\nstay dry?" },
+
+  say { contents: "Rain radar for the UK,\nturned into one sentence." }
+}

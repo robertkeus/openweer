@@ -3,7 +3,7 @@ Blijf ik droog? OpenWeer antwoordt met één zin: "Droog tot 14:45." De radar en
 Geen account, geen advertenties, geen tracking.
 
 DE REGEN, PER VIJF MINUTEN
-De regenradar voor België, Nederland en Duitsland, tot twee uur vooruit. Schuif over de tijdlijn en je ziet wanneer de bui begint, hoe hard het gaat regenen en wanneer het weer droog is. Verder kijken kan ook, tot 24 uur vooruit. Regen is altijd blauw: hoe donkerder, hoe harder.
+De regenradar voor België, Nederland, Duitsland en het Verenigd Koninkrijk, tot twee uur vooruit. Schuif over de tijdlijn en je ziet wanneer de bui begint, hoe hard het gaat regenen en wanneer het weer droog is. Verder kijken kan ook, tot 24 uur vooruit. Regen is altijd blauw: hoe donkerder, hoe harder.
 
 ACHT DAGEN VOORUIT
 Temperatuur en neerslag voor de komende acht dagen. Tik op een dag voor temperatuur en regen per uur.
@@ -26,4 +26,4 @@ PRIVACY
 • Geen reclamenetwerken en geen analytics.
 
 OPEN SOURCE
-OpenWeer is een onafhankelijk project uit Nederland met open code (MIT) en hoort niet bij het KNMI of de DWD. Radar, metingen en verwachtingen komen van het KNMI en de Duitse weerdienst DWD (CC BY 4.0). Ideeën en meldingen zijn welkom op github.com/robertkeus/openweer.
+OpenWeer is een onafhankelijk project uit Nederland met open code (MIT) en hoort niet bij een weerdienst. Radar, metingen en verwachtingen komen van het KNMI, de Duitse weerdienst DWD (beide CC BY 4.0) en het Britse Met Office (CC BY-SA 4.0). Ideeën en meldingen zijn welkom op github.com/robertkeus/openweer.

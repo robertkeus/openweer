@@ -12,11 +12,12 @@ render() { elyx render --no-annotations "screens/$1.elyx" --ref "$2" --scale "$3
 render store-play-assets playIcon 1 icon
 # nl-BE is not a language on Google Play: it is the custom store listing for Belgium.
 # The newer languages keep all their panels in one file.
-for lang in nl-NL en-US de-DE fr-FR nl-BE; do
+for lang in nl-NL en-US en-GB de-DE fr-FR nl-BE; do
   phone=store-play tablet=store-play-tablet assets=store-play-assets
   case $lang in
     nl-NL) suffix= ;;
     en-US) suffix=En ;;
+    en-GB) suffix=Gb phone=store-british-play tablet=store-british-play assets=store-british-play ;;
     de-DE) suffix=De phone=store-german-play tablet=store-german-play assets=store-german-play ;;
     fr-FR) suffix=Fr phone=store-french-play tablet=store-french-play assets=store-french-play ;;
     nl-BE) suffix=Be phone=store-belgian-play tablet=store-belgian-play assets=store-belgian-play ;;
@@ -37,7 +38,7 @@ from PIL import Image
 tmp, out = map(Path, sys.argv[1:])
 sizes = {"icon": (512, 512), "featureGraphic": (1024, 500), "phoneScreenshots": (1080, 1920), "tenInchScreenshots": (2560, 1440)}
 limits = {"icon": 1_000_000}
-langs = ("nl-NL", "en-US", "de-DE", "fr-FR", "nl-BE")
+langs = ("nl-NL", "en-US", "en-GB", "de-DE", "fr-FR", "nl-BE")
 
 
 def save(image: Image.Image, target: Path, limit: int) -> None:

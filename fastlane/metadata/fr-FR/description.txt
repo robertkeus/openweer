@@ -5,7 +5,7 @@ Gratuit. Sans compte, sans publicité, sans pistage.
 L'app parle pour l'instant anglais et néerlandais.
 
 LA PLUIE, TOUTES LES CINQ MINUTES
-Radar de pluie pour la Belgique, les Pays-Bas et l'Allemagne, jusqu'à deux heures à l'avance. La France n'est pas couverte. Faites glisser la frise pour voir quand l'averse commence, si la pluie sera forte et quand il fera de nouveau sec. La pluie est toujours bleue : plus c'est foncé, plus elle est forte.
+Radar de pluie pour la Belgique, les Pays-Bas, l'Allemagne et le Royaume-Uni, jusqu'à deux heures à l'avance. La France n'est pas couverte. Faites glisser la frise pour voir quand l'averse commence, si la pluie sera forte et quand il fera de nouveau sec. La pluie est toujours bleue : plus c'est foncé, plus elle est forte.
 
 HUIT JOURS À L'AVANCE
 Température et précipitations pour les huit prochains jours. Touchez un jour pour voir la météo heure par heure.
@@ -29,4 +29,4 @@ VIE PRIVÉE
 • Aucune régie publicitaire et aucun outil d'analyse.
 
 OPEN SOURCE
-OpenWeer est un projet indépendant des Pays-Bas au code ouvert (MIT) ; il ne fait partie ni du KNMI ni du DWD. Radar, mesures et prévisions viennent des services météo néerlandais et allemand, le KNMI et le DWD (CC BY 4.0). Vos idées sont les bienvenues sur GitHub.
+OpenWeer est un projet indépendant des Pays-Bas au code ouvert (MIT) ; il ne fait partie d'aucun service météo. Radar, mesures et prévisions viennent des services météo néerlandais et allemand, le KNMI et le DWD (CC BY 4.0), et du Met Office britannique (CC BY-SA 4.0). Vos idées sont les bienvenues sur GitHub.

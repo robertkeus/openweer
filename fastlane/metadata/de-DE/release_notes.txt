@@ -1,4 +1,4 @@
-OpenWeer gibt es jetzt auch für Deutschland und Belgien.
+OpenWeer gibt es jetzt auch für Deutschland, Belgien und Großbritannien.
 
 • Regenradar bis zwei Stunden voraus, das Wetter jetzt und acht Tage voraus.
 • In Deutschland kommen Radar, Messungen und Vorhersage vom DWD.

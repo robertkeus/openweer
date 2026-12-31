@@ -1,7 +1,8 @@
-OpenWeer werkt nu ook in België en Duitsland.
+OpenWeer werkt nu ook in België, Duitsland en het Verenigd Koninkrijk.
 
-• Radar tot twee uur vooruit, het weer nu en acht dagen vooruit, van Oostende tot Berlijn.
-• In Duitsland komen radar, metingen en verwachting van de weerdienst DWD.
+• Radar tot twee uur vooruit, het weer nu en acht dagen vooruit, van Belfast tot Berlijn.
+• In Duitsland komen radar en metingen van de weerdienst DWD, in het Verenigd Koninkrijk van het Met Office.
+• Buiten Nederland zie je de tijd van de plek zelf.
 • De kaart is groter: het antwoord staat op één regel, met de radar eronder.
 • De Live Activity past zich aan bij elk nieuw radarbeeld, ook als de app dicht is, en verdwijnt als het droog blijft.
 • Je leest kloktijden: "Regen om 14:45", "Regen tot 15:30".

@@ -6,16 +6,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 shots=../fastlane/screenshots creative=../fastlane/creative
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$shots"/{nl-NL,en-US,de-DE,fr-FR} "$creative"/{nl-NL,en-US,de-DE,fr-FR}
+mkdir -p "$shots"/{nl-NL,en-US,en-GB,de-DE,fr-FR} "$creative"/{nl-NL,en-US,en-GB,de-DE,fr-FR}
 
 render() { elyx render --no-annotations "screens/$1.elyx" --ref "$2" --scale "$3" -o "$tmp/$4.png" >/dev/null; }
 
-# German and French keep all their panels in one file.
-for lang in nl-NL en-US de-DE fr-FR; do
+# The newer languages keep all their panels in one file.
+for lang in nl-NL en-US en-GB de-DE fr-FR; do
   phone=store-iphone pad=store-ipad assets=store-assets
   case $lang in
     nl-NL) suffix= ;;
     en-US) suffix=En ;;
+    en-GB) suffix=Gb phone=store-british pad=store-british assets=store-british ;;
     de-DE) suffix=De phone=store-german pad=store-german assets=store-german ;;
     fr-FR) suffix=Fr phone=store-french pad=store-french assets=store-french ;;
   esac
