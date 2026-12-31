@@ -10,51 +10,52 @@ final class FixtureSweep: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
-        try await use("shower")
+        try XCTSkipIf(server == nil, "Set TEST_RUNNER_FIXTURES to the address of the fixture server")
+        use("shower")
     }
 
-    override func tearDown() async throws { try? await use("shower") }
-
     /// Rain on its way is on the lock screen with a clock time, and leaves it when it stays dry.
-    func test_liveActivityComesAndGoes() async throws {
+    func test_liveActivityComesAndGoes() {
         launch()
         XCTAssertTrue(answer.waitForExistence(timeout: 15))
-        try await Task.sleep(for: .seconds(4))
+        sleep(4)
         openLockScreen()
         let rain = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Regen om' OR label CONTAINS 'Regen tot'")).firstMatch
         let shown = rain.waitForExistence(timeout: 10)
-        try await Task.sleep(for: .seconds(2)) // it fades in
+        sleep(2) // it fades in
         attach("live-activity")
         XCTAssertTrue(shown, "No Live Activity on the lock screen")
 
-        try await use("dry")
+        use("dry")
         launch()
         XCTAssertTrue(answer.waitForExistence(timeout: 15))
-        try await Task.sleep(for: .seconds(4))
+        sleep(4)
         openLockScreen()
-        try await Task.sleep(for: .seconds(2))
+        sleep(2)
         attach("live-activity-over")
         XCTAssertFalse(rain.exists, "It stays dry, and the lock screen still says rain")
+        use("shower")
     }
 
-    func test_everyMode() async throws {
+    func test_everyMode() {
         for mode in ["dry", "slow", "silent", "broken"] {
-            try await use(mode)
+            use(mode)
             launch()
-            if mode == "slow" { try await Task.sleep(for: .seconds(2)); attach("slow-loading") }
+            if mode == "slow" { sleep(2); attach("slow-loading") }
             // Either an answer, or why there is none and a way to try again.
             let expected = mode == "silent" || mode == "broken" ? app.buttons["answer.retry"] : answer
             XCTAssertTrue(expected.waitForExistence(timeout: 30), "Nothing to read in mode \(mode)")
-            try await Task.sleep(for: .seconds(3))
+            sleep(3)
             attach(mode)
         }
+        use("shower")
     }
 
-    func test_darkAndLargeText() async throws {
+    func test_darkAndLargeText() {
         launch(["-theme", "dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
         XCTAssertTrue(answer.waitForExistence(timeout: 15))
-        try await Task.sleep(for: .seconds(5))
+        sleep(5)
         attach("dark-large")
     }
 
@@ -66,13 +67,17 @@ final class FixtureSweep: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL", "-theme", "light", "-language", "nl",
                                "-forecastHorizon", "2", "-hasOnboarded", "YES"] + more
         app.launch()
+        // Right after an install the simulator sometimes starts the app without these arguments.
+        if app.buttons["welcome.cta"].waitForExistence(timeout: 1) { app.launch() }
     }
 
-    private func use(_ mode: String) async throws {
-        guard let base = ProcessInfo.processInfo.environment["FIXTURES"], let url = URL(string: "\(base)/mode/\(mode)") else {
-            throw XCTSkip("Set TEST_RUNNER_FIXTURES to the address of the fixture server")
-        }
-        _ = try await URLSession.shared.data(from: url)
+    private var server: URL? { ProcessInfo.processInfo.environment["FIXTURES"].flatMap(URL.init(string:)) }
+
+    private func use(_ mode: String) {
+        guard let url = server?.appendingPathComponent("mode/\(mode)") else { return }
+        let switched = expectation(description: "The server is in mode \(mode)")
+        URLSession.shared.dataTask(with: url) { _, _, error in if error == nil { switched.fulfill() } }.resume()
+        wait(for: [switched], timeout: 10)
     }
 
     private func openLockScreen() {
