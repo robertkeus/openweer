@@ -7,17 +7,22 @@ import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import nl.openweer.app.place.Place
+import nl.openweer.app.text.tr
 import nl.openweer.app.theme.Palette
 import nl.openweer.app.weather.Frame
 import nl.openweer.app.weather.FrameKind
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
 import org.maplibre.android.style.layers.PropertyFactory.iconOffset
 import org.maplibre.android.style.layers.PropertyFactory.rasterFadeDuration
 import org.maplibre.android.style.layers.PropertyFactory.rasterOpacity
+import org.maplibre.android.style.layers.PropertyFactory.textField
+import org.maplibre.android.style.layers.PropertyFactory.textOpacity
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
@@ -54,7 +59,20 @@ class RadarLayers(private val context: Context, private val style: Style, privat
             layer.rasterOpacityTransition = fade
             layer.setProperties(rasterOpacity(if (id == current?.id) 1f else HIDDEN))
         }
+        showModelGap(current?.gap == true, fade)
         active = current
+    }
+
+    /** Greys out what the hourly model does not know, so it does not look dry. */
+    private fun showModelGap(shown: Boolean, fade: TransitionOptions) {
+        style.getLayerAs<FillLayer>("model-gap")?.apply {
+            fillOpacityTransition = fade
+            setProperties(fillOpacity(if (shown) 0.8f else 0f))
+        }
+        style.getLayerAs<SymbolLayer>("model-gap-label")?.apply {
+            textOpacityTransition = fade
+            setProperties(textField(tr("Geen gegevens", "No data")), textOpacity(if (shown) 1f else 0f))
+        }
     }
 
     private fun add(frame: Frame) {

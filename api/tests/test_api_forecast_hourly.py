@@ -195,10 +195,10 @@ async def test_hourly_returns_192_hours(
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.39, 4.89),  # too far south
-        (54.01, 4.89),  # too far north
+        (47.19, 4.89),  # too far south
+        (55.11, 4.89),  # too far north
         (52.37, 2.39),  # too far west
-        (52.37, 8.01),  # too far east
+        (52.37, 15.11),  # too far east
     ],
 )
 async def test_hourly_rejects_out_of_bbox(

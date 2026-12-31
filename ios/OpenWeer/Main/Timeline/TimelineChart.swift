@@ -17,7 +17,7 @@ struct TimelineChart: View {
     private static let tagHeight: CGFloat = 22
     private static let lineHeight: CGFloat = 96
     /// The dry line that waits where the columns will be.
-    private static let empty = [Int](repeating: 0, count: 31)
+    private static let empty = [Int?](repeating: 0, count: 31)
 
     private var scrubbing: Bool { selected != nowIndex }
 

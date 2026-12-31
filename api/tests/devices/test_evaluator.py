@@ -63,7 +63,9 @@ def _patch_nowcast(
     monkeypatch: pytest.MonkeyPatch,
     points_to_samples: dict[tuple[float, float], Sequence[float]],
 ) -> None:
-    def fake(_path: Path, points: Sequence[tuple[float, float]]) -> list[RainNowcast]:
+    def fake(
+        _path: Path, points: Sequence[tuple[float, float]], *, dwd_dir: Path | None
+    ) -> list[RainNowcast]:
         result: list[RainNowcast] = []
         for lat, lon in points:
             mm = points_to_samples[(round(lat, 2), round(lon, 2))]

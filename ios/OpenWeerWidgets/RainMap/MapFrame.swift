@@ -7,7 +7,7 @@ struct MapFrame: Sendable {
     let family: WidgetFamily
     let size: CGSize
 
-    /// Small and medium follow you; large shows the whole country with you in it.
+    /// Small and medium follow you; large shows your country, or in Germany a large part of it.
     func window(place: CLLocationCoordinate2D) -> OutlineMap.Window {
         switch family {
         case .systemLarge:
@@ -20,9 +20,13 @@ struct MapFrame: Sendable {
         }
     }
 
-    /// The middle of the Netherlands, or of Belgium for a place there. By rough
-    /// lines: right on the border either country will do.
+    /// The middle of the Netherlands, or of Belgium for a place there. Germany is
+    /// too large for one widget, so there the map stays around the place. By
+    /// rough lines: right on the border either country will do.
     static func countryCentre(for place: CLLocationCoordinate2D) -> CLLocationCoordinate2D {
+        let inGermany = place.longitude > 7.1 || place.latitude > 53.55
+            || (place.latitude < 51.8 && place.longitude > 6.4)
+        if inGermany { return place }
         let inBelgium = place.latitude < 50.75 || place.longitude < 3.3
             || (place.latitude < 51.2 && place.longitude < 5.6)
         return inBelgium ? .init(latitude: 50.6, longitude: 4.25) : .init(latitude: 52.1, longitude: 5)

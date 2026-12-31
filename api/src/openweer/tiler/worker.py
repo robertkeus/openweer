@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from openweer._logging import get_logger
+from openweer.dwd.icon import icon_folder, latest_icon_run
+from openweer.dwd.radar import rv_folder
 from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.datasets import Dataset, get_dataset
 from openweer.tiler.manifest import ManifestStore
@@ -34,7 +36,7 @@ class TilerWorker:
     datasets: tuple[Dataset, ...]
     poll_interval_s: float = DEFAULT_POLL_INTERVAL_S
     observed_keep: int = DEFAULT_OBSERVED_KEEP
-    _seen_filenames: dict[str, str] = field(default_factory=dict)
+    _seen_sources: dict[str, str] = field(default_factory=dict)
 
     async def run(self) -> None:
         log.info("tiler.start", datasets=[d.key for d in self.datasets])
@@ -63,13 +65,20 @@ class TilerWorker:
         manifest = self.ingest_storage.read_manifest(dataset)
         if manifest is None:
             return
-        if self._seen_filenames.get(dataset.key) == manifest.filename:
+        source = self._source(dataset, manifest)
+        if self._seen_sources.get(dataset.key) == source:
             return
         path = self.ingest_storage.raw_path(dataset, manifest.filename)
         if not path.exists():
             return
         self._render(dataset, manifest, path)
-        self._seen_filenames[dataset.key] = manifest.filename
+        self._seen_sources[dataset.key] = source
+
+    def _source(self, dataset: Dataset, manifest: ManifestEntry) -> str:
+        """What the frames are made of. The hourly ones also follow DWD's newest run."""
+        folder = self.pipeline.icon_dir
+        run = latest_icon_run(folder) if dataset.key == "harmonie" and folder else None
+        return f"{manifest.filename}+{run.name}" if run is not None else manifest.filename
 
     def _render(self, dataset: Dataset, manifest: ManifestEntry, path: Path) -> None:
         log.info(
@@ -105,6 +114,8 @@ def build_default_worker(
         tiles_dir=tiles_dir,
         staging_dir=staging_dir,
         manifest=ManifestStore(manifest_path),
+        dwd_dir=rv_folder(data_dir),
+        icon_dir=icon_folder(data_dir),
     )
     return TilerWorker(
         ingest_storage=ingest,

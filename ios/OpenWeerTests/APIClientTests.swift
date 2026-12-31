@@ -7,14 +7,17 @@ final class APIClientTests: XCTestCase {
         let json = #"""
         {
           "frames": [
-            {"id":"obs-202605091200","ts":"2026-05-09T12:00:00Z","kind":"observed","cadence_minutes":5,"max_zoom":9}
+            {"id":"obs-202605091200","ts":"2026-05-09T12:00:00Z","kind":"observed","cadence_minutes":5,"max_zoom":9},
+            {"id":"b","ts":"2026-05-09T15:00:00Z","kind":"hourly","cadence_minutes":60,"max_zoom":10,"gap":true}
           ],
           "generated_at":"2026-05-09T12:01:00Z"
         }
         """#.data(using: .utf8)!
         let dec = makeDecoder()
         let resp = try dec.decode(FramesResponse.self, from: json)
-        XCTAssertEqual(resp.frames.count, 1)
+        XCTAssertEqual(resp.frames.count, 2)
+        XCTAssertNil(resp.frames[0].gap, "an older server does not say")
+        XCTAssertEqual(resp.frames[1].gap, true)
         XCTAssertEqual(resp.frames[0].kind, .observed)
         XCTAssertEqual(resp.frames[0].cadenceMinutes, 5)
     }
@@ -67,6 +70,9 @@ final class APIClientTests: XCTestCase {
         XCTAssertTrue(RadarCoverage.contains(.init(latitude: 52.37, longitude: 4.90)))
         XCTAssertTrue(RadarCoverage.contains(.init(latitude: 49.68, longitude: 5.81))) // Arlon
         XCTAssertTrue(RadarCoverage.contains(.init(latitude: 51.09, longitude: 2.59))) // De Panne
+        for (lat, lon) in [(52.52, 13.40), (48.14, 11.58), (54.78, 9.44), (51.15, 14.97), (47.55, 9.69)] {
+            XCTAssertTrue(RadarCoverage.contains(.init(latitude: lat, longitude: lon))) // Berlin, Munich, Flensburg, Görlitz, Lindau
+        }
         XCTAssertFalse(RadarCoverage.contains(.init(latitude: 48.85, longitude: 2.35))) // Paris
     }
 
@@ -97,6 +103,9 @@ final class APIClientTests: XCTestCase {
         }
         for (lat, lon) in [(49.68, 5.81), (50.85, 4.35), (51.23, 2.92), (50.63, 5.57)] { // Arlon, Brussels, Ostend, Liège
             XCTAssertEqual(MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon)).latitude, 50.6)
+        }
+        for (lat, lon) in [(52.52, 13.40), (50.94, 6.96), (49.23, 7.0), (53.58, 6.70)] { // Berlin, Cologne, Saarbrücken, Borkum
+            XCTAssertEqual(MapFrame.countryCentre(for: .init(latitude: lat, longitude: lon)).longitude, lon)
         }
     }
 

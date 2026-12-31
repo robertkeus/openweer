@@ -93,7 +93,7 @@ async def test_put_favorites_rejects_oversize_list(client: httpx.AsyncClient) ->
 
 async def test_put_favorites_rejects_out_of_bbox(client: httpx.AsyncClient) -> None:
     await client.post("/api/devices", json={"token": TOKEN, "platform": "ios"})
-    payload = {"favorites": [{"label": "Berlin", "latitude": 52.52, "longitude": 13.40}]}
+    payload = {"favorites": [{"label": "Londen", "latitude": 51.51, "longitude": -0.13}]}
     r = await client.put(f"/api/devices/{TOKEN}/favorites", json=payload)
     assert r.status_code == 422
 

@@ -153,7 +153,7 @@ export function PlaceSearch({
             >
               {searching
                 ? "Zoeken"
-                : "Geen plaats gevonden in Nederland of België."}
+                : "Geen plaats gevonden in Nederland, België of Duitsland."}
             </li>
           ) : null}
         </ul>

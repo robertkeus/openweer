@@ -16,9 +16,12 @@ import numpy as np
 from rasterio.warp import transform as warp_transform
 
 from openweer.forecast.file_cache import once_per_file
+from openweer.tiler.radar_choice import dwd_steps, is_knmi_area
+from openweer.tiler.radar_dwd import read_radar_dwd
 from openweer.tiler.radar_hdf5 import RadarSubImage, read_radar_hdf5
 
 _read_nowcast = once_per_file(read_radar_hdf5, keep=1)
+_read_dwd_nowcast = once_per_file(read_radar_dwd, keep=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,20 +62,25 @@ class RainNowcast:
         }
 
 
-def sample_rain_nowcast(hdf5_path: Path, *, lat: float, lon: float) -> RainNowcast:
-    """Read the radar_forecast file and sample mm/h at (lat, lon) for every sub-image."""
+def sample_rain_nowcast(
+    hdf5_path: Path, *, lat: float, lon: float, dwd_dir: Path | None = None
+) -> RainNowcast:
+    """Sample mm/h at (lat, lon) for every five minutes of the forecast.
+
+    `dwd_dir` holds the German files, for places beyond KNMI's area.
+    """
     sub_images = _read_nowcast(hdf5_path)
     if not sub_images:
         raise ValueError(f"No sub-images in {hdf5_path}")
 
-    analysis = sub_images[0].valid_at
-    samples = tuple(sample_grids(sub_images, lat, lon, analysis))
-    return RainNowcast(lat=lat, lon=lon, analysis_at=analysis, samples=samples)
+    return _nowcast(sub_images, lat, lon, dwd_dir)
 
 
 def sample_rain_nowcasts(
     hdf5_path: Path,
     points: Sequence[tuple[float, float]],
+    *,
+    dwd_dir: Path | None = None,
 ) -> list[RainNowcast]:
     """Sample multiple (lat, lon) points against a single HDF5 file.
 
@@ -83,16 +91,21 @@ def sample_rain_nowcasts(
     sub_images = _read_nowcast(hdf5_path)
     if not sub_images:
         raise ValueError(f"No sub-images in {hdf5_path}")
-    analysis = sub_images[0].valid_at
-    return [
-        RainNowcast(
-            lat=lat,
-            lon=lon,
-            analysis_at=analysis,
-            samples=tuple(sample_grids(sub_images, lat, lon, analysis)),
-        )
-        for lat, lon in points
-    ]
+    return [_nowcast(sub_images, lat, lon, dwd_dir) for lat, lon in points]
+
+
+def _nowcast(
+    knmi: Sequence[RadarSubImage], lat: float, lon: float, dwd_dir: Path | None
+) -> RainNowcast:
+    """From DWD beyond KNMI's area, and from KNMI where DWD has nothing."""
+    analysis = knmi[0].valid_at
+    samples: list[RainSample] = []
+    if dwd_dir is not None and not is_knmi_area(lat, lon):
+        german = dwd_steps(dwd_dir, [s.valid_at for s in knmi], _read_dwd_nowcast)
+        samples = sample_grids(german.values(), lat, lon, analysis)
+    if not samples:
+        samples = sample_grids(knmi, lat, lon, analysis)
+    return RainNowcast(lat=lat, lon=lon, analysis_at=analysis, samples=tuple(samples))
 
 
 def sample_grids(

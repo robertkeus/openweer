@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -14,9 +14,13 @@ from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
 from openweer.api.routes import rain
+from openweer.dwd.icon import icon_folder
+from openweer.dwd.radar import rv_folder
 from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings
+from tests.dwd.icon import write_run
+from tests.dwd.rv import write_rv
 from tests.test_rain_2h_multi import _make_radar
 from tests.test_tiler_harmonie_grib import _build_tar
 
@@ -41,10 +45,10 @@ async def test_rain_503_when_no_radar_file_yet(client: httpx.AsyncClient) -> Non
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.39, 4.89),  # too far south
-        (54.01, 4.89),  # too far north
+        (47.19, 4.89),  # too far south
+        (55.11, 4.89),  # too far north
         (52.37, 2.39),  # too far west
-        (52.37, 8.01),  # too far east
+        (52.37, 15.11),  # too far east
         (-91, 0),  # nonsense
     ],
 )
@@ -123,6 +127,48 @@ async def test_broken_extras_leave_the_nowcast(client: httpx.AsyncClient, tmp_pa
     _ingest(tmp_path, "harmonie", "HARM_2024051300.tar").write_bytes(b"cut off")
     _ingest_radar(tmp_path, 1, 0, pv=100)
     assert await _timeline(client) == [(0, 12.0), (5, 12.0), (10, 12.0)]
+
+
+async def _place(client: httpx.AsyncClient, where: str) -> list[tuple[int, float]]:
+    r = await client.get(f"/api/rain/{where}")
+    assert r.status_code == 200
+    return [(s["minutes_ahead"], round(s["mm_per_h"], 1)) for s in r.json()["samples"]]
+
+
+async def test_german_places_use_the_german_radar(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    at = datetime(2024, 5, 13, 1, 0, tzinfo=UTC)
+    _ingest_radar(tmp_path, 1, 0, pv=100)
+    write_rv(rv_folder(tmp_path), at - timedelta(minutes=10), raw=101)
+    write_rv(rv_folder(tmp_path), at, raw=251)
+
+    assert await _place(client, "52.52/13.4") == [(-10, 1.2), (0, 3.0), (5, 3.0), (10, 3.0)]
+    assert await _place(client, "52.37/4.89") == [(0, 12.0), (5, 12.0), (10, 12.0)]
+
+
+async def test_german_places_go_on_with_the_german_model(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    at = datetime(2024, 5, 13, 1, 0, tzinfo=UTC)
+    _ingest_radar(tmp_path, 1, 0, pv=0)
+    write_rv(rv_folder(tmp_path), at)
+    tar = _ingest(tmp_path, "harmonie", "HARM_2024051300.tar")
+    _build_tar(tar, [(2, 1.0), (3, 1.5), (4, 3.5)], work=tmp_path / "w")
+    start = datetime(2024, 5, 13, tzinfo=UTC)
+    write_run(icon_folder(tmp_path), start, {3: 1.0, 4: 1.7, 5: 1.7})
+
+    # Three hours after the start is already covered, so hour four is the first.
+    assert (await _place(client, "52.52/13.4"))[3:] == [(180, 0.7), (240, 0.0)]
+    assert (await _place(client, "52.37/4.89"))[3:] == [(120, 0.5), (180, 2.0)]
+
+
+async def test_a_german_place_without_german_radar_is_not_dry(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    _ingest_radar(tmp_path, 1, 0, pv=0)
+    r = await client.get("/api/rain/52.52/13.4")
+    assert r.status_code == 503
 
 
 async def test_reads_files_before_anyone_asks(

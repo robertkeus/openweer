@@ -12,9 +12,11 @@ struct Frame: Codable, Identifiable, Hashable, Sendable {
     let kind: FrameKind
     let cadenceMinutes: Int
     let maxZoom: Int
+    /// Part of the map has no forecast at this moment. Older servers do not say.
+    var gap: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, ts, kind
+        case id, ts, kind, gap
         case cadenceMinutes = "cadence_minutes"
         case maxZoom = "max_zoom"
     }

@@ -7,7 +7,7 @@ import nl.openweer.app.net.Moment
 import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 
-/** What the nearest KNMI station reports. */
+/** What the nearest weather station reports. */
 @Serializable
 data class CurrentWeather(
     @SerialName("temperature_c") val temperature: Double? = null,

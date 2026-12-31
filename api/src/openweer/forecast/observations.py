@@ -67,7 +67,7 @@ def _maybe_scalar(arr: np.ndarray, idx: int) -> float | None:
     return f
 
 
-def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     rlat1, rlat2 = math.radians(lat1), math.radians(lat2)
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
@@ -102,7 +102,7 @@ def nearest_station_observation(
         mask = lats <= 54.5
 
         distances = np.array(
-            [_haversine_km(lat, lon, la, lo) for la, lo in zip(lats, lons, strict=True)]
+            [haversine_km(lat, lon, la, lo) for la, lo in zip(lats, lons, strict=True)]
         )
         # Penalise masked-out indices so they're never closest.
         distances[~mask] = math.inf

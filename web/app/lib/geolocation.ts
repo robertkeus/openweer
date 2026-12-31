@@ -10,12 +10,20 @@ export interface Coords {
   lon: number;
 }
 
-/** The Netherlands and Belgium. The same box as the radar tiles (tiler/pipeline.py). */
+/** The Netherlands, Belgium and Germany. The same box as the radar tiles (tiler/pipeline.py). */
 export const COVERAGE = {
-  minLat: 49.4,
-  maxLat: 53.7,
+  minLat: 47.2,
+  maxLat: 55.1,
   minLon: 2.4,
-  maxLon: 7.4,
+  maxLon: 15.1,
+} as const;
+
+/** KNMI's weather model, which draws the map past the radar's two hours. */
+export const MODEL_AREA = {
+  minLat: 49,
+  maxLat: 56,
+  minLon: 0,
+  maxLon: 11.3,
 } as const;
 
 export class GeolocationError extends Error {}

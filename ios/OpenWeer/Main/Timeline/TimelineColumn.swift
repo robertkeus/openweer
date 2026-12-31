@@ -4,12 +4,13 @@ import Foundation
 struct TimelineColumn: Equatable {
     let date: Date
     let kind: FrameKind
-    let level: Int
+    /// nil where nothing is known, which is not the same as dry.
+    let level: Int?
 
     static func make(frames: [Frame], samples: [RainSample]) -> [TimelineColumn] {
         frames.map { frame in
-            let mm = samples.nearest(to: frame.ts)?.mmPerHour ?? 0
-            return TimelineColumn(date: frame.ts, kind: frame.kind, level: RainClass.level(mmPerHour: mm))
+            let sample = samples.nearest(to: frame.ts)
+            return TimelineColumn(date: frame.ts, kind: frame.kind, level: sample.map { RainClass.level(mmPerHour: $0.mmPerHour) })
         }
     }
 

@@ -1,10 +1,10 @@
 """GET /api/rain/{lat}/{lon} — minute-by-minute rain at a point.
 
 Combines past observations (the last ~2 h of ingested radar files, one
-image1 each) with the 2 h radar nowcast (5-min cadence) and the HARMONIE-
-AROME hourly forecast (one sample per forecast hour) so the slider's bar
-graph is filled from `-2 h` history through `+24 h` outlook in a single
-payload.
+image1 each) with the 2 h radar nowcast (5-min cadence) and the hourly forecast
+of HARMONIE-AROME or, further into Germany, ICON-D2 (one sample per hour), so the
+slider's bar graph is filled from `-2 h` history through `+24 h` outlook in a
+single payload.
 """
 
 from __future__ import annotations
@@ -26,9 +26,11 @@ from openweer.api.dependencies import (
     latest_harmonie_tar_path,
     latest_radar_forecast_path,
 )
+from openweer.dwd.icon import icon_folder, latest_icon_run
+from openweer.dwd.radar import rv_folder
 from openweer.forecast.rain_2h import sample_rain_nowcast
-from openweer.forecast.rain_harmonie import sample_harmonie_at_point
 from openweer.forecast.rain_history import sample_rain_history
+from openweer.forecast.rain_models import sample_models_at_point
 from openweer.knmi.datasets import get_dataset
 
 log = get_logger(__name__)
@@ -36,7 +38,8 @@ log = get_logger(__name__)
 router = APIRouter(prefix="/api", tags=["rain"])
 
 _WARM_EVERY_S = 20.0
-_WARM_PLACE = (52.1, 5.18)  # De Bilt; any place will do, the files are what counts
+# De Bilt and Berlin: one per radar. Any place will do, the files are what counts.
+_WARM_PLACES = ((52.1, 5.18), (52.52, 13.4))
 
 
 class RainSampleOut(BaseModel):
@@ -79,20 +82,27 @@ async def rain(
 
 def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainResponse | None:
     """The timeline for one place; None where the radar has no data."""
-    nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon)
+    dwd_dir = rv_folder(state.ingest.root)
+    nowcast = sample_rain_nowcast(hdf5_path, lat=lat, lon=lon, dwd_dir=dwd_dir)
     if not nowcast.samples:
         return None
     analysis_at = nowcast.analysis_at
-    # History fills the slider's bars to the left of "Nu", HARMONIE those past the
-    # nowcast. Both are extras: files that are missing or broken only leave gaps.
+    # History fills the slider's bars to the left of "Nu", a forecast model those past
+    # the nowcast. Both are extras: files that are missing or broken only leave gaps.
     radar_dir = state.ingest.raw_dir(get_dataset("radar_forecast"))
-    samples = sample_rain_history(radar_dir, lat=lat, lon=lon, analysis_at=analysis_at)
+    samples = sample_rain_history(
+        radar_dir, lat=lat, lon=lon, analysis_at=analysis_at, dwd_dir=dwd_dir
+    )
     samples += nowcast.samples
-    tar_path = latest_harmonie_tar_path(state)
-    if tar_path is not None:
-        end = max(s.minutes_ahead for s in nowcast.samples)
-        hourly = sample_harmonie_at_point(tar_path, lat=lat, lon=lon, analysis_at=analysis_at)
-        samples += (s for s in hourly if s.minutes_ahead > end)
+    end = max(s.minutes_ahead for s in nowcast.samples)
+    hourly = sample_models_at_point(
+        latest_harmonie_tar_path(state),
+        latest_icon_run(icon_folder(state.ingest.root)),
+        lat=lat,
+        lon=lon,
+        analysis_at=analysis_at,
+    )
+    samples += (s for s in hourly if s.minutes_ahead > end)
     return RainResponse(
         lat=lat,
         lon=lon,
@@ -105,12 +115,13 @@ def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainRes
 
 
 async def keep_warm(state: AppState) -> None:
-    """Forever: read new KNMI files as they come in, so that no visitor waits for them."""
+    """Forever: read new radar files as they come in, so that no visitor waits for them."""
     while True:
         try:
             hdf5_path = latest_radar_forecast_path(state)
             if hdf5_path is not None:
-                await asyncio.to_thread(_answer, state, hdf5_path, *_WARM_PLACE)
+                for lat, lon in _WARM_PLACES:
+                    await asyncio.to_thread(_answer, state, hdf5_path, lat, lon)
         except Exception:
             log.exception("rain.warm_failed")
         await asyncio.sleep(_WARM_EVERY_S)

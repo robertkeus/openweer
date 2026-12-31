@@ -38,6 +38,7 @@ def evaluate(
     hdf5_path: Path,
     devices: Sequence[DeviceWithFavorites],
     now: datetime,
+    dwd_dir: Path | None = None,
 ) -> list[Alert]:
     """Return alerts for every (device, favorite) whose rain threshold trips."""
     if not devices:
@@ -46,7 +47,7 @@ def evaluate(
     if not points:
         return []
     try:
-        nowcasts = sample_rain_nowcasts(hdf5_path, points)
+        nowcasts = sample_rain_nowcasts(hdf5_path, points, dwd_dir=dwd_dir)
     except Exception:
         log.exception("devices.evaluator.sample_failed", path=str(hdf5_path))
         return []

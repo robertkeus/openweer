@@ -128,7 +128,7 @@ private fun LazyListScope.results(query: String, found: List<FoundPlace>?, faile
         found.isEmpty() -> item {
             Headline(tr("Niets\ngevonden.", "Nothing\nfound."), Modifier.padding(top = 20.dp))
             Copy(
-                tr("Probeer een andere zoekopdracht in Nederland of België.", "Try another search in the Netherlands or Belgium."),
+                tr("Probeer een andere zoekopdracht in Nederland, België of Duitsland.", "Try another search in the Netherlands, Belgium or Germany."),
                 Modifier.padding(top = 10.dp), color = palette.muted,
             )
         }

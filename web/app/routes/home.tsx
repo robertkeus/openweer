@@ -132,6 +132,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     scrubbing && timeline.current
       ? sampleForFrame(timeline.current, samples)
       : null;
+  const nowFrame = timeline.frames[timeline.nowIndex];
+  const unknown =
+    scrubbing && !cursor && nowFrame && timeline.current?.kind === "hourly"
+      ? {
+          minutes: minutesFrom(nowFrame, timeline.current),
+          iso: timeline.current.ts,
+        }
+      : null;
   const lastRadar =
     rain?.analysis_at ??
     timeline.frames.filter((f) => f.kind === "observed").at(-1)?.ts;
@@ -149,7 +157,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     theme,
   });
   const summary = shortAnswer(samples);
-  const nowFrame = timeline.frames[timeline.nowIndex];
 
   return (
     <>
@@ -184,7 +191,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               ) : outage ? (
                 <AnswerUnavailable since={lastRadar ?? null} onRetry={retry} />
               ) : (
-                <AnswerBlock samples={samples} cursor={cursor} />
+                <AnswerBlock
+                  samples={samples}
+                  cursor={cursor}
+                  unknown={unknown}
+                />
               )}
             </div>
             {place === null ? null : (

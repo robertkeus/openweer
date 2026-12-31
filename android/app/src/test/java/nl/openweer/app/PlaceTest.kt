@@ -6,6 +6,7 @@ import nl.openweer.app.net.AppJson
 import nl.openweer.app.place.Coordinate
 import nl.openweer.app.place.Place
 import nl.openweer.app.weather.Sky
+import nl.openweer.app.widget.WidgetData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,16 +16,20 @@ import org.junit.Test
 class PlaceTest {
     @get:Rule val dutch = Speaks()
     private val arlon = Coordinate(49.68, 5.81)
+    private val berlin = Coordinate(52.52, 13.40)
 
     @Test fun `positions are rounded to about a kilometre`() {
         assertEquals(Coordinate(52.37, 4.9), Coordinate(52.36761, 4.90413).rounded)
         assertEquals(Coordinate(52.07, 5.13), Favorite.of(Place("Thuis", Coordinate(52.072072072, 5.1307791))).place.at)
     }
 
-    @Test fun `the radar covers the Netherlands and Belgium and not much beyond`() {
+    @Test fun `the radar covers the Netherlands, Belgium and Germany and not much beyond`() {
         assertTrue(Place.cities.all { it.at.isCovered })
         assertTrue(arlon.isCovered)
         assertTrue(Coordinate(51.09, 2.59).isCovered) // De Panne
+        // Berlin, Munich, Flensburg, Görlitz, Lindau
+        listOf(berlin, Coordinate(48.14, 11.58), Coordinate(54.78, 9.44), Coordinate(51.15, 14.97), Coordinate(47.55, 9.69))
+            .forEach { assertTrue(it.isCovered) }
         assertFalse(Coordinate(51.5, -0.12).isCovered)
         assertFalse(Coordinate(48.85, 2.35).isCovered)
     }
@@ -34,6 +39,23 @@ class PlaceTest {
         assertTrue(Place.cities.all { it.at.countryCentre == netherlands })
         listOf(arlon, Coordinate(50.85, 4.35), Coordinate(51.23, 2.92), Coordinate(50.63, 5.57)).forEach {
             assertEquals(Coordinate(50.6, 4.25), it.countryCentre) // Arlon, Brussels, Ostend, Liège
+        }
+    }
+
+    @Test fun `in Germany the country map stays around you`() {
+        listOf(berlin, Coordinate(50.94, 6.96), Coordinate(49.23, 7.0), Coordinate(53.58, 6.70)).forEach {
+            assertEquals(it, it.countryCentre) // Berlin, Cologne, Saarbrücken, Borkum
+        }
+    }
+
+    @Test fun `map widgets load the area they show, and not much more`() {
+        (Place.cities.map { it.at } + arlon + berlin + Coordinate(47.55, 9.69)).forEach { at ->
+            val (northWest, southEast) = WidgetData.corners(at)
+            listOf(at, at.countryCentre).forEach {
+                assertTrue(it.lat in southEast.lat + 1.5..northWest.lat - 1.5)
+                assertTrue(it.lon in northWest.lon + 2.5..southEast.lon - 2.5)
+            }
+            assertTrue(northWest.lat - southEast.lat < 6 && southEast.lon - northWest.lon < 8)
         }
     }
 

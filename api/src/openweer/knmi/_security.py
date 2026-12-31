@@ -38,6 +38,13 @@ _OPEN_METEO_HOSTS: frozenset[str] = frozenset(
     }
 )
 
+#: DWD open data: the German radar composite.
+_DWD_HOSTS: frozenset[str] = frozenset(
+    {
+        "opendata.dwd.de",
+    }
+)
+
 #: Wikidata Query Service — used by the weekly events research loop.
 _WIKIDATA_HOSTS: frozenset[str] = frozenset(
     {
@@ -99,6 +106,14 @@ def assert_open_meteo_url(url: str) -> str:
         raise UrlNotAllowedError(
             f"Refusing URL: host {host!r} is not in the Open-Meteo allowlist"
         )
+    return url
+
+
+def assert_dwd_url(url: str) -> str:
+    """Validate `url` targets DWD's open data server. Returns the URL on success."""
+    host, _ = _parsed_https(url)
+    if host not in _DWD_HOSTS:
+        raise UrlNotAllowedError(f"Refusing URL: host {host!r} is not in the DWD allowlist")
     return url
 
 

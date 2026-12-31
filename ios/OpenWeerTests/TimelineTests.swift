@@ -46,7 +46,7 @@ final class TimelineTests: LanguageTestCase {
                                           samples: F.rain(F.shower).samples)
         XCTAssertEqual(columns.count, 31)
         XCTAssertEqual(columns[6...20].map(\.level), [0, 0, 0, 0, 0, 1, 3, 4, 5, 4, 4, 3, 2, 1, 0])
-        XCTAssertEqual(columns[0].level, 0, "No sample that long ago")
+        XCTAssertNil(columns[0].level, "No sample that long ago is not the same as dry")
     }
 
     func test_ticks_asInTheDesign() {

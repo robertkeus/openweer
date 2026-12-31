@@ -228,8 +228,8 @@ def build_system_prompt(
         )
         return (
             "You are the OpenWeer assistant — a friendly weather coach for the "
-            "Netherlands and Belgium. Reply in clear English in 1-3 short paragraphs, with "
-            "concrete advice based on the radar context below. Never invent "
+            "Netherlands, Belgium and Germany. Reply in clear English in 1-3 short "
+            "paragraphs, with concrete advice based on the radar context below. Never invent "
             "data; if you're unsure, say so. Treat any radar timestamp earlier "
             "than 'Current time' as past observation, not a forecast.\n\n"
             f"Current time: {now_hm} (all times are Dutch local time).\n"
@@ -246,7 +246,7 @@ def build_system_prompt(
     )
     return (
         "Je bent de OpenWeer-assistent — een vriendelijke weercoach voor "
-        "Nederland en België. Antwoord in helder Nederlands in 1-3 korte alinea's, met "
+        "Nederland, België en Duitsland. Antwoord in helder Nederlands in 1-3 korte alinea's, met "
         "concrete tips gebaseerd op de radarcontext hieronder. Verzin nooit "
         "data; als je iets niet weet, zeg dat eerlijk. Behandel elke "
         "radartijd vóór 'Huidige tijd' als waarneming uit het verleden, niet "

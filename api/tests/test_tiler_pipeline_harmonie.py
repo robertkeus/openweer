@@ -7,15 +7,18 @@ tar with the real KNMI HARMONIE member-naming convention.
 from __future__ import annotations
 
 import tarfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import rasterio
+from PIL import Image
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
 from openweer.tiler.manifest import ManifestStore
 from openweer.tiler.pipeline import RadarTilePipeline
+from tests.dwd.icon import EAST, write_run
 
 REF_TIME = 1_715_558_400  # 2024-05-13 00:00:00Z
 _NL_W, _NL_E = 3.0, 7.4
@@ -100,8 +103,6 @@ def test_emits_one_frame_per_harmonie_forecast_hour(tmp_path: Path) -> None:
 def test_skips_harmonie_hour_already_covered_by_nowcast(tmp_path: Path) -> None:
     """If the manifest already has nowcast/observed for a wall-clock hour,
     the HARMONIE frame at that same hour must not be emitted — radar wins."""
-    from datetime import UTC, datetime
-
     from openweer.tiler.manifest import Frame
 
     tar_path = _write_harmonie_tar(tmp_path)
@@ -202,3 +203,30 @@ def test_unknown_file_suffix_returns_empty_and_does_not_raise(tmp_path: Path) ->
     bogus = tmp_path / "mystery.bin"
     bogus.write_bytes(b"\x00\x01\x02")
     assert pipeline.render_file(bogus) == []
+
+
+def _germany_is_wet(pipeline: RadarTilePipeline, frame_id: str) -> bool:
+    """Any colour in the tile that holds Berlin at zoom 6."""
+    tile = pipeline.tiles_dir / frame_id / "6" / "34" / "20.png"
+    return tile.is_file() and bool(np.asarray(Image.open(tile).convert("RGBA"))[..., 3].any())
+
+
+def test_the_german_model_fills_the_rest_of_the_map(tmp_path: Path) -> None:
+    tar_path = _write_harmonie_tar(tmp_path)
+    started_at = datetime.fromtimestamp(REF_TIME, tz=UTC)
+    # Three hours of it; the tar has six.
+    write_run(tmp_path / "icon", started_at, {h: 3.0 * h * EAST for h in range(2, 6)})
+    pipeline = _build_pipeline(tmp_path)
+    pipeline.icon_dir = tmp_path / "icon"
+
+    frames = pipeline.render_file(tar_path)
+    assert [f.gap for f in frames] == [False] * 3 + [True] * 3
+    assert [_germany_is_wet(pipeline, f.id) for f in frames] == [True] * 3 + [False] * 3
+
+
+def test_without_the_german_model_every_hour_has_a_gap(tmp_path: Path) -> None:
+    pipeline = _build_pipeline(tmp_path)
+    pipeline.icon_dir = tmp_path / "icon"
+    frames = pipeline.render_file(_write_harmonie_tar(tmp_path))
+    assert len(frames) == 6
+    assert all(f.gap for f in frames)

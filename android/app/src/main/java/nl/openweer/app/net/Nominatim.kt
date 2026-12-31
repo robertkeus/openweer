@@ -13,7 +13,7 @@ import okhttp3.Request
 /** A place someone searched for, with the region that tells it apart: "Stichtse Vecht, Utrecht". */
 data class FoundPlace(val id: Long, val place: Place, val region: String?)
 
-/** Finds places in the Netherlands and Belgium by name, through OpenStreetMap's own search. */
+/** Finds places in the Netherlands, Belgium and Germany by name, through OpenStreetMap's own search. */
 class Nominatim(private val base: String = "https://nominatim.openstreetmap.org", private val client: OkHttpClient = httpClient) {
     @Serializable
     private data class Hit(
@@ -33,7 +33,7 @@ class Nominatim(private val base: String = "https://nominatim.openstreetmap.org"
             .addQueryParameter("q", query)
             .addQueryParameter("format", "jsonv2")
             .addQueryParameter("limit", "8")
-            .addQueryParameter("countrycodes", "nl,be")
+            .addQueryParameter("countrycodes", "nl,be,de")
             .addQueryParameter("accept-language", "nl")
             .build()
         val hits = withContext(Dispatchers.IO) {

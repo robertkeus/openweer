@@ -60,9 +60,15 @@ data class WidgetData(
     companion object {
         private const val ZOOM = 7
 
-        /** All of the Netherlands and Belgium, so that every map widget can cut out its own part. */
-        private val northWest = Coordinate(53.9, 2.4)
-        private val southEast = Coordinate(49.4, 7.6)
+        /**
+         * North-west and south-east corner of what the map widgets show for [at]:
+         * they are drawn around the place, or around the middle of its country.
+         */
+        fun corners(at: Coordinate): Pair<Coordinate, Coordinate> {
+            val centre = at.countryCentre
+            return Coordinate(maxOf(at.lat, centre.lat) + 1.6, minOf(at.lon, centre.lon) - 2.6) to
+                Coordinate(minOf(at.lat, centre.lat) - 1.6, maxOf(at.lon, centre.lon) + 2.6)
+        }
 
         private fun file(context: Context) = File(context.filesDir, "widgets.json")
 
@@ -85,7 +91,7 @@ data class WidgetData(
             val rain = async { orNull { Api.shared.rain(at) } }
             val weather = async { if (Face.NOW in faces) orNull { Api.shared.weather(at) } else null }
             val days = async { if (Face.DAYS in faces) orNull { Api.shared.forecast(at) } else null }
-            val radar = async { if (Face.MAP in faces) orNull { radar() } else null }
+            val radar = async { if (Face.MAP in faces) orNull { radar(at) } else null }
             val map = radar.await()
             WidgetData(
                 old.place, rain.await() ?: old.rain, weather.await() ?: old.weather, days.await() ?: old.days,
@@ -93,11 +99,12 @@ data class WidgetData(
             ).also { orNull { file(context).writeText(AppJson.encodeToString(it)) } } // a full disk must not stop the widget
         }
 
-        /** The newest radar image: its time and its wet tiles. */
-        private suspend fun radar(): Pair<Instant, List<RadarTile>>? = coroutineScope {
+        /** The newest radar image around [at]: its time and its wet tiles. */
+        private suspend fun radar(at: Coordinate): Pair<Instant, List<RadarTile>>? = coroutineScope {
             val frames = Api.shared.frames()
             val newest = frames.filter { it.kind == FrameKind.OBSERVED }.maxByOrNull { it.at }
             if (newest == null || Timeline.staleSince(frames) != null) return@coroutineScope null
+            val (northWest, southEast) = corners(at)
             val (left, top) = tile(northWest)
             val (right, bottom) = tile(southEast)
             val tiles = (left..right).flatMap { x -> (top..bottom).map { y -> x to y } }.map { (x, y) ->

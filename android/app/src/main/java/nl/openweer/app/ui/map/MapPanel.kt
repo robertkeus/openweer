@@ -94,7 +94,7 @@ private fun Credit() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1f))) {
         Box(Modifier.background(palette.paper).heightIn(min = 22.dp).padding(start = 20.dp, end = 8.dp), Alignment.Center) {
-            Label("© KNMI, OpenMapTiles, OpenStreetMap", color = palette.muted)
+            Label("© KNMI, DWD, OpenMapTiles, OpenStreetMap", color = palette.muted)
         }
     }
 }

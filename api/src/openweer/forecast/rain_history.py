@@ -9,8 +9,11 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from openweer.dwd.radar import rv_files
 from openweer.forecast.file_cache import once_per_file
 from openweer.forecast.rain_2h import RainSample, sample_grids
+from openweer.tiler.radar_choice import is_knmi_area
+from openweer.tiler.radar_dwd import read_radar_dwd
 from openweer.tiler.radar_hdf5 import read_radar_hdf5
 
 HISTORY = timedelta(hours=2)
@@ -20,11 +23,27 @@ _read_observation = once_per_file(
     lambda path: read_radar_hdf5(path, first_only=True), keep=HISTORY // timedelta(minutes=5) + 1
 )
 
+_read_dwd_observation = once_per_file(
+    lambda path: read_radar_dwd(path, first_only=True), keep=HISTORY // timedelta(minutes=5) + 1
+)
+
 
 def sample_rain_history(
-    radar_dir: Path, *, lat: float, lon: float, analysis_at: datetime
+    radar_dir: Path,
+    *,
+    lat: float,
+    lon: float,
+    analysis_at: datetime,
+    dwd_dir: Path | None = None,
 ) -> list[RainSample]:
     """One sample per radar file in the two hours before `analysis_at`, oldest first."""
+    if dwd_dir is not None and not is_knmi_area(lat, lon):
+        german: list[RainSample] = []
+        for measured_at, path in rv_files(dwd_dir):
+            if analysis_at - HISTORY <= measured_at < analysis_at:
+                german.extend(sample_grids(_read_dwd_observation(path), lat, lon, analysis_at))
+        if german:
+            return german
     samples: list[RainSample] = []
     for path in sorted(radar_dir.glob("*.h5")):
         moment = _moment_in_name(path)

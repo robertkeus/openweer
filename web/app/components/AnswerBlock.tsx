@@ -17,9 +17,12 @@ interface Props {
   samples: readonly RainSample[];
   /** Sample under the cursor; null at "now". */
   cursor: RainSample | null;
+  /** The moment under the cursor when nothing is known about it here. */
+  unknown?: { minutes: number; iso: string } | null;
 }
 
-export function AnswerBlock({ samples, cursor }: Props) {
+export function AnswerBlock({ samples, cursor, unknown }: Props) {
+  if (unknown) return <AnswerUnknown {...unknown} />;
   const answer = cursor ? answerAt(samples, cursor) : answerNow(samples);
   const now = samples.find((s) => s.minutes_ahead === 0);
   if (!answer || !now) return null;
@@ -45,6 +48,23 @@ export function AnswerBlock({ samples, cursor }: Props) {
             {answerNow(samples)?.detail}
           </span>
         ) : null}
+      </p>
+    </Frame>
+  );
+}
+
+/** Past the radar, in the parts of Germany the weather model does not reach. */
+function AnswerUnknown({ minutes, iso }: { minutes: number; iso: string }) {
+  return (
+    <Frame>
+      <Moment>{momentText(minutes, iso)}</Moment>
+      <h1 className={HEADLINE}>
+        <span className="lg:block">Hier nog </span>
+        <span className="lg:block">onbekend.</span>
+      </h1>
+      <p className="max-w-[410px] text-sm leading-normal lg:min-h-[3em] lg:text-base">
+        Voor deze plek kijkt de kaart twee uur vooruit. De verwachting per uur
+        staat onder de kaart.
       </p>
     </Frame>
   );

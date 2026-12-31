@@ -16,6 +16,7 @@ from openweer._logging import get_logger
 from openweer.devices.apns import APNsClient
 from openweer.devices.evaluator import Alert, evaluate, stale_dedupe_cutoff
 from openweer.devices.repository import DeviceRepository
+from openweer.dwd.radar import rv_folder
 from openweer.ingest.storage import IngestStorage
 from openweer.knmi.datasets import get_dataset
 
@@ -65,7 +66,11 @@ class PusherLoop:
             return
         now = datetime.now(UTC)
         alerts = await asyncio.to_thread(
-            evaluate, hdf5_path=hdf5_path, devices=with_favs, now=now
+            evaluate,
+            hdf5_path=hdf5_path,
+            devices=with_favs,
+            now=now,
+            dwd_dir=rv_folder(self.storage.root),
         )
         if not alerts:
             log.debug("devices.pusher.no_alerts")

@@ -75,7 +75,8 @@ export function CurrentConditions({
       </dl>
       {detailed ? (
         <p className="label pt-3 text-muted">
-          KNMI-station {station.name}, {formatHm(c.observed_at)}
+          {station.network === "dwd" ? "DWD" : "KNMI"}-station {station.name},{" "}
+          {formatHm(c.observed_at)}
         </p>
       ) : null}
     </div>

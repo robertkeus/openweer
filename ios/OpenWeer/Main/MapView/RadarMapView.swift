@@ -133,7 +133,21 @@ final class RadarMapCoordinator: NSObject, @preconcurrency MLNMapViewDelegate {
             layer.rasterOpacityTransition = transition
             layer.rasterOpacity = NSExpression(forConstantValue: id == next?.id ? 1 : 0)
         }
+        showModelGap(next?.gap == true, in: style, transition)
         active = next
+    }
+
+    /// Greys out what the hourly model does not know, so it does not look dry.
+    private func showModelGap(_ shown: Bool, in style: MLNStyle, _ transition: MLNTransition) {
+        if let area = style.layer(withIdentifier: "model-gap") as? MLNFillStyleLayer {
+            area.fillOpacityTransition = transition
+            area.fillOpacity = NSExpression(forConstantValue: shown ? 0.8 : 0)
+        }
+        if let label = style.layer(withIdentifier: "model-gap-label") as? MLNSymbolStyleLayer {
+            label.text = NSExpression(forConstantValue: L("Geen gegevens"))
+            label.textOpacityTransition = transition
+            label.textOpacity = NSExpression(forConstantValue: shown ? 1 : 0)
+        }
     }
 
     /// Your pin and its label float above the map. An invisible symbol of the

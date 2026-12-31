@@ -21,7 +21,9 @@ final class TileMathTests: XCTestCase {
             .init(latitude: 52.3676, longitude: 4.9041), // Amsterdam
             .init(latitude: 51.9244, longitude: 4.4777), // Rotterdam
             .init(latitude: 53.2194, longitude: 6.5665), // Groningen
-            .init(latitude: 50.8514, longitude: 5.6910)  // Maastricht
+            .init(latitude: 50.8514, longitude: 5.6910), // Maastricht
+            .init(latitude: 52.5200, longitude: 13.4050), // Berlin
+            .init(latitude: 47.5500, longitude: 9.6900)   // Lindau
         ]
         let frames = [
             MapFrame(family: .systemSmall, size: CGSize(width: 170, height: 170)),

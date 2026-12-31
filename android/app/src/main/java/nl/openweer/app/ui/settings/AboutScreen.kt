@@ -23,8 +23,8 @@ fun AboutScreen(onBack: () -> Unit) = SubScreen(tr("Hoe is dit gebouwd", "How it
         Chapter(
             tr("Data", "Data"),
             tr(
-                "De regen komt uit de open radardata van het KNMI, elke vijf minuten ververst. Voor langere voorspellingen gebruiken we het uurmodel HARMONIE-AROME, en na twee dagen het ECMWF. Het KNMI publiceert zijn data onder de licentie CC BY 4.0. OpenWeer is geen onderdeel van het KNMI.",
-                "Rain comes from KNMI's open radar data, refreshed every five minutes. Longer forecasts use the hourly model HARMONIE-AROME, and ECMWF after two days. KNMI publishes its data under the CC BY 4.0 license. OpenWeer is not part of KNMI.",
+                "De regen komt uit de open radardata van het KNMI, elke vijf minuten ververst. Voor langere voorspellingen gebruiken we het uurmodel HARMONIE-AROME, en na twee dagen het ECMWF. Buiten het bereik van het KNMI, in het grootste deel van Duitsland, gebruiken we de radar en het model ICON-D2 van de Deutscher Wetterdienst (DWD), die we voor de kaart bewerken. Het KNMI en de DWD publiceren hun data onder de licentie CC BY 4.0. OpenWeer is geen onderdeel van het KNMI of de DWD.",
+                "Rain comes from KNMI's open radar data, refreshed every five minutes. Longer forecasts use the hourly model HARMONIE-AROME, and ECMWF after two days. Beyond KNMI's reach, in most of Germany, we use the radar and the ICON-D2 model of the Deutscher Wetterdienst (DWD), adapted for the map. KNMI and DWD publish their data under the CC BY 4.0 license. OpenWeer is not part of KNMI or DWD.",
             ),
         )
         Chapter(

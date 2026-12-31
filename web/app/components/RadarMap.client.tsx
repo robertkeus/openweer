@@ -19,6 +19,8 @@ import {
   DOT_IMAGE,
   dotImage,
   mapStyle,
+  MODEL_GAP,
+  MODEL_GAP_LABEL,
   PIN_SPACE,
   pinSpace,
   PLACE_LAYERS,
@@ -219,6 +221,8 @@ export function RadarMap({
       map.setPaintProperty(id, "raster-opacity-transition", { duration });
       map.setPaintProperty(id, "raster-opacity", frame === next ? 1 : 0);
     }
+    map.setPaintProperty(MODEL_GAP, "fill-opacity", next?.gap ? 0.8 : 0);
+    map.setPaintProperty(MODEL_GAP_LABEL, "text-opacity", next?.gap ? 1 : 0);
     shownRef.current = next;
   }, [map, frames, currentIndex, loadAll]);
 
@@ -275,7 +279,7 @@ export function RadarMap({
       ref={containerRef}
       className="size-full"
       role="region"
-      aria-label="Regenradar Nederland en België"
+      aria-label="Regenradar Nederland, België en Duitsland"
     />
   );
 }

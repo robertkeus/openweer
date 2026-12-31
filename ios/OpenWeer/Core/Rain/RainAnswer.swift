@@ -81,14 +81,20 @@ struct RainAnswer {
 
     func headline(at cursor: Date) -> String {
         guard cursor != now else { return headline }
-        guard let sample = sample(at: cursor) else { return L("Geen\nregenbeeld.") }
+        guard let sample = sample(at: cursor) else {
+            return cursor > horizon ? L("Hier nog\nonbekend.") : L("Geen\nregenbeeld.")
+        }
         guard RainClass.level(mmPerHour: sample.mmPerHour) > 0 else { return L("Droog.") }
         return "\(RainClass.shower(mmPerHour: sample.mmPerHour)),\n\(Fmt.rate(sample.mmPerHour))."
     }
 
     func detail(at cursor: Date) -> String {
         guard cursor != now else { return detail }
-        guard let sample = sample(at: cursor) else { return L("Voor dit moment is er geen meting.") }
+        guard let sample = sample(at: cursor) else {
+            // Past the radar, in the parts of Germany the weather model does not reach.
+            return cursor > horizon ? L("De kaart kijkt hier twee uur vooruit. De verwachting per uur staat bij Komende dagen.")
+                                    : L("Voor dit moment is er geen meting.")
+        }
         if RainClass.level(mmPerHour: sample.mmPerHour) > 0 {
             let end = spell(at: sample.validAt)?.end.map { end in
                 end > now ? L("Om \(Fmt.time(end)) is het droog.") : L("Om \(Fmt.time(end)) werd het droog.")
@@ -96,7 +102,9 @@ struct RainAnswer {
             return [peakSentence(at: sample.validAt), end].compactMap { $0 }.joined(separator: " ")
         }
         guard let next = samples.first(where: { $0.validAt > sample.validAt && $0.isWet })?.validAt else {
-            return L("Daarna blijft het droog.")
+            // Without the hourly model nothing is known past the radar.
+            let last = samples[samples.count - 1].validAt
+            return last > horizon ? L("Daarna blijft het droog.") : L("Zeker tot \(Fmt.time(horizon)) droog") + "."
         }
         return next > now ? L("Om \(Fmt.time(next)) begint het te regenen.")
                           : L("Om \(Fmt.time(next)) begon het te regenen.")

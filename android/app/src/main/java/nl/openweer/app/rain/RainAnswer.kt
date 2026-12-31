@@ -89,14 +89,22 @@ class RainAnswer private constructor(
 
     fun headline(cursor: Instant): String {
         if (cursor == now) return headline
-        val sample = samples.nearest(cursor) ?: return tr("Geen\nregenbeeld.", "No rain\ndata.")
+        val sample = samples.nearest(cursor) ?: return if (cursor > horizon) tr("Hier nog\nonbekend.", "Not known\nhere yet.") else tr("Geen\nregenbeeld.", "No rain\ndata.")
         return if (sample.isWet) "${RainClass.shower(sample.mmPerHour)},\n${Fmt.rate(sample.mmPerHour)}." else tr("Droog.", "Dry.")
     }
 
     fun detail(cursor: Instant): String {
         if (cursor == now) return detail
         val sample = samples.nearest(cursor)
-            ?: return tr("Voor dit moment is er geen meting.", "There is no reading for this moment.")
+            // Past the radar, in the parts of Germany the weather model does not reach.
+            ?: return if (cursor > horizon) {
+                tr(
+                    "De kaart kijkt hier twee uur vooruit. De verwachting per uur staat bij Komende dagen.",
+                    "The map looks two hours ahead here. The hourly forecast is under Coming days.",
+                )
+            } else {
+                tr("Voor dit moment is er geen meting.", "There is no reading for this moment.")
+            }
         if (sample.isWet) {
             val end = spell(sample.validAt)?.end?.let {
                 if (it > now) tr("Om %s is het droog.", "Dry from %s.", Fmt.time(it))
@@ -105,7 +113,9 @@ class RainAnswer private constructor(
             return listOfNotNull(peak(sample.validAt), end).joinToString(" ")
         }
         val next = samples.firstOrNull { it.validAt > sample.validAt && it.isWet }?.validAt
-            ?: return tr("Daarna blijft het droog.", "It stays dry after that.")
+            // Without the hourly model nothing is known past the radar.
+            ?: return if (samples.last().validAt > horizon) tr("Daarna blijft het droog.", "It stays dry after that.")
+            else tr("Zeker tot %s droog.", "Dry until at least %s.", Fmt.time(horizon))
         return if (next > now) tr("Om %s begint het te regenen.", "Rain starts at %s.", Fmt.time(next))
         else tr("Om %s begon het te regenen.", "Rain started at %s.", Fmt.time(next))
     }

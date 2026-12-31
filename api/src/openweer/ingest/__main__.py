@@ -9,10 +9,15 @@ from __future__ import annotations
 import asyncio
 import socket
 
+import httpx
+
 from openweer._logging import configure_logging, get_logger
 from openweer.devices.apns import APNsClient, APNsConfig
 from openweer.devices.repository import DeviceRepository
 from openweer.devices.worker import PusherLoop
+from openweer.dwd.icon_worker import DwdIconLoop
+from openweer.dwd.station_worker import DwdStationLoop
+from openweer.dwd.worker import DwdRadarLoop
 from openweer.events.repository import EventRepository
 from openweer.events.worker import EventsResearchLoop
 from openweer.ingest.storage import IngestStorage
@@ -56,7 +61,10 @@ async def amain() -> None:
         events_repository = EventRepository.open(settings.data_dir / "events.db")
         events_research = EventsResearchLoop(repository=events_repository, settings=settings)
 
-    async with KnmiClient.create(open_data_key).session() as client:
+    async with (
+        KnmiClient.create(open_data_key).session() as client,
+        httpx.AsyncClient(timeout=30.0) as dwd_http,
+    ):
         worker = IngestWorker(
             client=client,
             subscriber=subscriber,
@@ -65,6 +73,11 @@ async def amain() -> None:
             pusher=pusher,
             live_activities=live_activities,
             events_research=events_research,
+            dwd_loops={
+                "radar": DwdRadarLoop(data_dir=storage.root, http=dwd_http),
+                "icon": DwdIconLoop(data_dir=storage.root, http=dwd_http),
+                "stations": DwdStationLoop(data_dir=storage.root, http=dwd_http),
+            },
         )
         log.info(
             "openweer.ingest.boot",

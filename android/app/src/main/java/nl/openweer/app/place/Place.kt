@@ -12,15 +12,18 @@ data class Coordinate(val lat: Double, val lon: Double) {
      */
     val rounded get() = Coordinate((lat * 100).roundToInt() / 100.0, (lon * 100).roundToInt() / 100.0)
 
-    /** The Netherlands and Belgium: where the server has radar tiles. */
-    val isCovered get() = lat in 49.4..53.7 && lon in 2.4..7.4
+    /** The Netherlands, Belgium and Germany: where the server has radar tiles. */
+    val isCovered get() = lat in 47.2..55.1 && lon in 2.4..15.1
 
     /**
-     * The middle of the Netherlands, or of Belgium for a place there. By rough
-     * lines: right on the border either country will do.
+     * The middle of the Netherlands, or of Belgium for a place there. Germany is
+     * too large for one widget, so there the map stays around the place. By
+     * rough lines: right on the border either country will do.
      */
     val countryCentre: Coordinate
         get() {
+            val inGermany = lon > 7.1 || lat > 53.55 || (lat < 51.8 && lon > 6.4)
+            if (inGermany) return this
             val inBelgium = lat < 50.75 || lon < 3.3 || (lat < 51.2 && lon < 5.6)
             return if (inBelgium) Coordinate(50.6, 4.25) else Coordinate(52.1, 5.0)
         }

@@ -26,12 +26,12 @@ enum KnownLocations {
     ]
 }
 
-/// The Netherlands and Belgium: where the server has radar tiles.
+/// The Netherlands, Belgium and Germany: where the server has radar tiles.
 enum RadarCoverage {
-    static let minLat = 49.4
-    static let maxLat = 53.7
+    static let minLat = 47.2
+    static let maxLat = 55.1
     static let minLon = 2.4
-    static let maxLon = 7.4
+    static let maxLon = 15.1
 
     static func contains(_ c: CLLocationCoordinate2D) -> Bool {
         c.latitude  >= minLat && c.latitude  <= maxLat &&
