@@ -11,10 +11,11 @@ import nl.openweer.app.rain.Rain
 import nl.openweer.app.rain.RainAnswer
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 
-/** What a row in a list says about a place. Without [rain] the radar has no answer. */
-data class PlaceAnswer(val rain: Rain?, val temperature: Double?, val at: Instant = Instant.now()) {
-    val answer get() = rain?.let { RainAnswer.of(it) }
+/** What a row in a list says about a place, in the time of its own [zone]. Without [rain] the radar has no answer. */
+data class PlaceAnswer(val zone: ZoneId, val rain: Rain?, val temperature: Double?, val at: Instant = Instant.now()) {
+    val answer get() = rain?.let { RainAnswer.of(it, zone) }
     val isFresh get() = Duration.between(at, Instant.now()) < Duration.ofMinutes(5)
 }
 
@@ -29,7 +30,7 @@ object PlaceAnswers {
         if (Place.cities.all { this[it.at]?.isFresh == true }) return
         val cities = orNull { Api.shared.cities() }.orEmpty().associateBy { it.name }
         Place.cities.forEach { place ->
-            known[place.at.rounded] = PlaceAnswer(cities[place.name]?.rain, cities[place.name]?.temperature)
+            known[place.at.rounded] = PlaceAnswer(place.at.zone, cities[place.name]?.rain, cities[place.name]?.temperature)
         }
     }
 
@@ -38,7 +39,7 @@ object PlaceAnswers {
         coroutineScope {
             val rain = async { orNull { Api.shared.rain(at) } }
             val weather = async { orNull { Api.shared.weather(at) } }
-            known[at.rounded] = PlaceAnswer(rain.await(), weather.await()?.temperature)
+            known[at.rounded] = PlaceAnswer(at.zone, rain.await(), weather.await()?.temperature)
         }
     }
 }

@@ -67,4 +67,4 @@ After changing a library, refresh the lockfile that security scanners read:
 
 ## License
 
-MIT (code). KNMI weather data: CC-BY-4.0, attribution required. Fonts: SIL Open Font License, see `app/src/main/assets/OFL.txt`. Icons: IBM Carbon, Apache-2.0.
+MIT (code). Weather data, attribution required: KNMI and DWD, CC-BY-4.0; UK radar and rain forecast © Met Office, CC BY-SA 4.0. Fonts: SIL Open Font License, see `app/src/main/assets/OFL.txt`. Icons: IBM Carbon, Apache-2.0.

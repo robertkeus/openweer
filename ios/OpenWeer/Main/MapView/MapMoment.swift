@@ -26,17 +26,17 @@ struct MapMoment: View {
     }
 
     private func words(atNow: Bool) -> String {
-        if let failure { return failure.moment }
+        if let failure { return failure.moment(in: appState.coordinate.timeZone) }
         guard let answer = appState.rain.flatMap({ RainAnswer(rain: $0) }) else { return L("Radar laden") }
         return answer.moment(at: atNow ? answer.now : appState.currentFrame?.ts ?? answer.now)
     }
 }
 
 private extension LoadFailure {
-    var moment: String {
+    func moment(in zone: TimeZone) -> String {
         switch self {
         case .silent(let since?):
-            return L("Geen nieuw radarbeeld sinds \(Fmt.timeOrDay(since, now: Date()))")
+            return L("Geen nieuw radarbeeld sinds \(Fmt.timeOrDay(since, now: Date(), in: zone))")
         case .silent(nil): return L("Geen radarbeeld")
         case .offline:     return L("Geen internet")
         case .outsideRadar:   return L("Buiten bereik")

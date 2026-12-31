@@ -21,7 +21,7 @@ struct NominatimResult: Identifiable, Hashable, Sendable {
     static func == (lhs: NominatimResult, rhs: NominatimResult) -> Bool { lhs.id == rhs.id }
 }
 
-/// Tiny client for the Nominatim /search endpoint, restricted to the Netherlands, Belgium and Germany.
+/// Tiny client for the Nominatim /search endpoint, restricted to the countries the radar covers.
 /// Same contract the web app uses (per CLAUDE.md SSRF allowlist).
 struct NominatimClient {
     static let host = "https://nominatim.openstreetmap.org"
@@ -35,7 +35,7 @@ struct NominatimClient {
             URLQueryItem(name: "format", value: "jsonv2"),
             URLQueryItem(name: "addressdetails", value: "1"),
             URLQueryItem(name: "limit", value: "8"),
-            URLQueryItem(name: "countrycodes", value: "nl,be,de"),
+            URLQueryItem(name: "countrycodes", value: "nl,be,de,gb"),
             URLQueryItem(name: "accept-language", value: "nl"),
         ]
         guard let url = components.url else { return [] }

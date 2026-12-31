@@ -78,15 +78,15 @@ private val Failure.title: String
 private val Failure.explanation: String
     get() = when (this) {
         is Failure.Silent -> tr(
-            "Het KNMI levert even geen beelden. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel.",
-            "KNMI is not sending images right now. We try again every minute. The forecast for the coming days still works.",
+            "Er komen even geen radarbeelden binnen. We proberen het elke minuut opnieuw. De verwachting voor de komende dagen werkt nog wel.",
+            "No radar images are coming in right now. We try again every minute. The forecast for the coming days still works.",
         )
         Failure.Offline -> tr(
             "Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw.",
             "Without internet we can't fetch the radar. We try again every minute.",
         )
         Failure.OutsideRadar -> tr(
-            "De radar dekt alleen Nederland, België en Duitsland. Schuif de kaart terug of kies een plek.",
-            "The radar only covers the Netherlands, Belgium and Germany. Move the map back or pick a place.",
+            "De radar dekt alleen Nederland, België, Duitsland en het Verenigd Koninkrijk. Schuif de kaart terug of kies een plek.",
+            "The radar only covers the Netherlands, Belgium, Germany and the United Kingdom. Move the map back or pick a place.",
         )
     }

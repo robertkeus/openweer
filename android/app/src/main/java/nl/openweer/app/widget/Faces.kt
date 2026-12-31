@@ -10,9 +10,11 @@ import nl.openweer.app.draw.Sheet
 import nl.openweer.app.rain.RainAnswer
 import nl.openweer.app.rain.RainClass
 import nl.openweer.app.text.Fmt
+import nl.openweer.app.text.isHalfHour
 import nl.openweer.app.text.lowerFirst
 import nl.openweer.app.text.tr
 import nl.openweer.app.weather.DailyForecast
+import java.time.ZoneId
 
 private const val EDGE = 16f
 
@@ -30,7 +32,7 @@ fun Sheet.drawFace(context: Context, face: Face, data: WidgetData) {
 fun describe(face: Face, data: WidgetData): String {
     val weather = data.weather?.takeIf { face == Face.NOW }
     val days = data.days?.takeIf { face == Face.DAYS }.orEmpty().take(5).map { day ->
-        listOfNotNull(Fmt.dayName(day.date), day.sky.title, day.high?.let(Fmt::temperature), day.rainMm?.let(Fmt::rainAmount)).joinToString(" ")
+        listOfNotNull(Fmt.dayName(day.date, data.place.at.zone), day.sky.title, day.high?.let(Fmt::temperature), day.rainMm?.let(Fmt::rainAmount)).joinToString(" ")
     }
     val parts = listOf(data.place.name, weather?.temperature?.let(Fmt::temperature), weather?.sky?.title, data.answer?.status ?: noRain())
     return (parts.filterNotNull() + days).joinToString(", ")
@@ -71,7 +73,7 @@ private fun Sheet.rain(data: WidgetData) {
         }
         else -> {
             head(data.place.name, width - 130)
-            if (answer != null) label("Radar ${Fmt.time(answer.now)}", width - EDGE, EDGE, palette.muted, right = true)
+            if (answer != null) label("Radar ${Fmt.time(answer.now, answer.zone)}", width - EDGE, EDGE, palette.muted, right = true)
             display(oneLine, EDGE, EDGE + 24, 28f, width - 2 * EDGE)
             val foot = height - EDGE - 14
             val area = RectF(EDGE, maxOf(EDGE + 64, foot - 96), width - EDGE, foot - 8)
@@ -84,14 +86,14 @@ private fun Sheet.rain(data: WidgetData) {
 /** "Nu", the whole and half hours that fit, and the time the radar ends. */
 private fun Sheet.times(answer: RainAnswer, top: Float) {
     label(tr("Nu", "Now"), EDGE, top, palette.muted)
-    label(Fmt.time(answer.horizon), width - EDGE, top, palette.muted, right = true)
+    label(Fmt.time(answer.horizon, answer.zone), width - EDGE, top, palette.muted, right = true)
     val pitch = (width - 2 * EDGE) / answer.levels.size
     var free = EDGE + 40
     answer.levels.indices.forEach { i ->
         val at = answer.now.plusSeconds(i * 300L)
         val left = EDGE + (i + 0.5f) * pitch - 18
-        if (at.atZone(Fmt.zone).minute % 30 == 0 && left >= free && left + 36 <= width - EDGE - 56) {
-            label(Fmt.time(at), left, top, palette.muted)
+        if (at.isHalfHour && left >= free && left + 36 <= width - EDGE - 56) {
+            label(Fmt.time(at, answer.zone), left, top, palette.muted)
             free = left + 60
         }
     }
@@ -118,30 +120,30 @@ private fun Sheet.days(data: WidgetData) {
     if (height < 230) {
         val count = ((width - 2 * EDGE + 8) / 64).toInt().coerceIn(1, 8)
         val pitch = (width - 2 * EDGE + 8) / count
-        days.take(count).forEachIndexed { i, day -> column(day, i == 0, EDGE + i * pitch, pitch - 8) }
+        days.take(count).forEachIndexed { i, day -> column(day, data.place.at.zone, i == 0, EDGE + i * pitch, pitch - 8) }
     } else {
         val top = EDGE + 30
         val count = ((height - EDGE - top) / 38).toInt().coerceIn(1, 8)
         val pitch = (height - EDGE - top) / count
-        days.take(count).forEachIndexed { i, day -> row(day, i == 0, top + i * pitch, pitch) }
+        days.take(count).forEachIndexed { i, day -> row(day, data.place.at.zone, i == 0, top + i * pitch, pitch) }
     }
 }
 
 /** Today is marked with a heavy line, like a tab. */
-private fun Sheet.column(day: DailyForecast, first: Boolean, left: Float, room: Float) {
+private fun Sheet.column(day: DailyForecast, zone: ZoneId, first: Boolean, left: Float, room: Float) {
     val top = maxOf(EDGE + 25, (height - 118) / 2 + 12)
     box(left, top, room, if (first) 3f else 1f, if (first) palette.ink else palette.line)
-    copy(if (first) Fmt.dayName(day.date) else Fmt.shortDay(day.date), left, top + 8, 12f, medium = true, room = room)
+    copy(if (first) Fmt.dayName(day.date, zone) else Fmt.shortDay(day.date), left, top + 8, 12f, medium = true, room = room)
     icon(day.sky.icon, left, top + 28, 24f)
     display(day.high?.let(Fmt::temperature) ?: "–", left, top + 57, 24f, room)
     rainAmount(day, left, top + 85, 12f, room)
 }
 
-private fun Sheet.row(day: DailyForecast, first: Boolean, top: Float, tall: Float) {
+private fun Sheet.row(day: DailyForecast, zone: ZoneId, first: Boolean, top: Float, tall: Float) {
     box(EDGE, top, width - 2 * EDGE, 1f, if (first) palette.ink else palette.line)
     val line = top + tall / 2 - 9
     val narrow = width < 280
-    copy(Fmt.dayName(day.date), EDGE, line, 14f, medium = true, room = if (narrow) 70f else 86f)
+    copy(Fmt.dayName(day.date, zone), EDGE, line, 14f, medium = true, room = if (narrow) 70f else 86f)
     icon(day.sky.icon, EDGE + if (narrow) 76 else 92, line - 3, 22f)
     if (!narrow) rainAmount(day, EDGE + 132, line, 14f, 90f)
     display(day.high?.let(Fmt::temperature) ?: "–", width - EDGE - 36, line - 3.5f, 18f, right = true)
@@ -159,7 +161,7 @@ private fun Sheet.rainAmount(day: DailyForecast, left: Float, top: Float, size: 
 private fun Sheet.map(context: Context, data: WidgetData) {
     val here = Projection.point(data.place.at)
     val window = when {
-        // Large enough for your country, or in Germany a large part of it.
+        // Large enough for your country, or a large part of it in Germany and the United Kingdom.
         width >= 250 && height >= 250 -> MapWindow(Projection.point(data.place.at.countryCentre), 1.24f * minOf(width / 364, height / 340), PointF(0.45f, 0.5f))
         width >= 250 -> MapWindow(here, 1.5f, PointF(0.36f, 0.45f))
         else -> MapWindow(here, 1.5f, PointF(0.58f, 0.5f))
@@ -172,7 +174,7 @@ private fun Sheet.map(context: Context, data: WidgetData) {
         val onLeft = pin[0] > width * 0.6f
         tag(data.answer?.status ?: data.place.name, pin[0] + if (onLeft) -18 else 18, pin[1], onLeft)
     }
-    val time = data.radarAt?.let(Fmt::time) ?: noRain()
+    val time = data.radarAt?.let { Fmt.time(it, data.place.at.zone) } ?: noRain()
     box(0f, height - 32, EDGE + 12 + time.length * 7.2f, 32f, palette.paper)
     label(time, EDGE, height - 23, palette.ink, medium = true)
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nl.openweer.app.R
 import nl.openweer.app.rain.RainClass
+import nl.openweer.app.settings.Prefs
 import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
@@ -46,6 +47,7 @@ import nl.openweer.app.ui.parts.isLargeText
 import nl.openweer.app.weather.CurrentWeather
 import nl.openweer.app.weather.DailyForecast
 import nl.openweer.app.weather.Sky
+import java.time.ZoneId
 
 /** The weather now and the next eight days. */
 @Composable
@@ -66,7 +68,7 @@ fun DaysPanel(model: MainModel, padding: PaddingValues, onSelect: (DailyForecast
         when {
             days != null -> days.forEach { day ->
                 Rule(soft = true)
-                DayRow(day) { onSelect(day) }
+                DayRow(day, Prefs.place.at.zone) { onSelect(day) }
             }
             model.daysFailed -> {
                 Rule(soft = true)
@@ -128,8 +130,8 @@ fun SkyHeadline(sky: Sky, temperature: Double?, note: String?, modifier: Modifie
 
 /** One day: name, sky, rain, warmest and coldest. */
 @Composable
-private fun DayRow(day: DailyForecast, onClick: () -> Unit) {
-    val name = Fmt.dayName(day.date)
+private fun DayRow(day: DailyForecast, zone: ZoneId, onClick: () -> Unit) {
+    val name = Fmt.dayName(day.date, zone)
     val high = day.high?.let(Fmt::temperature) ?: "–"
     val low = day.low?.let(Fmt::temperature) ?: "–"
     val spoken = listOfNotNull(

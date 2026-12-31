@@ -5,6 +5,8 @@ import SwiftUI
 struct TimelineChart: View {
     let columns: [TimelineColumn]
     let nowIndex: Int
+    /// The clock of the place the columns are about.
+    let zone: TimeZone
     @Binding var selected: Int
     let onScrub: () -> Void
 
@@ -76,7 +78,7 @@ struct TimelineChart: View {
 
     private func ticks(pitch: CGFloat) -> some View {
         ForEach(TimelineColumn.ticks(columns, pitch: pitch), id: \.self) { i in
-            Text(Fmt.time(columns[i].date))
+            Text(Fmt.time(columns[i].date, in: zone))
                 .label()
                 .foregroundStyle(Color.owMuted)
                 .fixedSize()
@@ -115,7 +117,7 @@ struct TimelineChart: View {
     private func cursor(x: CGFloat, width: CGFloat) -> some View {
         Group {
             Color.owInk.frame(width: 2, height: Self.lineHeight).offset(x: x - 1)
-            Text(columns.indices.contains(selected) ? Fmt.time(columns[selected].date) : "")
+            Text(columns.indices.contains(selected) ? Fmt.time(columns[selected].date, in: zone) : "")
                 .label(medium: true)
                 .foregroundStyle(Color.owOnInk)
                 .frame(width: 50, height: Self.tagHeight)
@@ -142,6 +144,6 @@ struct TimelineChart: View {
 
     private var accessibilityValue: String {
         guard columns.indices.contains(selected) else { return L("Geen regenbeeld") }
-        return "\(Fmt.time(columns[selected].date)), \(columns[selected].kind.name)"
+        return "\(Fmt.time(columns[selected].date, in: zone)), \(columns[selected].kind.name)"
     }
 }

@@ -86,4 +86,4 @@ xcodebuild -project OpenWeer.xcodeproj \
 
 ## License
 
-MIT (code). KNMI weather data: CC-BY-4.0 — attribution required.
+MIT (code). Weather data, attribution required: KNMI and DWD, CC-BY-4.0; UK radar and rain forecast © Met Office, CC BY-SA 4.0.

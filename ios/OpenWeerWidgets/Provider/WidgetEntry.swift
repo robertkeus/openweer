@@ -20,6 +20,9 @@ extension WidgetEntry {
     /// The answer at the moment this entry is shown; nil without usable radar.
     var answer: RainAnswer? { rain.flatMap { RainAnswer(rain: $0, at: date) } }
 
+    /// The clock of the place the widget is about.
+    var timeZone: TimeZone { location.coordinate.timeZone }
+
     /// Nothing loaded yet, as opposed to loaded without an answer.
     var isLoading: Bool { weather == nil && rain == nil && forecast == nil && !isStale }
 

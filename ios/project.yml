@@ -119,6 +119,7 @@ targets:
       - path: OpenWeer/Core/Network/APIClient.swift
       - path: OpenWeer/Core/Network/APIError.swift
       - path: OpenWeer/Core/Location/KnownLocations.swift
+      - path: OpenWeer/Core/Location/RadarCoverage.swift
       - path: OpenWeer/Core/Theme
       - path: OpenWeer/Core/Text
       - path: OpenWeer/Core/Rain

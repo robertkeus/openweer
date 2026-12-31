@@ -3,6 +3,7 @@ import SwiftUI
 /// One day: name, sky, rain, warmest and coldest.
 struct DayRow: View {
     let day: DailyForecast
+    let zone: TimeZone
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -34,7 +35,7 @@ struct DayRow: View {
     }
 
     private var kind: ConditionKind { ConditionKind(wmoCode: day.weatherCode) }
-    private var name: some View { Text(Fmt.dayName(iso: day.date)).copy(16, .medium) }
+    private var name: some View { Text(Fmt.dayName(iso: day.date, in: zone)).copy(16, .medium) }
     private var glyph: some View { ConditionGlyph(kind: kind, size: 24) }
 
     private var rain: some View {
@@ -57,7 +58,7 @@ struct DayRow: View {
     }
 
     private var spoken: String {
-        [Fmt.dayName(iso: day.date), kind.name, day.precipitationSumMm.map(Fmt.rainAmount),
+        [Fmt.dayName(iso: day.date, in: zone), kind.name, day.precipitationSumMm.map(Fmt.rainAmount),
          day.temperatureMaxC.map { L("maximaal \(Fmt.temperature($0))") },
          day.temperatureMinC.map { L("minimaal \(Fmt.temperature($0))") }]
             .compactMap { $0 }.joined(separator: ", ")

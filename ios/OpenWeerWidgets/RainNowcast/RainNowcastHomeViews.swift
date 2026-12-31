@@ -32,7 +32,7 @@ struct RainNowcastMedium: View {
                 WidgetHead(text: entry.location.name)
                 Spacer()
                 if let at = entry.rain?.analysisAt {
-                    Text(L("Radar \(Fmt.time(at))")).label(11).foregroundStyle(Color.owMuted)
+                    Text(L("Radar \(Fmt.time(at, in: entry.timeZone))")).label(11).foregroundStyle(Color.owMuted)
                 }
             }
             Headline((entry.answer?.title ?? entry.fallback).replacingOccurrences(of: "\n", with: " "), size: 34)
@@ -52,11 +52,11 @@ struct RainNowcastMedium: View {
                 let dates = answer.values.indices.map { answer.now.addingTimeInterval(Double($0) * 300) }
                 let pitch = geo.size.width / CGFloat(dates.count)
                 Text(L("Nu"))
-                Text(Fmt.time(answer.horizon)).frame(maxWidth: .infinity, alignment: .trailing)
-                ForEach(dates.indices.filter { isHalfHour(dates[$0]) }, id: \.self) { i in
+                Text(Fmt.time(answer.horizon, in: answer.zone)).frame(maxWidth: .infinity, alignment: .trailing)
+                ForEach(dates.indices.filter { dates[$0].isHalfHour }, id: \.self) { i in
                     let x = (CGFloat(i) + 0.5) * pitch
                     if x > 45, x < geo.size.width - 60 {
-                        Text(Fmt.time(dates[i])).fixedSize().position(x: x, y: geo.size.height / 2)
+                        Text(Fmt.time(dates[i], in: answer.zone)).fixedSize().position(x: x, y: geo.size.height / 2)
                     }
                 }
             }
@@ -64,9 +64,5 @@ struct RainNowcastMedium: View {
         .label(11)
         .foregroundStyle(Color.owMuted)
         .frame(height: 14)
-    }
-
-    private func isHalfHour(_ date: Date) -> Bool {
-        Fmt.calendar.component(.minute, from: date) % 30 == 0
     }
 }

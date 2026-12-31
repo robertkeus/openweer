@@ -67,26 +67,25 @@ object Projection {
 
 /**
  * The Netherlands as plain outlines, for places without a live map: the welcome
- * screen, and with Belgium and Germany the widgets. Natural Earth, clipped to the area around the radar.
+ * screen, and with the other countries we cover the widgets. Natural Earth, clipped to the area around the radar.
  */
 class OutlineMap private constructor(file: File) {
     @Serializable
     private class File(
-        val neighbours: String, val belgium: String, val germany: String, val land: String, val rivers: String,
-        val lakes: String, val narrows: String, val coast: String, val shower: List<String>,
+        val neighbours: String, val belgium: String, val germany: String, val unitedKingdom: String, val land: String,
+        val rivers: String, val lakes: String, val narrows: String, val coast: String, val shower: List<String>,
     )
 
     private val neighbours = path(file.neighbours)
-    private val belgium = path(file.belgium)
-    private val germany = path(file.germany)
+    private val countries = listOf(file.belgium, file.germany, file.unitedKingdom).map(::path)
     private val land = path(file.land)
     private val rivers = path(file.rivers)
     private val lakes = path(file.lakes)
     private val narrows = path(file.narrows)
     private val coast = path(file.coast)
     private val graticule = Path().apply {
-        for (longitude in 2..17) Projection.point(Coordinate(52.0, longitude.toDouble())).x.let { moveTo(it, -300f); lineTo(it, 1150f) }
-        for (latitude in 46..56) Projection.point(Coordinate(latitude.toDouble(), 5.0)).y.let { moveTo(0f, it); lineTo(1200f, it) }
+        for (longitude in -11..17) Projection.point(Coordinate(52.0, longitude.toDouble())).x.let { moveTo(it, -1060f); lineTo(it, 1150f) }
+        for (latitude in 46..62) Projection.point(Coordinate(latitude.toDouble(), 5.0)).y.let { moveTo(-900f, it); lineTo(1200f, it) }
     }
 
     /** The design's shower over the coast. An illustration, not weather. */
@@ -97,7 +96,7 @@ class OutlineMap private constructor(file: File) {
         }
     }
 
-    /** With [showsAllCountries] Belgium and Germany are countries of their own, instead of part of what lies around. */
+    /** With [showsAllCountries] Belgium, Germany and the United Kingdom are countries of their own, instead of part of what lies around. */
     fun draw(
         canvas: Canvas, width: Float, height: Float, window: MapWindow, cells: List<RainCell>, palette: Palette,
         showsAllCountries: Boolean = false,
@@ -112,7 +111,7 @@ class OutlineMap private constructor(file: File) {
             strokeWidth = km * window.scale
         })
         fill(neighbours, palette.abroad)
-        listOf(belgium, germany).forEach { fill(it, if (showsAllCountries) palette.land else palette.abroad) }
+        countries.forEach { fill(it, if (showsAllCountries) palette.land else palette.abroad) }
         fill(land, palette.land)
         stroke(graticule, palette.graticule, 0.35f)
         stroke(rivers, palette.river, 0.7f)
@@ -124,7 +123,7 @@ class OutlineMap private constructor(file: File) {
             canvas.drawRect(RectF().also { matrix.mapRect(it, cell.area) }, flat)
         }
         val borders = Path(coast)
-        if (showsAllCountries) listOf(belgium, germany).forEach(borders::addPath) // in one stroke: they share borders
+        if (showsAllCountries) countries.forEach(borders::addPath) // in one stroke: they share borders
         stroke(borders, palette.coast, 0.5f)
     }
 

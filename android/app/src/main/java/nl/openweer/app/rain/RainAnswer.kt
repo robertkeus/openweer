@@ -4,6 +4,7 @@ import nl.openweer.app.text.Fmt
 import nl.openweer.app.text.tr
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /** What the next two hours bring. */
@@ -19,11 +20,13 @@ private sealed interface Outlook {
  * answer ("Droog tot 14:45."), the detail explains it.
  *
  * @property now the moment the answer is about: the newest sample that is not in the future
+ * @property zone the clock of the place the answer is about
  */
 class RainAnswer private constructor(
     private val samples: List<RainSample>,
     private val ahead: List<RainSample>,
     val now: Instant,
+    val zone: ZoneId,
 ) {
     private val outlook: Outlook = run {
         val raining = ahead[0].isWet
@@ -46,25 +49,25 @@ class RainAnswer private constructor(
     val headline: String
         get() = when (val o = outlook) {
             Outlook.Dry -> tr("Droog.", "Dry.")
-            Outlook.Raining -> tr("Regen tot\nna %s.", "Rain past\n%s.", Fmt.time(horizon))
-            is Outlook.Starts -> tr("Droog tot\n%s.", "Dry until\n%s.", Fmt.time(o.at))
-            is Outlook.Stops -> tr("Regen tot\n%s.", "Rain until\n%s.", Fmt.time(o.at))
+            Outlook.Raining -> tr("Regen tot\nna %s.", "Rain past\n%s.", clock(horizon))
+            is Outlook.Starts -> tr("Droog tot\n%s.", "Dry until\n%s.", clock(o.at))
+            is Outlook.Stops -> tr("Regen tot\n%s.", "Rain until\n%s.", clock(o.at))
         }
 
     /** One line for lists: "Droog tot 14:45", "Zeker tot 16:20 droog" */
     val status: String
         get() = when (val o = outlook) {
-            Outlook.Dry -> tr("Zeker tot %s droog", "Dry until at least %s", Fmt.time(horizon))
-            Outlook.Raining -> tr("Zeker tot %s regen", "Rain until at least %s", Fmt.time(horizon))
-            is Outlook.Starts -> tr("Droog tot %s", "Dry until %s", Fmt.time(o.at))
-            is Outlook.Stops -> tr("Regen tot %s", "Rain until %s", Fmt.time(o.at))
+            Outlook.Dry -> tr("Zeker tot %s droog", "Dry until at least %s", clock(horizon))
+            Outlook.Raining -> tr("Zeker tot %s regen", "Rain until at least %s", clock(horizon))
+            is Outlook.Starts -> tr("Droog tot %s", "Dry until %s", clock(o.at))
+            is Outlook.Stops -> tr("Regen tot %s", "Rain until %s", clock(o.at))
         }
 
     /** The next change, for a line that already says how it is now: "Regen om 14:45" */
     val change: String
         get() = when (val o = outlook) {
-            is Outlook.Starts -> tr("Regen om %s", "Rain at %s", Fmt.time(o.at))
-            is Outlook.Stops -> tr("Droog vanaf %s", "Dry from %s", Fmt.time(o.at))
+            is Outlook.Starts -> tr("Regen om %s", "Rain at %s", clock(o.at))
+            is Outlook.Stops -> tr("Droog vanaf %s", "Dry from %s", clock(o.at))
             else -> status
         }
 
@@ -78,10 +81,10 @@ class RainAnswer private constructor(
                 // Past the radar the next sample is an hour away: too coarse to promise an end.
                 val end = spell(o.at)?.end?.takeIf { it <= horizon }
                 if (end == null) {
-                    tr("Daarna regen, zeker tot %s.", "Then rain, until at least %s.", Fmt.time(horizon))
+                    tr("Daarna regen, zeker tot %s.", "Then rain, until at least %s.", clock(horizon))
                 } else {
                     val length = Fmt.duration(Duration.between(o.at, end).toMinutes().toInt())
-                    tr("Een bui van %s, weer droog vanaf %s.", "A shower of %s, dry again from %s.", length, Fmt.time(end))
+                    tr("Een bui van %s, weer droog vanaf %s.", "A shower of %s, dry again from %s.", length, clock(end))
                 }
             }
             else -> peak(now).orEmpty()
@@ -107,30 +110,32 @@ class RainAnswer private constructor(
             }
         if (sample.isWet) {
             val end = spell(sample.validAt)?.end?.let {
-                if (it > now) tr("Om %s is het droog.", "Dry from %s.", Fmt.time(it))
-                else tr("Om %s werd het droog.", "It turned dry at %s.", Fmt.time(it))
+                if (it > now) tr("Om %s is het droog.", "Dry from %s.", clock(it))
+                else tr("Om %s werd het droog.", "It turned dry at %s.", clock(it))
             }
             return listOfNotNull(peak(sample.validAt), end).joinToString(" ")
         }
         val next = samples.firstOrNull { it.validAt > sample.validAt && it.isWet }?.validAt
             // Without the hourly model nothing is known past the radar.
             ?: return if (samples.last().validAt > horizon) tr("Daarna blijft het droog.", "It stays dry after that.")
-            else tr("Zeker tot %s droog.", "Dry until at least %s.", Fmt.time(horizon))
-        return if (next > now) tr("Om %s begint het te regenen.", "Rain starts at %s.", Fmt.time(next))
-        else tr("Om %s begon het te regenen.", "Rain started at %s.", Fmt.time(next))
+            else tr("Zeker tot %s droog.", "Dry until at least %s.", clock(horizon))
+        return if (next > now) tr("Om %s begint het te regenen.", "Rain starts at %s.", clock(next))
+        else tr("Om %s begon het te regenen.", "Rain started at %s.", clock(next))
     }
 
     /** "Nu, 14:20", "Over 40 minuten, 15:00" */
     fun moment(cursor: Instant): String {
-        if (cursor == now) return tr("Nu, %s", "Now, %s", Fmt.time(now))
+        if (cursor == now) return tr("Nu, %s", "Now, %s", clock(now))
         val minutes = (Duration.between(now, cursor).seconds / 60.0).roundToInt()
-        val clock = Fmt.timeOrDay(cursor, now)
+        val moment = Fmt.timeOrDay(cursor, now, zone)
         return when {
-            minutes < 0 -> tr("%d minuten geleden, %s", "%d minutes ago, %s", -minutes, clock)
-            minutes <= 120 -> tr("Over %d minuten, %s", "In %d minutes, %s", minutes, clock)
-            else -> tr("Over %d uur, %s", "In %d hours, %s", (minutes / 60.0).roundToInt(), clock)
+            minutes < 0 -> tr("%d minuten geleden, %s", "%d minutes ago, %s", -minutes, moment)
+            minutes <= 120 -> tr("Over %d minuten, %s", "In %d minutes, %s", minutes, moment)
+            else -> tr("Over %d uur, %s", "In %d hours, %s", (minutes / 60.0).roundToInt(), moment)
         }
     }
+
+    private fun clock(at: Instant) = Fmt.time(at, zone)
 
     private class Spell(val peak: RainSample, val end: Instant?)
 
@@ -146,16 +151,16 @@ class RainAnswer private constructor(
     private fun peak(at: Instant): String? {
         val peak = spell(at)?.peak ?: return null
         return if (peak.validAt == at) tr("Dit is het hardste moment.", "This is the peak.")
-        else tr("Het hardst om %s.", "Heaviest at %s.", Fmt.time(peak.validAt))
+        else tr("Het hardst om %s.", "Heaviest at %s.", clock(peak.validAt))
     }
 
     companion object {
-        /** null when the samples say nothing about the time after [at]. */
-        fun of(rain: Rain, at: Instant = Instant.now()): RainAnswer? {
+        /** For a place in [zone]; null when the samples say nothing about the time after [at]. */
+        fun of(rain: Rain, zone: ZoneId, at: Instant = Instant.now()): RainAnswer? {
             val now = rain.anchor(at)
             val ahead = rain.ahead(now)
             // One old sample is no answer: there must be something after now.
-            return if (ahead.isEmpty() || ahead.last().validAt < at) null else RainAnswer(rain.samples, ahead, now)
+            return if (ahead.isEmpty() || ahead.last().validAt < at) null else RainAnswer(rain.samples, ahead, now, zone)
         }
     }
 }

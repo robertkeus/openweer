@@ -3,11 +3,12 @@ import SwiftUI
 /// One hour: time, sky, temperature, and the rain cells lying sideways.
 struct HourRow: View {
     let slot: HourlySlot
+    let zone: TimeZone
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(Fmt.time(slot.time))
+            Text(Fmt.time(slot.time, in: zone))
                 .label(13, medium: isNow)
                 .foregroundStyle(isNow ? Color.owOnNow : Color.owInk)
                 .padding(.horizontal, isNow ? 6 : 0)
@@ -50,12 +51,10 @@ struct HourRow: View {
     private var level: Int { RainClass.level(mmPerHour: slot.precipitationMm ?? 0) }
     private var rainText: String? { slot.precipitationMm.map(Fmt.rainAmount) }
 
-    private var isNow: Bool {
-        Fmt.calendar.isDate(slot.time, equalTo: Date(), toGranularity: .hour)
-    }
+    private var isNow: Bool { slot.time.isSameHour(as: Date()) }
 
     private var spoken: String {
-        [isNow ? L("Nu") : nil, Fmt.time(slot.time), ConditionKind(wmoCode: slot.weatherCode).name,
+        [isNow ? L("Nu") : nil, Fmt.time(slot.time, in: zone), ConditionKind(wmoCode: slot.weatherCode).name,
          slot.temperatureC.map(Fmt.temperature), rainText]
             .compactMap { $0 }.joined(separator: ", ")
     }

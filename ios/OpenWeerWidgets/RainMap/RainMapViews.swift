@@ -23,7 +23,7 @@ struct RainMapView: View {
                         }
                     }
                     .position(pin)
-                Text(entry.radar.map { Fmt.time($0.at) } ?? entry.fallback)
+                Text(entry.radar.map { Fmt.time($0.at, in: entry.timeZone) } ?? entry.fallback)
                     .label(medium: true)
                     .foregroundStyle(Color.owInk)
                     .padding(.leading, 16)

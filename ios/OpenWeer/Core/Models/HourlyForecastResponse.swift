@@ -1,4 +1,4 @@
-import Foundation
+import CoreLocation
 
 struct HourlySlot: Codable, Hashable, Identifiable, Sendable {
     let time: Date
@@ -43,12 +43,9 @@ struct HourlyForecastResponse: Codable, Hashable, Sendable {
     let timezone: String
     let hours: [HourlySlot]
 
-    /// Slots whose `time` falls on the given `yyyy-MM-dd` in Europe/Amsterdam.
+    /// Slots whose `time` falls on the given `yyyy-MM-dd` at the place itself.
     func slots(forDate isoDate: String) -> [HourlySlot] {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.timeZone = TimeZone(identifier: "Europe/Amsterdam")
-        return hours.filter { formatter.string(from: $0.time) == isoDate }
+        let zone = CLLocationCoordinate2D(latitude: lat, longitude: lon).timeZone
+        return hours.filter { Fmt.isoDay($0.time, in: zone) == isoDate }
     }
 }

@@ -1,6 +1,8 @@
 package nl.openweer.app.rain
 
 import nl.openweer.app.Speaks
+import nl.openweer.app.inAmsterdam
+import nl.openweer.app.inLondon
 import nl.openweer.app.minutes
 import nl.openweer.app.now
 import nl.openweer.app.rain
@@ -15,7 +17,7 @@ import org.junit.Test
 class RainAnswerTest {
     @get:Rule val dutch = Speaks()
 
-    private fun answer(rain: Rain) = requireNotNull(RainAnswer.of(rain, now))
+    private fun answer(rain: Rain) = requireNotNull(RainAnswer.of(rain, inAmsterdam, now))
 
     @Test fun `a shower on its way`() = answer(shower).run {
         assertEquals("Droog tot\n14:45.", headline)
@@ -24,6 +26,13 @@ class RainAnswerTest {
         assertEquals("Regen om 14:45", change)
         assertEquals(5, changeLevel)
         assertFalse(isRaining)
+    }
+
+    @Test fun `an answer about London is in London's time`() = requireNotNull(RainAnswer.of(shower, inLondon, now)).run {
+        assertEquals("Droog tot\n13:45.", headline)
+        assertEquals("Een bui van drie kwartier, weer droog vanaf 14:30.", detail)
+        assertEquals("Droog tot 13:45", status)
+        assertEquals("Over 40 minuten, 14:00", moment(minutes(40)))
     }
 
     @Test fun `no rain at all`() = answer(rain()).run {
@@ -75,8 +84,8 @@ class RainAnswerTest {
     }
 
     @Test fun `old samples are no answer`() {
-        assertNull(RainAnswer.of(shower, minutes(600)))
-        assertNull(RainAnswer.of(Rain(emptyList()), now))
+        assertNull(RainAnswer.of(shower, inAmsterdam, minutes(600)))
+        assertNull(RainAnswer.of(Rain(emptyList()), inAmsterdam, now))
     }
 
     @Test fun `classes start at their threshold`() {

@@ -1,9 +1,16 @@
 package nl.openweer.app.weather
 
 import nl.openweer.app.Speaks
+import nl.openweer.app.inAmsterdam
+import nl.openweer.app.inLondon
 import nl.openweer.app.minutes
 import nl.openweer.app.now
+import nl.openweer.app.rain
+import nl.openweer.app.rain.Rain
+import nl.openweer.app.rain.RainAnswer
+import nl.openweer.app.rain.RainSample
 import nl.openweer.app.shower
+import nl.openweer.app.text.Fmt
 import nl.openweer.app.ui.days.DayFact
 import nl.openweer.app.ui.main.TimelineColumn
 import org.junit.Assert.assertEquals
@@ -46,10 +53,23 @@ class TimelineTest {
         assertTrue(columns.isNotEmpty() && columns.all { it.level == null })
     }
 
+    @Test fun `an image every quarter of an hour leaves no holes`() {
+        // As the server answers for the United Kingdom: rain from three quarters of an hour ago until ten minutes ahead.
+        val history = (-120..-15 step 15).map { RainSample(it, mapOf(-45 to 0.4, -30 to 2.0, -15 to 6.0)[it] ?: 0.0, minutes(it)) }
+        val rain = Rain(history + rain(0 to 1.2, 5 to 0.3, from = 0).samples)
+        val levels = TimelineColumn.of(Timeline.playable(frames, 2), rain.samples).map { it.level }
+        assertEquals(31, levels.size)
+        assertEquals(listOf(4, 4, 5, 5, 5, 3, 3, 1, 0), levels.take(9))
+        val answer = RainAnswer.of(rain, inLondon, now)!!
+        assertEquals(now to 25, answer.now to answer.levels.size)
+        assertEquals("Regen tot\n13:30.", answer.headline)
+        assertEquals("Het hardst om 13:05.", answer.detail)
+    }
+
     @Test fun `half hours get a time, as many as fit`() {
         val columns = TimelineColumn.of(Timeline.playable(frames, 2), shower.samples)
-        assertEquals(listOf("14:00", "14:30", "15:00", "15:30", "16:00"), TimelineColumn.ticks(columns, 11f).map { nl.openweer.app.text.Fmt.time(columns[it].at) })
-        assertEquals(listOf("14:00", "15:00", "16:00"), TimelineColumn.ticks(columns, 5f).map { nl.openweer.app.text.Fmt.time(columns[it].at) })
+        assertEquals(listOf("14:00", "14:30", "15:00", "15:30", "16:00"), TimelineColumn.ticks(columns, 11f).map { Fmt.time(columns[it].at, inAmsterdam) })
+        assertEquals(listOf("14:00", "15:00", "16:00"), TimelineColumn.ticks(columns, 5f).map { Fmt.time(columns[it].at, inAmsterdam) })
     }
 
     @Test fun `north is the mean of its neighbours`() {

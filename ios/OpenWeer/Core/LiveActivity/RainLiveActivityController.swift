@@ -45,7 +45,7 @@ final class RainLiveActivityController {
 
         switch plan.action {
         case .start:
-            await start(plan: plan, location: location, mayStart: mayStart)
+            await start(plan: plan, as: .init(locationName: location, timeZone: rain.timeZone), mayStart: mayStart)
         case .update:
             await update(plan: plan)
         case .end:
@@ -58,16 +58,16 @@ final class RainLiveActivityController {
         }
     }
 
-    private func start(plan: RainActivityPlan, location: String, mayStart: Bool) async {
+    private func start(plan: RainActivityPlan, as attributes: RainActivityAttributes, mayStart: Bool) async {
         if let current {
-            // The name of the place is fixed for the life of an activity.
-            if current.attributes.locationName == location { return await update(plan: plan) }
+            // The name of the place and its clock are fixed for the life of an activity.
+            if current.attributes.locationName == attributes.locationName,
+               current.attributes.timeZone == attributes.timeZone { return await update(plan: plan) }
             await end()
         }
         // Someone else may have started one while the old one was ending.
         guard mayStart, current == nil else { return }
-        let attributes = RainActivityAttributes(locationName: location)
-        let content = content(plan.state)
+        let content = content(plan.state, in: attributes.timeZone)
         do {
             let activity = try Activity.request(attributes: attributes, content: content, pushType: .token)
             current = activity
@@ -80,14 +80,14 @@ final class RainLiveActivityController {
 
     private func update(plan: RainActivityPlan) async {
         guard let activity = current, activity.isShown else { return }
-        await activity.update(content(plan.state))
+        await activity.update(content(plan.state, in: activity.attributes.timeZone))
     }
 
     /// The system draws the activity again when it goes stale, even when the app
     /// sleeps. That is the one moment to say that the shower is over.
-    private func content(_ state: RainActivityAttributes.ContentState)
+    private func content(_ state: RainActivityAttributes.ContentState, in zone: TimeZone)
         -> ActivityContent<RainActivityAttributes.ContentState> {
-        ActivityContent(state: state, staleDate: RainActivityStory(state).staleAt)
+        ActivityContent(state: state, staleDate: RainActivityStory(state, in: zone).staleAt)
     }
 
     private func end() async {
@@ -106,7 +106,7 @@ final class RainLiveActivityController {
     /// shower is over.
     private func letGoOfFinished() {
         guard let activity = current, !activity.isShown else { return }
-        let isOver = RainActivityStory(activity.content.state).lastsUntil <= Date()
+        let isOver = RainActivityStory(activity.content.state, in: activity.attributes.timeZone).lastsUntil <= Date()
         guard isOver || activity.activityState == .ended else { return }
         current = nil
         tokens?.cancel()
