@@ -15,12 +15,11 @@ from openweer.dwd.station_worker import DwdStationLoop, report_files
 from openweer.dwd.stations import (
     STATIONS_BASE_URL,
     StationLog,
-    nearest_dwd_observation,
     read_reports,
     stations_file,
-    write_stations,
 )
 from openweer.forecast.observations import StationObservation
+from openweer.forecast.station_file import nearest_in_file, write_stations
 
 AT = datetime(2026, 12, 31, 11, 50, tzinfo=UTC)
 _HEIGHT = "heightOfSensorAboveLocalGroundOrDeckOfMarinePlatform"
@@ -161,12 +160,12 @@ def test_the_nearest_station_is_never_a_mountain_top_or_an_old_report(tmp_path: 
     path = stations_file(tmp_path)
     assert write_stations(path, log.observations()) == 3
 
-    found = nearest_dwd_observation(path, 47.42, 10.98, now=AT + timedelta(minutes=30))
+    found = nearest_in_file(path, 47.42, 10.98, now=AT + timedelta(minutes=30))
     assert found is not None
     assert found.station_name == "Garmisch-Partenkirchen"
     assert found.distance_km == pytest.approx(9.0, abs=0.5)
-    assert nearest_dwd_observation(path, 47.42, 10.98, now=AT + timedelta(hours=3)) is None
-    assert nearest_dwd_observation(tmp_path / "none", 47.42, 10.98, now=AT) is None
+    assert nearest_in_file(path, 47.42, 10.98, now=AT + timedelta(hours=3)) is None
+    assert nearest_in_file(tmp_path / "none", 47.42, 10.98, now=AT) is None
 
 
 # ---- the loop ----
@@ -206,7 +205,7 @@ async def test_reads_new_files_only_and_survives_a_broken_one(tmp_path: Path) ->
     assert await loop.tick() == 2
     assert await loop.tick() == 0
     assert sorted(asked) == sorted([good, broken])
-    found = nearest_dwd_observation(stations_file(tmp_path), 48.1, 11.5, now=AT)
+    found = nearest_in_file(stations_file(tmp_path), 48.1, 11.5, now=AT)
     assert found is not None and found.temperature_c == 6.0
     assert [p.name for p in stations_file(tmp_path).parent.iterdir()] == ["latest.json"]
 
@@ -222,6 +221,6 @@ async def test_tries_a_failed_download_again(tmp_path: Path) -> None:
     http = httpx.AsyncClient(transport=httpx.MockTransport(answer))
     loop = DwdStationLoop(data_dir=tmp_path, http=http, now=lambda: AT)
     await loop.tick()
-    assert nearest_dwd_observation(stations_file(tmp_path), 48.1, 11.5, now=AT) is None
+    assert nearest_in_file(stations_file(tmp_path), 48.1, 11.5, now=AT) is None
     await loop.tick()
-    assert nearest_dwd_observation(stations_file(tmp_path), 48.1, 11.5, now=AT) is not None
+    assert nearest_in_file(stations_file(tmp_path), 48.1, 11.5, now=AT) is not None

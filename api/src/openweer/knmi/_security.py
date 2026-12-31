@@ -38,10 +38,14 @@ _OPEN_METEO_HOSTS: frozenset[str] = frozenset(
     }
 )
 
-#: DWD open data: the German radar composite.
-_DWD_HOSTS: frozenset[str] = frozenset(
+#: Open data without a key: DWD for Germany, the Met Office's own two buckets for the
+#: UK (never all of S3), and MeteoGate for the British weather stations.
+_OPEN_DATA_HOSTS: frozenset[str] = frozenset(
     {
         "opendata.dwd.de",
+        "met-office-radar-obs-data.s3.eu-west-2.amazonaws.com",
+        "met-office-atmospheric-model-data.s3.eu-west-2.amazonaws.com",
+        "api.meteogate.eu",
     }
 )
 
@@ -109,11 +113,11 @@ def assert_open_meteo_url(url: str) -> str:
     return url
 
 
-def assert_dwd_url(url: str) -> str:
-    """Validate `url` targets DWD's open data server. Returns the URL on success."""
+def assert_open_data_url(url: str) -> str:
+    """Validate `url` targets a weather service's open data. Returns the URL on success."""
     host, _ = _parsed_https(url)
-    if host not in _DWD_HOSTS:
-        raise UrlNotAllowedError(f"Refusing URL: host {host!r} is not in the DWD allowlist")
+    if host not in _OPEN_DATA_HOSTS:
+        raise UrlNotAllowedError(f"Refusing URL: host {host!r} is not in the open data allowlist")
     return url
 
 

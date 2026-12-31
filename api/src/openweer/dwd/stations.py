@@ -11,8 +11,6 @@ from __future__ import annotations
 import gzip
 import io
 import json
-import math
-import os
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -20,7 +18,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from openweer.forecast.observations import StationObservation, haversine_km
+from openweer.forecast.observations import StationObservation
 
 STATIONS_BASE_URL = "https://opendata.dwd.de/weather/weather_reports/synoptic/germany/geojson"
 LARGEST_REPORT_FILE = 16 * 1024 * 1024  # a normal one is below 1 MB
@@ -30,9 +28,6 @@ _LARGEST_UNPACKED = 256 * 1024 * 1024
 _BULLETIN = "ISGD"
 _CENTRE = "EDZW"
 _STEP = timedelta(minutes=10)
-# On a mountain top it can be 15 degrees colder than in the village below.
-_HIGHEST_M = 1000.0
-_OLDEST = timedelta(hours=2)
 _FREEZING_K = 273.15
 
 # DWD's words for the weather, and the WMO code KNMI has for the same. The first
@@ -222,29 +217,3 @@ class StationLog:
         rain = self._rain.get(report.station_id, {})
         parts = [mm for t, mm in rain.items() if start < t <= report.observed_at]
         return round(sum(parts), 1) if len(parts) >= 0.9 * (period / _STEP) else None
-
-
-def write_stations(path: Path, observations: Iterable[StationObservation]) -> int:
-    rows = [asdict(o) | {"observed_at": o.observed_at.isoformat()} for o in observations]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(f"{path.name}.{os.getpid()}.part")
-    partial.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
-    os.replace(partial, path)
-    return len(rows)
-
-
-def nearest_dwd_observation(
-    path: Path, lat: float, lon: float, *, now: datetime
-) -> StationObservation | None:
-    """The nearest station with a recent report, mountain tops excluded."""
-    if not path.is_file():
-        return None
-    nearest: StationObservation | None = None
-    for row in json.loads(path.read_text(encoding="utf-8")):
-        row["observed_at"] = datetime.fromisoformat(row["observed_at"])
-        if row["height_m"] >= _HIGHEST_M or now - row["observed_at"] > _OLDEST:
-            continue
-        row["distance_km"] = haversine_km(lat, lon, row["lat"], row["lon"])
-        if row["distance_km"] < (nearest.distance_km if nearest else math.inf):
-            nearest = StationObservation(**row)
-    return nearest
