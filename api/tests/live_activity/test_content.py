@@ -96,8 +96,18 @@ def test_update_payload_uses_unix_time_for_the_system() -> None:
     assert aps["stale-date"] == int(at(5).timestamp())
 
 
-def test_end_payload_dismisses_at_once() -> None:
+def test_end_payload_dismisses_at_once_with_a_state_ios_can_read() -> None:
     now = int(START.timestamp())
     assert end_payload(START) == {
-        "aps": {"timestamp": now, "event": "end", "dismissal-date": now}
+        "aps": {
+            "timestamp": now,
+            "event": "end",
+            "content-state": {
+                "intensities": [],
+                "startsAt": None,
+                "stopsAt": None,
+                "analysisAt": 820330500.0,
+            },
+            "dismissal-date": now,
+        }
     }
