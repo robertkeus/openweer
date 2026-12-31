@@ -3,16 +3,23 @@
 import { describe, expect, it } from "vitest";
 import { articleToMarkdown } from "~/lib/kennis-markdown";
 import { articleMeta, articlePath } from "~/lib/kennis-seo";
-import { ARTICLES, findArticle, lastUpdated } from ".";
-import { TERMS } from "./glossary";
+import { LANGUAGES } from "~/i18n/languages";
+import { articlesIn, findArticle, lastUpdated } from ".";
+import { termsIn } from "./glossary";
+
+const ARTICLES = articlesIn("nl");
+const TERMS = termsIn("nl");
+const EVERY_ARTICLE = LANGUAGES.flatMap((lang) =>
+  articlesIn(lang).map((a) => [`${lang} ${a.slug}`, a, lang] as const),
+);
 
 const words = (text: string) => text.trim().split(/\s+/).length;
 const internalLinks = (text: string) =>
   [...text.matchAll(/\]\((\/kennis\/[^)]+)\)/g)].map((m) => m[1]);
 
-describe.each(ARTICLES.map((a) => [a.slug, a] as const))("%s", (_, article) => {
+describe.each(EVERY_ARTICLE)("%s", (_, article, lang) => {
   it("fits in a search result", () => {
-    const meta = articleMeta(article);
+    const meta = articleMeta(article, lang);
     expect(meta[0].title.length).toBeGreaterThanOrEqual(30);
     expect(meta[0].title.length).toBeLessThanOrEqual(60);
     expect(article.description.length).toBeGreaterThanOrEqual(110);
@@ -33,9 +40,10 @@ describe.each(ARTICLES.map((a) => [a.slug, a] as const))("%s", (_, article) => {
 
   it("only links to articles that exist", () => {
     expect(article.related).not.toContain(article.slug);
-    for (const slug of article.related) expect(findArticle(slug)).toBeDefined();
+    for (const slug of article.related)
+      expect(findArticle(slug, lang)).toBeDefined();
     const known = ARTICLES.map((a) => articlePath(a.slug));
-    for (const link of internalLinks(articleToMarkdown(article))) {
+    for (const link of internalLinks(articleToMarkdown(article, "nl"))) {
       expect(known).toContain(link);
     }
   });
@@ -51,9 +59,10 @@ describe.each(ARTICLES.map((a) => [a.slug, a] as const))("%s", (_, article) => {
 });
 
 describe("the knowledge base", () => {
-  it("has one of every address, title and description", () => {
+  it.each(LANGUAGES)("has one of every title and description in %s", (lang) => {
     for (const key of ["slug", "title", "description", "heading"] as const) {
-      expect(new Set(ARTICLES.map((a) => a[key])).size).toBe(ARTICLES.length);
+      const all = articlesIn(lang).map((a) => a[key]);
+      expect(new Set(all).size).toBe(all.length);
     }
   });
 
@@ -65,7 +74,7 @@ describe("the knowledge base", () => {
   it("gives terms their own anchor and a real article", () => {
     expect(new Set(TERMS.map((t) => t.id)).size).toBe(TERMS.length);
     for (const { article } of TERMS) {
-      if (article) expect(findArticle(article)).toBeDefined();
+      if (article) expect(findArticle(article, "nl")).toBeDefined();
     }
   });
 
@@ -76,7 +85,7 @@ describe("the knowledge base", () => {
 
 describe("articleToMarkdown", () => {
   it("writes full addresses and tables", () => {
-    const text = articleToMarkdown(ARTICLES[0]);
+    const text = articleToMarkdown(ARTICLES[0], "nl");
     expect(text).toContain("](https://openweer.nl/kennis/");
     expect(text).not.toContain("](/");
     expect(text).toContain("| Januari |");
