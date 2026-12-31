@@ -220,6 +220,8 @@ async def test_british_places_use_the_british_radar_and_model(
     write_uk_run(tmp_path, at - timedelta(hours=4), {4: 9.0, 5: 0.5, 6: 1.5, 29: 8.0})
     assert await _place(client, "51.51/-0.13") == [
         (-20, 1.0),
+        (-15, 1.0),
+        (-10, 1.0),
         (-5, 2.0),
         (0, 2.0),
         (5, 2.0),

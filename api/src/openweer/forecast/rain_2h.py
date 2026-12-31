@@ -109,7 +109,7 @@ def _nowcast(
     moments = [s.valid_at for s in knmi]
     samples: list[RainSample] = []
     if data_dir is not None and is_uk_area(lat, lon):
-        samples = _uk_samples(radar_folder(data_dir), moments, lat, lon)
+        samples = uk_samples(radar_folder(data_dir), moments, lat, lon, analysis)
         return RainNowcast(lat=lat, lon=lon, analysis_at=analysis, samples=tuple(samples))
     if data_dir is not None and not is_knmi_area(lat, lon):
         german = dwd_steps(rv_folder(data_dir), moments, _read_dwd_nowcast)
@@ -119,16 +119,17 @@ def _nowcast(
     return RainNowcast(lat=lat, lon=lon, analysis_at=analysis, samples=tuple(samples))
 
 
-def _uk_samples(
-    folder: Path, moments: Sequence[datetime], lat: float, lon: float
+def uk_samples(
+    folder: Path, moments: Iterable[datetime], lat: float, lon: float, analysis_at: datetime
 ) -> list[RainSample]:
+    """What the map shows at each moment: the last radar image before it, pushed on to it."""
     samples: list[RainSample] = []
     for moment in moments:
         path = uk_radar_at(folder, moment)
         rain = uk_rain_from(path) if path is not None else None
         value = rain.value(lat, lon, moment) if rain is not None else None
         if value is not None:
-            minutes = round((moment - moments[0]).total_seconds() / 60.0)
+            minutes = round((moment - analysis_at).total_seconds() / 60.0)
             samples.append(RainSample(minutes_ahead=minutes, mm_per_h=value, valid_at=moment))
     return samples
 

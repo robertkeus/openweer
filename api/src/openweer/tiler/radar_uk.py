@@ -47,7 +47,8 @@ def uk_rain_from(path: Path) -> MovingRain | None:
         return _read_pair(before[-1] if before else None, path)
 
 
-@lru_cache(maxsize=2)
+# Room for the images of the past two hours, which the timeline looks back on.
+@lru_cache(maxsize=10)
 def _read_pair(previous: Path | None, path: Path) -> MovingRain | None:
     """A file that cannot be read is not tried again for every request."""
     try:

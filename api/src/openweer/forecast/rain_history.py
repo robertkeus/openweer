@@ -1,7 +1,8 @@
 """Observed rain at a point over the past two hours.
 
 Every radar file starts with the observation of its own moment. The slider's
-bars to the left of "Nu" are those observations, one per file.
+bars to the left of "Nu" are those observations, one per file. The Met Office measures
+once per quarter of an hour; in between, its image moves on as it does on the map.
 """
 
 from __future__ import annotations
@@ -12,26 +13,23 @@ from pathlib import Path
 
 from openweer.dwd.radar import rv_files, rv_folder
 from openweer.forecast.file_cache import Grids, once_per_file
-from openweer.forecast.rain_2h import RainSample, sample_grids
-from openweer.metoffice.radar import radar_files, radar_folder
+from openweer.forecast.rain_2h import RainSample, sample_grids, uk_samples
+from openweer.metoffice.radar import radar_folder
 from openweer.tiler.radar_choice import is_knmi_area, is_uk_area
 from openweer.tiler.radar_dwd import read_radar_dwd
 from openweer.tiler.radar_hdf5 import read_radar_hdf5
-from openweer.tiler.radar_uk import read_radar_uk
 
 HISTORY = timedelta(hours=2)
+_STEP = timedelta(minutes=5)
 
 # One file per five minutes, and room for a new one before the oldest goes.
 _read_observation = once_per_file(
-    lambda path: read_radar_hdf5(path, first_only=True), keep=HISTORY // timedelta(minutes=5) + 1
+    lambda path: read_radar_hdf5(path, first_only=True), keep=HISTORY // _STEP + 1
 )
 
 _read_dwd_observation = once_per_file(
-    lambda path: read_radar_dwd(path, first_only=True), keep=HISTORY // timedelta(minutes=5) + 1
+    lambda path: read_radar_dwd(path, first_only=True), keep=HISTORY // _STEP + 1
 )
-
-# The Met Office measures once per quarter of an hour.
-_read_uk_observation = once_per_file(read_radar_uk, keep=HISTORY // timedelta(minutes=15) + 1)
 
 
 def sample_rain_history(
@@ -42,11 +40,11 @@ def sample_rain_history(
     analysis_at: datetime,
     data_dir: Path | None = None,
 ) -> list[RainSample]:
-    """One sample per radar file in the two hours before `analysis_at`, oldest first."""
+    """One sample per five minutes in the two hours before `analysis_at`, oldest first."""
     if data_dir is not None and is_uk_area(lat, lon):
-        return _from_files(
-            radar_files(radar_folder(data_dir)), _read_uk_observation, lat, lon, analysis_at
-        )
+        steps = range(HISTORY // _STEP, 0, -1)
+        moments = (analysis_at - step * _STEP for step in steps)
+        return uk_samples(radar_folder(data_dir), moments, lat, lon, analysis_at)
     if data_dir is not None and not is_knmi_area(lat, lon):
         german = _from_files(
             rv_files(rv_folder(data_dir)), _read_dwd_observation, lat, lon, analysis_at
