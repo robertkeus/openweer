@@ -26,7 +26,7 @@ struct MapPanel: View {
                 placeName: appState.locationName,
                 frames: showsRadar ? appState.playableFrames : [],
                 frame: showsRadar ? appState.currentFrame : nil,
-                basemap: BasemapStyle(colorScheme),
+                basemap: BasemapStyle(colorScheme, language: AppLanguage.shared.current),
                 tileBaseURL: APIClient.resolveBaseURL(),
                 insets: UIEdgeInsets(top: 0, left: Self.leading, bottom: bottom, right: 0),
                 animated: !reduceMotion,

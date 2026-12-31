@@ -1,6 +1,9 @@
-De regen op je toegangsscherm klopt nu ook als de app dicht is.
+OpenWeer werkt nu ook in België en Duitsland.
 
-• De Live Activity past zich aan zodra er een nieuw radarbeeld is, en verdwijnt als het droog blijft.
+• Radar tot twee uur vooruit, het weer nu en acht dagen vooruit, van Oostende tot Berlijn.
+• In Duitsland komen radar, metingen en verwachting van de weerdienst DWD.
+• De kaart is groter: het antwoord staat op één regel, met de radar eronder.
+• De Live Activity past zich aan bij elk nieuw radarbeeld, ook als de app dicht is, en verdwijnt als het droog blijft.
 • Je leest kloktijden: "Regen om 14:45", "Regen tot 15:30".
 • Op Apple Watch en in CarPlay staan de plek en het antwoord voluit.
 • Zet je regenmeldingen uit, dan blijven ze ook na een herstart uit.

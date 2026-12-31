@@ -3,11 +3,14 @@
 # Needs a running emulator of 1080 x 2424 (Pixel 9), set to Dutch for "nl" and to English for "en", fixtures/server.py, and the debug app:
 #   ./gradlew installDebug -PapiBase=http://10.0.2.2:8099
 # Then: fixtures/capture.sh [serial], and design/store/export-play.sh to render the artwork.
+# For another country: FIXTURE_PLACE="Berlin,52.52,13.405" for this script and for the server, SUFFIX=de for the
+# file names (play-main-de.png), and ONLY for the language of the app.
 set -euo pipefail
 cd "$(dirname "$0")"
 store=../../design/store app=nl.openweer.app
 adb() { command "${ADB:-adb}" ${SERIAL:+-s "$SERIAL"} "$@"; }
 SERIAL=${1:-}
+IFS=, read -r city lat lon <<<"${FIXTURE_PLACE:-Amsterdam,52.3676,4.9041}"
 
 shot() { sleep "${2:-1.2}"; adb exec-out screencap -p > "$store/play-$1.png"; }
 
@@ -36,14 +39,15 @@ tidy() {
   demo notifications -e visible false
 }
 
-# Amsterdam, onboarded, in language $1, with what $2 adds. Without a location, or the app would go there.
+# The place, onboarded, in language $1, with what $2 adds. Without a location, or the app would go there.
 start() {
+  adb shell cmd statusbar collapse
   adb shell am force-stop $app
   adb shell pm revoke $app android.permission.ACCESS_COARSE_LOCATION
   adb shell settings put system time_12_24 24
   adb shell "run-as $app sh -c 'mkdir -p shared_prefs && cat > shared_prefs/openweer.xml'" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map><boolean name="onboarded" value="true" /><string name="language">$1</string>${2:-}</map>
+<map><boolean name="onboarded" value="true" /><string name="language">$1</string><string name="place">{&quot;name&quot;:&quot;$city&quot;,&quot;at&quot;:{&quot;lat&quot;:$lat,&quot;lon&quot;:$lon}}</string>${2:-}</map>
 XML
   adb shell am start -W -n $app/.MainActivity >/dev/null
   tidy
@@ -51,24 +55,25 @@ XML
 }
 
 phone() {
-  local lang=$1 days=$2 ask=$3 question=$4 more=$5
+  local lang=$1 days=$2 ask=$3 question=$4 more=$5 name=${SUFFIX:-$1}
   adb shell cmd uimode night no >/dev/null
   start "$lang"
-  shot "main-$lang"
+  shot "main-$name"
   adb shell input swipe 385 2050 638 2050 700
-  shot "ahead-$lang" 4 # the other radar images load now
-  tap "$days"; shot "days-$lang"; adb shell input keyevent BACK; sleep 1
-  tap "$ask"; tap "$question"; shot "ask-$lang" 3.5
+  shot "ahead-$name" 4 # the other radar images load now
+  tap "$days"; shot "days-$name"; adb shell input keyevent BACK; sleep 1
+  tap "$ask"; tap "$question"; shot "ask-$name" 3.5
   # A favourite makes the alert come by itself, as soon as the app opens.
-  start "$lang" '<boolean name="alertsOn" value="true" /><string name="favorites">[{&quot;place&quot;:{&quot;name&quot;:&quot;Amsterdam&quot;,&quot;at&quot;:{&quot;lat&quot;:52.37,&quot;lon&quot;:4.9}},&quot;id&quot;:&quot;1&quot;}]</string>'
+  start "$lang" "<boolean name=\"alertsOn\" value=\"true\" /><string name=\"favorites\">[{&quot;place&quot;:{&quot;name&quot;:&quot;$city&quot;,&quot;at&quot;:{&quot;lat&quot;:$lat,&quot;lon&quot;:$lon}},&quot;id&quot;:&quot;1&quot;}]</string>"
   demo exit
   adb shell cmd statusbar expand-notifications; sleep 1.5
-  tap "$more"; adb exec-out screencap -p > /tmp/openweer-shade.png
+  tap "$more" 2>/dev/null || true # a lone alert is already open
+  adb exec-out screencap -p > /tmp/openweer-shade.png
   adb shell cmd statusbar collapse
-  crop "$lang"
+  crop "$name"
   adb shell cmd uimode night yes >/dev/null
   start "$lang"
-  shot "dark-$lang"
+  shot "dark-$name"
   adb shell cmd uimode night no >/dev/null
 }
 
@@ -89,12 +94,12 @@ PY
 }
 
 tablet() {
-  local lang=$1 ask=$2 question=$3
+  local lang=$1 ask=$2 question=$3 name=${SUFFIX:-$1}
   start "$lang" "" 12
-  shot "tab-main-$lang"
+  shot "tab-main-$name"
   adb shell input swipe 420 1390 1001 1390 700
-  shot "tab-ahead-$lang" 4
-  tap "$ask"; tap "$question"; shot "tab-ask-$lang" 3.5
+  shot "tab-ahead-$name" 4
+  tap "$ask"; tap "$question"; shot "tab-ask-$name" 3.5
 }
 
 # ONLY="phone-nl tablet-en" takes just those.

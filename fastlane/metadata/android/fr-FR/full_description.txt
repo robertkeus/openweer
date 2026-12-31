@@ -1,0 +1,31 @@
+Vais-je rester au sec ? OpenWeer répond en une phrase : « Sec jusqu'à 14:45. » Le radar de pluie et la frise du temps vous montrent pourquoi.
+
+Gratuit. Sans compte, sans publicité, sans pistage.
+
+L'app parle pour l'instant anglais et néerlandais.
+
+LA PLUIE, TOUTES LES CINQ MINUTES
+Radar de pluie pour la Belgique, les Pays-Bas et l'Allemagne, jusqu'à deux heures à l'avance. La France n'est pas couverte. Faites glisser la frise pour voir quand l'averse commence, si la pluie sera forte et quand il fera de nouveau sec. Vous pouvez aussi regarder plus loin, jusqu'à 24 heures à l'avance. La pluie est toujours bleue : plus c'est foncé, plus elle est forte.
+
+HUIT JOURS À L'AVANCE
+Température et précipitations pour les huit prochains jours. Touchez un jour pour voir la météo heure par heure.
+
+UNE ALERTE AVANT L'AVERSE
+Enregistrez un lieu en favori, choisissez combien de minutes à l'avance vous voulez être prévenu et à partir de quelle pluie. Tant que la même averse dure, il n'y a pas de deuxième alerte. Du calme la nuit ? Réglez des heures de silence.
+
+QUATRE WIDGETS
+La réponse avec les deux prochaines heures, la météo du moment, les prochains jours ou la carte de pluie. Sur votre écran d'accueil, à la taille que vous voulez, clair et sombre.
+
+POSEZ VOTRE QUESTION
+« Je peux partir à vélo ? » Posez votre question en anglais ou en néerlandais. Un modèle d'IA répond d'après la dernière mesure.
+
+SUR TABLETTE
+Radar, frise du temps et prochains jours côte à côte sur un seul écran.
+
+VIE PRIVÉE
+• L'app demande seulement votre position approximative, et fonctionne aussi sans.
+• Votre téléphone vérifie lui-même si la pluie arrive. Vos favoris restent sur votre appareil.
+• Aucune régie publicitaire et aucun outil d'analyse.
+
+OPEN SOURCE
+OpenWeer est un projet indépendant des Pays-Bas au code ouvert (MIT) ; il ne fait partie ni du KNMI ni du DWD. Radar, mesures et prévisions viennent des services météo néerlandais et allemand, le KNMI et le DWD (CC BY 4.0). Vos idées sont les bienvenues sur GitHub.

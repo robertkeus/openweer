@@ -1,0 +1,5 @@
+OpenWeer gibt es jetzt auch für Deutschland und Belgien.
+
+• Regenradar bis zwei Stunden voraus, das Wetter jetzt und acht Tage voraus.
+• In Deutschland kommen Radar, Messungen und Vorhersage vom DWD.
+• Das Widget mit der Regenkarte bleibt rund um deinen Ort.

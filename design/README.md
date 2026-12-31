@@ -24,6 +24,7 @@ Android keeps the same words, order and measures. Its own are the back arrow ins
 | `screens/android-*` | App with its states, dark, tablet, widgets with alerts, home screen and launcher icon |
 | `screens/store-*`, `store/` | App Store screenshots, header and search results image, with the app captures they hold; `store/export.sh` renders them into `fastlane/` |
 | `screens/store-play*`, `store/export-play.sh` | Google Play screenshots for phone and tablet, icon and feature graphic. The app captures are `store/play-*.png`; the script renders everything into `fastlane/metadata/android/` |
+| `screens/store-german*`, `store-french*`, `store-belgian*` | The same artwork for Germany and Belgium: other words, and captures of Berlin, Brussels and Antwerp (`store/*-de.png`, `*-fr.png`, `*-be.png`) |
 | `map/` | One black SVG per map layer, tinted by tokens |
 
 All weather, dates and radar frames are sample content, set on one invented moment: Tuesday 20 July 2027, 14:20. The shower is simulated; every chart and rain total is computed from the same field.

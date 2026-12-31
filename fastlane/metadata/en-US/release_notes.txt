@@ -1,6 +1,10 @@
-The rain on your Lock Screen is now right when the app is closed too.
+OpenWeer now works in Belgium and Germany too.
 
-• The Live Activity follows every new radar image, and goes away when it stays dry.
+• Radar up to two hours ahead, the weather now and eight days ahead, from Ostend to Berlin.
+• In Germany, radar, measurements and forecast come from the weather service DWD.
+• A bigger map: the answer is on one line, with the radar below it.
+• The Live Activity follows every new radar image, even when the app is closed, and goes away when it stays dry.
 • You read clock times: "Rain at 14:45", "Rain until 15:30".
+• Places on the map have their local names.
 • Apple Watch and CarPlay show the place and the answer in full.
 • If you turn rain alerts off, they stay off after a restart.

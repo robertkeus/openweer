@@ -29,6 +29,7 @@ struct MapFrame: Sendable {
         if inGermany { return place }
         let inBelgium = place.latitude < 50.75 || place.longitude < 3.3
             || (place.latitude < 51.2 && place.longitude < 5.6)
+            || (place.latitude < 51.42 && (4.2...5.15).contains(place.longitude)) // Antwerp and Turnhout
         return inBelgium ? .init(latitude: 50.6, longitude: 4.25) : .init(latitude: 52.1, longitude: 5)
     }
 
