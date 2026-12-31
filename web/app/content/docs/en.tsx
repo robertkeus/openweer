@@ -1,0 +1,162 @@
+import type { LegalText } from "~/content/legal/legal-text";
+import { MCP_URL, McpAddress } from "~/components/Mcp";
+import { Link } from "~/i18n/Link";
+
+const TOOLS = [
+  [
+    "get_rain",
+    "rain in a place: every five minutes for the next two hours, then per hour",
+  ],
+  ["get_rain_in_cities", "rain in twelve cities, to compare places"],
+  ["get_current_weather", "the latest measurements from the nearest station"],
+  ["get_daily_forecast", "the forecast per day, eight days ahead"],
+  ["get_hourly_forecast", "the forecast per hour, up to eight days ahead"],
+] as const;
+
+const ENDPOINTS = [
+  ["/api/rain/52.37/4.89", "rain in a place"],
+  ["/api/rain/places", "rain in twelve cities"],
+  ["/api/weather/52.37/4.89", "the latest measurements"],
+  ["/api/forecast/52.37/4.89", "the forecast per day"],
+  ["/api/forecast/52.37/4.89/hourly", "the forecast per hour"],
+] as const;
+
+export const en: LegalText = {
+  meta: {
+    title: "Weather API and MCP server for the Netherlands | OpenWeer",
+    description:
+      "Connect the weather in the Netherlands to your AI app with OpenWeer’s free MCP server, or use the open API. No account and no key needed.",
+  },
+  title: "Docs.",
+  lead: "The weather in your AI app or your own project. Free, no account.",
+  clauses: [
+    {
+      title: "MCP server",
+      body: (
+        <>
+          <p>
+            With MCP (Model Context Protocol) an AI app fetches data by itself.
+            OpenWeer’s MCP server gives the weather for any place in the
+            Netherlands, Belgium and Germany. It is free, you don’t need an
+            account or key, and it can only read. This is the address:
+          </p>
+          <McpAddress />
+        </>
+      ),
+    },
+    {
+      title: "Connecting",
+      body: (
+        <>
+          <ul>
+            <li>
+              <strong>Claude:</strong> open <em>Connectors</em> in the settings,
+              add a custom connector and paste the address.
+            </li>
+            <li>
+              <strong>Claude Code:</strong> run this in your terminal:{" "}
+              <code className="[overflow-wrap:anywhere]">
+                claude mcp add --transport http openweer {MCP_URL}
+              </code>
+            </li>
+            <li>
+              <strong>Other apps:</strong> add a remote MCP server with this
+              address. Choose <em>Streamable HTTP</em> if the app asks for the
+              type, and no authentication.
+            </li>
+          </ul>
+          <p>
+            Then ask something like: “Can I cycle home in Utrecht at five
+            without getting wet?”
+          </p>
+        </>
+      ),
+    },
+    {
+      title: "Tools",
+      body: (
+        <ul>
+          {TOOLS.map(([name, what]) => (
+            <li key={name}>
+              <code>{name}</code>: {what}.
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      title: "API",
+      body: (
+        <>
+          <p>
+            You can fetch the same data as JSON, with the latitude and longitude
+            in the address. These examples are for Amsterdam:
+          </p>
+          <ul>
+            {ENDPOINTS.map(([path, what]) => (
+              <li key={path}>
+                <a href={path}>
+                  <code className="[overflow-wrap:anywhere]">{path}</code>
+                </a>
+                : {what}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            The full description is in{" "}
+            <a href="/api/openapi.json">
+              <code>/api/openapi.json</code>
+            </a>
+            .
+          </p>
+        </>
+      ),
+    },
+    {
+      title: "Conditions",
+      body: (
+        <ul>
+          <li>
+            Credit KNMI, and for Germany also DWD, as the source
+            (CC&nbsp;BY&nbsp;4.0) when you share the data.
+          </li>
+          <li>
+            Meant for personal and non-commercial use, see the{" "}
+            <Link to="/terms">terms</Link>. If you send too many requests in a
+            row, you won’t get an answer for a moment.
+          </li>
+          <li>
+            Only for the Netherlands, Belgium and Germany. Measurements come
+            from the nearest KNMI or DWD weather station, up to 75 kilometres
+            away. That is why part of Belgium has no measurements. For warnings,
+            always check{" "}
+            <a
+              href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              knmi.nl
+            </a>
+            , for Belgium{" "}
+            <a
+              href="https://www.meteo.be/en"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              meteo.be
+            </a>{" "}
+            and for Germany{" "}
+            <a
+              href="https://www.dwd.de"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              dwd.de
+            </a>
+            .
+          </li>
+        </ul>
+      ),
+    },
+  ],
+};
