@@ -1,0 +1,5 @@
+OpenWeer werkt nu ook in België en Duitsland.
+
+• Radar tot twee uur vooruit, het weer nu en acht dagen vooruit, van Oostende tot Berlijn.
+• In Duitsland komen radar, metingen en verwachting van de weerdienst DWD.
+• De widget met de regenkaart toont het land waar je bent.

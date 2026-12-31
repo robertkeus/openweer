@@ -1,0 +1,1 @@
+niederschlagsradar,wetterradar,regen,regenalarm,schauer,vorhersage,wetterbericht,gewitter,dwd,widget
