@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { Frame } from "~/lib/api";
+import { COVERAGE } from "~/lib/geolocation";
 import {
   mapScale,
   type MapScale,
@@ -39,7 +40,13 @@ export interface RadarMapProps {
   onControls?: (controls: { zoomIn: () => void; zoomOut: () => void }) => void;
 }
 
-const NL_BOUNDS: [number, number, number, number] = [3.0, 50.6, 7.4, 53.7];
+/** Where there are radar tiles. */
+const TILE_BOUNDS: [number, number, number, number] = [
+  COVERAGE.minLon,
+  COVERAGE.minLat,
+  COVERAGE.maxLon,
+  COVERAGE.maxLat,
+];
 const NL_VIEW: [number, number, number, number] = [3.3, 50.8, 7.2, 53.5];
 const REGION_ZOOM = 7.4;
 const NARROW_PX = 640;
@@ -178,7 +185,7 @@ export function RadarMap({
         type: "raster",
         tiles: [radarTileUrl(frame.id, theme)],
         tileSize: 256,
-        bounds: NL_BOUNDS,
+        bounds: TILE_BOUNDS,
         minzoom: 6,
         maxzoom: 10,
       });
@@ -268,7 +275,7 @@ export function RadarMap({
       ref={containerRef}
       className="size-full"
       role="region"
-      aria-label="Regenradar Nederland"
+      aria-label="Regenradar Nederland en België"
     />
   );
 }

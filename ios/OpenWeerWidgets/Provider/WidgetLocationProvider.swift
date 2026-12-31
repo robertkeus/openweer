@@ -22,7 +22,7 @@ final class WidgetLocationProvider: NSObject, CLLocationManagerDelegate, @unchec
 
         // First try the cached location — instant, no prompt, no network.
         if let cached = manager.location?.coordinate,
-           NLBoundingBox.contains(cached) {
+           RadarCoverage.contains(cached) {
             return cached
         }
 
@@ -51,7 +51,7 @@ final class WidgetLocationProvider: NSObject, CLLocationManagerDelegate, @unchec
     func locationManager(_ manager: CLLocationManager,
                          didUpdateLocations locations: [CLLocation]) {
         let coord = locations.last?.coordinate
-        let valid = coord.map(NLBoundingBox.contains) ?? false
+        let valid = coord.map(RadarCoverage.contains) ?? false
         continuation?.resume(returning: valid ? coord : nil)
         continuation = nil
     }

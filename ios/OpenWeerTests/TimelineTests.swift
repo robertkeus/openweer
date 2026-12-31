@@ -93,7 +93,7 @@ final class TimelineTests: LanguageTestCase {
 
     func test_failures() {
         XCTAssertEqual(LoadFailure(URLError(.notConnectedToInternet), since: nil), .offline)
-        XCTAssertEqual(LoadFailure(APIError.outOfBounds(lat: 48, lon: 2), since: nil), .outsideNL)
+        XCTAssertEqual(LoadFailure(APIError.outOfBounds(lat: 48, lon: 2), since: nil), .outsideRadar)
         XCTAssertEqual(LoadFailure(APIError.http(status: 503, path: "/api/rain", body: nil), since: F.now),
                        .silent(since: F.now))
     }

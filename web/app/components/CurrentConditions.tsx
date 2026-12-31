@@ -27,7 +27,7 @@ export function CurrentConditions({
   if (weather === null) {
     return (
       <p className="border-t border-ink py-6 text-sm text-muted">
-        Metingen zijn even niet beschikbaar.
+        Voor deze plek zijn er nu geen metingen.
       </p>
     );
   }

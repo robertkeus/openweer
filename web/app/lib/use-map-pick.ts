@@ -1,7 +1,7 @@
 /** Double-click or double-tap on the map picks a place instead of zooming. */
 
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { isInNetherlands, roundCoord } from "./geolocation";
+import { isCovered, roundCoord } from "./geolocation";
 import { reverseGeocode } from "./use-geolocation";
 
 export interface PickedPlace {
@@ -22,7 +22,7 @@ export function listenForPicks(
 
   const pick = (x: number, y: number) => {
     const { lng, lat } = map.unproject([x, y]);
-    if (!isInNetherlands({ lat, lon: lng })) return;
+    if (!isCovered({ lat, lon: lng })) return;
     const place = { lat: roundCoord(lat), lon: roundCoord(lng) };
     const fallback = `${place.lat.toFixed(2).replace(".", ",")}° N, ${place.lon.toFixed(2).replace(".", ",")}° O`;
     void reverseGeocode(place.lat, place.lon).then((name) =>

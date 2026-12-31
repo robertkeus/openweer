@@ -20,7 +20,7 @@ from fastapi import APIRouter, HTTPException, status
 from fastapi import Path as PathParam
 from pydantic import BaseModel, Field
 
-from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.api._errors import upstream_url_guard
 from openweer.api.routes._open_meteo import (
     CACHE_TTL_S,
@@ -78,8 +78,8 @@ _cache: dict[tuple[float, float], tuple[float, ForecastResponse]] = {}
 
 @router.get("/forecast/{lat}/{lon}", response_model=ForecastResponse)
 async def forecast(
-    lat: Annotated[float, PathParam(ge=NL_LAT_MIN, le=NL_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=NL_LON_MIN, le=NL_LON_MAX, examples=[4.89])],
+    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
+    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
 ) -> ForecastResponse:
     rlat = round(lat, 2)
     rlon = round(lon, 2)

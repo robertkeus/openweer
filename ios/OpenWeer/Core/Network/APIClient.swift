@@ -40,19 +40,19 @@ actor APIClient {
     }
 
     func rain(at coord: CLLocationCoordinate2D) async throws -> RainResponse {
-        try guardNL(coord)
+        try guardCovered(coord)
         return try await get("/api/rain/\(Self.path(coord))",
                              as: RainResponse.self)
     }
 
     func weather(at coord: CLLocationCoordinate2D) async throws -> WeatherResponse {
-        try guardNL(coord)
+        try guardCovered(coord)
         return try await get("/api/weather/\(Self.path(coord))",
                              as: WeatherResponse.self)
     }
 
     func forecast(at coord: CLLocationCoordinate2D) async throws -> ForecastResponse {
-        try guardNL(coord)
+        try guardCovered(coord)
         return try await get("/api/forecast/\(Self.path(coord))",
                              as: ForecastResponse.self)
     }
@@ -69,8 +69,8 @@ actor APIClient {
         String(format: "%.2f/%.2f", c.latitude, c.longitude)
     }
 
-    private func guardNL(_ c: CLLocationCoordinate2D) throws {
-        guard NLBoundingBox.contains(c) else {
+    private func guardCovered(_ c: CLLocationCoordinate2D) throws {
+        guard RadarCoverage.contains(c) else {
             throw APIError.outOfBounds(lat: c.latitude, lon: c.longitude)
         }
     }

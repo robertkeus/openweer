@@ -8,7 +8,7 @@ extension APIClient {
     /// Backed by `/api/forecast/{lat}/{lon}/hourly` — HARMONIE-AROME for the
     /// first ~48 hours, ECMWF IFS beyond. Per-slot `source` indicates which.
     func hourlyForecast(at coord: CLLocationCoordinate2D) async throws -> HourlyForecastResponse {
-        guard NLBoundingBox.contains(coord) else {
+        guard RadarCoverage.contains(coord) else {
             throw APIError.outOfBounds(lat: coord.latitude, lon: coord.longitude)
         }
         return try await getInternal(

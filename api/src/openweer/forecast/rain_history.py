@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from openweer.forecast.file_cache import once_per_file
-from openweer.forecast.rain_2h import RainSample, sample_grid
+from openweer.forecast.rain_2h import RainSample, sample_grids
 from openweer.tiler.radar_hdf5 import read_radar_hdf5
 
 HISTORY = timedelta(hours=2)
@@ -30,7 +30,7 @@ def sample_rain_history(
         moment = _moment_in_name(path)
         if moment is None or not analysis_at - HISTORY <= moment < analysis_at:
             continue
-        samples.extend(sample_grid(grid, lat, lon, analysis_at) for grid in _read_observation(path))
+        samples.extend(sample_grids(_read_observation(path), lat, lon, analysis_at))
     return samples
 
 

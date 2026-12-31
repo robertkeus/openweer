@@ -6,7 +6,7 @@
  * rounds for *analytics*, not for on-device personalisation).
  */
 
-import { isInNetherlands } from "./geolocation";
+import { isCovered } from "./geolocation";
 import type { ResolvedLocation } from "./use-geolocation";
 
 export const STORAGE_KEY = "openweer-location";
@@ -26,7 +26,7 @@ export function getStoredLocation(): StoredLocation | null {
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (!isStored(parsed)) return null;
-    if (!isInNetherlands({ lat: parsed.lat, lon: parsed.lon })) return null;
+    if (!isCovered({ lat: parsed.lat, lon: parsed.lon })) return null;
     return parsed;
   } catch {
     return null;

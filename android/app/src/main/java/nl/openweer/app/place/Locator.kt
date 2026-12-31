@@ -33,7 +33,7 @@ class Locator(private val context: Context) {
     /** The place the phone is at; null without permission, without a position, or outside the radar. */
     suspend fun here(): Place? {
         if (!allowed) return null
-        val at = position()?.takeIf { it.inNetherlands } ?: return null
+        val at = position()?.takeIf { it.isCovered } ?: return null
         return Place(nameOf(at) ?: tr("Mijn locatie", "My location"), at)
     }
 

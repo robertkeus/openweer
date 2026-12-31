@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from openweer.forecast.file_cache import once_per_file
-from openweer.forecast.rain_2h import RainSample, sample_grid
+from openweer.forecast.rain_2h import RainSample, sample_grids
 from openweer.tiler.harmonie_grib import read_harmonie_tar
 from openweer.tiler.pipeline import HARMONIE_FORECAST_HOURS
 
@@ -27,4 +27,4 @@ def sample_harmonie_at_point(
     `analysis_at` is the slider's t=0, the radar analysis time, so the samples
     line up with those of the nowcast.
     """
-    return [sample_grid(grid, lat, lon, analysis_at) for grid in _read_run(tar_path)]
+    return sample_grids(_read_run(tar_path), lat, lon, analysis_at)

@@ -13,7 +13,7 @@ import okhttp3.Request
 /** A place someone searched for, with the region that tells it apart: "Stichtse Vecht, Utrecht". */
 data class FoundPlace(val id: Long, val place: Place, val region: String?)
 
-/** Finds Dutch places by name, through OpenStreetMap's own search. */
+/** Finds places in the Netherlands and Belgium by name, through OpenStreetMap's own search. */
 class Nominatim(private val base: String = "https://nominatim.openstreetmap.org", private val client: OkHttpClient = httpClient) {
     @Serializable
     private data class Hit(
@@ -33,17 +33,25 @@ class Nominatim(private val base: String = "https://nominatim.openstreetmap.org"
             .addQueryParameter("q", query)
             .addQueryParameter("format", "jsonv2")
             .addQueryParameter("limit", "8")
-            .addQueryParameter("countrycodes", "nl")
+            .addQueryParameter("countrycodes", "nl,be")
             .addQueryParameter("accept-language", "nl")
             .build()
         val hits = withContext(Dispatchers.IO) {
             client.fetch(Request.Builder().url(url).build()).use { AppJson.decodeFromString<List<Hit>>(it.body.bytesUpTo(LARGEST).decodeToString()) }
         }
-        return hits.distinctBy { it.id }.mapNotNull { hit ->
+        val found = hits.distinctBy { it.id }.mapNotNull { hit ->
             val parts = hit.displayName.split(",").map { it.trim() }
             val place = Place(hit.name.ifEmpty { parts.first() }, Coordinate(hit.lat, hit.lon))
             val region = parts.drop(1).filter { "nederland" !in it.lowercase() }.take(2).joinToString(", ")
-            FoundPlace(hit.id, place, region.ifEmpty { null }).takeIf { place.at.inNetherlands && place.name.isNotEmpty() }
+            FoundPlace(hit.id, place, region.ifEmpty { null }).takeIf { place.at.isCovered && place.name.isNotEmpty() }
         }
+        return found.filterIndexed { i, one -> found.take(i).none { it.place.isSameAs(one.place) } }
     }
+
+    /**
+     * OpenStreetMap lists a town, its district and its municipality apart.
+     * A namesake more than about 10 km away is another place.
+     */
+    private fun Place.isSameAs(other: Place) =
+        name.equals(other.name, ignoreCase = true) && at.isNear(other.at, degrees = 0.1)
 }

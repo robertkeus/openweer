@@ -14,16 +14,27 @@ import org.junit.Test
 
 class PlaceTest {
     @get:Rule val dutch = Speaks()
+    private val arlon = Coordinate(49.68, 5.81)
 
     @Test fun `positions are rounded to about a kilometre`() {
         assertEquals(Coordinate(52.37, 4.9), Coordinate(52.36761, 4.90413).rounded)
         assertEquals(Coordinate(52.07, 5.13), Favorite.of(Place("Thuis", Coordinate(52.072072072, 5.1307791))).place.at)
     }
 
-    @Test fun `the radar covers the Netherlands and nothing much beyond`() {
-        assertTrue(Place.cities.all { it.at.inNetherlands })
-        assertFalse(Coordinate(51.5, -0.12).inNetherlands)
-        assertFalse(Coordinate(48.85, 2.35).inNetherlands)
+    @Test fun `the radar covers the Netherlands and Belgium and not much beyond`() {
+        assertTrue(Place.cities.all { it.at.isCovered })
+        assertTrue(arlon.isCovered)
+        assertTrue(Coordinate(51.09, 2.59).isCovered) // De Panne
+        assertFalse(Coordinate(51.5, -0.12).isCovered)
+        assertFalse(Coordinate(48.85, 2.35).isCovered)
+    }
+
+    @Test fun `the country map shows the country you are in`() {
+        val netherlands = Place.amsterdam.at.countryCentre
+        assertTrue(Place.cities.all { it.at.countryCentre == netherlands })
+        listOf(arlon, Coordinate(50.85, 4.35), Coordinate(51.23, 2.92), Coordinate(50.63, 5.57)).forEach {
+            assertEquals(Coordinate(50.6, 4.25), it.countryCentre) // Arlon, Brussels, Ostend, Liège
+        }
     }
 
     @Test fun `a favourite survives being saved, also with settings from the future`() {

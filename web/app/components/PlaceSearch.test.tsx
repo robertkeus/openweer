@@ -29,7 +29,7 @@ describe("PlaceSearch", () => {
     );
   });
 
-  it("shows an error when geolocation reports the user is outside NL", async () => {
+  it("shows an error when geolocation reports the user is outside the radar", async () => {
     const original = global.navigator;
     Object.defineProperty(global, "navigator", {
       value: {
@@ -62,7 +62,7 @@ describe("PlaceSearch", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /buiten Nederland/,
+      /buiten Nederland en België/,
     );
 
     Object.defineProperty(global, "navigator", {

@@ -2,11 +2,13 @@ import CoreLocation
 import SwiftUI
 
 /// The Netherlands as plain outlines, for places without a live map: the
-/// welcome screen and the widgets. Same look as the basemap in the app.
+/// welcome screen, and with Belgium the widgets. Same look as the basemap in the app.
 struct OutlineMap: View {
     /// Rain to draw, as squares in map kilometres.
     let cells: [Cell]
     let window: Window
+    /// Belgium as a country of its own, instead of part of what lies around.
+    var showsBelgium = false
     /// Outlines and rain in one ink, for tinted widgets.
     var monochrome = false
 
@@ -48,6 +50,7 @@ struct OutlineMap: View {
             }
             if !monochrome {
                 fill(outline.neighbours, .owAbroad)
+                fill(outline.belgium, showsBelgium ? .owLand : .owAbroad)
                 fill(outline.land, .owLand)
                 stroke(outline.graticule, .owGraticule, 0.35)
                 stroke(outline.rivers, .owRiver, 0.7)
@@ -60,7 +63,9 @@ struct OutlineMap: View {
                 context.fill(path, with: .color(monochrome ? .primary.opacity(0.25 + 0.12 * Double(level))
                                                            : RainClass.color(level)))
             }
-            stroke(outline.coast, monochrome ? .primary : .owCoast, 0.5)
+            var borders = outline.coast
+            if showsBelgium { borders.addPath(outline.belgium) } // in one stroke: they share a border
+            stroke(borders, monochrome ? .primary : .owCoast, 0.5)
         }
         .background(monochrome ? Color.clear : Color.owSea)
         .accessibilityHidden(true)
@@ -98,13 +103,13 @@ enum OutlineProjection {
 
 /// Natural Earth outlines, clipped to the Low Countries.
 private struct Outline {
-    let neighbours, land, rivers, lakes, narrows, coast, graticule: Path
+    let neighbours, belgium, land, rivers, lakes, narrows, coast, graticule: Path
     let shower: [OutlineMap.Cell]
 
     static let shared = Outline()
 
     private struct File: Decodable {
-        let neighbours, land, rivers, lakes, narrows, coast: String
+        let neighbours, belgium, land, rivers, lakes, narrows, coast: String
         let shower: [String]
     }
 
@@ -115,6 +120,7 @@ private struct Outline {
             preconditionFailure("outline.json is missing from the bundle")
         }
         neighbours = Path(outline: file.neighbours)
+        belgium = Path(outline: file.belgium)
         land = Path(outline: file.land)
         rivers = Path(outline: file.rivers)
         lakes = Path(outline: file.lakes)
@@ -124,9 +130,9 @@ private struct Outline {
         for longitude in 2...9 {
             let x = OutlineProjection.point(.init(latitude: 52, longitude: Double(longitude))).x
             lines.move(to: CGPoint(x: x, y: 0))
-            lines.addLine(to: CGPoint(x: x, y: 448))
+            lines.addLine(to: CGPoint(x: x, y: 700))
         }
-        for latitude in 51...54 {
+        for latitude in 49...54 {
             let y = OutlineProjection.point(.init(latitude: Double(latitude), longitude: 5)).y
             lines.move(to: CGPoint(x: 0, y: y))
             lines.addLine(to: CGPoint(x: 528, y: y))

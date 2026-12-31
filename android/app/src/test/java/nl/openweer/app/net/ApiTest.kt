@@ -42,7 +42,7 @@ class ApiTest {
     }
 
     @Test fun `places the radar does not cover are never sent`() {
-        assertThrows(OutsideNetherlands::class.java) { runBlocking { api.rain(Coordinate(48.85, 2.35)) } }
+        assertThrows(OutsideRadar::class.java) { runBlocking { api.rain(Coordinate(48.85, 2.35)) } }
         assertEquals(0, server.requestCount)
     }
 
@@ -118,10 +118,19 @@ class ApiTest {
     @Test fun `search results have a name and a region`() = runBlocking {
         answer(
             """[{"place_id":1,"lat":"52.13","lon":"5.04","name":"Maarssen","display_name":"Maarssen, Stichtse Vecht, Utrecht, Nederland"},
-               {"place_id":2,"lat":"50.0","lon":"5.0","name":"Te ver","display_name":"Te ver"}]""",
+               {"place_id":2,"lat":"48.9","lon":"5.0","name":"Te ver","display_name":"Te ver"}]""",
         )
         val found = Nominatim(base).search("maars").single()
         assertEquals("Maarssen" to "Stichtse Vecht, Utrecht", found.place.name to found.region)
-        assertEquals("nl", server.takeRequest().url.queryParameter("countrycodes"))
+        assertEquals("nl,be", server.takeRequest().url.queryParameter("countrycodes"))
+    }
+
+    @Test fun `a town and its district are one result, a namesake elsewhere is another`() = runBlocking {
+        answer(
+            """[{"place_id":1,"lat":"50.0023","lon":"5.7173","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
+               {"place_id":2,"lat":"50.0840","lon":"5.7355","name":"Bastenaken","display_name":"Bastenaken, Luxemburg, Wallonië, België"},
+               {"place_id":3,"lat":"50.6000","lon":"4.7000","name":"Bastenaken","display_name":"Bastenaken, Namen, Wallonië, België"}]""",
+        )
+        assertEquals(listOf(1L, 3L), Nominatim(base).search("bastenaken").map { it.id })
     }
 }

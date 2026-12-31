@@ -12,8 +12,18 @@ data class Coordinate(val lat: Double, val lon: Double) {
      */
     val rounded get() = Coordinate((lat * 100).roundToInt() / 100.0, (lon * 100).roundToInt() / 100.0)
 
-    /** The area the radar covers. */
-    val inNetherlands get() = lat in 50.75..53.48 && lon in 3.36..7.22
+    /** The Netherlands and Belgium: where the server has radar tiles. */
+    val isCovered get() = lat in 49.4..53.7 && lon in 2.4..7.4
+
+    /**
+     * The middle of the Netherlands, or of Belgium for a place there. By rough
+     * lines: right on the border either country will do.
+     */
+    val countryCentre: Coordinate
+        get() {
+            val inBelgium = lat < 50.75 || lon < 3.3 || (lat < 51.2 && lon < 5.6)
+            return if (inBelgium) Coordinate(50.6, 4.25) else Coordinate(52.1, 5.0)
+        }
 
     fun isNear(other: Coordinate, degrees: Double = 0.001) =
         abs(lat - other.lat) < degrees && abs(lon - other.lon) < degrees

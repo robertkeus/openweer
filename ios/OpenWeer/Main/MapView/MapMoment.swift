@@ -39,7 +39,7 @@ private extension LoadFailure {
             return L("Geen nieuw radarbeeld sinds \(Fmt.timeOrDay(since, now: Date()))")
         case .silent(nil): return L("Geen radarbeeld")
         case .offline:     return L("Geen internet")
-        case .outsideNL:   return L("Buiten Nederland")
+        case .outsideRadar:   return L("Buiten bereik")
         }
     }
 }

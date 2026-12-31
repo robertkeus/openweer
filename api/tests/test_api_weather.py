@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -10,6 +11,8 @@ import pytest
 from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
+from openweer.api.routes import weather
+from openweer.forecast.observations import StationObservation
 from openweer.settings import Settings
 
 
@@ -35,9 +38,9 @@ async def test_weather_503_when_no_observations_yet(
 @pytest.mark.parametrize(
     "lat, lon",
     [
-        (49.99, 4.89),  # too far south
+        (49.39, 4.89),  # too far south
         (54.01, 4.89),  # too far north
-        (52.37, 2.99),  # too far west
+        (52.37, 2.39),  # too far west
         (52.37, 8.01),  # too far east
     ],
 )
@@ -46,3 +49,38 @@ async def test_weather_rejects_out_of_bbox(
 ) -> None:
     r = await client.get(f"/api/weather/{lat}/{lon}")
     assert r.status_code == 422
+
+
+def _observation(distance_km: float) -> StationObservation:
+    return StationObservation(
+        station_id="06380",
+        station_name="Maastricht Airport",
+        lat=50.91,
+        lon=5.76,
+        height_m=114.0,
+        distance_km=distance_km,
+        observed_at=datetime(2026, 12, 31, 9, 30, tzinfo=UTC),
+        temperature_c=4.0,
+        wind_speed_mps=5.0,
+        wind_gust_mps=None,
+        wind_direction_deg=230.0,
+        humidity_pct=88.0,
+        pressure_hpa=1012.0,
+        rainfall_1h_mm=0.0,
+        rainfall_24h_mm=1.2,
+        cloud_cover_octas=7.0,
+        visibility_m=20000.0,
+        weather_code=None,
+    )
+
+
+@pytest.mark.parametrize("distance_km, status", [(54.0, 200), (136.0, 404)])
+async def test_only_uses_a_station_nearby(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch, distance_km: float, status: int
+) -> None:
+    """Brussels is 54 km from a KNMI station, Arlon 136 km."""
+    monkeypatch.setattr(weather, "latest_observation_path", lambda _: Path("obs.nc"))
+    monkeypatch.setattr(
+        weather, "nearest_station_observation", lambda *_: _observation(distance_km)
+    )
+    assert (await client.get("/api/weather/50.85/4.35")).status_code == status

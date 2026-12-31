@@ -18,7 +18,7 @@ enum APIError: Error, CustomStringConvertible, Sendable {
         case .decoding(let path, let underlying):
             return "Decode failure for \(path): \(underlying)"
         case .outOfBounds(let lat, let lon):
-            return "Coordinates outside NL bbox: \(lat),\(lon)"
+            return "Coordinates outside radar coverage: \(lat),\(lon)"
         }
     }
 }

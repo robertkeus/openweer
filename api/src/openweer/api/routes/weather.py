@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi import Path as PathParam
 from pydantic import BaseModel
 
-from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 from openweer.api.dependencies import AppState, get_state
 from openweer.forecast.observations import (
     StationObservation,
@@ -19,6 +19,10 @@ from openweer.forecast.observations import (
 )
 
 router = APIRouter(prefix="/api", tags=["weather"])
+
+# KNMI measures in the Netherlands only. Further away, as in the Ardennes, the
+# nearest station says nothing about the weather at the place itself.
+_MAX_STATION_KM = 75.0
 
 ConditionKind = Literal[
     "clear",
@@ -67,8 +71,8 @@ class WeatherResponse(BaseModel):
 @router.get("/weather/{lat}/{lon}", response_model=WeatherResponse)
 async def weather(
     state: Annotated[AppState, Depends(get_state)],
-    lat: Annotated[float, PathParam(ge=NL_LAT_MIN, le=NL_LAT_MAX, examples=[52.37])],
-    lon: Annotated[float, PathParam(ge=NL_LON_MIN, le=NL_LON_MAX, examples=[4.89])],
+    lat: Annotated[float, PathParam(ge=COVER_LAT_MIN, le=COVER_LAT_MAX, examples=[52.37])],
+    lon: Annotated[float, PathParam(ge=COVER_LON_MIN, le=COVER_LON_MAX, examples=[4.89])],
 ) -> WeatherResponse:
     raw_dir = state.settings.data_dir / "raw" / "10-minute-in-situ-meteorological-observations"
     nc_path = await asyncio.to_thread(latest_observation_path, raw_dir)
@@ -78,6 +82,11 @@ async def weather(
             detail="Geen waarnemingen beschikbaar.",
         )
     obs = await asyncio.to_thread(nearest_station_observation, nc_path, lat, lon)
+    if obs.distance_km > _MAX_STATION_KM:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Er staat geen KNMI-station in de buurt van deze plek.",
+        )
     return _to_response(obs)
 
 

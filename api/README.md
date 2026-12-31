@@ -30,7 +30,7 @@ src/openweer/
 └── api/               # FastAPI app
     ├── app.py           lifespan, middleware, CSP, rate limit
     ├── dependencies.py  shared deps
-    ├── security.py      input validation, NL bbox check
+    ├── security.py      input validation, coverage check
     ├── mcp_server.py    the same data as tools for AI assistants (MCP)
     └── routes/          health, frames, rain, weather, forecast, chat
 ```
@@ -70,7 +70,7 @@ All endpoints are public, read-only, JSON. Rate-limited at the Caddy edge in pro
 | `POST /api/mcp` | MCP server (Streamable HTTP, stateless); see the [root README](../README.md#mcp-server) |
 | `GET /tiles/{layer}/{z}/{x}/{y}.png` | XYZ tiles, served by Caddy directly |
 
-Coordinates must fall inside the NL bbox; filenames are validated against path traversal. See [`api/security.py`](src/openweer/api/security.py) and the OWASP commitments in [`../CLAUDE.md`](../CLAUDE.md).
+Coordinates must fall inside the Netherlands and Belgium ([`api/_bbox.py`](src/openweer/api/_bbox.py)). A place without radar data gets a 503 instead of "dry", and one further than 75 km from a KNMI station gets a 404 for `/api/weather`; filenames are validated against path traversal. See [`api/security.py`](src/openweer/api/security.py) and the OWASP commitments in [`../CLAUDE.md`](../CLAUDE.md).
 
 ## Scripts
 

@@ -26,11 +26,12 @@ enum KnownLocations {
     ]
 }
 
-enum NLBoundingBox {
-    static let minLat = 50.75
-    static let maxLat = 53.48
-    static let minLon = 3.36
-    static let maxLon = 7.22
+/// The Netherlands and Belgium: where the server has radar tiles.
+enum RadarCoverage {
+    static let minLat = 49.4
+    static let maxLat = 53.7
+    static let minLon = 2.4
+    static let maxLon = 7.4
 
     static func contains(_ c: CLLocationCoordinate2D) -> Bool {
         c.latitude  >= minLat && c.latitude  <= maxLat &&

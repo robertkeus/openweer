@@ -39,7 +39,7 @@ fun AnswerBlock(model: MainModel, roomy: Boolean) {
             failure != null -> {
                 LineHeadline(failure.title, roomy)
                 Copy(failure.explanation, size = 14)
-                if (failure != Failure.OutsideNetherlands) {
+                if (failure != Failure.OutsideRadar) {
                     Spacer(Modifier.height(2.dp))
                     WideButton(tr("Nu opnieuw proberen", "Try again now"), R.drawable.ic_renew, onClick = model::reload)
                 }
@@ -72,7 +72,7 @@ private val Failure.title: String
     get() = when (this) {
         is Failure.Silent -> tr("De radar\nligt stil.", "The radar\nis down.")
         Failure.Offline -> tr("Geen\nverbinding.", "No\nconnection.")
-        Failure.OutsideNetherlands -> tr("Buiten\nbeeld.", "Out of\nrange.")
+        Failure.OutsideRadar -> tr("Buiten\nbeeld.", "Out of\nrange.")
     }
 
 private val Failure.explanation: String
@@ -85,8 +85,8 @@ private val Failure.explanation: String
             "Zonder internet kunnen we de radar niet ophalen. We proberen het elke minuut opnieuw.",
             "Without internet we can't fetch the radar. We try again every minute.",
         )
-        Failure.OutsideNetherlands -> tr(
-            "De radar dekt alleen Nederland. Schuif de kaart terug of kies een plek.",
-            "The radar only covers the Netherlands. Move the map back or pick a place.",
+        Failure.OutsideRadar -> tr(
+            "De radar dekt alleen Nederland en België. Schuif de kaart terug of kies een plek.",
+            "The radar only covers the Netherlands and Belgium. Move the map back or pick a place.",
         )
     }

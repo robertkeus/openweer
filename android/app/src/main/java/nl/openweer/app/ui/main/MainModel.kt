@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import nl.openweer.app.background.Refresh
 import nl.openweer.app.net.Api
 import nl.openweer.app.net.HttpError
-import nl.openweer.app.net.OutsideNetherlands
+import nl.openweer.app.net.OutsideRadar
 import nl.openweer.app.net.orNull
 import nl.openweer.app.place.Coordinate
 import nl.openweer.app.place.Locator
@@ -40,7 +40,7 @@ sealed interface Failure {
     /** The server works, but there is no current radar image. */
     data class Silent(val since: Instant?) : Failure
     data object Offline : Failure
-    data object OutsideNetherlands : Failure
+    data object OutsideRadar : Failure
 }
 
 /** Loads the weather for the place on screen and moves the timeline. */
@@ -125,7 +125,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Back to where the phone is, or [onUnknown] when it cannot tell or is not in the Netherlands. */
+    /** Back to where the phone is, or [onUnknown] when it cannot tell or is outside the radar. */
     fun recenter(onUnknown: () -> Unit) {
         viewModelScope.launch { locator.here()?.let(::goTo) ?: onUnknown() }
     }
@@ -207,7 +207,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
             rain = null
             val since = Timeline.staleSince(allFrames, now)
             failure = when (e) {
-                is OutsideNetherlands -> Failure.OutsideNetherlands
+                is OutsideRadar -> Failure.OutsideRadar
                 is HttpError -> Failure.Silent(since)
                 is IOException -> Failure.Offline
                 else -> Failure.Silent(since)

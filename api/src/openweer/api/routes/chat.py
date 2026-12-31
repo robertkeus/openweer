@@ -167,6 +167,8 @@ async def _build_cities_block(state: AppState, language: str) -> str | None:
 
     summaries = []
     for city, nc in zip(MAJOR_CITIES, nowcasts, strict=True):
+        if not nc.samples:
+            continue  # no radar data is not the same as dry
         samples = [
             ChatRainSample(
                 minutes_ahead=s.minutes_ahead,

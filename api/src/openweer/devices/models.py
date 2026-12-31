@@ -1,6 +1,6 @@
 """Pydantic models for the device + favorites + alert-prefs API boundary.
 
-Coordinate validation reuses the NL bounding box from `api._bbox`. Coords
+Coordinate validation reuses the coverage box from `api._bbox`. Coords
 are rounded to two decimals before persistence (CLAUDE.md A09: never log
 or store full-precision PII-adjacent location data).
 """
@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from openweer.api._bbox import NL_LAT_MAX, NL_LAT_MIN, NL_LON_MAX, NL_LON_MIN
+from openweer.api._bbox import COVER_LAT_MAX, COVER_LAT_MIN, COVER_LON_MAX, COVER_LON_MIN
 
 LeadTime = Literal[15, 30, 60]
 Intensity = Literal["light", "moderate", "heavy"]
@@ -44,8 +44,8 @@ class FavoriteIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     label: Annotated[str, Field(min_length=1, max_length=40)]
-    latitude: Annotated[float, Field(ge=NL_LAT_MIN, le=NL_LAT_MAX)]
-    longitude: Annotated[float, Field(ge=NL_LON_MIN, le=NL_LON_MAX)]
+    latitude: Annotated[float, Field(ge=COVER_LAT_MIN, le=COVER_LAT_MAX)]
+    longitude: Annotated[float, Field(ge=COVER_LON_MIN, le=COVER_LON_MAX)]
     alert_prefs: AlertPrefs = Field(default_factory=AlertPrefs)
 
     @field_validator("latitude", "longitude")

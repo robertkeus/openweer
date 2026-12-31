@@ -20,7 +20,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** The place is outside the area the radar covers; nothing was sent. */
-class OutsideNetherlands : Exception()
+class OutsideRadar : Exception()
 
 /** One city from [Api.cities]: its rain and its temperature. */
 @Serializable
@@ -57,7 +57,7 @@ class Api(private val base: String = BuildConfig.API_BASE, private val client: O
     }
 
     private fun path(at: Coordinate): String {
-        if (!at.inNetherlands) throw OutsideNetherlands()
+        if (!at.isCovered) throw OutsideRadar()
         return at.rounded.run { "$lat/$lon" }
     }
 

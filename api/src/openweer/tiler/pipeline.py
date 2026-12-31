@@ -2,7 +2,7 @@
 
 Per sub-image:
 1. Reproject the `mm/h` array from KNMI stereographic to Web Mercator (EPSG:3857)
-   over the Netherlands bounding box (see `tiler/tiling.py`).
+   over the bounding box of the Netherlands and Belgium (see `tiler/tiling.py`).
 2. Apply the rain colormap (RGBA uint8).
 3. Write 256x256 PNG tiles for zoom levels 6..10 inside `data/tiles_staging/<frame_id>/`.
 4. Atomic-rename staging dir into `data/tiles/<frame_id>/`.
@@ -32,8 +32,8 @@ from openweer.tiler.tiling import reproject_to_3857, write_zoom
 
 log = get_logger(__name__)
 
-# NL bounding box (lon_min, lat_min, lon_max, lat_max).
-NL_BBOX_LL: tuple[float, float, float, float] = (3.0, 50.6, 7.4, 53.7)
+# The Netherlands and Belgium (lon_min, lat_min, lon_max, lat_max).
+COVER_BBOX_LL: tuple[float, float, float, float] = (2.4, 49.4, 7.4, 53.7)
 DEFAULT_ZOOMS: tuple[int, ...] = (6, 7, 8, 9, 10)
 
 # Forecast hours of KNMI HARMONIE total precipitation to read from the tarball.
@@ -75,7 +75,7 @@ class RadarTilePipeline:
     manifest: ManifestStore
     nowcast_window_minutes: int = 120
     zoom_levels: tuple[int, ...] = DEFAULT_ZOOMS
-    bbox: tuple[float, float, float, float] = NL_BBOX_LL
+    bbox: tuple[float, float, float, float] = COVER_BBOX_LL
     cadence_minutes: int = 5
     written_frames: list[Frame] = field(default_factory=list)
 
@@ -269,4 +269,4 @@ def render_radar_file(
     return pipeline.render_file(hdf5_path)
 
 
-__all__ = ["DEFAULT_ZOOMS", "NL_BBOX_LL", "RadarTilePipeline", "render_radar_file"]
+__all__ = ["COVER_BBOX_LL", "DEFAULT_ZOOMS", "RadarTilePipeline", "render_radar_file"]
