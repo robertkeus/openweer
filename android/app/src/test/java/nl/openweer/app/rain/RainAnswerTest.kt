@@ -7,6 +7,8 @@ import nl.openweer.app.minutes
 import nl.openweer.app.now
 import nl.openweer.app.rain
 import nl.openweer.app.shower
+import nl.openweer.app.text.AppLanguage
+import nl.openweer.app.text.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,6 +48,23 @@ class RainAnswerTest {
         assertEquals("Dit is het hardste moment.", detail)
         assertTrue(isRaining)
         assertEquals(4, levelNow)
+    }
+
+    /** It was heavier before, but the line under "Regen tot" looks ahead. */
+    @Test fun `while it rains the hardest moment is one still to come`() =
+        answer(rain(-15 to 6.0, -10 to 1.0, -5 to 1.0, 0 to 0.6, 5 to 1.2, 10 to 2.4, 15 to 0.4)).run {
+            assertEquals("Regen tot\n14:40.", headline)
+            assertEquals("Het hardst om 14:30.", detail)
+            assertEquals("Het hardst om 14:30. Om 14:40 is het droog.", detail(minutes(5)))
+            assertEquals("Dit is het hardste moment. Om 14:40 is het droog.", detail(minutes(10)))
+            // Who slides back does get the whole shower.
+            assertEquals("Het hardst om 14:05. Om 14:40 is het droog.", detail(minutes(-5)))
+        }
+
+    @Test fun `the hardest rain is over`() = answer(rain(-10 to 2.0, -5 to 6.0, 0 to 1.0, 5 to 1.0)).run {
+        assertEquals("De hardste regen is voorbij.", detail)
+        AppLanguage.current = Language.EN
+        assertEquals("The heaviest rain is over.", detail)
     }
 
     @Test fun `rain past the edge of the radar`() {

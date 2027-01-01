@@ -8,3 +8,4 @@ Die App gibt es jetzt auch für Deutschland, Belgien und Großbritannien.
 • Die Live-Aktivität folgt jedem neuen Radarbild, auch wenn die App geschlossen ist.
 • Apple Watch und CarPlay zeigen Ort und Antwort vollständig.
 • Ausgeschaltete Regenmeldungen bleiben auch nach einem Neustart aus.
+• Bei Regen nennt die App den stärksten Moment, der noch kommt.

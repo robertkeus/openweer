@@ -4,3 +4,4 @@ OpenWeer werkt nu ook in België, Duitsland en het Verenigd Koninkrijk.
 • In Duitsland komen radar en metingen van de DWD, in het Verenigd Koninkrijk van het Met Office.
 • Je ziet de tijd van de plek zelf.
 • De widget met de regenkaart toont het land waar je bent.
+• Regent het al, dan zie je alleen nog het hardste moment dat komt.

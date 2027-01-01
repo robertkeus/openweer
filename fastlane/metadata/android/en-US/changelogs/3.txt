@@ -5,3 +5,4 @@ OpenWeer is now called OpenRainRadar in English. And it works in the UK, Belgium
 • Times are in the local time of the place.
 • The rain map widget shows the country you are in.
 • Places on the map have their local names.
+• While it rains, the app names the heaviest moment still to come.

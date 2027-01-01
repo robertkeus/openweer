@@ -6,5 +6,6 @@ OpenWeer fonctionne maintenant aussi en Belgique, en Allemagne et au Royaume-Uni
 • Les lieux portent leur nom local sur la carte : Mons, Tournai, Namur.
 • L'Apple Watch et CarPlay affichent le lieu et la réponse en entier.
 • Les alertes de pluie désactivées le restent après un redémarrage.
+• Quand il pleut, l'app indique le moment le plus fort encore à venir.
 
 L'app porte maintenant le même nom que le site dans chaque langue : OpenRainRadar en anglais et OpenRegenradar en allemand. En français, elle reste OpenWeer.

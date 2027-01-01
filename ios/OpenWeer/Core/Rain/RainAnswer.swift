@@ -130,20 +130,23 @@ struct RainAnswer {
     /// The sample that speaks for `date`, if there is one close enough.
     private func sample(at date: Date) -> RainSample? { samples.nearest(to: date) }
 
-    /// The unbroken run of rain around `date`: its hardest moment and when it ends, if it does.
-    private func spell(at date: Date) -> (peak: RainSample, end: Date?)? {
+    /// The unbroken run of rain around `date`, and when it ends, if it does.
+    private func spell(at date: Date) -> (run: ArraySlice<RainSample>, end: Date?)? {
         guard let i = samples.firstIndex(where: { $0.validAt == date }), samples[i].isWet else { return nil }
         let first = samples[..<i].lastIndex { !$0.isWet }.map { $0 + 1 } ?? 0
         let end = samples[i...].firstIndex { !$0.isWet }
-        guard let peak = samples[first..<(end ?? samples.count)].max(by: { $0.mmPerHour < $1.mmPerHour })
-        else { return nil }
-        return (peak, end.map { samples[$0].validAt })
+        return (samples[first..<(end ?? samples.count)], end.map { samples[$0].validAt })
     }
 
+    /// The hardest moment of the rain around `date`. From now on that is the hardest still to come:
+    /// a time that has passed is of no use to someone who looks ahead.
     private func peakSentence(at date: Date) -> String? {
-        guard let peak = spell(at: date)?.peak else { return nil }
-        return peak.validAt == date ? L("Dit is het hardste moment.")
-                                    : L("Het hardst om \(clock(peak.validAt)).")
+        guard let run = spell(at: date)?.run,
+              let peak = run.filter({ date < now || $0.validAt >= now }).max(by: { $0.mmPerHour < $1.mmPerHour })
+        else { return nil }
+        if peak.validAt != date { return L("Het hardst om \(clock(peak.validAt)).") }
+        let wasHarder = date == now && run.contains { $0.mmPerHour > peak.mmPerHour }
+        return wasHarder ? L("De hardste regen is voorbij.") : L("Dit is het hardste moment.")
     }
 }
 
