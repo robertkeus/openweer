@@ -1,6 +1,7 @@
 /**
  * The language of a page is in its address: "/kennis" is Dutch, "/de/kennis"
- * German. On openregenradar.de every page is German, without a prefix.
+ * German. On openregenradar.de every page is German and on openrainradar.com
+ * English, without a prefix.
  */
 
 export const TRANSLATIONS = ["en", "fr", "de"];
@@ -9,12 +10,18 @@ export const ORIGINS = [
   "https://openweer.nl",
   "https://openweer.be",
   "https://openregenradar.de",
+  "https://openrainradar.com",
 ];
-const [NL, BE, DE] = ORIGINS;
+const [NL, BE, DE, GB] = ORIGINS;
 
 /** The German site, or a local copy of it. */
 const isGerman = (base) =>
   /^https?:\/\/(www\.openregenradar\.de|openregenradar\.de|de\.localhost)/.test(
+    base,
+  );
+/** The English site, or a local copy of it. */
+const isEnglish = (base) =>
+  /^https?:\/\/(www\.openrainradar\.com|openrainradar\.com|en\.localhost)/.test(
     base,
   );
 const isBelgianSite = (base) =>
@@ -23,6 +30,7 @@ const isBelgianSite = (base) =>
 /** The site that runs at `base`; any other copy counts as the Dutch one. */
 export function siteOf(base) {
   if (isGerman(base)) return DE;
+  if (isEnglish(base)) return GB;
   return isBelgianSite(base) ? BE : NL;
 }
 
@@ -33,15 +41,14 @@ export const hasBelgianVersion = (page) =>
 /**
  * The one address of a page, by the same rules as app/i18n/site.ts: French and
  * the Belgian cities and events in Dutch live on openweer.be, German on
- * openregenradar.de.
+ * openregenradar.de and English on openrainradar.com.
  */
 export function addressOf(lang, page, base, isBelgianPage) {
   if (lang === "de") return DE + page;
-  const path = lang === "nl" ? page : `/${lang}${page === "/" ? "" : page}`;
-  if (lang === "fr") return BE + path;
-  if (lang !== "nl") return NL + path;
+  if (lang === "en") return GB + page;
+  if (lang === "fr") return `${BE}/fr${page === "/" ? "" : page}`;
   const onBe = hasBelgianVersion(page) ? isBelgianSite(base) : isBelgianPage;
-  return (onBe ? BE : NL) + path;
+  return (onBe ? BE : NL) + page;
 }
 
 function prefixOf(path) {
@@ -50,7 +57,8 @@ function prefixOf(path) {
 }
 
 export function langOf(path, base = "") {
-  return prefixOf(path) ?? (isGerman(base) ? "de" : "nl");
+  const own = isGerman(base) ? "de" : isEnglish(base) ? "en" : "nl";
+  return prefixOf(path) ?? own;
 }
 
 /** "/de/kennis" as "/kennis". */

@@ -6,6 +6,7 @@
  *   npm run seo-check -- https://openweer.nl   the live site
  *   npm run seo-check -- http://be.localhost:3000   the Belgian site
  *   npm run seo-check -- http://de.localhost:3000   the German site
+ *   npm run seo-check -- http://en.localhost:3000   the English site
  *   npm run seo-check -- --buiten              also open the links to other sites
  *
  * Exit code 1 when something of high or medium weight is wrong. It doesn't
