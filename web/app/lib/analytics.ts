@@ -10,7 +10,12 @@
 export type Consent = "yes" | "no";
 
 export const STORAGE_KEY = "openweer-analytics";
-const HOSTS = ["openweer.nl", "openweer.be", "openregenradar.de"];
+const HOSTS = [
+  "openweer.nl",
+  "openweer.be",
+  "openregenradar.de",
+  "openrainradar.com",
+];
 const MEASUREMENT_ID = "G-44XHTQJQE4";
 const COOKIES = ["_ga", `_ga_${MEASUREMENT_ID.slice(2)}`];
 const ONE_YEAR_S = 365 * 24 * 60 * 60;

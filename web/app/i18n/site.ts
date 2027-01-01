@@ -1,8 +1,8 @@
 /**
- * Three websites, one server: openweer.nl, openweer.be for Belgium in Dutch and
- * French, and openregenradar.de in German. A page has one home address; the other
- * sites link to it there. "copy" is any other host, such as localhost: it
- * serves every page itself.
+ * Four websites, one server: openweer.nl, openweer.be for Belgium in Dutch and
+ * French, openregenradar.de in German and openrainradar.com in English. A page has
+ * one home address; the other sites link to it there. "copy" is any other host,
+ * such as localhost: it serves every page itself.
  */
 
 import { type Country, isBelgianPlace } from "~/lib/locations";
@@ -16,6 +16,7 @@ export const ORIGIN: Readonly<Record<Home, string>> = {
   nl: "https://openweer.nl",
   be: "https://openweer.be",
   de: "https://openregenradar.de",
+  gb: "https://openrainradar.com",
 };
 
 const SITE_OF_HOST: ReadonlyMap<string, Site> = new Map([
@@ -25,18 +26,23 @@ const SITE_OF_HOST: ReadonlyMap<string, Site> = new Map([
   ["www.openweer.be", "be"],
   ["openregenradar.de", "de"],
   ["www.openregenradar.de", "de"],
+  ["openrainradar.com", "gb"],
+  ["www.openrainradar.com", "gb"],
   // To try the other sites on your own computer.
   ["be.localhost", "be"],
   ["de.localhost", "de"],
+  ["en.localhost", "gb"],
 ]);
 
 export function siteOf(hostname: string): Site {
   return SITE_OF_HOST.get(hostname.toLowerCase()) ?? "copy";
 }
 
+const OWN_LANG: Partial<Record<Site, Lang>> = { de: "de", gb: "en" };
+
 /** The language that has no prefix in the addresses of a site. */
 function ownLangOf(site: Site): Lang {
-  return site === "de" ? "de" : DEFAULT_LANG;
+  return OWN_LANG[site] ?? DEFAULT_LANG;
 }
 
 /** The language of an address on a site: "/" is German on openregenradar.de. */
@@ -74,7 +80,7 @@ export function hasBelgianVersion(path: string): boolean {
 function homeOf(lang: Lang, path: string, site: Site): Home {
   if (lang === "fr") return "be";
   if (lang === "de") return "de";
-  if (lang !== "nl") return "nl";
+  if (lang === "en") return "gb";
   const page = path.replace(/[?#].*$/, "");
   const choosesSite = hasBelgianVersion(page) || page.startsWith("/evenement/");
   const belgian = choosesSite ? site === "be" : isBelgianPlace(page);
@@ -106,8 +112,12 @@ export function hrefOn(site: Site, lang: Lang, path: string): string {
     : pageUrl(lang, path, site);
 }
 
-/** The country whose cities come first. French is there for Belgium. */
+/**
+ * The country whose cities come first. French is there for Belgium. English is
+ * for everyone who reads it, but most of them live in the UK.
+ */
 export function countryOf(site: Site, lang: Lang): Country {
   if (lang === "de") return "de";
+  if (lang === "en") return "gb";
   return site === "be" || lang === "fr" ? "be" : "nl";
 }

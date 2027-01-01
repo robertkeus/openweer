@@ -21,6 +21,7 @@ from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings
 from tests.dwd.rv import write_rv
+from tests.metoffice.files import write_radar
 from tests.test_rain_2h_multi import _make_radar
 
 ANALYSIS_AT = datetime(2026, 5, 3, 6, 30, tzinfo=UTC)  # what _make_radar writes
@@ -65,6 +66,7 @@ async def test_returns_every_city_and_parses_the_file_once(
 ) -> None:
     _ingest_radar(tmp_path)
     write_rv(rv_folder(tmp_path), ANALYSIS_AT)
+    write_radar(tmp_path, ANALYSIS_AT, 0.0)
     calls: list[Path] = []
 
     def counting(path: Path, points: list[tuple[float, float]], *, data_dir: Path) -> object:
@@ -131,9 +133,24 @@ async def test_german_cities_get_the_german_radar(
     assert after["Amsterdam"]["samples"][0]["mm_per_h"] == 0.0
 
 
+async def test_british_cities_get_the_british_radar(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    """Only the Met Office sees them, and its new file has to show up as well."""
+    _ingest_radar(tmp_path)
+    before = (await client.get("/api/rain/places")).json()["places"]
+    assert "Londen" not in {p["name"] for p in before}
+
+    write_radar(tmp_path, ANALYSIS_AT, 2.4)
+    after = {p["name"]: p for p in (await client.get("/api/rain/places")).json()["places"]}
+    assert after["Londen"]["samples"][0]["mm_per_h"] == pytest.approx(2.4, rel=1e-3)
+    assert "Aberdeen" in after
+    assert after["Amsterdam"]["samples"][0]["mm_per_h"] == 0.0
+
+
 def test_knows_the_same_cities_as_the_website() -> None:
     source = Path(__file__).parents[2] / "web/app/lib/locations.ts"
-    web = re.findall(r'name: "([^"]+)",\s+lat: ([\d.]+),\s+lon: ([\d.]+)', source.read_text())
+    web = re.findall(r'name: "([^"]+)",\s+lat: ([\d.]+),\s+lon: (-?[\d.]+)', source.read_text())
     assert sorted((n, float(a), float(o)) for n, a, o in web) == sorted(
         (c.name, c.lat, c.lon) for c in MAJOR_CITIES
     )

@@ -1,0 +1,177 @@
+/**
+ * What is normal weather in each British city we have a page for.
+ *
+ * Averages over 1991-2020 of the Met Office, per weather station, under the Open
+ * Government Licence v3.0:
+ * https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages
+ *
+ * It gives no mean temperature, so that is halfway between the average high and
+ * the average low, as the Met Office defines it. There are no records: no daily
+ * values are free to use. Crosby, near Liverpool, has no hours of sunshine.
+ */
+
+import type { CityFigures } from "./figures";
+
+export const BRITISH_FIGURES = {
+  london: {
+    station: "Kew Gardens",
+    meanC: 11.3,
+    rainMm: 627,
+    rainDays: 114,
+    sunHours: 1693,
+    frostDays: 42,
+    wettest: { month: 10, mm: 68 },
+    driest: { month: 3, mm: 39 },
+  },
+  birmingham: {
+    station: "Winterbourne",
+    meanC: 10.1,
+    rainMm: 809,
+    rainDays: 133,
+    sunHours: 1501,
+    frostDays: 42,
+    wettest: { month: 12, mm: 84 },
+    driest: { month: 3, mm: 51 },
+  },
+  manchester: {
+    station: "Woodford",
+    meanC: 9.7,
+    rainMm: 868,
+    rainDays: 156,
+    sunHours: 1385,
+    frostDays: 40,
+    wettest: { month: 12, mm: 97 },
+    driest: { month: 3, mm: 53 },
+  },
+  glasgow: {
+    station: "Paisley",
+    meanC: 9.8,
+    rainMm: 1263,
+    rainDays: 174,
+    sunHours: 1280,
+    frostDays: 33,
+    wettest: { month: 12, mm: 161 },
+    driest: { month: 4, mm: 66 },
+  },
+  edinburgh: {
+    station: "Royal Botanic Garden",
+    meanC: 9.5,
+    rainMm: 728,
+    rainDays: 128,
+    sunHours: 1449,
+    frostDays: 43,
+    wettest: { month: 10, mm: 76 },
+    driest: { month: 4, mm: 41 },
+  },
+  liverpool: {
+    station: "Crosby",
+    meanC: 10.6,
+    rainMm: 824,
+    rainDays: 147,
+    frostDays: 28,
+    wettest: { month: 12, mm: 92 },
+    driest: { month: 4, mm: 50 },
+  },
+  leeds: {
+    station: "Church Fenton",
+    meanC: 10.0,
+    rainMm: 620,
+    rainDays: 116,
+    sunHours: 1525,
+    frostDays: 48,
+    wettest: { month: 8, mm: 62 },
+    driest: { month: 3, mm: 41 },
+  },
+  bristol: {
+    station: "Filton",
+    meanC: 10.9,
+    rainMm: 819,
+    rainDays: 136,
+    sunHours: 1658,
+    frostDays: 33,
+    wettest: { month: 11, mm: 90 },
+    driest: { month: 4, mm: 48 },
+  },
+  sheffield: {
+    station: "Sheffield",
+    meanC: 10.3,
+    rainMm: 832,
+    rainDays: 133,
+    sunHours: 1485,
+    frostDays: 28,
+    wettest: { month: 12, mm: 87 },
+    driest: { month: 5, mm: 55 },
+  },
+  cardiff: {
+    station: "Bute Park",
+    meanC: 11.1,
+    rainMm: 1203,
+    rainDays: 153,
+    sunHours: 1573,
+    frostDays: 33,
+    wettest: { month: 12, mm: 140 },
+    driest: { month: 4, mm: 72 },
+  },
+  belfast: {
+    station: "Newforge",
+    meanC: 10.0,
+    rainMm: 939,
+    rainDays: 156,
+    sunHours: 1277,
+    frostDays: 32,
+    wettest: { month: 11, mm: 102 },
+    driest: { month: 5, mm: 60 },
+  },
+  newcastle: {
+    station: "Tynemouth",
+    meanC: 9.7,
+    rainMm: 608,
+    rainDays: 116,
+    sunHours: 1551,
+    frostDays: 18,
+    wettest: { month: 11, mm: 71 },
+    driest: { month: 3, mm: 39 },
+  },
+  nottingham: {
+    station: "Watnall",
+    meanC: 10.1,
+    rainMm: 716,
+    rainDays: 126,
+    sunHours: 1487,
+    frostDays: 37,
+    wettest: { month: 10, mm: 72 },
+    driest: { month: 3, mm: 46 },
+  },
+  southampton: {
+    station: "Mayflower Park",
+    meanC: 11.7,
+    rainMm: 819,
+    rainDays: 120,
+    sunHours: 1706,
+    frostDays: 26,
+    wettest: { month: 11, mm: 100 },
+    driest: { month: 7, mm: 44 },
+  },
+  plymouth: {
+    station: "Mount Batten",
+    meanC: 11.3,
+    rainMm: 1038,
+    rainDays: 149,
+    sunHours: 1732,
+    frostDays: 13,
+    wettest: { month: 12, mm: 125 },
+    driest: { month: 5, mm: 60 },
+  },
+  aberdeen: {
+    station: "Dyce",
+    meanC: 8.8,
+    rainMm: 833,
+    rainDays: 143,
+    sunHours: 1447,
+    frostDays: 49,
+    wettest: { month: 10, mm: 100 },
+    driest: { month: 5, mm: 54 },
+  },
+} satisfies Record<string, CityFigures>;
+
+export type BritishCity = keyof typeof BRITISH_FIGURES;

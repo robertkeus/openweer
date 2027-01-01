@@ -6,7 +6,7 @@ Single-VM stack on Hetzner Cloud, behind Caddy with auto-TLS via Let's Encrypt.
 
 Assumes:
 - Fresh Ubuntu 24.04 VM (Hetzner CPX21 or similar, 4 GB RAM minimum).
-- DNS A records for `openweer.nl`, `openweer.be`, `openregenradar.de` and `openweer.de`, each also with `www.`, pointing at the VM's IPv4.
+- DNS A records for `openweer.nl`, `openweer.be`, `openregenradar.de`, `openrainradar.com` and `openweer.de`, each also with `www.`, pointing at the VM's IPv4.
 - Your SSH public key in `/root/.ssh/authorized_keys` (Hetzner adds this if you select it during create).
 
 ### 1. Bootstrap the VM

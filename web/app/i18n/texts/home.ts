@@ -106,9 +106,9 @@ const nl: HomeTexts = {
 };
 
 const en: HomeTexts = {
-  title: "Free rain radar for the UK and the Netherlands | OpenWeer",
+  title: "Live rain radar for the UK and the Netherlands | OpenWeer",
   description:
-    "See the rain radar without ads or an account. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
+    "Live rain radar for the UK, the Netherlands, Belgium and Germany, without ads. See in five-minute steps how hard it may rain in the next two hours.",
   nowAt: (day, time) => `Now, ${day} ${time}`,
   unknown: {
     headline: ["Not known", "here yet."],
@@ -143,7 +143,7 @@ const en: HomeTexts = {
     title: "Rain radar without ads.",
     app: (platform) => `OpenWeer for ${platform}`,
     intro:
-      "OpenWeer shows you the rain radar for free, without an account or an app. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
+      "OpenWeer shows you for free where it is raining, without an account or an app. In the UK the radar images come from the Met Office, in the Netherlands and Belgium from the Dutch weather service KNMI, and in Germany mostly from the German one, DWD. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
     howTitle: "How do you read the chart?",
     how: "Left of ‘Now’ is what the radar has measured. On the right is the forecast. The further ahead you look, the less certain it gets.",
     bars: "The height of a bar shows how hard it rains, in millimetres per hour. If it rains at 6 mm/h for five minutes, 0.5 mm falls in that time.",
@@ -153,7 +153,7 @@ const en: HomeTexts = {
   mcp: {
     aside: "Free, no account",
     headline: ["The weather in", "your AI app."],
-    text: "Connect OpenWeer to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the Netherlands, Belgium, Germany and the UK.",
+    text: "Connect OpenWeer to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the UK, the Netherlands, Belgium and Germany.",
     how: "How to connect it",
     copy: "Copy",
     copied: "Copied",

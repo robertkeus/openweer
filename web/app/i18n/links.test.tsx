@@ -59,7 +59,7 @@ describe("LanguageSwitcher", () => {
     const links = screen.getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "/kennis",
-      "https://openweer.nl/en/kennis",
+      "https://openrainradar.com/kennis",
       "/fr/kennis",
       "https://openregenradar.de/kennis",
     ]);
@@ -77,10 +77,17 @@ describe("on openregenradar.de", () => {
     const links = screen.getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "https://openweer.nl/kennis",
-      "https://openweer.nl/en/kennis",
+      "https://openrainradar.com/kennis",
       "https://openweer.be/fr/kennis",
       "/kennis",
     ]);
+  });
+});
+
+describe("on openrainradar.com", () => {
+  it("gives English links no prefix", () => {
+    show(<Link to="/kennis">x</Link>, "en", "/", "gb");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/kennis");
   });
 });
 

@@ -34,7 +34,10 @@ const CLAUSES: Clause[] = [
     title: "Wat we wel verwerken",
     body: (
       <>
-        <h3>Website (openweer.nl, openweer.be en openregenradar.de)</h3>
+        <h3>
+          Website (openweer.nl, openweer.be, openregenradar.de en
+          openrainradar.com)
+        </h3>
         <ul>
           <li>
             <strong>Serverlogs:</strong> onze webserver (nginx) houdt tijdelijk

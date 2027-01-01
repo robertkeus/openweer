@@ -25,6 +25,8 @@ from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import latest_observation_path
 from openweer.forecast.rain_2h import sample_rain_nowcasts
 from openweer.knmi.datasets import get_dataset
+from openweer.metoffice.radar import radar_files, radar_folder
+from openweer.metoffice.stations import uk_stations_file
 
 log = get_logger(__name__)
 
@@ -44,7 +46,7 @@ class PlacesResponse(BaseModel):
     places: list[PlaceRain]
 
 
-_CacheKey = tuple[Path, Path | None, Path | None, float | None]
+_CacheKey = tuple[Path | float | None, ...]
 _cache: dict[_CacheKey, PlacesResponse] = {}
 
 
@@ -68,20 +70,26 @@ async def rain_places(
 
 
 def _sources(state: AppState, radar_path: Path) -> _CacheKey:
-    """The newest file of KNMI and of DWD, for the radar and for the stations."""
-    german_radar = rv_files(rv_folder(state.ingest.root))
-    german_stations = stations_file(state.ingest.root)
-    try:
-        # This file keeps its name, so its age has to tell.
-        measured = german_stations.stat().st_mtime
-    except FileNotFoundError:
-        measured = None
+    """The newest file of each weather service, for the radar and for the stations."""
+    root = state.ingest.root
+    german_radar = rv_files(rv_folder(root))
+    british_radar = radar_files(radar_folder(root))
     return (
         radar_path,
         latest_observation_path(state.ingest.raw_dir(get_dataset("obs_10min"))),
         german_radar[-1][1] if german_radar else None,
-        measured,
+        british_radar[-1][1] if british_radar else None,
+        _written_at(stations_file(root)),
+        _written_at(uk_stations_file(root)),
     )
+
+
+def _written_at(path: Path) -> float | None:
+    """For a file that keeps its name, so only its age tells that it is new."""
+    try:
+        return path.stat().st_mtime
+    except FileNotFoundError:
+        return None
 
 
 def _build(radar_path: Path, data_dir: Path) -> PlacesResponse:

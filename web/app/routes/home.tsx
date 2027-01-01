@@ -93,7 +93,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [place, setPlace] = useState<SelectedPlace | null | undefined>(
     undefined,
   );
-  const timeZone = timeZoneOf(place);
+  const shown = place ?? DEFAULT_LOCATION[country];
+  const timeZone = timeZoneOf(shown);
   const [params, setParams] = useSearchParams();
   const [horizon, setHorizon] = useState<ForecastHorizonHours>(
     DEFAULT_FORECAST_HORIZON_HOURS,
@@ -169,7 +170,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         !answerNow(samples, lang)));
 
   const context = buildContext({
-    location: place ?? DEFAULT_LOCATION[country],
+    location: shown,
     rain: rain ?? null,
     cursorFrame: timeline.current,
     language: lang,

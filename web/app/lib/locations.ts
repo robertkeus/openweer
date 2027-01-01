@@ -1,5 +1,6 @@
 /**
- * The cities with a page of their own, in the Netherlands, Belgium and Germany.
+ * The cities with a page of their own, in the Netherlands, Belgium, Germany and
+ * the United Kingdom.
  * Names are Dutch; localName has the others. The API knows the same list
  * (api/routes/_chat_prompt.py); any other place is found through Nominatim.
  */
@@ -14,7 +15,7 @@ export interface Location {
 }
 
 /** Each has a site of its own, see i18n/site.ts. */
-export type Country = "nl" | "be" | "de";
+export type Country = "nl" | "be" | "de" | "gb";
 
 const AMSTERDAM: Location = {
   slug: "amsterdam",
@@ -37,11 +38,19 @@ const BERLIN: Location = {
   lon: 13.4,
 };
 
+const LONDON: Location = {
+  slug: "london",
+  name: "Londen",
+  lat: 51.51,
+  lon: -0.13,
+};
+
 /** Where the radar looks until someone chooses a place. */
 export const DEFAULT_LOCATION: Readonly<Record<Country, Location>> = {
   nl: AMSTERDAM,
   be: BRUSSELS,
   de: BERLIN,
+  gb: LONDON,
 };
 
 export const LOCATIONS: Readonly<Record<Country, readonly Location[]>> = {
@@ -91,12 +100,31 @@ export const LOCATIONS: Readonly<Record<Country, readonly Location[]>> = {
     { slug: "muenster", name: "Münster", lat: 51.96, lon: 7.63 },
     { slug: "freiburg", name: "Freiburg", lat: 48, lon: 7.85 },
   ],
+  gb: [
+    LONDON,
+    { slug: "birmingham", name: "Birmingham", lat: 52.48, lon: -1.9 },
+    { slug: "manchester", name: "Manchester", lat: 53.48, lon: -2.24 },
+    { slug: "glasgow", name: "Glasgow", lat: 55.86, lon: -4.25 },
+    { slug: "edinburgh", name: "Edinburgh", lat: 55.95, lon: -3.19 },
+    { slug: "liverpool", name: "Liverpool", lat: 53.41, lon: -2.98 },
+    { slug: "leeds", name: "Leeds", lat: 53.8, lon: -1.55 },
+    { slug: "bristol", name: "Bristol", lat: 51.45, lon: -2.59 },
+    { slug: "sheffield", name: "Sheffield", lat: 53.38, lon: -1.47 },
+    { slug: "cardiff", name: "Cardiff", lat: 51.48, lon: -3.18 },
+    { slug: "belfast", name: "Belfast", lat: 54.6, lon: -5.93 },
+    { slug: "newcastle", name: "Newcastle", lat: 54.97, lon: -1.61 },
+    { slug: "nottingham", name: "Nottingham", lat: 52.95, lon: -1.15 },
+    { slug: "southampton", name: "Southampton", lat: 50.9, lon: -1.4 },
+    { slug: "plymouth", name: "Plymouth", lat: 50.37, lon: -4.14 },
+    { slug: "aberdeen", name: "Aberdeen", lat: 57.15, lon: -2.1 },
+  ],
 };
 
 export const KNOWN_LOCATIONS: readonly Location[] = [
   ...LOCATIONS.nl,
   ...LOCATIONS.be,
   ...LOCATIONS.de,
+  ...LOCATIONS.gb,
 ];
 
 /** Whether this is the address of a Belgian city: "/locatie/gent". */
@@ -129,6 +157,8 @@ const LOCAL_NAMES: Readonly<Record<string, Partial<Record<Lang, string>>>> = {
   Hannover: { en: "Hanover", fr: "Hanovre" },
   Neurenberg: { en: "Nuremberg", fr: "Nuremberg", de: "Nürnberg" },
   Freiburg: { fr: "Fribourg-en-Brisgau" },
+  Londen: { en: "London", fr: "Londres", de: "London" },
+  Edinburgh: { fr: "Édimbourg" },
   // Weather stations, next to events.
   Ukkel: { en: "Uccle", fr: "Uccle", de: "Uccle" },
   Zeebrugge: { fr: "Zeebruges" },
@@ -140,7 +170,7 @@ export function localName(name: string, lang: Lang): string {
 }
 
 const COUNTRY_OF: ReadonlyMap<string, Country> = new Map(
-  (["nl", "be", "de"] as const).flatMap((country) =>
+  (["nl", "be", "de", "gb"] as const).flatMap((country) =>
     LOCATIONS[country].map((l) => [l.slug, country] as const),
   ),
 );

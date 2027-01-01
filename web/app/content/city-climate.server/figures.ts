@@ -23,6 +23,8 @@ export interface CityFigures {
   meanC: number;
   /** Left out when a station misses too many readings. */
   rainMm?: number;
+  /** Days with at least 1 mm. */
+  rainDays?: number;
   sunHours?: number;
   summerDays?: number;
   tropicalDays?: number;

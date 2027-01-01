@@ -156,10 +156,10 @@ const nl: EventsTexts = {
 const en: EventsTexts = {
   title: () => "Weather at festivals and events in 2027 | OpenWeer",
   description: () =>
-    "The weather at festivals, sports events and holidays in the Netherlands, the UK, Belgium and Germany: live rain radar and a forecast for each day.",
+    "The weather at festivals, sports events and holidays in the UK, the Netherlands, Belgium and Germany: live rain radar and a forecast for each day.",
   heading: ["Weather at", "events."],
   intro: () =>
-    "From carnival to Lowlands: the radar at the site, the weather on these days in earlier years, and the forecast once the event is eight days away or less.",
+    "From the Boat Race to Lowlands: the radar at the site, the forecast once the event is eight days away or less and, outside the UK, the weather on these days in earlier years.",
   show: "Show",
   filters: {
     all: "All",

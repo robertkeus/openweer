@@ -10,6 +10,8 @@ The climate figures of the **Belgian cities**, and the weather of earlier years 
 
 The climate figures of the **German cities** come from the open data of the **Deutscher Wetterdienst (DWD)**, from its [Climate Data Center](https://opendata.dwd.de/climate_environment/CDC/), under CC-BY-4.0. The averages are DWD's own; the records, and the weather of earlier years next to German events, are worked out by OpenWeer from DWD's daily values.
 
+The climate figures of the **British cities** come from the **Met Office**, from its [averages per location](https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages). Contains public sector information (© Crown copyright, Met Office) licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The average temperature is worked out by OpenWeer from the average highs and lows.
+
 If you reuse OpenWeer's outputs (radar tiles, forecast values, observation data) you **must**:
 
 1. Attribute KNMI and DWD as the sources, and the Met Office for the United Kingdom. The recommended attribution string is:

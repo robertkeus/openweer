@@ -66,7 +66,7 @@ All four (`typecheck`, `lint`, `format:check`, `test`) run in CI on every push â
 
 - Strict TypeScript; no `any`. Validate external data (KNMI, API responses) with Zod at the boundary.
 - Four languages: Dutch at the plain address (`/kennis`), English, French and German behind a prefix (`/de/kennis`). The address alone decides; there is no redirect by browser or IP.
-- Three sites on one server: openweer.nl, openweer.be for Belgium in Dutch and French, and openregenradar.de in German, where addresses have no language in front. `app/i18n/site.ts` says where a page lives. Try the others at `http://be.localhost:5173` and `http://de.localhost:5173`; plain `localhost` serves every page.
+- Four sites on one server: openweer.nl, openweer.be for Belgium in Dutch and French, openregenradar.de in German and openrainradar.com in English. On the last two, addresses have no language in front. `app/i18n/site.ts` says where a page lives. Try the others at `http://be.localhost:5173`, `http://de.localhost:5173` and `http://en.localhost:5173`; plain `localhost` serves every page.
 - No text in components: it comes from `app/i18n/texts/` with `useTexts(...)`. A missing language or key is a type error. Sentences with a number or time in them are functions.
 - Pure functions take the language as an argument. Link with `~/i18n/Link` and the Dutch path; it keeps the language.
 - Accessibility: WCAG 2.2 AA. Keyboard-reachable controls, visible focus, ARIA on map controls, `prefers-reduced-motion` disables animation.

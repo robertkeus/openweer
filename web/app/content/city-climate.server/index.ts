@@ -6,9 +6,11 @@ import { formatFixed, formatFullDate } from "~/lib/format";
 import type { Country } from "~/lib/locations";
 import { type CityFigures, FIGURES } from "./figures";
 import { BELGIAN_FIGURES } from "./figures-belgium";
+import { BRITISH_FIGURES } from "./figures-britain";
 import { GERMAN_FIGURES } from "./figures-germany";
 import { CITY_TEXTS } from "./texts";
 import { BELGIAN_TEXTS } from "./texts-belgium";
+import { BRITISH_TEXTS } from "./texts-britain";
 import { GERMAN_TEXTS } from "./texts-germany";
 
 export interface CityClimate {
@@ -60,6 +62,16 @@ export function climateOf(slug: string, lang: Lang): CityClimate | null {
       figures: figuresIn(figures, lang),
     };
   }
+  if (has(BRITISH_FIGURES, slug)) {
+    const figures: CityFigures = BRITISH_FIGURES[slug];
+    return {
+      country: "gb",
+      source: `Met Office, ${figures.station}`,
+      text: BRITISH_TEXTS[lang][slug],
+      basis: t.basisBritain,
+      figures: figuresIn(figures, lang),
+    };
+  }
   return null;
 }
 
@@ -78,6 +90,7 @@ function figuresIn(c: CityFigures, lang: Lang): CityClimate["figures"] {
   const rows: [string, string | undefined][] = [
     [t.mean, degrees(c.meanC)],
     [t.rain, c.rainMm === undefined ? undefined : `${c.rainMm} mm`],
+    [t.rainDays, c.rainDays?.toString()],
     [t.sun, c.sunHours === undefined ? undefined : t.hours(c.sunHours)],
     [t.summerDays, c.summerDays?.toString()],
     [t.tropicalDays, c.tropicalDays?.toString()],

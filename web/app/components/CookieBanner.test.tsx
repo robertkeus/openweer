@@ -49,6 +49,7 @@ describe("CookieBanner", () => {
     expect(visit("localhost")).toBeUndefined();
     expect(visit("openweer.be")).toBe("ask");
     expect(visit("openregenradar.de")).toBe("ask");
+    expect(visit("openrainradar.com")).toBe("ask");
     expect(visit()).toBe("ask");
   });
 

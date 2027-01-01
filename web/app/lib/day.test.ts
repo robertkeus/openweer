@@ -104,6 +104,7 @@ describe("conditionLabel / wmoToCondition / fmtTemp", () => {
   it("formats temperature with negative sign and °", () => {
     expect(fmtTemp(0)).toBe("0°");
     expect(fmtTemp(-3)).toBe("−3°");
+    expect(fmtTemp(-0.3)).toBe("0°");
     expect(fmtTemp(null)).toBe("—");
   });
 });

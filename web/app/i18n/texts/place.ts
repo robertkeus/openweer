@@ -13,7 +13,7 @@ interface PlaceTexts {
   notFound: string;
   unknown: string;
   /** In search results only for places abroad. */
-  country: Readonly<Record<Country | "gb", string>>;
+  country: Readonly<Record<Country, string>>;
   yourLocation: string;
   coordinates: (lat: string, lon: string) => string;
   problem: Record<GeolocationProblem, string>;
@@ -38,9 +38,11 @@ interface PlaceTexts {
     basisGermany: string;
     /** Follows basisGermany at a station that has daily values for all years. */
     germanRecords: string;
+    basisBritain: string;
     compare: string;
     mean: string;
     rain: string;
+    rainDays: string;
     sun: string;
     hours: (hours: number) => string;
     on: (value: string, date: string) => string;
@@ -110,9 +112,12 @@ const nl: PlaceTexts = {
       "Gemiddelden over 1991-2020 van de Duitse weerdienst DWD (CC BY 4.0).",
     germanRecords:
       "Uitersten sinds 1991, door OpenWeer berekend uit de dagwaarden van de DWD.",
+    basisBritain:
+      "Gemiddelden over 1991-2020 van het Met Office, de Britse weerdienst (© Crown copyright, Open Government Licence v3.0). De gemiddelde temperatuur heeft OpenWeer berekend uit de gemiddelde maxima en minima.",
     compare: "Vergelijk met de rest van Nederland",
     mean: "Gemiddeld per jaar",
     rain: "Regen per jaar",
+    rainDays: "Dagen met 1 mm regen of meer",
     sun: "Zon per jaar",
     hours: (hours) => `${hours} uur`,
     on: (value, date) => `${value} op ${date}`,
@@ -161,7 +166,7 @@ const en: PlaceTexts = {
   page: {
     missing: "Place not found | OpenWeer",
     title: (place, eightDays) =>
-      `Weather ${place}: rain radar and ${eightDays ? "8-day forecast" : "forecast"}`,
+      `${place} rain radar and ${eightDays ? "8-day weather forecast" : "weather forecast"}`,
     description: (place, knmi) =>
       `When will it rain in ${place}? See the ${knmi ? "KNMI rain radar" : "rain radar"} in five-minute steps and the forecast by day and by hour from Open-Meteo.`,
     openRadar: "Open on the radar",
@@ -180,9 +185,12 @@ const en: PlaceTexts = {
       "Averages for 1991-2020 from the German weather service DWD (CC BY 4.0).",
     germanRecords:
       "Extremes since 1991, calculated by OpenWeer from DWD’s daily values.",
+    basisBritain:
+      "Averages for 1991-2020 from the Met Office, the British weather service (© Crown copyright, Open Government Licence v3.0). OpenWeer calculated the average temperature from the average highs and lows.",
     compare: "Compare with the rest of the Netherlands",
     mean: "Average over the year",
     rain: "Rain per year",
+    rainDays: "Days with 1 mm of rain or more",
     sun: "Sunshine per year",
     hours: (hours) => `${hours} hours`,
     on: (value, date) => `${value} on ${date}`,
@@ -252,9 +260,12 @@ const fr: PlaceTexts = {
       "Moyennes de 1991 à 2020 du service météorologique allemand DWD (CC BY 4.0).",
     germanRecords:
       "Extrêmes depuis 1991, calculés par OpenWeer à partir des valeurs quotidiennes du DWD.",
+    basisBritain:
+      "Moyennes de 1991 à 2020 du Met Office, le service météorologique britannique (© Crown copyright, Open Government Licence v3.0). OpenWeer a calculé la température moyenne à partir des moyennes des maximales et des minimales.",
     compare: "Comparer avec le reste des Pays-Bas",
     mean: "Moyenne annuelle",
     rain: "Pluie par an",
+    rainDays: "Jours avec 1 mm de pluie ou plus",
     sun: "Soleil par an",
     hours: (hours) => `${hours} heures`,
     on: (value, date) => `${value} le ${date}`,
@@ -324,9 +335,12 @@ const de: PlaceTexts = {
       "Mittelwerte für 1991 bis 2020 vom Deutschen Wetterdienst DWD (CC BY 4.0).",
     germanRecords:
       "Extremwerte seit 1991, von OpenWeer aus den Tageswerten des DWD berechnet.",
+    basisBritain:
+      "Mittelwerte für 1991 bis 2020 vom britischen Wetterdienst Met Office (© Crown copyright, Open Government Licence v3.0). Die mittlere Temperatur hat OpenWeer aus den mittleren Höchst- und Tiefstwerten berechnet.",
     compare: "Mit den übrigen Niederlanden vergleichen",
     mean: "Jahresmittel",
     rain: "Regen pro Jahr",
+    rainDays: "Tage mit 1 mm Regen oder mehr",
     sun: "Sonne pro Jahr",
     hours: (hours) => `${hours} Stunden`,
     on: (value, date) => `${value} am ${date}`,

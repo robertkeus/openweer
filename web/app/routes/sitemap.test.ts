@@ -43,6 +43,7 @@ it("lists on each site only the pages that live there, and misses none", async (
   const nl = await addressesOn("openweer.nl");
   const be = await addressesOn("openweer.be");
   const de = await addressesOn("openregenradar.de");
+  const en = await addressesOn("openrainradar.com");
   const copy = await addressesOn("localhost");
 
   expect(nl.every((url) => url.startsWith("https://openweer.nl/"))).toBe(true);
@@ -51,15 +52,20 @@ it("lists on each site only the pages that live there, and misses none", async (
     true,
   );
   expect(de).toContain("https://openregenradar.de/locatie/berlin");
-  expect(nl).toContain("https://openweer.nl/en/locatie/gent");
+  expect(en.every((url) => url.startsWith("https://openrainradar.com/"))).toBe(
+    true,
+  );
+  expect(en).toContain("https://openrainradar.com/locatie/london");
+  expect(nl).toContain("https://openweer.nl/locatie/london");
   expect(nl).not.toContain("https://openweer.nl/locatie/gent");
   expect(be).toContain("https://openweer.be/locatie/gent");
   expect(be).toContain("https://openweer.be/fr/kennis");
   // A copy has one Dutch radar page; openweer.nl and openweer.be have one each.
   // The same goes for the list of events.
   const twice = ["https://openweer.be/", "https://openweer.be/evenementen"];
-  expect(new Set([...nl, ...be, ...de])).toEqual(new Set([...copy, ...twice]));
-  expect(nl.length + be.length + de.length).toBe(copy.length + twice.length);
+  const all = [...nl, ...be, ...de, ...en];
+  expect(new Set(all)).toEqual(new Set([...copy, ...twice]));
+  expect(all).toHaveLength(copy.length + twice.length);
 });
 
 it("puts the Dutch page of an event on the site of its country", async () => {

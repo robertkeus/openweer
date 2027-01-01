@@ -15,7 +15,7 @@ import { canonicalOf, descriptionOf, titleOf, visibleText } from "./page.mjs";
 const isLive = (base) => ORIGINS.includes(base.replace(/\/$/, ""));
 /** A plain localhost serves every page itself. */
 const isCopy = (base) =>
-  !isLive(base) && !/^https?:\/\/(be|de)\.localhost/.test(base);
+  !isLive(base) && !/^https?:\/\/(be|de|en)\.localhost/.test(base);
 const MAX_DEPTH = 3;
 /** At least this share of a page's text must not be on its closest sibling. */
 const MIN_UNIQUE = 0.6;
@@ -74,10 +74,11 @@ export async function checkSitemap(base, pages) {
   const today = new Date().toISOString().slice(0, 10);
   for (const [, entry] of xml.matchAll(/<url>(.*?)<\/url>/gs)) {
     const url = new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]);
-    // openregenradar.de has German without a prefix, a copy has it under /de.
+    // Some sites have a language without a prefix; a copy has it under /de.
+    const own = langOf("/", url.origin);
     const path =
-      isCopy(base) && url.origin === siteOf("https://openregenradar.de")
-        ? `/de${url.pathname === "/" ? "" : url.pathname}`
+      isCopy(base) && own !== "nl"
+        ? `/${own}${url.pathname === "/" ? "" : url.pathname}`
         : url.pathname;
     const date = entry.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
     listed.add(path);

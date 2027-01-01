@@ -13,10 +13,11 @@ import {
   localName,
 } from "~/lib/locations";
 import { rainLevel } from "~/lib/rain-scale";
+import { timeZoneOf, useTimeZone } from "~/lib/time-zone";
 import { Icon } from "./icons";
 import { RainSquare, SectionHead } from "./parts";
 
-const COUNTRIES: readonly Country[] = ["nl", "be", "de"];
+const COUNTRIES: readonly Country[] = ["nl", "gb", "be", "de"];
 
 /** Every other city with its own answer. Those abroad are one click away. */
 export function PlacesGrid({
@@ -30,6 +31,7 @@ export function PlacesGrid({
 }) {
   const t = useTexts(placeTexts);
   const home = useCountry();
+  const timeZone = useTimeZone();
   const abroad = COUNTRIES.filter((country) => country !== home);
   const list = (country: Country) => (
     <ul className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-4">
@@ -54,7 +56,9 @@ export function PlacesGrid({
         id="plaatsen-kop"
         index={index}
         title={t.others}
-        aside={places ? t.radarAt(formatHm(places.analysis_at)) : undefined}
+        aside={
+          places ? t.radarAt(formatHm(places.analysis_at, timeZone)) : undefined
+        }
       />
       <div className="pt-3 lg:pt-10">{list(home)}</div>
       {abroad.map((country) => (
@@ -102,7 +106,7 @@ function PlaceLink({
           {place ? (
             <span className="mt-0.5 flex items-center gap-2 text-sm text-muted">
               <RainSquare level={rainLevel(now?.mm_per_h ?? 0)} />
-              {shortAnswer(place.samples, lang)}
+              {shortAnswer(place.samples, lang, timeZoneOf(location))}
             </span>
           ) : null}
         </span>

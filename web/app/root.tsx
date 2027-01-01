@@ -50,8 +50,8 @@ export const meta: Route.MetaFunction = ({ location, matches }) => {
 };
 
 /**
- * One address per page: /kennis/ goes to /kennis for good, openweer.nl/fr to
- * openweer.be/fr, and openregenradar.de/de to openregenradar.de.
+ * One address per page: /kennis/ goes to /kennis for good, openweer.nl/en to
+ * openrainradar.com, and openregenradar.de/de to openregenradar.de.
  */
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
