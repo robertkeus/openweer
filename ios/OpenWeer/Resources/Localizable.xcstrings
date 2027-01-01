@@ -409,6 +409,23 @@
         }
       }
     },
+    "De hardste regen is voorbij." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The heaviest rain is over."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De hardste regen is voorbij."
+          }
+        }
+      }
+    },
     "De kaart kijkt hier twee uur vooruit. De verwachting per uur staat bij Komende dagen." : {
       "extractionState" : "manual",
       "localizations" : {

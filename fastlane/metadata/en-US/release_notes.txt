@@ -11,3 +11,4 @@ It now works in the UK, Belgium and Germany too.
 • Places on the map have their local names.
 • Apple Watch and CarPlay show the place and the answer in full.
 • If you turn rain alerts off, they stay off after a restart.
+• While it rains, the app names the heaviest moment still to come.

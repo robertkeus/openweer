@@ -8,3 +8,4 @@ It now works in the UK, and in Belgium and Germany.
 • The Live Activity follows every new radar image, even when the app is closed, and goes away when it stays dry.
 • Apple Watch and CarPlay show the place and the answer in full.
 • If you turn rain alerts off, they stay off after a restart.
+• While it rains, the app names the heaviest moment still to come.

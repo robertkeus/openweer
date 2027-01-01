@@ -40,6 +40,26 @@ final class RainAnswerTests: LanguageTestCase {
         XCTAssertEqual(a.levelNow, 2)
     }
 
+    /// It was heavier an hour ago, but the line under "Regen tot" looks ahead.
+    func test_raining_namesTheHardestMomentStillToCome() {
+        let past = [6.0] + [Double](repeating: 1, count: 11)
+        let a = answer(past + [0.6, 1.2, 2.4, 0.4] + [Double](repeating: 0, count: 21), from: -60)
+        XCTAssertEqual(a.headline, "Regen tot\n14:40.")
+        XCTAssertEqual(a.detail, "Het hardst om 14:30.")
+        XCTAssertEqual(a.detail(at: F.at(5)), "Het hardst om 14:30. Om 14:40 is het droog.")
+        XCTAssertEqual(a.detail(at: F.at(10)), "Dit is het hardste moment. Om 14:40 is het droog.")
+        // Who slides back does get the whole shower.
+        XCTAssertEqual(a.detail(at: F.at(-5)), "Het hardst om 13:20. Om 14:40 is het droog.")
+    }
+
+    func test_raining_theHardestIsOver() {
+        let a = answer([2, 6] + [Double](repeating: 1, count: 25), from: -10)
+        XCTAssertEqual(a.headline, "Regen tot\nna 16:20.")
+        XCTAssertEqual(a.detail, "De hardste regen is voorbij.")
+        AppLanguage.shared.current = .en
+        XCTAssertEqual(a.detail, "The heaviest rain is over.")
+    }
+
     func test_raining_withoutEnd() {
         let a = answer([Double](repeating: 2.5, count: 25))
         XCTAssertEqual(a.headline, "Regen tot\nna 16:20.")

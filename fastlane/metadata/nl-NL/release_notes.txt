@@ -8,5 +8,6 @@ OpenWeer werkt nu ook in België, Duitsland en het Verenigd Koninkrijk.
 • Je leest kloktijden: "Regen om 14:45", "Regen tot 15:30".
 • Op Apple Watch en in CarPlay staan de plek en het antwoord voluit.
 • Zet je regenmeldingen uit, dan blijven ze ook na een herstart uit.
+• Regent het al, dan zie je alleen nog het hardste moment dat komt.
 
 De app heet in elke taal nu net als de website: OpenRainRadar in het Engels en OpenRegenradar in het Duits. In het Nederlands blijft het OpenWeer.

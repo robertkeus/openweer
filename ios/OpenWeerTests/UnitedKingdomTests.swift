@@ -99,7 +99,7 @@ final class UnitedKingdomTests: LanguageTestCase {
         let answer = RainAnswer(rain: rain, at: F.now)
         XCTAssertEqual(answer?.now, F.now)
         XCTAssertEqual(answer?.headline, "Regen tot\n13:30.")
-        XCTAssertEqual(answer?.detail, "Het hardst om 13:05.")
+        XCTAssertEqual(answer?.detail, "De hardste regen is voorbij.")
         XCTAssertEqual(answer?.values.count, 25)
         XCTAssertEqual(answer?.headline(at: F.at(-20)), "\(RainClass.shower(mmPerHour: 6)),\n6,0 mm/u.")
     }

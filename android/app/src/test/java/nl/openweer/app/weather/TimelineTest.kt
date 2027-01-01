@@ -63,7 +63,7 @@ class TimelineTest {
         val answer = RainAnswer.of(rain, inLondon, now)!!
         assertEquals(now to 25, answer.now to answer.levels.size)
         assertEquals("Regen tot\n13:30.", answer.headline)
-        assertEquals("Het hardst om 13:05.", answer.detail)
+        assertEquals("De hardste regen is voorbij.", answer.detail)
     }
 
     @Test fun `half hours get a time, as many as fit`() {

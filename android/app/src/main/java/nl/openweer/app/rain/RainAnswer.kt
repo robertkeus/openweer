@@ -137,21 +137,29 @@ class RainAnswer private constructor(
 
     private fun clock(at: Instant) = Fmt.time(at, zone)
 
-    private class Spell(val peak: RainSample, val end: Instant?)
+    private class Spell(val run: List<RainSample>, val end: Instant?)
 
-    /** The unbroken run of rain around the sample at [at]: its hardest moment, and when it ends if it does. */
+    /** The unbroken run of rain around the sample at [at], and when it ends if it does. */
     private fun spell(at: Instant): Spell? {
         val i = samples.indexOfFirst { it.validAt == at }
         if (i < 0 || !samples[i].isWet) return null
         val before = samples.subList(0, i).takeLastWhile { it.isWet }
         val after = samples.subList(i, samples.size).takeWhile { it.isWet }
-        return Spell((before + after).maxBy { it.mmPerHour }, samples.getOrNull(i + after.size)?.validAt)
+        return Spell(before + after, samples.getOrNull(i + after.size)?.validAt)
     }
 
+    /**
+     * The hardest moment of the rain around [at]. From now on that is the hardest still to come:
+     * a time that has passed is of no use to someone who looks ahead.
+     */
     private fun peak(at: Instant): String? {
-        val peak = spell(at)?.peak ?: return null
-        return if (peak.validAt == at) tr("Dit is het hardste moment.", "This is the peak.")
-        else tr("Het hardst om %s.", "Heaviest at %s.", clock(peak.validAt))
+        val run = spell(at)?.run ?: return null
+        val peak = run.filter { at < now || it.validAt >= now }.maxBy { it.mmPerHour }
+        return when {
+            peak.validAt != at -> tr("Het hardst om %s.", "Heaviest at %s.", clock(peak.validAt))
+            at == now && run.any { it.mmPerHour > peak.mmPerHour } -> tr("De hardste regen is voorbij.", "The heaviest rain is over.")
+            else -> tr("Dit is het hardste moment.", "This is the peak.")
+        }
     }
 
     companion object {
