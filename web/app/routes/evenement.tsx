@@ -9,9 +9,9 @@ import { JsonLd } from "~/components/JsonLd";
 import { DayRain, MomentLabel, nowText, SectionHead } from "~/components/parts";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
-import { markDutch } from "~/i18n/languages";
+import { markLang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
-import { langOf } from "~/i18n/paths";
+import { langOfPage } from "~/i18n/site";
 import { daysTexts } from "~/i18n/texts/days";
 import { eventsTexts } from "~/i18n/texts/events";
 import { answerNow, nowcastOf } from "~/lib/answer";
@@ -31,9 +31,10 @@ import {
   eventNodes,
   formatEventDates,
 } from "~/lib/event-seo";
+import { TimeZoneContext, timeZoneOf } from "~/lib/time-zone";
 
-export function meta({ data: loaderData, location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
+export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
   if (!loaderData) return [{ title: eventsTexts[lang].missing }];
   return eventMeta(loaderData.event, lang);
 }
@@ -73,7 +74,8 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
       (d) => d.date >= event.start_date && d.date <= event.end_date,
     ) ?? [];
   const samples = nowcastOf(rain?.samples ?? []);
-  const answer = answerNow(samples, lang);
+  const timeZone = timeZoneOf(event);
+  const answer = answerNow(samples, lang, timeZone);
   const facts = [
     t.kind[event.kind],
     formatEventDates(event.start_date, event.end_date, lang),
@@ -84,7 +86,7 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
   ].filter(Boolean);
 
   return (
-    <>
+    <TimeZoneContext value={timeZone}>
       <SiteHeader active="evenementen" />
       <main className="pb-12 lg:pb-[120px]">
         <JsonLd nodes={eventNodes(event, lang)} />
@@ -95,7 +97,7 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
           <div className="grid gap-3 lg:gap-6">
             <p className="label">{facts.join(", ")}</p>
             <h1
-              {...markDutch(lang)}
+              {...markLang(lang, event.name_lang)}
               className="display text-balance text-[clamp(2.8rem,14vw,56px)] [overflow-wrap:anywhere] lg:text-[clamp(72px,9vw,132px)] lg:leading-[0.96]"
             >
               {event.name}
@@ -103,7 +105,9 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
           </div>
           {answer ? (
             <div className="grid gap-2 border-t border-ink pt-4 lg:gap-3.5 lg:pb-3.5">
-              <MomentLabel>{nowText(samples[0].valid_at, lang)}</MomentLabel>
+              <MomentLabel>
+                {nowText(samples[0].valid_at, lang, timeZone)}
+              </MomentLabel>
               <p className="display text-[36px] lg:text-[48px]">
                 {answer.headline.join(" ")}
               </p>
@@ -138,7 +142,7 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
           ) : (
             <p className="max-w-[60ch] pt-6 lg:pt-12">
               {t.tooEarly.before}
-              <span {...markDutch(lang)}>{event.name}</span>
+              <span {...markLang(lang, event.name_lang)}>{event.name}</span>
               {t.tooEarly.after}
             </p>
           )}
@@ -149,7 +153,7 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
         <EventAbout event={event} index={event.history ? "03" : "02"} />
       </main>
       <SiteFooter />
-    </>
+    </TimeZoneContext>
   );
 }
 

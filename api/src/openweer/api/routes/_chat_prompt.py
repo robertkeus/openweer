@@ -73,6 +73,22 @@ MAJOR_CITIES: tuple[City, ...] = (
     City("Charleroi", 50.41, 4.44),
     City("Namen", 50.47, 4.87),
     City("Bergen", 50.45, 3.95),
+    City("Berlijn", 52.52, 13.40),
+    City("Hamburg", 53.55, 9.99),
+    City("München", 48.14, 11.58),
+    City("Keulen", 50.94, 6.96),
+    City("Frankfurt", 50.11, 8.68),
+    City("Stuttgart", 48.78, 9.18),
+    City("Düsseldorf", 51.23, 6.78),
+    City("Leipzig", 51.34, 12.37),
+    City("Dortmund", 51.51, 7.47),
+    City("Essen", 51.46, 7.01),
+    City("Bremen", 53.08, 8.81),
+    City("Dresden", 51.05, 13.74),
+    City("Hannover", 52.37, 9.73),
+    City("Neurenberg", 49.45, 11.08),
+    City("Münster", 51.96, 7.63),
+    City("Freiburg", 48.00, 7.85),
 )
 
 
@@ -245,7 +261,8 @@ def build_system_prompt(
         cursor_line = "De tijdslider staat op 'nu'."
     if ctx.language != "nl":
         cities_section = (
-            "\nOther major cities in the Netherlands and Belgium (next 2h, driest first):\n"
+            "\nOther major cities in the Netherlands, Belgium and Germany "
+            "(next 2h, driest first):\n"
             f"{cities_block}\n"
             if cities_block
             else ""
@@ -272,7 +289,7 @@ def build_system_prompt(
             f"{cities_section}"
         )
     cities_section_nl = (
-        "\nAndere grote steden in Nederland en België (komende 2 uur, droogste eerst):\n"
+        "\nAndere grote steden in Nederland, België en Duitsland (komende 2 uur, droogste eerst):\n"
         f"{cities_block}\n"
         if cities_block
         else ""

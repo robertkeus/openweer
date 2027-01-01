@@ -42,8 +42,19 @@ def test_shipped_file_is_valid_and_complete() -> None:
     for event in events:
         assert event.description_nl, event.slug
         assert len(event.faq) >= 2, event.slug
-        assert event.history, event.slug
+        # Nothing measured a day in the United Kingdom that we may use.
+        assert (event.history is None) == (event.country == "gb"), event.slug
         assert str(event.start_date.year) in event.name, event.slug
+
+
+def test_shipped_events_abroad_are_in_every_language() -> None:
+    abroad = [e for e in read_curated() if e.country != "nl"]
+    assert {e.country for e in abroad} == {"be", "de", "gb"}
+    for event in abroad:
+        assert set(event.translations) == {"en", "fr", "de"}, event.slug
+        for lang, text in event.translations.items():
+            assert text.description != event.description_nl, (event.slug, lang)
+            assert len(text.faq) == len(event.faq), (event.slug, lang)
 
 
 def test_shipped_texts_are_not_copies() -> None:
@@ -82,9 +93,7 @@ def test_easter_sunday(year: int, expected: date) -> None:
 
 
 def test_days_move_with_easter() -> None:
-    event = _curated(
-        start_date=date(2027, 3, 28), end_date=date(2027, 3, 29), easter_offset=0
-    )
+    event = _curated(start_date=date(2027, 3, 28), end_date=date(2027, 3, 29), easter_offset=0)
     assert days_in(event, 2025) == [date(2025, 4, 20), date(2025, 4, 21)]
 
 

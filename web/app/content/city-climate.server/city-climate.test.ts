@@ -37,4 +37,15 @@ describe("climateOf", () => {
       "Jour le plus froid",
     ]);
   });
+
+  it("names the German institute, and gives Dortmund no records", () => {
+    const berlin = climateOf("berlin", "de");
+    expect(berlin?.source).toBe("DWD, Tempelhof");
+    expect(berlin?.basis).toContain("Extremwerte seit 1991");
+
+    const dortmund = climateOf("dortmund", "de");
+    expect(dortmund?.source).toBe("DWD, Bochum");
+    expect(dortmund?.basis).not.toContain("Extremwerte");
+    expect(dortmund?.figures).toHaveLength(5);
+  });
 });

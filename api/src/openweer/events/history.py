@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from openweer.events.models import CuratedEvent, EventHistory, HistoryYear
+from openweer.events.models import CuratedEvent, EventHistory, HistoryYear, MeasuredBy
 
 YEARS = 10
 #: KNMI counts a day with at least 1 mm as a wet one.
@@ -50,7 +50,12 @@ def days_in(event: CuratedEvent, year: int) -> list[date]:
 
 
 def build_history(
-    event: CuratedEvent, station: str, measured: Mapping[date, DayMeasured], *, today: date
+    event: CuratedEvent,
+    station: str,
+    measured: Mapping[date, DayMeasured],
+    *,
+    today: date,
+    source: MeasuredBy = "KNMI",
 ) -> EventHistory | None:
     """The last ten complete editions of the event's days, newest first."""
     years: list[HistoryYear] = []
@@ -75,6 +80,7 @@ def build_history(
     dry = sum(v.rain_mm < WET_DAY_MM for v in all_days)
     return EventHistory(
         station=station,
+        source=source,
         basis="date" if event.easter_offset is None else "easter",
         avg_max_c=round(sum(v.max_c for v in all_days) / len(all_days), 1),
         dry_days_pct=round(100 * dry / len(all_days)),

@@ -1,15 +1,16 @@
 /**
  * Texts for the event pages: dates, meta tags, the weather of earlier years
- * and schema.org. Kept free of React so they unit-test cheaply. Names and
- * descriptions of events come from the database and stay Dutch.
+ * and schema.org. Kept free of React so they unit-test cheaply. An event has
+ * one name on every page; its description is Dutch without a translation.
  */
 
 import type { Lang } from "~/i18n/languages";
-import { pageUrl } from "~/i18n/site";
+import { pageUrl, type Site } from "~/i18n/site";
 import { eventsTexts } from "~/i18n/texts/events";
 import { siteTexts } from "~/i18n/texts/site";
-import type { WeatherEvent } from "~/lib/api";
+import type { FaqItem, WeatherEvent } from "~/lib/api";
 import { formatDate, formatFixed } from "./format";
+import { localName } from "./locations";
 import {
   brandedTitle,
   breadcrumbNode,
@@ -66,12 +67,37 @@ export function withoutYear(name: string): string {
   return name.replace(/ \d{4}(-\d{4})?$/, "");
 }
 
+interface EventText {
+  lang: Lang;
+  description: string | null;
+  faq: readonly FaqItem[];
+}
+
+/** What we say about the event, in the language of the page when we can. */
+export function textOf(event: WeatherEvent, lang: Lang): EventText {
+  const translated = event.translations[lang];
+  return translated
+    ? { lang, ...translated }
+    : { lang: "nl", description: event.description_nl, faq: event.faq };
+}
+
+/** Where the Dutch page of the event lives: openweer.be for a Belgian one. */
+function homeSiteOf(event: WeatherEvent): Site {
+  return event.country === "be" ? "be" : "nl";
+}
+
+/** The home address of an event's page. */
+export function eventUrl(event: WeatherEvent, lang: Lang): string {
+  return pageUrl(lang, `/evenement/${event.slug}`, homeSiteOf(event));
+}
+
 export function eventMeta(event: WeatherEvent, lang: Lang): MetaDescriptor[] {
   return pageMeta({
     title: eventTitle(event.name, lang),
     description: eventDescription(event, lang),
     path: `/evenement/${event.slug}`,
     lang,
+    site: homeSiteOf(event),
   });
 }
 
@@ -98,7 +124,7 @@ function eventDescription(event: WeatherEvent, lang: Lang): string {
     : t.shortDescription(event.name, dates, rest);
 }
 
-/** What KNMI measured on these days before, as a question and its answer. */
+/** What was measured on these days before, as a question and its answer. */
 export function historyQuestion(
   event: WeatherEvent,
   lang: Lang,
@@ -115,7 +141,7 @@ export function historyQuestion(
         ? t.easter(name)
         : t.sameDays(name, dates.replace(/\.$/, "")),
       t.warmth(
-        history.station,
+        localName(history.station, lang),
         history.years.length,
         formatFixed(history.avg_max_c, lang),
       ),
@@ -135,11 +161,13 @@ const SCHEMA_TYPE: Record<WeatherEvent["kind"], string | null> = {
 
 export function eventNodes(event: WeatherEvent, lang: Lang): object[] {
   const past = historyQuestion(event, lang);
-  const questions = past ? [...event.faq, past] : event.faq;
+  const { faq } = textOf(event, lang);
+  const questions = past ? [...faq, past] : faq;
+  const site = homeSiteOf(event);
   return [
-    ...siteNodes(lang),
+    ...siteNodes(lang, site),
     ...eventNode(event, lang),
-    breadcrumbNode(eventCrumbs(event, lang), lang),
+    breadcrumbNode(eventCrumbs(event, lang), lang, site),
     ...(questions.length > 0 ? [faqNode(questions)] : []),
   ];
 }
@@ -169,7 +197,7 @@ function eventNode(event: WeatherEvent, lang: Lang): object[] {
         address: {
           "@type": "PostalAddress",
           addressLocality: event.municipality ?? undefined,
-          addressCountry: "NL",
+          addressCountry: event.country.toUpperCase(),
         },
         geo: {
           "@type": "GeoCoordinates",
@@ -177,9 +205,9 @@ function eventNode(event: WeatherEvent, lang: Lang): object[] {
           longitude: event.lon,
         },
       },
-      url: pageUrl(lang, `/evenement/${event.slug}`),
+      url: eventUrl(event, lang),
       sameAs: event.website ? [event.website] : undefined,
-      description: event.description_nl ?? undefined,
+      description: textOf(event, lang).description ?? undefined,
     },
   ];
 }
@@ -187,12 +215,12 @@ function eventNode(event: WeatherEvent, lang: Lang): object[] {
 const SUMMER = [5, 6, 7, 8, 9];
 const WINTER = [11, 12, 1, 2, 3];
 
-/** The two articles that fit the season of the event. */
+/** The articles that fit the season of the event, and its country. */
 export function articlesFor(
-  startDate: string,
+  event: Pick<WeatherEvent, "start_date" | "country">,
   lang: Lang,
 ): readonly { path: string; label: string }[] {
-  const month = Number(startDate.slice(5, 7));
+  const month = Number(event.start_date.slice(5, 7));
   const t = eventsTexts[lang].articles;
   const windkracht = { path: "/kennis/windkracht", label: t.windkracht };
   const season = SUMMER.includes(month)
@@ -202,6 +230,8 @@ export function articlesFor(
       ]
     : WINTER.includes(month)
       ? [{ path: "/kennis/ijzel", label: t.ijzel }, windkracht]
-      : [windkracht, { path: "/kennis/klimaat-nederland", label: t.klimaat }];
+      : event.country === "nl"
+        ? [windkracht, { path: "/kennis/klimaat-nederland", label: t.klimaat }]
+        : [windkracht];
   return [...season, { path: "/kennis/regenradar", label: t.regenradar }];
 }

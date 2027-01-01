@@ -150,7 +150,7 @@ async def chat(
 
 
 async def _build_cities_block(state: AppState, language: str) -> str | None:
-    """Sample the latest radar HDF5 at every major NL city; return a formatted block.
+    """Sample the latest radar HDF5 at every city we know; return a formatted block.
 
     Off-thread because h5py + reprojection are sync. Any failure (no HDF5 yet,
     corrupt file, sampling raises) is logged and swallowed — the chat must keep
@@ -160,7 +160,7 @@ async def _build_cities_block(state: AppState, language: str) -> str | None:
     if hdf5_path is None:
         return None
     try:
-        nowcasts = await asyncio.to_thread(_sample_cities, hdf5_path)
+        nowcasts = await asyncio.to_thread(_sample_cities, hdf5_path, state.ingest.root)
     except Exception as exc:
         log.warning("chat.cities_snapshot_failed", error=type(exc).__name__)
         return None
@@ -181,10 +181,11 @@ async def _build_cities_block(state: AppState, language: str) -> str | None:
     return format_cities_rain_context(summaries, language=language) or None
 
 
-def _sample_cities(hdf5_path: Path) -> list[RainNowcast]:
+def _sample_cities(hdf5_path: Path, data_dir: Path) -> list[RainNowcast]:
     return sample_rain_nowcasts(
         hdf5_path,
         [(c.lat, c.lon) for c in MAJOR_CITIES],
+        data_dir=data_dir,
     )
 
 

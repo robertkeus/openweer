@@ -15,11 +15,15 @@ from asgi_lifespan import LifespanManager
 from openweer.api.app import create_app
 from openweer.api.routes import rain_places
 from openweer.api.routes._chat_prompt import MAJOR_CITIES
+from openweer.dwd.radar import rv_folder
 from openweer.forecast.rain_2h import sample_rain_nowcasts
 from openweer.ingest.storage import IngestStorage, ManifestEntry
 from openweer.knmi.datasets import get_dataset
 from openweer.settings import Settings
+from tests.dwd.rv import write_rv
 from tests.test_rain_2h_multi import _make_radar
+
+ANALYSIS_AT = datetime(2026, 5, 3, 6, 30, tzinfo=UTC)  # what _make_radar writes
 
 
 @pytest.fixture
@@ -60,11 +64,12 @@ async def test_returns_every_city_and_parses_the_file_once(
     client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _ingest_radar(tmp_path)
+    write_rv(rv_folder(tmp_path), ANALYSIS_AT)
     calls: list[Path] = []
 
-    def counting(path: Path, points: list[tuple[float, float]]) -> object:
+    def counting(path: Path, points: list[tuple[float, float]], *, data_dir: Path) -> object:
         calls.append(path)
-        return sample_rain_nowcasts(path, points)
+        return sample_rain_nowcasts(path, points, data_dir=data_dir)
 
     monkeypatch.setattr(rain_places, "sample_rain_nowcasts", counting)
     first = await client.get("/api/rain/places")
@@ -88,14 +93,42 @@ async def test_leaves_out_cities_without_radar_data(
     assert r.json()["places"] == []
 
 
-@pytest.mark.parametrize(("distance_km", "expected"), [(60.0, 6.4), (90.0, None)])
-def test_leaves_out_the_temperature_of_a_station_too_far_away(
-    monkeypatch: pytest.MonkeyPatch, distance_km: float, expected: float | None
+def _station(temperature_c: float, distance_km: float) -> SimpleNamespace:
+    return SimpleNamespace(temperature_c=temperature_c, distance_km=distance_km)
+
+
+@pytest.mark.parametrize(
+    ("stations", "expected"),
+    [
+        ({"knmi": _station(6.4, 60.0)}, 6.4),
+        # KNMI has no stations in Belgium, so the nearest can be a long way off.
+        ({"knmi": _station(6.4, 90.0)}, None),
+        ({"knmi": _station(6.4, 300.0), "dwd": _station(3.1, 5.0)}, 3.1),
+        ({}, None),
+    ],
+)
+def test_takes_the_temperature_of_the_nearest_station_that_is_close_enough(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    stations: dict[str, SimpleNamespace],
+    expected: float | None,
 ) -> None:
-    """KNMI has no stations in Belgium, so the nearest can be a long way off."""
-    station = SimpleNamespace(temperature_c=6.4, distance_km=distance_km)
-    monkeypatch.setattr(rain_places, "nearest_station_observation", lambda *_: station)
-    assert rain_places._temperature(Path("obs.nc"), 50.47, 4.87) == expected
+    monkeypatch.setattr(rain_places, "nearest_stations", lambda *_: stations)
+    assert rain_places._temperature(tmp_path, 52.52, 13.4) == expected
+
+
+async def test_german_cities_get_the_german_radar(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    """KNMI's radar stops far before Berlin; a new German file has to show up as well."""
+    _ingest_radar(tmp_path)
+    before = (await client.get("/api/rain/places")).json()["places"]
+    assert "Berlijn" not in {p["name"] for p in before}
+
+    write_rv(rv_folder(tmp_path), ANALYSIS_AT, raw=101)
+    after = {p["name"]: p for p in (await client.get("/api/rain/places")).json()["places"]}
+    assert after["Berlijn"]["samples"][0]["mm_per_h"] == pytest.approx(1.2, rel=1e-3)
+    assert after["Amsterdam"]["samples"][0]["mm_per_h"] == 0.0
 
 
 def test_knows_the_same_cities_as_the_website() -> None:

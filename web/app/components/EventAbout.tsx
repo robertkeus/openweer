@@ -1,11 +1,11 @@
-import { markDutch } from "~/i18n/languages";
+import { markLang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
 import { eventsTexts } from "~/i18n/texts/events";
 import type { WeatherEvent } from "~/lib/api";
-import { articlesFor } from "~/lib/event-seo";
+import { articlesFor, textOf } from "~/lib/event-seo";
 import { formatFullDate } from "~/lib/format";
-import { KNOWN_LOCATIONS, localName } from "~/lib/locations";
+import { type Location, LOCATIONS, localName } from "~/lib/locations";
 import { SectionHead } from "./parts";
 
 /** What the event is, where its date comes from, and the questions about it. */
@@ -18,8 +18,10 @@ export function EventAbout({
 }) {
   const lang = useLanguage();
   const t = useTexts(eventsTexts).about;
-  const [lead, ...paragraphs] = event.description_nl?.split("\n\n") ?? [];
-  const nearestCity = findNearestCity(event.lat, event.lon);
+  const text = textOf(event, lang);
+  const mark = markLang(lang, text.lang);
+  const [lead, ...paragraphs] = text.description?.split("\n\n") ?? [];
+  const nearestCity = findNearestCity(event);
   return (
     <section aria-labelledby="over" className="wrap pt-10 lg:pt-28">
       <SectionHead
@@ -35,19 +37,12 @@ export function EventAbout({
       <div className="grid gap-x-6 gap-y-8 pt-5 lg:grid-cols-[546px_1fr] lg:pt-12">
         <div>
           {lead ? (
-            <p
-              {...markDutch(lang)}
-              className="title max-w-[500px] text-xl lg:text-[28px]"
-            >
+            <p {...mark} className="title max-w-[500px] text-xl lg:text-[28px]">
               {lead}
             </p>
           ) : null}
           {paragraphs.map((p) => (
-            <p
-              key={p}
-              {...markDutch(lang)}
-              className="max-w-[460px] pt-5 text-muted"
-            >
+            <p key={p} {...mark} className="max-w-[460px] pt-5 text-muted">
               {p}
             </p>
           ))}
@@ -58,7 +53,7 @@ export function EventAbout({
             {event.source_url && event.source_url !== event.website ? (
               <OutsideLink href={event.source_url} label={t.dateSource} />
             ) : null}
-            {articlesFor(event.start_date, lang).map((article) => (
+            {articlesFor(event, lang).map((article) => (
               <li key={article.path}>
                 <Link
                   to={article.path}
@@ -88,9 +83,9 @@ export function EventAbout({
             </li>
           </ul>
         </div>
-        {event.faq.length > 0 ? (
-          <dl {...markDutch(lang)} className="border-t border-ink">
-            {event.faq.map((item) => (
+        {text.faq.length > 0 ? (
+          <dl {...mark} className="border-t border-ink">
+            {text.faq.map((item) => (
               <div
                 key={item.question}
                 className="border-t border-line pb-7 pt-5 first:border-0"
@@ -121,10 +116,12 @@ function OutsideLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-function findNearestCity(lat: number, lon: number) {
+/** In the event's own country; British cities have no page yet. */
+function findNearestCity({ country, lat, lon }: WeatherEvent): Location | null {
+  if (country === "gb") return null;
   let best = null;
   let bestD = Infinity;
-  for (const city of KNOWN_LOCATIONS) {
+  for (const city of LOCATIONS[country]) {
     const d = (city.lat - lat) ** 2 + (city.lon - lon) ** 2;
     if (d < bestD) {
       bestD = d;

@@ -11,7 +11,7 @@ import type { Article } from "~/content/kennis.server/article";
 import type { Lang } from "~/i18n/languages";
 import { useLanguage } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
-import { langOf } from "~/i18n/paths";
+import { langOfPage, langOfRequest } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { formatFullDate } from "~/lib/format";
 import { knowledgeMarkdown } from "~/lib/kennis-response.server";
@@ -25,15 +25,15 @@ import {
 
 export const middleware = [knowledgeMarkdown];
 
-export function meta({ data: loaderData, location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
+export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
   return loaderData
     ? articleMeta(loaderData.article, lang)
     : [{ title: knowledgeTexts[lang].missing }];
 }
 
 export function loader({ params, request }: Route.LoaderArgs) {
-  const lang = langOf(new URL(request.url).pathname);
+  const lang = langOfRequest(request);
   const article = findArticle(params.slug, lang);
   if (!article) throw data("Artikel onbekend", { status: 404 });
   const related = relatedArticles(article, lang).map(({ slug, heading }) => ({

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { countryOf, hrefOn, isServedOn, pageUrl, siteOf } from "./site";
+import {
+  countryOf,
+  hrefOn,
+  isServedOn,
+  langOfPage,
+  langOfRequest,
+  langOn,
+  pageUrl,
+  siteOf,
+} from "./site";
 
 describe("siteOf", () => {
   it.each([
@@ -8,6 +17,8 @@ describe("siteOf", () => {
     ["openweer.be", "be"],
     ["WWW.OpenWeer.be", "be"],
     ["be.localhost", "be"],
+    ["openregenradar.de", "de"],
+    ["de.localhost", "de"],
     ["localhost", "copy"],
     ["openweer.be.example.com", "copy"],
   ])("%s is %s", (host, site) => {
@@ -24,8 +35,13 @@ describe("pageUrl", () => {
     ["nl", "/locatie/gent", "https://openweer.be/locatie/gent"],
     ["nl", "/locatie/gent#dagen", "https://openweer.be/locatie/gent#dagen"],
     ["nl", "/locatie/utrecht", "https://openweer.nl/locatie/utrecht"],
+    ["nl", "/locatie/berlin", "https://openweer.nl/locatie/berlin"],
+    ["en", "/locatie/berlin", "https://openweer.nl/en/locatie/berlin"],
+    ["de", "/", "https://openregenradar.de/"],
+    ["de", "/?plaats=berlin", "https://openregenradar.de/?plaats=berlin"],
+    ["de", "/locatie/berlin", "https://openregenradar.de/locatie/berlin"],
   ] as const)("gives %s %s one home on every site", (lang, path, url) => {
-    for (const site of ["nl", "be", "copy"] as const)
+    for (const site of ["nl", "be", "de", "copy"] as const)
       expect(pageUrl(lang, path, site)).toBe(url);
   });
 
@@ -56,6 +72,16 @@ describe("what a site serves", () => {
     );
   });
 
+  it("keeps German on openregenradar.de, without a prefix", () => {
+    expect(hrefOn("de", "de", "/kennis")).toBe("/kennis");
+    expect(hrefOn("nl", "de", "/kennis")).toBe(
+      "https://openregenradar.de/kennis",
+    );
+    expect(hrefOn("copy", "de", "/kennis")).toBe("/de/kennis");
+    expect(hrefOn("de", "nl", "/kennis")).toBe("https://openweer.nl/kennis");
+    expect(hrefOn("de", "fr", "/")).toBe("https://openweer.be/fr");
+  });
+
   it("lets a copy serve everything itself", () => {
     expect(hrefOn("copy", "fr", "/locatie/gent")).toBe("/fr/locatie/gent");
   });
@@ -63,10 +89,32 @@ describe("what a site serves", () => {
   it("never sends a page to a site that sends it back", () => {
     for (const lang of ["nl", "en", "fr", "de"] as const)
       for (const path of ["/", "/kennis", "/locatie/gent", "/locatie/utrecht"])
-        for (const site of ["nl", "be"] as const) {
+        for (const site of ["nl", "be", "de"] as const) {
           const home = siteOf(new URL(pageUrl(lang, path, site)).hostname);
           expect(isServedOn(home, lang, path)).toBe(true);
         }
+  });
+});
+
+describe("the language of an address", () => {
+  it("is the site's own without a prefix", () => {
+    expect(langOn("de", "/kennis")).toBe("de");
+    expect(langOn("de", "/_root.data")).toBe("de");
+    expect(langOn("de", "/en/kennis")).toBe("en");
+    expect(langOn("nl", "/kennis")).toBe("nl");
+    expect(langOn("copy", "/de/kennis")).toBe("de");
+  });
+
+  it("is the same for a loader and for a meta function", () => {
+    const at = (url: string) => langOfRequest(new Request(url));
+    expect(at("https://openregenradar.de/kennis")).toBe("de");
+    expect(at("https://openweer.nl/kennis")).toBe("nl");
+    const location = { pathname: "/kennis" };
+    expect(
+      langOfPage({ location, matches: [{ loaderData: { site: "de" } }] }),
+    ).toBe("de");
+    // The root loader can have failed; the error page still needs a language.
+    expect(langOfPage({ location, matches: [undefined] })).toBe("nl");
   });
 });
 
@@ -75,6 +123,10 @@ describe("countryOf", () => {
     expect(countryOf("be", "nl")).toBe("be");
     expect(countryOf("copy", "fr")).toBe("be");
     expect(countryOf("nl", "nl")).toBe("nl");
-    expect(countryOf("nl", "de")).toBe("nl");
+  });
+
+  it("is Germany in German, wherever it is read", () => {
+    expect(countryOf("de", "de")).toBe("de");
+    expect(countryOf("copy", "de")).toBe("de");
   });
 });

@@ -7,13 +7,17 @@ import {
   eventNodes,
   formatEventDates,
   formatEventRange,
+  eventUrl,
   historyQuestion,
+  textOf,
   withoutYear,
 } from "./event-seo";
 
 const EVENT: WeatherEvent = {
   slug: "pinkpop-2026",
   name: "Pinkpop 2026",
+  name_lang: "nl",
+  country: "nl",
   kind: "festival",
   start_date: "2026-06-19",
   end_date: "2026-06-21",
@@ -24,6 +28,7 @@ const EVENT: WeatherEvent = {
   website: "https://www.pinkpop.nl",
   description_nl: "Het oudste popfestival van Nederland.",
   faq: [{ question: "Regent het vaak?", answer: "Soms." }],
+  translations: {},
   wikidata_id: "Q1",
   updated_at: "2026-07-06T08:00:00Z",
 };
@@ -102,6 +107,39 @@ describe("eventMeta", () => {
   });
 });
 
+describe("an event in Belgium", () => {
+  const belgian: WeatherEvent = {
+    ...EVENT,
+    country: "be",
+    translations: { fr: { description: "Un festival.", faq: [] } },
+  };
+
+  it("has its Dutch page on openweer.be, and every version says so", () => {
+    for (const lang of LANGUAGES) {
+      const meta = eventMeta(belgian, lang);
+      const dutch = meta.find((m) => m.hrefLang === "nl");
+      expect(dutch?.href).toBe("https://openweer.be/evenement/pinkpop-2026");
+      const canonical = meta.find((m) => m.rel === "canonical");
+      expect(canonical?.href).toBe(eventUrl(belgian, lang));
+    }
+    expect(eventUrl(belgian, "en")).toBe(
+      "https://openweer.nl/en/evenement/pinkpop-2026",
+    );
+  });
+
+  it("speaks the language of the page, or Dutch", () => {
+    expect(textOf(belgian, "fr")).toMatchObject({
+      lang: "fr",
+      description: "Un festival.",
+    });
+    expect(textOf(belgian, "de")).toEqual({
+      lang: "nl",
+      description: EVENT.description_nl,
+      faq: EVENT.faq,
+    });
+  });
+});
+
 describe("withoutYear", () => {
   it("drops the year at the end only", () => {
     expect(withoutYear("Pinkpop 2027")).toBe("Pinkpop");
@@ -112,6 +150,7 @@ describe("withoutYear", () => {
 
 const HISTORY = {
   station: "Maastricht",
+  source: "KNMI" as const,
   basis: "date" as const,
   avg_max_c: 26.5,
   dry_days_pct: 67,
@@ -192,10 +231,14 @@ describe("eventNodes", () => {
 
 describe("articlesFor", () => {
   it("fits the season", () => {
-    const paths = (date: string) => articlesFor(date, "nl").map((a) => a.path);
+    const paths = (start_date: string, country = EVENT.country) =>
+      articlesFor({ start_date, country }, "nl").map((a) => a.path);
     expect(paths("2027-06-18")).toContain("/kennis/hittegolf");
     expect(paths("2027-01-24")).toContain("/kennis/ijzel");
     expect(paths("2027-04-27")).toContain("/kennis/klimaat-nederland");
+    expect(paths("2027-04-27", "de")).not.toContain(
+      "/kennis/klimaat-nederland",
+    );
   });
 });
 

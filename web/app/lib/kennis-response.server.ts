@@ -1,8 +1,7 @@
 import type { MiddlewareFunction } from "react-router";
 import { findArticle } from "~/content/kennis.server";
 import { termsIn } from "~/content/kennis.server/glossary";
-import { langOf } from "~/i18n/paths";
-import { pageUrl } from "~/i18n/site";
+import { langOfRequest, pageUrl } from "~/i18n/site";
 import { articleToMarkdown, termsToMarkdown } from "./kennis-markdown";
 import { articlePath } from "./kennis-seo";
 
@@ -40,7 +39,7 @@ export const knowledgeMarkdown: MiddlewareFunction<Response> = async (
 
   const raw = params.slug ?? "begrippen";
   const alias = raw.endsWith(".md");
-  const lang = langOf(pathname);
+  const lang = langOfRequest(request);
   const slug = alias ? raw.slice(0, -3) : raw;
   const article = findArticle(slug, lang);
   if (!article && slug !== "begrippen") return next();

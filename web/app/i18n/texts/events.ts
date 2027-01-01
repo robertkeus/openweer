@@ -1,18 +1,22 @@
 /** The list of events and the page of one event. */
 
-import type { WeatherEvent } from "~/lib/api";
+import type { EventHistory, WeatherEvent } from "~/lib/api";
+import type { Country } from "~/lib/locations";
 import type { Texts } from "../languages";
 
+type Source = EventHistory["source"];
+
 interface EventsTexts {
-  title: string;
-  description: string;
+  /** The list starts with the events of one country: the site's own. */
+  title: (country: Country) => string;
+  description: (country: Country) => string;
   heading: readonly [string, string];
-  intro: string;
+  intro: (country: Country) => string;
   show: string;
   filters: { all: string; festivals: string; sport: string; holidays: string };
   empty: string;
   credit: string;
-  /** The first day of "19 – 21 juni"; `day` is a number. */
+  /** The first day of "19 – 21 juni". */
   firstDay: (day: number) => string;
   /** Two dates without the year, for lists. */
   range: (start: string, end: string) => string;
@@ -25,7 +29,6 @@ interface EventsTexts {
   kind: Record<WeatherEvent["kind"], string>;
   pageTitle: (name: string) => string;
   shortTitle: (name: string) => string;
-  /** The description of an event, and a shorter one for long names. */
   pageDescription: (
     name: string,
     dates: string,
@@ -45,7 +48,9 @@ interface EventsTexts {
     warmth: (station: string, years: number, degrees: string) => string;
     dry: (percent: number) => string;
     caution: string;
-    caption: (station: string, oneDay: boolean) => string;
+    /** The weather service that measured, by the name it has in this language. */
+    source: Record<Source, string>;
+    caption: (source: Source, station: string, oneDay: boolean) => string;
     head: readonly [string, string, string];
   };
   about: {
@@ -56,7 +61,6 @@ interface EventsTexts {
     weatherIn: (place: string) => string;
     all: string;
   };
-  /** Links to articles that fit the season. */
   articles: {
     onweer: string;
     hittegolf: string;
@@ -68,12 +72,13 @@ interface EventsTexts {
 }
 
 const nl: EventsTexts = {
-  title: "Weer bij festivals en evenementen in 2027 | OpenWeer",
-  description:
-    "Het weer bij festivals, sportevenementen en feestdagen in Nederland: live regenradar, de verwachting per dag en de metingen van de afgelopen tien jaar.",
+  title: (country) =>
+    `Weer bij festivals en evenementen in ${country === "be" ? "België " : ""}2027 | OpenWeer`,
+  description: (country) =>
+    `Het weer bij festivals, sportevenementen en feestdagen in ${country === "be" ? "België" : "Nederland"}: live regenradar, de verwachting per dag en de metingen van de afgelopen tien jaar.`,
   heading: ["Weer bij", "evenementen."],
-  intro:
-    "Van carnaval tot Lowlands: de radar op het terrein, het weer op deze dagen in eerdere jaren en de verwachting zodra het evenement binnen acht dagen valt.",
+  intro: (country) =>
+    `Van carnaval tot ${country === "be" ? "Pukkelpop" : "Lowlands"}: de radar op het terrein, het weer op deze dagen in eerdere jaren en de verwachting zodra het evenement binnen acht dagen valt.`,
   show: "Toon",
   filters: {
     all: "Alles",
@@ -106,7 +111,7 @@ const nl: EventsTexts = {
   withHistory:
     "live regenradar, de verwachting per dag en hoe het weer in eerdere jaren was.",
   withoutHistory:
-    "live regenradar, regen per vijf minuten en de verwachting per dag, met data van het KNMI.",
+    "live regenradar met de regen per vijf minuten, en de verwachting per dag.",
   forecast: "Verwachting",
   tooEarly: {
     before: "De verwachting verschijnt hier zodra ",
@@ -125,8 +130,9 @@ const nl: EventsTexts = {
       `Op ${percent} procent van de dagen viel er minder dan 1 millimeter regen.`,
     caution:
       "Dat zijn metingen van eerdere jaren en geen verwachting voor deze keer.",
-    caption: (station, oneDay) =>
-      `Gemeten door het KNMI in ${station}. ${oneDay ? "Per jaar het maximum en de regen van die dag." : "Per jaar de hoogste temperatuur en alle regen van deze dagen samen."}`,
+    source: { KNMI: "KNMI", DWD: "DWD", RMI: "KMI" },
+    caption: (source, station, oneDay) =>
+      `Gemeten door ${source === "DWD" ? "de" : "het"} ${nl.past.source[source]} in ${station}. ${oneDay ? "Per jaar het maximum en de regen van die dag." : "Per jaar de hoogste temperatuur en alle regen van deze dagen samen."}`,
     head: ["Jaar", "Hoogste temperatuur", "Regen"],
   },
   about: {
@@ -148,11 +154,11 @@ const nl: EventsTexts = {
 };
 
 const en: EventsTexts = {
-  title: "Weather at Dutch festivals and events in 2027 | OpenWeer",
-  description:
-    "The weather at festivals, sports events and public holidays in the Netherlands: live rain radar, a daily forecast and ten years of measurements.",
+  title: () => "Weather at festivals and events in 2027 | OpenWeer",
+  description: () =>
+    "The weather at festivals, sports events and holidays in the Netherlands, the UK, Belgium and Germany: live rain radar and a forecast for each day.",
   heading: ["Weather at", "events."],
-  intro:
+  intro: () =>
     "From carnival to Lowlands: the radar at the site, the weather on these days in earlier years, and the forecast once the event is eight days away or less.",
   show: "Show",
   filters: {
@@ -186,7 +192,7 @@ const en: EventsTexts = {
   withHistory:
     "live rain radar, the forecast by day and what the weather was like in earlier years.",
   withoutHistory:
-    "live rain radar, rain in five-minute steps and the forecast by day, with KNMI data.",
+    "live rain radar with rain in five-minute steps, and the forecast for each day.",
   forecast: "Forecast",
   tooEarly: {
     before: "The forecast appears here once ",
@@ -205,8 +211,9 @@ const en: EventsTexts = {
       `On ${percent} percent of the days, less than 1 millimetre of rain fell.`,
     caution:
       "These are measurements from earlier years, not a forecast for this time.",
-    caption: (station, oneDay) =>
-      `Measured by KNMI in ${station}. ${oneDay ? "For each year, the high and the rain of that day." : "For each year, the highest temperature and all the rain of these days together."}`,
+    source: { KNMI: "KNMI", DWD: "DWD", RMI: "RMI" },
+    caption: (source, station, oneDay) =>
+      `Measured by ${source} in ${station}. ${oneDay ? "For each year, the high and the rain of that day." : "For each year, the highest temperature and all the rain of these days together."}`,
     head: ["Year", "Highest temperature", "Rain"],
   },
   about: {
@@ -228,12 +235,12 @@ const en: EventsTexts = {
 };
 
 const fr: EventsTexts = {
-  title: "Météo des festivals et événements 2027 | OpenWeer",
-  description:
-    "La météo des festivals, événements sportifs et jours fériés aux Pays-Bas : radar de pluie en direct, prévisions par jour et dix ans de mesures.",
+  title: () => "Météo des festivals et événements 2027 | OpenWeer",
+  description: () =>
+    "La météo des festivals, événements sportifs et jours fériés en Belgique : radar de pluie en direct, prévisions par jour et dix ans de mesures.",
   heading: ["Météo des", "événements."],
-  intro:
-    "Du carnaval à Lowlands : le radar sur place, le temps qu’il a fait ces jours-là les années précédentes et les prévisions dès que l’événement a lieu dans les huit jours.",
+  intro: () =>
+    "Du carnaval à Pukkelpop : le radar sur place, le temps qu’il a fait ces jours-là les années précédentes et les prévisions dès que l’événement a lieu dans les huit jours.",
   show: "Afficher",
   filters: {
     all: "Tout",
@@ -267,7 +274,7 @@ const fr: EventsTexts = {
   withHistory:
     "radar de pluie en direct, prévisions par jour et le temps des années précédentes.",
   withoutHistory:
-    "radar de pluie en direct, pluie par cinq minutes et prévisions par jour, avec les données du KNMI.",
+    "radar de pluie en direct, pluie par cinq minutes et prévisions par jour.",
   forecast: "Prévisions",
   tooEarly: {
     before: "Les prévisions apparaîtront ici huit jours avant ",
@@ -285,8 +292,9 @@ const fr: EventsTexts = {
     dry: (percent) =>
       `${percent} pour cent des jours ont eu moins de 1 millimètre de pluie.`,
     caution: "Ce sont des mesures passées, pas une prévision.",
-    caption: (station, oneDay) =>
-      `Mesures du KNMI, station ${station}. ${oneDay ? "Maximum et pluie du jour, par année." : "Maximum et pluie totale de ces jours, par année."}`,
+    source: { KNMI: "KNMI", DWD: "DWD", RMI: "IRM" },
+    caption: (source, station, oneDay) =>
+      `Mesures ${source === "RMI" ? "de l’" : "du "}${fr.past.source[source]}, station ${station}. ${oneDay ? "Maximum et pluie du jour, par année." : "Maximum et pluie totale de ces jours, par année."}`,
     head: ["Année", "Température maximale", "Pluie"],
   },
   about: {
@@ -308,12 +316,12 @@ const fr: EventsTexts = {
 };
 
 const de: EventsTexts = {
-  title: "Wetter bei Festivals und Events 2027 | OpenWeer",
-  description:
-    "Das Wetter bei Festivals, Sportevents und Feiertagen in den Niederlanden: Live-Regenradar, Vorhersage pro Tag und Messwerte aus zehn Jahren.",
+  title: () => "Wetter bei Festivals und Events 2027 | OpenWeer",
+  description: () =>
+    "Das Wetter bei Festivals, Sportevents und Feiertagen in Deutschland: Live-Regenradar, Vorhersage pro Tag und Messwerte aus zehn Jahren.",
   heading: ["Wetter bei", "Events."],
-  intro:
-    "Vom Karneval bis Lowlands: das Radar am Gelände, das Wetter an diesen Tagen in früheren Jahren und die Vorhersage, sobald das Event höchstens acht Tage entfernt ist.",
+  intro: () =>
+    "Vom Karneval bis zum Oktoberfest: das Radar am Gelände, das Wetter an diesen Tagen in früheren Jahren und die Vorhersage, sobald das Event höchstens acht Tage entfernt ist.",
   show: "Anzeigen",
   filters: {
     all: "Alle",
@@ -346,7 +354,7 @@ const de: EventsTexts = {
   withHistory:
     "Live-Regenradar, die Vorhersage pro Tag und Messwerte zum Wetter in früheren Jahren.",
   withoutHistory:
-    "Live-Regenradar, Regen in Fünf-Minuten-Schritten und Vorhersage pro Tag, mit Daten des KNMI.",
+    "Live-Regenradar, Regen in Fünf-Minuten-Schritten und Vorhersage pro Tag.",
   forecast: "Vorhersage",
   tooEarly: {
     before: "Die Vorhersage erscheint hier acht Tage vor ",
@@ -365,8 +373,9 @@ const de: EventsTexts = {
       `An ${percent} Prozent der Tage fiel weniger als 1 Millimeter Regen.`,
     caution:
       "Das sind Messwerte aus früheren Jahren und keine Vorhersage für dieses Mal.",
-    caption: (station, oneDay) =>
-      `Gemessen vom KNMI in ${station}. ${oneDay ? "Pro Jahr der Höchstwert und der Regen an diesem Tag." : "Pro Jahr die höchste Temperatur und der gesamte Regen dieser Tage."}`,
+    source: { KNMI: "KNMI", DWD: "DWD", RMI: "KMI" },
+    caption: (source, station, oneDay) =>
+      `Gemessen vom ${de.past.source[source]} in ${station}. ${oneDay ? "Pro Jahr der Höchstwert und der Regen an diesem Tag." : "Pro Jahr die höchste Temperatur und der gesamte Regen dieser Tage."}`,
     head: ["Jahr", "Höchste Temperatur", "Regen"],
   },
   about: {

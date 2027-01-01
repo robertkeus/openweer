@@ -53,7 +53,7 @@ https://openweer.nl/api/mcp
 | Tool | Gives |
 |---|---|
 | `get_rain` | rain at a place: every 5 minutes for 2 hours, then per hour for about a day |
-| `get_rain_in_cities` | rain in 24 cities for the next 2 hours |
+| `get_rain_in_cities` | rain in 40 cities for the next 2 hours |
 | `get_current_weather` | the latest measurements from the nearest KNMI, DWD or Met Office station |
 | `get_daily_forecast` | the forecast per day, 8 days |
 | `get_hourly_forecast` | the forecast per hour, up to 8 days |
@@ -94,9 +94,9 @@ cd android
 
 ## Attribution
 
-Weather data © [KNMI](https://www.knmi.nl) and © [Deutscher Wetterdienst (DWD)](https://www.dwd.de) (radar, forecast model and weather stations in Germany), both processed by OpenWeer, [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Climate figures of Belgian cities: © [RMI](https://opendata.meteo.be), processed by OpenWeer, CC-BY-4.0. United Kingdom: © Crown copyright, [Met Office](https://www.metoffice.gov.uk), processed by OpenWeer, [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md).
+Weather data © [KNMI](https://www.knmi.nl) and © [Deutscher Wetterdienst (DWD)](https://www.dwd.de) (radar, forecast model, weather stations and climate figures in Germany), both processed by OpenWeer, [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Climate figures of Belgian cities and measurements next to Belgian events: © [RMI](https://opendata.meteo.be), processed by OpenWeer, CC-BY-4.0. United Kingdom: © Crown copyright, [Met Office](https://www.metoffice.gov.uk), processed by OpenWeer, [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md).
 
-Event data (festivals and other major Dutch events, shown on `/evenement/*` pages) comes from the organisers' own sites, checked by hand and kept in [curated.json](./api/src/openweer/events/curated.json), and from [Wikidata](https://www.wikidata.org) (CC0), refreshed weekly by a research job. How articles and events are added: [web/app/content/README.md](./web/app/content/README.md).
+Event data (festivals, sport and holidays in the Netherlands, Belgium, Germany and the United Kingdom, shown on `/evenement/*` pages) comes from the organisers' own sites, checked by hand and kept in [curated.json](./api/src/openweer/events/curated.json), and for the Netherlands also from [Wikidata](https://www.wikidata.org) (CC0), refreshed weekly by a research job. The weather of earlier years next to an event is measured by KNMI, DWD or, in Belgium, the RMI. How articles and events are added: [web/app/content/README.md](./web/app/content/README.md).
 
 Base map © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles © [OpenMapTiles](https://www.openmaptiles.org/), served by [OpenFreeMap](https://openfreemap.org). Fonts: Archivo, Geist Mono and Inter (SIL OFL 1.1). Icons: IBM Carbon (Apache-2.0).
 

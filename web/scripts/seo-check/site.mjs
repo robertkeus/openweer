@@ -3,10 +3,19 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { get, inBatches, open } from "./crawl.mjs";
-import { barePath, langOf, ORIGINS, TRANSLATIONS } from "./language.mjs";
+import {
+  barePath,
+  langOf,
+  ORIGINS,
+  siteOf,
+  TRANSLATIONS,
+} from "./language.mjs";
 import { canonicalOf, descriptionOf, titleOf, visibleText } from "./page.mjs";
 
 const isLive = (base) => ORIGINS.includes(base.replace(/\/$/, ""));
+/** A plain localhost serves every page itself. */
+const isCopy = (base) =>
+  !isLive(base) && !/^https?:\/\/(be|de)\.localhost/.test(base);
 const MAX_DEPTH = 3;
 /** At least this share of a page's text must not be on its closest sibling. */
 const MIN_UNIQUE = 0.6;
@@ -64,9 +73,12 @@ export async function checkSitemap(base, pages) {
   const listed = new Set();
   const today = new Date().toISOString().slice(0, 10);
   for (const [, entry] of xml.matchAll(/<url>(.*?)<\/url>/gs)) {
-    const path = entry
-      .match(/<loc>(.*?)<\/loc>/)[1]
-      .replace(/^https:\/\/openweer\.(nl|be)/, "");
+    const url = new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]);
+    // openregenradar.de has German without a prefix, a copy has it under /de.
+    const path =
+      isCopy(base) && url.origin === siteOf("https://openregenradar.de")
+        ? `/de${url.pathname === "/" ? "" : url.pathname}`
+        : url.pathname;
     const date = entry.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
     listed.add(path);
     if (date > today) found.push(["medium", path, `changed on ${date}?`]);
@@ -76,9 +88,9 @@ export async function checkSitemap(base, pages) {
     }
   }
   // Each site lists the pages that live there; a local copy lists them all.
-  const home = base.includes("//be.localhost") ? ORIGINS[1] : base;
+  const home = siteOf(base);
   const livesElsewhere = (page) =>
-    ORIGINS.includes(home) && !canonicalOf(page.document).startsWith(home);
+    !isCopy(base) && !canonicalOf(page.document).startsWith(home);
   for (const [path, page] of pages)
     if (page.status === 200 && !listed.has(path) && !livesElsewhere(page))
       found.push(["high", path, "isn't in the sitemap"]);
@@ -166,7 +178,7 @@ export async function checkFiles(base) {
 }
 
 /** Pages made from one template must still each have something of their own. */
-export function checkUnique(pages) {
+export function checkUnique(pages, base) {
   const found = [];
   const shares = {};
   const families = ["nl", ...TRANSLATIONS].flatMap((lang) =>
@@ -176,7 +188,7 @@ export function checkUnique(pages) {
     const members = [...pages]
       .filter(
         ([path, p]) =>
-          langOf(path) === lang &&
+          langOf(path, base) === lang &&
           barePath(path).startsWith(family) &&
           p.status === 200,
       )

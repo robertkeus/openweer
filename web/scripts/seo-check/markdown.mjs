@@ -42,7 +42,7 @@ export async function checkMarkdown(base, pages) {
       !text.trim() ||
       text !== (await negotiated.text()) ||
       // llms-full.txt is Dutch.
-      (langOf(path) === "nl" && !full.includes(text.trim()))
+      (langOf(path, base) === "nl" && !full.includes(text.trim()))
     )
       issues.push([
         "medium",

@@ -9,20 +9,19 @@ import { termsIn } from "~/content/kennis.server/glossary";
 import type { Lang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
-import { langOf } from "~/i18n/paths";
-import { pageUrl } from "~/i18n/site";
+import { langOfPage, langOfRequest, pageUrl } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { articlePath, GLOSSARY_PATH, KENNIS_PATH } from "~/lib/kennis-seo";
 import { pageMeta, siteNodes } from "~/lib/seo";
 
-export function meta({ location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
+export function meta({ location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
   const { title, description } = knowledgeTexts[lang];
   return pageMeta({ title, description, path: KENNIS_PATH, lang });
 }
 
 export function loader({ request }: Route.LoaderArgs) {
-  const lang = langOf(new URL(request.url).pathname);
+  const lang = langOfRequest(request);
   const articles = articlesIn(lang);
   const topics = TOPICS.map((topic) => ({
     topic,

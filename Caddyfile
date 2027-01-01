@@ -33,6 +33,10 @@
 		-Server
 	}
 
+	# Germans know "Regenradar"; our own name only leads them there.
+	@german host openweer.de www.openweer.de
+	redir @german https://openregenradar.de{uri} permanent
+
 	# Keep public mailto links usable without JavaScript. Apply this here so
 	# the web server can still compress the HTML before it reaches Cloudflare.
 	@contact path /privacy /terms /en/privacy /en/terms /fr/privacy /fr/terms /de/privacy /de/terms

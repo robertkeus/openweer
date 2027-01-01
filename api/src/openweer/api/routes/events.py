@@ -1,4 +1,4 @@
-"""GET /api/events — researched Dutch events (festivals etc.) for the SEO pages."""
+"""GET /api/events — festivals, sport and holidays in the four countries we cover."""
 
 from __future__ import annotations
 

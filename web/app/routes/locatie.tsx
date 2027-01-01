@@ -16,34 +16,41 @@ import { buildTicks } from "~/components/timeline-model";
 import { climateOf } from "~/content/city-climate.server";
 import { Link } from "~/i18n/Link";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
-import { langOf } from "~/i18n/paths";
+import { langOfPage, langOfRequest } from "~/i18n/site";
 import { answerTexts } from "~/i18n/texts/answer";
 import { placeTexts } from "~/i18n/texts/place";
 import { api, type RainSample } from "~/lib/api";
 import { answerNow, nowcastOf } from "~/lib/answer";
-import { findLocationBySlug, localName } from "~/lib/locations";
+import { countryOfPlace, findLocationBySlug, localName } from "~/lib/locations";
 import { rainLevel } from "~/lib/rain-scale";
 import { brandedTitle, pageMeta } from "~/lib/seo";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
 
-export function meta({ data: loaderData, location: url }: Route.MetaArgs) {
-  const lang = langOf(url.pathname);
+export function meta({
+  data: loaderData,
+  location: url,
+  matches,
+}: Route.MetaArgs) {
+  const lang = langOfPage({ location: url, matches });
   const t = placeTexts[lang].page;
   const location = loaderData?.location;
   if (!location) return [{ title: t.missing }];
   const eightDays = (loaderData.forecast?.days.length ?? 0) >= 8;
   return pageMeta({
     title: brandedTitle(t.title(location.name, eightDays)),
-    description: t.description(location.name),
+    description: t.description(
+      location.name,
+      countryOfPlace(location.slug) !== "de",
+    ),
     path: `/locatie/${location.slug}`,
     lang,
   });
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const lang = langOf(new URL(request.url).pathname);
+  const lang = langOfRequest(request);
   const known = findLocationBySlug(params.slug);
   if (!known) {
     throw data("Locatie onbekend", { status: 404 });

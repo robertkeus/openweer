@@ -1,87 +1,28 @@
 """Look after the events we checked ourselves (src/openweer/events/curated.json).
 
     uv run python scripts/events.py check      is the file right, and what is due?
-    uv run python scripts/events.py history    add KNMI's measurements to each event
+    uv run python scripts/events.py history    add the measurements of earlier years
 
-Run by hand or by the weekly routine, never by the site. It only talks to KNMI's
-public daily data (https://www.knmi.nl/kennis-en-datacentrum/achtergrond/data-ophalen-vanuit-een-script).
+Run by hand or by the weekly routine, never by the site. Where the measurements
+come from, per country: ``stations.py``. There are none for the United Kingdom.
 """
 
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from datetime import UTC, date, datetime, timedelta
 
-import httpx
+from stations import STATIONS, Station, fetch_measured, nearest_station
 
 from openweer.events.curated import CURATED_PATH, EVENTS_ADAPTER, read_curated
-from openweer.events.history import YEARS, DayMeasured, build_history, easter_sunday
+from openweer.events.history import DayMeasured, build_history, easter_sunday
 from openweer.events.models import CuratedEvent
 
-_KNMI_URL = "https://www.daggegevens.knmi.nl/klimatologie/daggegevens"
-#: Stations with temperature and rain in every one of the last ten years.
-_STATIONS: dict[int, tuple[str, float, float]] = {
-    235: ("De Kooy bij Den Helder", 52.928, 4.781),
-    240: ("Schiphol", 52.318, 4.790),
-    249: ("Berkhout", 52.644, 4.979),
-    251: ("Hoorn op Terschelling", 53.391, 5.346),
-    260: ("De Bilt", 52.100, 5.180),
-    269: ("Lelystad", 52.458, 5.520),
-    270: ("Leeuwarden", 53.224, 5.752),
-    275: ("Deelen", 52.056, 5.873),
-    278: ("Heino", 52.435, 6.259),
-    279: ("Hoogeveen", 52.750, 6.574),
-    280: ("Eelde", 53.125, 6.585),
-    283: ("Hupsel", 52.069, 6.657),
-    290: ("Twente", 52.274, 6.891),
-    310: ("Vlissingen", 51.442, 3.596),
-    319: ("Westdorpe", 51.226, 3.861),
-    330: ("Hoek van Holland", 51.992, 4.122),
-    344: ("Rotterdam", 51.962, 4.447),
-    350: ("Gilze-Rijen", 51.566, 4.936),
-    356: ("Herwijnen", 51.859, 5.146),
-    370: ("Eindhoven", 51.451, 5.377),
-    375: ("Volkel", 51.659, 5.707),
-    377: ("Ell", 51.198, 5.763),
-    380: ("Maastricht", 50.906, 5.762),
-    391: ("Arcen", 51.498, 6.197),
-}
 #: Look at the source again this long after the last check, sooner close by.
 _RECHECK_DAYS = 60
 _RECHECK_SOON_DAYS = 13
 _SOON_DAYS = 45
-
-
-def nearest_station(lat: float, lon: float) -> int:
-    def distance(station: int) -> float:
-        _, s_lat, s_lon = _STATIONS[station]
-        return math.hypot(s_lat - lat, (s_lon - lon) * math.cos(math.radians(lat)))
-
-    return min(_STATIONS, key=distance)
-
-
-def fetch_measured(station: int, today: date) -> dict[date, DayMeasured]:
-    """Maximum temperature and rain per day; days with a gap are left out."""
-    form = {
-        "stns": str(station),
-        "vars": "TX:RH",
-        "start": f"{today.year - YEARS}0101",
-        "end": f"{today - timedelta(days=1):%Y%m%d}",
-    }
-    reply = httpx.post(_KNMI_URL, data=form, timeout=60.0)
-    reply.raise_for_status()
-    measured: dict[date, DayMeasured] = {}
-    for line in reply.text.splitlines():
-        cells = [c.strip() for c in line.split(",")]
-        if line.startswith("#") or len(cells) != 4 or not cells[2] or not cells[3]:
-            continue
-        day = datetime.strptime(cells[1], "%Y%m%d").replace(tzinfo=UTC).date()
-        # Tenths; -1 stands for a trace of rain, less than 0.05 mm.
-        rain = max(int(cells[3]), 0) / 10
-        measured[day] = DayMeasured(max_c=int(cells[2]) / 10, rain_mm=rain)
-    return measured
 
 
 def write(events: list[CuratedEvent]) -> None:
@@ -94,16 +35,20 @@ def write(events: list[CuratedEvent]) -> None:
 
 def add_history(today: date) -> int:
     events = read_curated()
-    per_station: dict[int, dict[date, DayMeasured]] = {}
+    per_station: dict[Station, dict[date, DayMeasured]] = {}
     updated: list[CuratedEvent] = []
     for event in events:
-        station = nearest_station(event.lat, event.lon)
+        station = nearest_station(event.country, event.lat, event.lon)
+        if station is None:
+            updated.append(event.model_copy(update={"history": None}))
+            continue
         if station not in per_station:
             per_station[station] = fetch_measured(station, today)
-        name = _STATIONS[station][0]
-        history = build_history(event, name, per_station[station], today=today)
+        history = build_history(
+            event, station.name, per_station[station], today=today, source=station.source
+        )
         if history is None:
-            print(f"no complete history: {event.slug} ({name})")
+            print(f"no complete history: {event.slug} ({station.name})")
         updated.append(event.model_copy(update={"history": history}))
     write(updated)
     print(f"{len(updated)} events, {len(per_station)} stations")
@@ -116,10 +61,12 @@ def check(today: date) -> int:
     wrong: list[str] = []
     due: list[str] = []
     for e in events:
-        if e.history is None:
+        if e.history is None and e.country in STATIONS:
             wrong.append(f"{e.slug}: no history, run the history command")
         if not e.description_nl or len(e.faq) < 2:
             wrong.append(f"{e.slug}: needs a description and at least two questions")
+        if e.country != "nl" and set(e.translations) != {"en", "fr", "de"}:
+            wrong.append(f"{e.slug}: an event abroad needs its text in all four languages")
         if str(e.start_date.year) not in e.name:
             wrong.append(f"{e.slug}: the name doesn't say {e.start_date.year}")
         if e.easter_offset is not None:

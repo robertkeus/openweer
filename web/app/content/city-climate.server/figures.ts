@@ -24,13 +24,13 @@ export interface CityFigures {
   /** Left out when a station misses too many readings. */
   rainMm?: number;
   sunHours?: number;
-  summerDays: number;
-  tropicalDays: number;
-  frostDays: number;
+  summerDays?: number;
+  tropicalDays?: number;
+  frostDays?: number;
   wettest?: Month;
   driest?: Month;
-  hottest: Extreme;
-  coldest: Extreme;
+  hottest?: Extreme;
+  coldest?: Extreme;
   wettestDay?: Extreme;
 }
 

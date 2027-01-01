@@ -27,8 +27,7 @@ import {
   sampleForFrame,
 } from "~/components/timeline-model";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
-import { langOf } from "~/i18n/paths";
-import { siteOf } from "~/i18n/site";
+import { langOfPage, siteOf } from "~/i18n/site";
 import { useCountry, useSite } from "~/i18n/SiteContext";
 import { askTexts } from "~/i18n/texts/ask";
 import { homeTexts, introOf } from "~/i18n/texts/home";
@@ -59,8 +58,8 @@ export const headers: Route.HeadersFunction = () => ({
   Link: '</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"',
 });
 
-export function meta({ data, location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
+export function meta({ data, location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
   const site = data?.site;
   const { title, description } = introOf(lang, site);
   return pageMeta({ title, description, path: "/", lang, site });

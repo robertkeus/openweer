@@ -7,7 +7,7 @@ import { findArticle, GLOSSARY_UPDATED } from "~/content/kennis.server";
 import { termsIn } from "~/content/kennis.server/glossary";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
-import { langOf } from "~/i18n/paths";
+import { langOfPage, langOfRequest } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { formatFullDate } from "~/lib/format";
 import { knowledgeMarkdown } from "~/lib/kennis-response.server";
@@ -22,8 +22,8 @@ import { pageMeta } from "~/lib/seo";
 
 export const middleware = [knowledgeMarkdown];
 
-export function meta({ location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
+export function meta({ location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
   const { title, description } = knowledgeTexts[lang].glossary;
   return [
     ...pageMeta({ title, description, path: GLOSSARY_PATH, lang }),
@@ -32,7 +32,7 @@ export function meta({ location }: Route.MetaArgs) {
 }
 
 export function loader({ request }: Route.LoaderArgs) {
-  const lang = langOf(new URL(request.url).pathname);
+  const lang = langOfRequest(request);
   const terms = termsIn(lang)
     .map((term) => {
       const article = term.article

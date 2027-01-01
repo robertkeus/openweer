@@ -16,7 +16,9 @@ import { rainLevel } from "~/lib/rain-scale";
 import { Icon } from "./icons";
 import { RainSquare, SectionHead } from "./parts";
 
-/** Every other city with its own answer, those of your own country first. */
+const COUNTRIES: readonly Country[] = ["nl", "be", "de"];
+
+/** Every other city with its own answer. Those abroad are one click away. */
 export function PlacesGrid({
   places,
   except,
@@ -27,8 +29,21 @@ export function PlacesGrid({
   index: string;
 }) {
   const t = useTexts(placeTexts);
-  const countries: readonly Country[] =
-    useCountry() === "be" ? ["be", "nl"] : ["nl", "be"];
+  const home = useCountry();
+  const abroad = COUNTRIES.filter((country) => country !== home);
+  const list = (country: Country) => (
+    <ul className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-4">
+      {LOCATIONS[country]
+        .filter((l) => l.slug !== except)
+        .map((l) => (
+          <PlaceLink
+            key={l.slug}
+            location={l}
+            place={places?.places.find((p) => p.name === l.name)}
+          />
+        ))}
+    </ul>
+  );
   return (
     <section
       id="plaatsen"
@@ -41,23 +56,18 @@ export function PlacesGrid({
         title={t.others}
         aside={places ? t.radarAt(formatHm(places.analysis_at)) : undefined}
       />
-      {countries.map((country) => (
-        <div key={country} className="pt-3 lg:pt-10">
-          <h3 className="label pt-4 text-muted lg:pb-3">
-            {t.countries[country]}
-          </h3>
-          <ul className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-4">
-            {LOCATIONS[country]
-              .filter((l) => l.slug !== except)
-              .map((l) => (
-                <PlaceLink
-                  key={l.slug}
-                  location={l}
-                  place={places?.places.find((p) => p.name === l.name)}
-                />
-              ))}
-          </ul>
-        </div>
+      <div className="pt-3 lg:pt-10">{list(home)}</div>
+      {abroad.map((country) => (
+        <details key={country} className="group/country border-t border-line">
+          <summary className="flex h-[68px] cursor-pointer list-none items-center justify-between font-medium hover:underline lg:h-[84px] [&::-webkit-details-marker]:hidden">
+            {t.country[country]}
+            <Icon
+              name="ChevronDown"
+              className="size-5 group-open/country:rotate-180"
+            />
+          </summary>
+          {list(country)}
+        </details>
       ))}
       <Link
         to="/?zoek"

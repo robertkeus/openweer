@@ -26,7 +26,9 @@ when one is missing. So a new article needs all four, and so does a change to a 
 - Same facts, numbers, links and sources as the Dutch text; `translations.test.ts` checks it.
   Explain a Dutch word or institute a reader abroad won't know, and don't add anything else.
 - Links in the text are the Dutch path (`/kennis/ijzel`). The site adds the language.
-- Event names and texts stay Dutch in every language.
+- An event has one name in every language, in its own language (`name_lang`). Dutch events have
+  Dutch texts only. Events in another country need their text in all four: Dutch in
+  `description_nl` and `faq`, the others in `translations`.
 
 The short texts of the site itself (buttons, labels, answers) are in `../i18n/texts/`.
 
@@ -34,7 +36,7 @@ The short texts of the site itself (buttons, labels, answers) are in `../i18n/te
 
 - Every number comes from a page you opened yourself, and that page is in `sources`. KNMI first,
   then other institutes (RIVM, Rijkswaterstaat, WMO, IPCC). No blogs, no other weather sites.
-- Do we calculate it ourselves from the data of KNMI, or of KMI for Belgium? Then the text says so.
+- Do we calculate it ourselves from the data of KNMI, or of KMI for Belgium or DWD for Germany? Then the text says so.
   KMI wants its name right next to the figures.
 - Say what is uncertain, and what a figure does not show.
 - No made-up quotes, experts, reviews or experience. The author is OpenWeer.
@@ -56,16 +58,19 @@ The short texts of the site itself (buttons, labels, answers) are in `../i18n/te
 
 ## Adding an event
 
-1. It belongs when it is mainly outdoors in the Netherlands, open to everyone, and people search
-   for it. Indoor events don't need a rain radar.
+1. It belongs when it is mainly outdoors in the Netherlands, Belgium, Germany or the United
+   Kingdom (`country`), open to everyone, and people search for it. Indoor events don't need a
+   rain radar.
 2. The date is on the organiser's own site, as exact days. That page is `source_url`, today is
    `checked_at`. Not announced yet? Then it goes in PLANNING.md, not on the site.
 3. The slug has no year, so the address keeps its value: `pinkpop`, not `pinkpop-2027`.
    The name does have the year.
 4. `description_nl` says what sets this event and this place apart. At least two questions
-   that only fit this event. Don't reuse sentences from another event.
+   that only fit this event. Don't reuse sentences from another event. An event outside the
+   Netherlands also has the text in English, French and German, in `translations`.
 5. National days have kind `national`. Days that move with Easter have an `easter_offset`.
-6. In `api/`: `uv run python scripts/events.py history` adds KNMI's measurements, then
+6. In `api/`: `uv run python scripts/events.py history` adds the measurements of KNMI, DWD or
+   the Belgian RMI (there are none for the United Kingdom), then
    `uv run python scripts/events.py check` must say 0 wrong.
 
 An event that is over: put in the next edition once its date is official. Until then it stays as
