@@ -2,9 +2,9 @@ import type { LegalText } from "../legal-text";
 
 export const en: LegalText = {
   meta: {
-    title: "Terms of use: free, without warranty | OpenWeer",
+    title: "Terms of use: free, without warranty | OpenRainRadar",
     description:
-      "The terms of OpenWeer: free to use, with no warranty about the weather. With the licences of the code (MIT) and the weather data (CC BY 4.0, CC BY-SA 4.0).",
+      "The terms of OpenRainRadar: free to use, with no warranty about the weather. With the licences of the code (MIT) and the weather data (CC BY 4.0, CC BY-SA 4.0).",
   },
   title: "Terms.",
   lead: "Free and open source, without warranties.",
@@ -13,10 +13,10 @@ export const en: LegalText = {
       title: "About OpenWeer",
       body: (
         <p>
-          OpenWeer is a free, open-source weather platform for the Netherlands,
-          Belgium, Germany and the UK. It is a personal project by Robert Keus
-          and is offered on a non-profit basis. The source code is available
-          under the{" "}
+          OpenRainRadar is the English website of OpenWeer. OpenWeer is a free,
+          open-source weather platform for the Netherlands, Belgium, Germany and
+          the UK. It is a personal project by Robert Keus and is offered on a
+          non-profit basis. The source code is available under the{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -26,7 +26,7 @@ export const en: LegalText = {
           </a>{" "}
           on{" "}
           <a
-            href="https://github.com/robertkeus/OpenWeather"
+            href="https://github.com/robertkeus/OpenRainRadar"
             target="_blank"
             rel="noopener noreferrer"
           >

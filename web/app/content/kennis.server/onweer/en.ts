@@ -65,7 +65,7 @@ export const en = translated(nl, {
       heading: "Can you predict a thunderstorm?",
       body: [
         "Partly. Whether there is a chance of thunder is often known a day or two ahead. Whether your village will get a storm only becomes clear shortly before. Summer showers form and vanish quickly, which also makes them [hard to follow on the radar](/kennis/regenradar).",
-        "OpenWeer shows rain, not lightning. A dark spot on the radar is a heavy shower, but you can’t tell from it whether there is thunder.",
+        "OpenRainRadar shows rain, not lightning. A dark spot on the radar is a heavy shower, but you can’t tell from it whether there is thunder.",
       ],
     },
   ],

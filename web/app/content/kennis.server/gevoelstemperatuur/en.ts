@@ -5,7 +5,7 @@ export const en = translated(nl, {
   name: "Wind chill",
   title: "Wind chill: table and explanation in °C and km/h",
   description:
-    "At 0 °C with a 20 km/h wind it feels like −5. Look up in the table how cold it feels and read how OpenWeer works out the ‘Feels like’ value.",
+    "At 0 °C with a 20 km/h wind it feels like −5. Look up in the table how cold it feels and read how OpenRainRadar works out the ‘Feels like’ value.",
   heading: "Why does 0 °C sometimes feel like −5?",
   answer:
     "At 0 °C with a wind of 20 kilometres per hour, it feels like −5 degrees outside. The wind blows away the thin layer of warm air next to your skin, so you lose heat faster. Wind chill tells you at what temperature you would cool down just as fast without wind.",
@@ -41,7 +41,7 @@ export const en = translated(nl, {
       heading: "Where can you find ‘Feels like’?",
       body: [
         "[Search for your place on the radar](/?zoek). The current measurements show the temperature in large figures. Next to it, **Feels like** tells you how warm or cold it feels.",
-        "At 10 °C or colder with a wind of more than 1.34 metres per second, OpenWeer uses the winter formula. From 26 °C, humidity counts as well if it is known. Between those temperatures, both figures show the same value.",
+        "At 10 °C or colder with a wind of more than 1.34 metres per second, OpenRainRadar uses the winter formula. From 26 °C, humidity counts as well if it is known. Between those temperatures, both figures show the same value.",
       ],
     },
   ],
@@ -76,8 +76,8 @@ export const en = translated(nl, {
       url: "https://www.knmi.nl/kennis-en-datacentrum/waarschuwingen/kou",
     },
     {
-      label: "How OpenWeer works out ‘Feels like’, in the source code",
-      url: "https://github.com/robertkeus/OpenWeather/blob/main/api/src/openweer/api/routes/weather.py",
+      label: "How OpenRainRadar works out ‘Feels like’, in the source code",
+      url: "https://github.com/robertkeus/OpenRainRadar/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],
 });

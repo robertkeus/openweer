@@ -23,9 +23,14 @@ describe("withoutTrailingSlash", () => {
 
 describe("brandedTitle", () => {
   it("adds the name only when it fits", () => {
-    expect(brandedTitle("Weer Amsterdam")).toBe("Weer Amsterdam | OpenWeer");
+    expect(brandedTitle("Weer Amsterdam", "nl")).toBe(
+      "Weer Amsterdam | OpenWeer",
+    );
+    expect(brandedTitle("London rain radar", "en")).toBe(
+      "London rain radar | OpenRainRadar",
+    );
     const long = "Broeikaseffect: hoe het werkt en wat de mens verandert";
-    expect(brandedTitle(long)).toBe(long);
+    expect(brandedTitle(long, "nl")).toBe(long);
   });
 });
 
@@ -41,6 +46,21 @@ describe("pageMeta", () => {
     const card = meta.find((m) => m.property === "og:url");
     expect(canonical?.href).toBe("https://openweer.nl/kennis");
     expect(card?.content).toBe(canonical?.href);
+  });
+
+  it("keeps a chosen place out of search results", () => {
+    const meta = pageMeta({
+      title: "T",
+      description: "D",
+      path: "/",
+      lang: "nl",
+      unlisted: true,
+    });
+    expect(meta).toContainEqual({
+      name: "robots",
+      content: "noindex, follow",
+    });
+    expect(meta.some((m) => m.tagName === "link")).toBe(false);
   });
 });
 

@@ -162,7 +162,10 @@ export async function checkFiles(base) {
   for (const [path, wanted] of [
     ["/llms.txt", 200],
     ["/llms-full.txt", 200],
-    ["/og.png", 200],
+    ["/og-nl.png", 200],
+    ["/og-en.png", 200],
+    ["/og-fr.png", 200],
+    ["/og-de.png", 200],
     ["/kennis/", 301],
     ["/deze-pagina-bestaat-niet", 404],
     ["/es", 404],

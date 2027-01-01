@@ -46,7 +46,7 @@ export function markdownAlternate(path: string, lang: Lang): MetaDescriptor {
 export function articleMeta(article: Article, lang: Lang): MetaDescriptor[] {
   return [
     ...pageMeta({
-      title: brandedTitle(article.title),
+      title: brandedTitle(article.title, lang),
       description: article.description,
       path: articlePath(article.slug),
       lang,
@@ -68,7 +68,7 @@ export function articleNodes(article: Article, lang: Lang): object[] {
       "@id": `${url}#artikel`,
       headline: article.heading,
       description: article.answer,
-      image: `${SITE_URL}/og.png`,
+      image: `${SITE_URL}/og-${lang}.png`,
       datePublished: article.published,
       dateModified: article.updated,
       inLanguage: LANGUAGE[lang].locale,

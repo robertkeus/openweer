@@ -106,7 +106,7 @@ const nl: HomeTexts = {
 };
 
 const en: HomeTexts = {
-  title: "Live rain radar for the UK and the Netherlands | OpenWeer",
+  title: "Live rain radar for the UK and Netherlands | OpenRainRadar",
   description:
     "Live rain radar for the UK, the Netherlands, Belgium and Germany, without ads. See in five-minute steps how hard it may rain in the next two hours.",
   nowAt: (day, time) => `Now, ${day} ${time}`,
@@ -143,17 +143,17 @@ const en: HomeTexts = {
     title: "Rain radar without ads.",
     app: (platform) => `OpenWeer for ${platform}`,
     intro:
-      "OpenWeer shows you for free where it is raining, without an account or an app. In the UK the radar images come from the Met Office, in the Netherlands and Belgium from the Dutch weather service KNMI, and in Germany mostly from the German one, DWD. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
+      "OpenRainRadar shows you for free where it is raining, without an account or an app. In the UK the radar images come from the Met Office, in the Netherlands and Belgium from the Dutch weather service KNMI, and in Germany mostly from the German one, DWD. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
     howTitle: "How do you read the chart?",
     how: "Left of ‘Now’ is what the radar has measured. On the right is the forecast. The further ahead you look, the less certain it gets.",
     bars: "The height of a bar shows how hard it rains, in millimetres per hour. If it rains at 6 mm/h for five minutes, 0.5 mm falls in that time.",
     reliable: "How reliable is the rain radar?",
-    location: "What does OpenWeer do with your location?",
+    location: "What does OpenRainRadar do with your location?",
   },
   mcp: {
     aside: "Free, no account",
     headline: ["The weather in", "your AI app."],
-    text: "Connect OpenWeer to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the UK, the Netherlands, Belgium and Germany.",
+    text: "Connect OpenRainRadar to Claude or another AI app that supports MCP. It can then check the rain radar and the forecast itself, for any place in the UK, the Netherlands, Belgium and Germany.",
     how: "How to connect it",
     copy: "Copy",
     copied: "Copied",
@@ -216,7 +216,7 @@ const fr: HomeTexts = {
 };
 
 const de: HomeTexts = {
-  title: "Regenradar Deutschland, gratis und ohne Werbung | OpenWeer",
+  title: "Regenradar Deutschland, ohne Werbung | OpenRegenradar",
   description:
     "Regenradar für Deutschland, ohne Werbung und Konto. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es in den nächsten zwei Stunden regnet.",
   nowAt: (day, time) => `Jetzt, ${day} ${time}`,
@@ -253,17 +253,17 @@ const de: HomeTexts = {
     title: "Regenradar ohne Werbung.",
     app: (platform) => `OpenWeer für ${platform}`,
     intro:
-      "Mit OpenWeer siehst du kostenlos, wo es in Deutschland regnet, ohne Konto und ohne App. Die Radarbilder kommen vom Deutschen Wetterdienst (DWD) und ganz im Westen vom niederländischen Wetterdienst KNMI. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
+      "Mit OpenRegenradar siehst du kostenlos, wo es in Deutschland regnet, ohne Konto und ohne App. Die Radarbilder kommen vom Deutschen Wetterdienst (DWD) und ganz im Westen vom niederländischen Wetterdienst KNMI. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
     howTitle: "Wie liest du das Diagramm?",
     how: "Links von „Jetzt“ siehst du, was das Radar gemessen hat. Rechts steht die Vorhersage. Je weiter du vorausschaust, desto unsicherer wird sie.",
     bars: "Die Höhe eines Balkens zeigt, wie stark es regnet, in Millimetern pro Stunde. Regnet es fünf Minuten lang mit 6 mm/h, fallen in dieser Zeit 0,5 mm.",
     reliable: "Wie zuverlässig ist das Regenradar?",
-    location: "Was macht OpenWeer mit deinem Standort?",
+    location: "Was macht OpenRegenradar mit deinem Standort?",
   },
   mcp: {
     aside: "Kostenlos, ohne Konto",
     headline: ["Das Wetter in", "deiner KI-App."],
-    text: "Verbinde OpenWeer mit Claude oder einer anderen KI-App, die MCP unterstützt. Sie schaut dann selbst aufs Regenradar und in die Vorhersage, für jeden Ort in Deutschland, den Niederlanden, Belgien und Großbritannien.",
+    text: "Verbinde OpenRegenradar mit Claude oder einer anderen KI-App, die MCP unterstützt. Sie schaut dann selbst aufs Regenradar und in die Vorhersage, für jeden Ort in Deutschland, den Niederlanden, Belgien und Großbritannien.",
     how: "So verbindest du es",
     copy: "Kopieren",
     copied: "Kopiert",

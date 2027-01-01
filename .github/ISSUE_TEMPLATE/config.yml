@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/robertkeus/OpenWeather/blob/main/SECURITY.md
+    url: https://github.com/robertkeus/OpenRainRadar/blob/main/SECURITY.md
     about: Please do not file public issues for security problems — see SECURITY.md.

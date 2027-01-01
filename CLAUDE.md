@@ -5,6 +5,8 @@ This file is loaded automatically by Claude Code in every session for this repo.
 ## Identity
 - Product name: **OpenWeer** (not "buienradar"; local dir is named for legacy reasons).
 - Domains: **openweer.nl**, **openweer.be** for Belgium, **openregenradar.de** for Germany and **openrainradar.com** in English; **openweer.de** only redirects there (`Caddyfile`).
+- The website is called **OpenRainRadar** in English and **OpenRegenradar** in German (`SITE_NAME` in `web/app/i18n/languages.ts`); Dutch, French and the apps stay OpenWeer.
+- No tracking: no analytics, no cookies, no third-party scripts.
 - Open-source weather platform for the Netherlands, powered by KNMI open data (CC-BY-4.0). Belgium, Germany and the United Kingdom are covered too; beyond KNMI's reach the radar, the forecast model (ICON-D2) and the weather stations are DWD's, and in the UK the Met Office's (forecast model: UKV).
 - Code license: MIT. Weather data: © KNMI and © Deutscher Wetterdienst (DWD), CC-BY-4.0, and © Met Office, CC-BY-SA-4.0 (attribution required in README and web app footer).
 

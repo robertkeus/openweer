@@ -48,7 +48,7 @@ export function meta({
   if (!location) return [{ title: t.missing }];
   const eightDays = (loaderData.forecast?.days.length ?? 0) >= 8;
   return pageMeta({
-    title: brandedTitle(t.title(location.name, eightDays)),
+    title: brandedTitle(t.title(location.name, eightDays), lang),
     description: t.description(
       location.name,
       KNMI_COUNTRIES.has(countryOfPlace(location.slug)),

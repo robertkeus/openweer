@@ -1,20 +1,18 @@
-import { useTexts } from "~/i18n/LanguageContext";
+import { useLanguage } from "~/i18n/LanguageContext";
+import { SITE_NAME, type Texts } from "~/i18n/languages";
 import { Link } from "~/i18n/Link";
 import { LanguageSwitcher } from "~/i18n/LanguageSwitcher";
 import { useCountry } from "~/i18n/SiteContext";
 import { siteTexts } from "~/i18n/texts/site";
 import { DEFAULT_LOCATION } from "~/lib/locations";
-import { CookieSettings } from "./CookieBanner";
 
-const REPO = "https://github.com/robertkeus/OpenWeather";
+const REPO = "https://github.com/robertkeus/OpenRainRadar";
 
 type FooterTexts = (typeof siteTexts)["nl"];
 
 interface Column {
   title: string;
   links: { label: string; to: string }[];
-  /** The way back to the cookie question. */
-  cookies?: true;
 }
 
 const columnsIn = ({ footer, menu }: FooterTexts, city: string): Column[] => [
@@ -37,7 +35,6 @@ const columnsIn = ({ footer, menu }: FooterTexts, city: string): Column[] => [
   },
   {
     title: footer.legal,
-    cookies: true,
     links: [
       { label: footer.privacy, to: "/privacy" },
       { label: footer.terms, to: "/terms" },
@@ -49,9 +46,19 @@ const columnsIn = ({ footer, menu }: FooterTexts, city: string): Column[] => [
 const LINK =
   "min-h-11 items-center text-sm font-medium hover:underline lg:min-h-[31px]";
 
+/** What makes each name exactly as wide as the page. */
+const NAME_SIZE: Texts<number> = {
+  nl: 0.2225,
+  en: 0.1488,
+  fr: 0.2225,
+  de: 0.1385,
+};
+
 /** Black in both themes. Credits first (KNMI, DWD and the Met Office require them), name last. */
 export function SiteFooter() {
-  const texts = useTexts(siteTexts);
+  const lang = useLanguage();
+  const siteName = SITE_NAME[lang];
+  const texts = siteTexts[lang];
   const t = texts.footer;
   const city = DEFAULT_LOCATION[useCountry()].slug;
   return (
@@ -135,11 +142,6 @@ export function SiteFooter() {
                     <FooterLink {...l} />
                   </li>
                 ))}
-                {c.cookies && (
-                  <li>
-                    <CookieSettings className={LINK} />
-                  </li>
-                )}
               </ul>
             </div>
           ))}
@@ -148,9 +150,12 @@ export function SiteFooter() {
       <div className="wrap">
         <p
           aria-hidden="true"
-          className="display h-[0.95em] whitespace-nowrap border-t border-deep-line pt-[0.1em] text-[calc((100vw-2*var(--gutter))*0.2225)] tracking-[-0.055em] [text-indent:-0.043em]"
+          className="display h-[0.95em] whitespace-nowrap border-t border-deep-line pt-[0.1em] tracking-[-0.055em] [text-indent:-0.043em]"
+          style={{
+            fontSize: `calc((100vw - 2 * var(--gutter)) * ${NAME_SIZE[lang]})`,
+          }}
         >
-          OpenWeer
+          {siteName}
         </p>
       </div>
     </footer>

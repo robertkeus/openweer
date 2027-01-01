@@ -20,7 +20,7 @@ const CLAUSES: Clause[] = [
           </a>{" "}
           op{" "}
           <a
-            href="https://github.com/robertkeus/OpenWeather"
+            href="https://github.com/robertkeus/OpenRainRadar"
             target="_blank"
             rel="noopener noreferrer"
           >

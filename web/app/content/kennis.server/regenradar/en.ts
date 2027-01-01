@@ -14,7 +14,7 @@ export const en = translated(nl, {
       heading: "How does a rain radar work?",
       body: [
         "A radar sends out radio waves. Raindrops, snow and hail bounce some of them back. The time until the echo gives the distance, its strength how hard it is raining.",
-        "KNMI, the Dutch weather institute, has two of these radars, in Den Helder and in Herwijnen, and also uses three Belgian and three German ones. Together they give a picture of the whole of the Netherlands every five minutes, with a value for each square kilometre. OpenWeer uses those images.",
+        "KNMI, the Dutch weather institute, has two of these radars, in Den Helder and in Herwijnen, and also uses three Belgian and three German ones. Together they give a picture of the whole of the Netherlands every five minutes, with a value for each square kilometre. OpenRainRadar uses those images.",
       ],
     },
     {
@@ -40,7 +40,7 @@ export const en = translated(nl, {
             ],
           },
         },
-        "In winter the errors were three times smaller than with showers in summer. This study was not about the forecast on OpenWeer itself. It does show what you can expect from this technique.",
+        "In winter the errors were three times smaller than with showers in summer. This study was not about the forecast on OpenRainRadar itself. It does show what you can expect from this technique.",
       ],
     },
     {
@@ -57,9 +57,9 @@ export const en = translated(nl, {
       ],
     },
     {
-      heading: "When is it better not to use OpenWeer?",
+      heading: "When is it better not to use OpenRainRadar?",
       body: [
-        "OpenWeer is made for questions like: can I get home dry now? It isn’t suited to these things:",
+        "OpenRainRadar is made for questions like: can I get home dry now? It isn’t suited to these things:",
         {
           list: [
             "**Your safety in dangerous weather.** Follow the [KNMI warnings](/kennis/code-geel-oranje-rood) and the emergency services.",

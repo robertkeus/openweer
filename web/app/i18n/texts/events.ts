@@ -154,7 +154,7 @@ const nl: EventsTexts = {
 };
 
 const en: EventsTexts = {
-  title: () => "Weather at festivals and events in 2027 | OpenWeer",
+  title: () => "Weather at festivals and events in 2027 | OpenRainRadar",
   description: () =>
     "The weather at festivals, sports events and holidays in the UK, the Netherlands, Belgium and Germany: live rain radar and a forecast for each day.",
   heading: ["Weather at", "events."],
@@ -177,7 +177,7 @@ const en: EventsTexts = {
   tomorrow: "Tomorrow",
   inDays: (days) => `In ${days} days`,
   highs: (low, high) => `${low} to ${high}`,
-  missing: "Event not found | OpenWeer",
+  missing: "Event not found | OpenRainRadar",
   kind: {
     sport: "Sport",
     festival: "Festival",
@@ -316,7 +316,7 @@ const fr: EventsTexts = {
 };
 
 const de: EventsTexts = {
-  title: () => "Wetter bei Festivals und Events 2027 | OpenWeer",
+  title: () => "Wetter bei Festivals und Events 2027 | OpenRegenradar",
   description: () =>
     "Das Wetter bei Festivals, Sportevents und Feiertagen in Deutschland: Live-Regenradar, Vorhersage pro Tag und Messwerte aus zehn Jahren.",
   heading: ["Wetter bei", "Events."],
@@ -339,7 +339,7 @@ const de: EventsTexts = {
   tomorrow: "Morgen",
   inDays: (days) => `In ${days} Tagen`,
   highs: (low, high) => `${low} bis ${high}`,
-  missing: "Event nicht gefunden | OpenWeer",
+  missing: "Event nicht gefunden | OpenRegenradar",
   kind: {
     sport: "Sport",
     festival: "Festival",

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useTexts } from "~/i18n/LanguageContext";
+import { SITE_NAME } from "~/i18n/languages";
 import { Link } from "~/i18n/Link";
 import { LanguageSwitcher } from "~/i18n/LanguageSwitcher";
 import { placeTexts } from "~/i18n/texts/place";
@@ -11,7 +12,7 @@ import { Icon } from "./icons";
 import { Mark } from "./Mark";
 import { Sheet } from "./Sheet";
 
-const REPO = "https://github.com/robertkeus/OpenWeather";
+const REPO = "https://github.com/robertkeus/OpenRainRadar";
 const LINKS = [
   { id: "radar", to: "/" },
   { id: "evenementen", to: "/evenementen" },
@@ -33,6 +34,7 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
   const menuRef = useRef<HTMLDialogElement>(null);
   const { mode, resolved, setMode } = useTheme();
   const t = useTexts(siteTexts);
+  const siteName = useTexts(SITE_NAME);
   const searchLabel = useTexts(placeTexts).search;
   const labels = {
     radar: t.menu.radar,
@@ -52,10 +54,10 @@ export function SiteHeader({ active, placeName, onSearch }: Props) {
           {placeName ? (
             <>
               <span className="lg:hidden">{placeName}</span>
-              <span className="hidden lg:inline">OpenWeer</span>
+              <span className="hidden lg:inline">{siteName}</span>
             </>
           ) : (
-            "OpenWeer"
+            siteName
           )}
         </span>
         <span className="sr-only">{t.menu.toRadar}</span>

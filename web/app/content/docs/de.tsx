@@ -23,9 +23,9 @@ const ENDPOINTS = [
 
 export const de: LegalText = {
   meta: {
-    title: "Wetter-API und MCP-Server für dein Projekt | OpenWeer",
+    title: "Wetter-API und MCP-Server für dein Projekt | OpenRegenradar",
     description:
-      "Verbinde das Wetter mit deiner KI-App über den kostenlosen MCP-Server von OpenWeer oder nutze die offene API. Ohne Konto und ohne Schlüssel.",
+      "Verbinde das Wetter mit deiner KI-App über den kostenlosen MCP-Server von OpenRegenradar oder nutze die offene API. Ohne Konto und ohne Schlüssel.",
   },
   title: "Docs.",
   lead: "Das Wetter in deiner KI-App oder deinem eigenen Projekt. Gratis, ohne Konto.",
@@ -36,8 +36,8 @@ export const de: LegalText = {
         <>
           <p>
             Mit MCP (Model Context Protocol) holt sich eine KI-App selbst Daten.
-            Der MCP-Server von OpenWeer liefert das Wetter für jeden Ort in den
-            Niederlanden, Belgien, Deutschland und Großbritannien. Er ist
+            Der MCP-Server von OpenRegenradar liefert das Wetter für jeden Ort
+            in den Niederlanden, Belgien, Deutschland und Großbritannien. Er ist
             gratis, du brauchst weder Konto noch Schlüssel, und er kann nur
             lesen. Das ist die Adresse:
           </p>

@@ -81,7 +81,7 @@ export const en = translated(nl, {
     {
       heading: "Where can you find the current warnings?",
       body: [
-        "At KNMI itself, on knmi.nl. OpenWeer shows the rain radar and the forecast, but no warnings. So don’t use OpenWeer to find out whether a code is in force.",
+        "At KNMI itself, on knmi.nl. OpenRainRadar shows the rain radar and the forecast, but no warnings. So don’t use OpenRainRadar to find out whether a code is in force.",
       ],
     },
   ],

@@ -62,7 +62,10 @@ export function meta({ data, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
   const site = data?.site;
   const { title, description } = introOf(lang, site);
-  return pageMeta({ title, description, path: "/", lang, site });
+  // A chosen place has a page of its own: /locatie/utrecht.
+  const query = new URLSearchParams(location.search);
+  const unlisted = query.has("plaats") || query.has("zoek");
+  return pageMeta({ title, description, path: "/", lang, site, unlisted });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
