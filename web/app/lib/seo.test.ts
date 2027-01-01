@@ -51,7 +51,7 @@ describe("the languages of a page", () => {
   it.each([
     ["nl", "https://openweer.nl/kennis", "nl_NL"],
     ["en", "https://openweer.nl/en/kennis", "en_GB"],
-    ["fr", "https://openweer.nl/fr/kennis", "fr_BE"],
+    ["fr", "https://openweer.be/fr/kennis", "fr_BE"],
     ["de", "https://openweer.nl/de/kennis", "de_DE"],
   ] as const)("has its own canonical in %s", (lang, url, locale) => {
     const meta = metaIn(lang, "/kennis");
@@ -65,8 +65,9 @@ describe("the languages of a page", () => {
     expect(links.map((m) => [m.hrefLang, m.href])).toEqual([
       ["nl", "https://openweer.nl/"],
       ["en", "https://openweer.nl/en"],
-      ["fr", "https://openweer.nl/fr"],
+      ["fr", "https://openweer.be/fr"],
       ["de", "https://openweer.nl/de"],
+      ["nl-BE", "https://openweer.be/"],
       ["x-default", "https://openweer.nl/"],
     ]);
   });
@@ -75,7 +76,28 @@ describe("the languages of a page", () => {
     const site = siteNodes("fr")[1];
     expect(site).toMatchObject({
       inLanguage: "fr-BE",
-      url: "https://openweer.nl/fr",
+      url: "https://openweer.be/fr",
+    });
+  });
+
+  it("gives Belgium a Dutch radar page of its own", () => {
+    const meta = pageMeta({
+      title: "T",
+      description: "D",
+      path: "/",
+      lang: "nl",
+      site: "be",
+    });
+    const content = (key: string) =>
+      meta.find((m) => m.property === key)?.content;
+    expect(meta.find((m) => m.rel === "canonical")?.href).toBe(
+      "https://openweer.be/",
+    );
+    expect(content("og:url")).toBe("https://openweer.be/");
+    expect(content("og:locale")).toBe("nl_BE");
+    expect(siteNodes("nl", "be")[1]).toMatchObject({
+      "@id": "https://openweer.be/#website",
+      inLanguage: "nl-BE",
     });
   });
 });

@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api", tags=["weather"])
 
 # KNMI measures in the Netherlands, DWD in Germany and the Met Office in the UK. Further
 # away, as in the Ardennes, the nearest station says nothing about the place itself.
-_MAX_STATION_KM = 75.0
+MAX_STATION_KM = 75.0
 _FORECAST_PATIENCE_S = 3.0
 
 ConditionKind = Literal[
@@ -92,7 +92,7 @@ async def weather(
             detail="Geen waarnemingen beschikbaar.",
         )
     network, obs = min(found.items(), key=lambda item: item[1].distance_km)
-    if obs.distance_km > _MAX_STATION_KM:
+    if obs.distance_km > MAX_STATION_KM:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Er staat geen weerstation in de buurt van deze plek.",

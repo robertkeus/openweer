@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { get, inBatches, open } from "./crawl.mjs";
-import { barePath, langOf, TRANSLATIONS } from "./language.mjs";
-import { descriptionOf, titleOf, visibleText } from "./page.mjs";
+import { barePath, langOf, ORIGINS, TRANSLATIONS } from "./language.mjs";
+import { canonicalOf, descriptionOf, titleOf, visibleText } from "./page.mjs";
 
-const SITE = "https://openweer.nl";
+const isLive = (base) => ORIGINS.includes(base.replace(/\/$/, ""));
 const MAX_DEPTH = 3;
 /** At least this share of a page's text must not be on its closest sibling. */
 const MIN_UNIQUE = 0.6;
@@ -64,7 +64,9 @@ export async function checkSitemap(base, pages) {
   const listed = new Set();
   const today = new Date().toISOString().slice(0, 10);
   for (const [, entry] of xml.matchAll(/<url>(.*?)<\/url>/gs)) {
-    const path = entry.match(/<loc>(.*?)<\/loc>/)[1].replace(SITE, "");
+    const path = entry
+      .match(/<loc>(.*?)<\/loc>/)[1]
+      .replace(/^https:\/\/openweer\.(nl|be)/, "");
     const date = entry.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
     listed.add(path);
     if (date > today) found.push(["medium", path, `changed on ${date}?`]);
@@ -73,8 +75,12 @@ export async function checkSitemap(base, pages) {
       found.push(["high", path, `in the sitemap, linked nowhere (${status})`]);
     }
   }
+  // Each site lists the pages that live there; a local copy lists them all.
+  const home = base.includes("//be.localhost") ? ORIGINS[1] : base;
+  const livesElsewhere = (page) =>
+    ORIGINS.includes(home) && !canonicalOf(page.document).startsWith(home);
   for (const [path, page] of pages)
-    if (page.status === 200 && !listed.has(path))
+    if (page.status === 200 && !listed.has(path) && !livesElsewhere(page))
       found.push(["high", path, "isn't in the sitemap"]);
   return found;
 }
@@ -103,7 +109,7 @@ function policy(text) {
 
 export function checkRobots(base, body) {
   const found = [];
-  const live = base.replace(/\/$/, "") === SITE;
+  const live = isLive(base);
   let robots = policy(body);
   if (live) {
     const prefix = policy(managed) + "\n\n";
@@ -121,8 +127,13 @@ export function checkRobots(base, body) {
       found.push(["medium", "/robots.txt", `doesn't name ${bot}`]);
   if (/^[ \t]*Disallow[ \t]*:[ \t]*\S/im.test(robots))
     found.push(["high", "/robots.txt", "keeps someone out"]);
-  if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
-    found.push(["high", "/robots.txt", "doesn't name the sitemap"]);
+  for (const origin of ORIGINS)
+    if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`))
+      found.push([
+        "high",
+        "/robots.txt",
+        `doesn't name the sitemap of ${origin}`,
+      ]);
   return found;
 }
 
@@ -131,7 +142,7 @@ export async function checkFiles(base) {
   const found = checkRobots(base, await reply.text());
   if (reply.status !== 200)
     found.push(["high", "/robots.txt", `status ${reply.status}`]);
-  if (base.replace(/\/$/, "") === SITE && !found.length)
+  if (isLive(base) && !found.length)
     console.log(
       "/robots.txt  Cloudflare policy verified (search=yes, ai-train=no, use=reference), site rules match",
     );

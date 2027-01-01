@@ -6,12 +6,21 @@ import { LanguageContext } from "./LanguageContext";
 import { LANGUAGES, type Lang } from "./languages";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Link } from "./Link";
+import type { Site } from "./site";
+import { SiteContext } from "./SiteContext";
 
-const show = (ui: React.ReactNode, lang: Lang, at: string) =>
+const show = (
+  ui: React.ReactNode,
+  lang: Lang,
+  at: string,
+  site: Site = "copy",
+) =>
   render(
-    <LanguageContext value={lang}>
-      <MemoryRouter initialEntries={[at]}>{ui}</MemoryRouter>
-    </LanguageContext>,
+    <SiteContext value={site}>
+      <LanguageContext value={lang}>
+        <MemoryRouter initialEntries={[at]}>{ui}</MemoryRouter>
+      </LanguageContext>
+    </SiteContext>,
   );
 
 describe("Link", () => {
@@ -43,6 +52,17 @@ describe("LanguageSwitcher", () => {
       ["Deutsch", "de", "de", "/de/kennis/ijzel?a=b"],
     ]);
     expect(links[2]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("crosses to the site a language lives on", () => {
+    show(<LanguageSwitcher linkClassName="" />, "nl", "/kennis", "be");
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/kennis",
+      "https://openweer.nl/en/kennis",
+      "/fr/kennis",
+      "https://openweer.nl/de/kennis",
+    ]);
   });
 });
 

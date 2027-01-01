@@ -29,6 +29,7 @@ import {
   placeLabel,
   RADAR_BEFORE,
 } from "~/lib/map-style";
+import type { Country } from "~/lib/locations";
 import { listenForPicks, type PickedPlace } from "~/lib/use-map-pick";
 
 export interface RadarMapProps {
@@ -36,9 +37,10 @@ export interface RadarMapProps {
   currentIndex: number;
   /** The visitor's place, pinned in red. */
   place?: PickedPlace | null;
-  /** "country" fits the Netherlands, "region" shows about 100 km around the
+  /** "country" fits the country, "region" shows about 100 km around the
    *  place, "auto" picks by the width of the map. */
   view: "country" | "region" | "auto";
+  country: Country;
   onPlacePick?: (place: PickedPlace) => void;
   onScale?: (scale: MapScale) => void;
   /** Receives zoom controls once the map is ready. */
@@ -52,7 +54,10 @@ const TILE_BOUNDS: [number, number, number, number] = [
   COVERAGE.maxLon,
   COVERAGE.maxLat,
 ];
-const NL_VIEW: [number, number, number, number] = [3.3, 50.8, 7.2, 53.5];
+const COUNTRY_VIEW: Record<Country, [number, number, number, number]> = {
+  nl: [3.3, 50.8, 7.2, 53.5],
+  be: [2.5, 49.5, 6.4, 51.5],
+};
 const REGION_ZOOM = 7.4;
 const NARROW_PX = 640;
 /** Fast enough for scrubbing and playback to read as one movement. */
@@ -77,6 +82,7 @@ export function RadarMap({
   currentIndex,
   place,
   view,
+  country,
   onPlacePick,
   onScale,
   onControls,
@@ -91,9 +97,23 @@ export function RadarMap({
   const [loadAll, setLoadAll] = useState(false);
 
   // Handlers registered once at mount must still see the latest props.
-  const latest = useRef({ onPlacePick, onScale, onControls, place, view });
+  const latest = useRef({
+    onPlacePick,
+    onScale,
+    onControls,
+    place,
+    view,
+    country,
+  });
   useEffect(() => {
-    latest.current = { onPlacePick, onScale, onControls, place, view };
+    latest.current = {
+      onPlacePick,
+      onScale,
+      onControls,
+      place,
+      view,
+      country,
+    };
   });
 
   // ---- 1) Create the map; again when the theme changes ----
@@ -113,7 +133,7 @@ export function RadarMap({
         ? { center: previous.getCenter(), zoom: previous.getZoom() }
         : at && showsRegion(v, containerRef.current)
           ? { center: [at.lon, at.lat] as [number, number], zoom: REGION_ZOOM }
-          : { bounds: NL_VIEW };
+          : { bounds: COUNTRY_VIEW[latest.current.country] };
       previous?.remove();
       markerRef.current = null;
 

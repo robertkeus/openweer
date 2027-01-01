@@ -8,9 +8,9 @@ import {
 import type { Article, Block } from "~/content/kennis.server/article";
 import type { Term } from "~/content/kennis.server/glossary";
 import type { Lang } from "~/i18n/languages";
+import { pageUrl } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { articlePath, GLOSSARY_PATH } from "./kennis-seo";
-import { pageUrl } from "./seo";
 
 export function articleToMarkdown(article: Article, lang: Lang): string {
   const t = knowledgeTexts[lang];

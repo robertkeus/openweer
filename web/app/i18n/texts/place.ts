@@ -18,6 +18,7 @@ interface PlaceTexts {
   problem: Record<GeolocationProblem, string>;
   outside: string;
   others: string;
+  countries: { nl: string; be: string };
   radarAt: (time: string) => string;
   page: {
     missing: string;
@@ -30,6 +31,9 @@ interface PlaceTexts {
   climate: {
     title: (place: string) => string;
     basis: string;
+    belgianInstitute: string;
+    basisBelgium: string;
+    noRain: string;
     compare: string;
     mean: string;
     rain: string;
@@ -73,6 +77,7 @@ const nl: PlaceTexts = {
   outside:
     "Je locatie ligt buiten Nederland, België, Duitsland en het Verenigd Koninkrijk. Daar hebben we geen radar.",
   others: "Andere plaatsen",
+  countries: { nl: "Nederland", be: "België" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Plaats niet gevonden | OpenWeer",
@@ -88,6 +93,11 @@ const nl: PlaceTexts = {
     title: (place) => `Het klimaat in ${place}`,
     basis:
       "Gemiddelden over 1991-2020 en uitersten sinds 1991, door OpenWeer berekend uit de dagwaarden van het KNMI.",
+    belgianInstitute: "KMI",
+    basisBelgium:
+      "Gemiddelden over 2006-2025 en uitersten sinds 2006, door OpenWeer berekend uit open data van het KMI, het Belgische weerinstituut (CC BY 4.0).",
+    noRain:
+      "Regen staat er niet bij, omdat bij dit station te veel metingen ontbreken.",
     compare: "Vergelijk met de rest van Nederland",
     mean: "Gemiddeld per jaar",
     rain: "Regen per jaar",
@@ -130,6 +140,7 @@ const en: PlaceTexts = {
   outside:
     "Your location is outside the Netherlands, Belgium, Germany and the UK. We have no radar there.",
   others: "Other places",
+  countries: { nl: "The Netherlands", be: "Belgium" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Place not found | OpenWeer",
@@ -145,6 +156,10 @@ const en: PlaceTexts = {
     title: (place) => `The climate in ${place}`,
     basis:
       "Averages for 1991-2020 and extremes since 1991, calculated by OpenWeer from KNMI’s daily values.",
+    belgianInstitute: "RMI",
+    basisBelgium:
+      "Averages for 2006-2025 and extremes since 2006, calculated by OpenWeer from open data of RMI, the Belgian weather institute (CC BY 4.0).",
+    noRain: "Rain is left out, because this station misses too many readings.",
     compare: "Compare with the rest of the Netherlands",
     mean: "Average over the year",
     rain: "Rain per year",
@@ -188,6 +203,7 @@ const fr: PlaceTexts = {
   outside:
     "Votre position se trouve hors de la Belgique, des Pays-Bas, de l’Allemagne et du Royaume-Uni. Nous n’y avons pas de radar.",
   others: "Autres villes",
+  countries: { nl: "Pays-Bas", be: "Belgique" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Lieu introuvable | OpenWeer",
@@ -203,6 +219,11 @@ const fr: PlaceTexts = {
     title: (place) => `Le climat à ${place}`,
     basis:
       "Moyennes de 1991 à 2020 et extrêmes depuis 1991, calculés par OpenWeer à partir des valeurs quotidiennes du KNMI.",
+    belgianInstitute: "IRM",
+    basisBelgium:
+      "Moyennes de 2006 à 2025 et extrêmes depuis 2006, calculés par OpenWeer à partir des données ouvertes de l’IRM, l’institut météorologique belge (CC BY 4.0).",
+    noRain:
+      "La pluie n’y figure pas, car il manque trop de mesures à cette station.",
     compare: "Comparer avec le reste des Pays-Bas",
     mean: "Moyenne annuelle",
     rain: "Pluie par an",
@@ -246,6 +267,7 @@ const de: PlaceTexts = {
   outside:
     "Dein Standort liegt außerhalb von Deutschland, den Niederlanden, Belgien und Großbritannien. Dort haben wir kein Radar.",
   others: "Andere Orte",
+  countries: { nl: "Niederlande", be: "Belgien" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Ort nicht gefunden | OpenWeer",
@@ -261,6 +283,11 @@ const de: PlaceTexts = {
     title: (place) => `Das Klima in ${place}`,
     basis:
       "Mittelwerte für 1991 bis 2020 und Extremwerte seit 1991, von OpenWeer aus den Tageswerten des KNMI berechnet.",
+    belgianInstitute: "KMI",
+    basisBelgium:
+      "Mittelwerte für 2006 bis 2025 und Extremwerte seit 2006, von OpenWeer aus offenen Daten des belgischen Wetterinstituts KMI berechnet (CC BY 4.0).",
+    noRain:
+      "Regen steht nicht dabei, weil an dieser Station zu viele Messungen fehlen.",
     compare: "Mit den übrigen Niederlanden vergleichen",
     mean: "Jahresmittel",
     rain: "Regen pro Jahr",

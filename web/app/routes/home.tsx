@@ -28,8 +28,10 @@ import {
 } from "~/components/timeline-model";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { langOf } from "~/i18n/paths";
+import { siteOf } from "~/i18n/site";
+import { useCountry, useSite } from "~/i18n/SiteContext";
 import { askTexts } from "~/i18n/texts/ask";
-import { homeTexts } from "~/i18n/texts/home";
+import { homeTexts, introOf } from "~/i18n/texts/home";
 import { radarTexts } from "~/i18n/texts/radar";
 import { api } from "~/lib/api";
 import { buildContext } from "~/lib/ai-chat";
@@ -51,24 +53,26 @@ import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
-import { pageMeta, SITE_URL, siteNodes } from "~/lib/seo";
+import { pageMeta, siteNodes } from "~/lib/seo";
 
 export const headers: Route.HeadersFunction = () => ({
-  Link: `<${SITE_URL}/sitemap.xml>; rel="sitemap", <${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
+  Link: '</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"',
 });
 
-export function meta({ location }: Route.MetaArgs) {
+export function meta({ data, location }: Route.MetaArgs) {
   const lang = langOf(location.pathname);
-  const { title, description } = homeTexts[lang];
-  return pageMeta({ title, description, path: "/", lang });
+  const site = data?.site;
+  const { title, description } = introOf(lang, site);
+  return pageMeta({ title, description, path: "/", lang, site });
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   const [frames, places] = await Promise.allSettled([
     api.frames(),
     api.places(),
   ]);
   return {
+    site: siteOf(new URL(request.url).hostname),
     frames:
       frames.status === "fulfilled"
         ? frames.value
@@ -82,6 +86,8 @@ const STALE_AFTER_MS = 30 * 60_000;
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const lang = useLanguage();
+  const site = useSite();
+  const country = useCountry();
   const t = useTexts(homeTexts);
   const askTitle = useTexts(askTexts).title;
   // undefined until we know whether this browser remembers a place.
@@ -164,7 +170,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         !answerNow(samples, lang)));
 
   const context = buildContext({
-    location: place ?? DEFAULT_LOCATION,
+    location: place ?? DEFAULT_LOCATION[country],
     rain: rain ?? null,
     cursorFrame: timeline.current,
     language: lang,
@@ -180,7 +186,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         onSearch={openSearch}
       />
       <main>
-        <JsonLd nodes={siteNodes(lang)} />
+        <JsonLd nodes={siteNodes(lang, site)} />
         <div
           id="radar"
           className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"

@@ -10,9 +10,10 @@ import type { Lang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
 import { langOf } from "~/i18n/paths";
+import { pageUrl } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { articlePath, GLOSSARY_PATH, KENNIS_PATH } from "~/lib/kennis-seo";
-import { pageMeta, pageUrl, siteNodes } from "~/lib/seo";
+import { pageMeta, siteNodes } from "~/lib/seo";
 
 export function meta({ location }: Route.MetaArgs) {
   const lang = langOf(location.pathname);

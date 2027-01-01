@@ -11,25 +11,33 @@ it("finds places in Belgium and says so", async () => {
     Response.json([
       {
         osm_id: 1,
-        lat: "50.6451",
-        lon: "5.5736",
-        name: "Luik",
-        address: { city: "Luik", state: "Luik", country_code: "be" },
+        lat: "50.2606",
+        lon: "4.9122",
+        name: "Dinant",
+        address: { town: "Dinant", state: "Namen", country_code: "be" },
       },
     ]),
   );
   vi.stubGlobal("fetch", fetched);
 
-  const { result } = renderHook(() => usePlaceSuggestions("Luik"));
+  const { result } = renderHook(() => usePlaceSuggestions("Dinant"));
   await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
 
   expect(result.current.suggestions[0]).toMatchObject({
-    name: "Luik",
-    detail: "Luik, België",
+    name: "Dinant",
+    detail: "Namen, België",
   });
   const query = fetched.mock.calls[0][0].searchParams;
   expect(query.get("countrycodes")).toBe("nl,be,de,gb");
   expect(query.get("viewbox")).toBe("-8.7,60.9,15.1,47.2");
+});
+
+it("knows the big Belgian cities itself, with their country", () => {
+  const { result } = renderHook(() => usePlaceSuggestions("Luik"));
+  expect(result.current.suggestions[0]).toMatchObject({
+    name: "Luik",
+    detail: "België",
+  });
 });
 
 it("finds places in Germany and says so", async () => {

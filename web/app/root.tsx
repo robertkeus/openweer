@@ -7,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
   useLocation,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -20,7 +21,9 @@ import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
 import { LanguageContext, useLanguage, useTexts } from "./i18n/LanguageContext";
 import { LANGUAGE } from "./i18n/languages";
-import { langOf, localePath } from "./i18n/paths";
+import { barePath, langOf, localePath } from "./i18n/paths";
+import { isServedOn, pageUrl, siteOf } from "./i18n/site";
+import { SiteContext } from "./i18n/SiteContext";
 import { siteTexts } from "./i18n/texts/site";
 import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
@@ -46,12 +49,21 @@ export const meta: Route.MetaFunction = ({ location }) => {
   ];
 };
 
-/** One address per page: /kennis/ goes to /kennis for good. */
+/**
+ * One address per page: /kennis/ goes to /kennis for good, and openweer.nl/fr
+ * to openweer.be/fr.
+ */
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const path = withoutTrailingSlash(url.pathname);
+  const site = siteOf(url.hostname);
+  const lang = langOf(path);
+  const page = barePath(path);
+  // A data request comes from a page that is already open; it has no address.
+  if (!path.endsWith(".data") && !isServedOn(site, lang, page))
+    throw redirect(pageUrl(lang, page, site) + url.search, 301);
   if (path !== url.pathname) throw redirect(`${path}${url.search}`, 301);
-  return null;
+  return { site };
 }
 
 // The address of a page opened by a link on the site is always right.
@@ -59,6 +71,7 @@ export const shouldRevalidate = () => false;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const lang = langOf(useLocation().pathname);
+  const site = useRouteLoaderData<typeof loader>("root")?.site ?? "copy";
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
@@ -87,11 +100,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <LanguageContext value={lang}>
-          <CookieBanner />
-          <AppLink />
-          {children}
-        </LanguageContext>
+        <SiteContext value={site}>
+          <LanguageContext value={lang}>
+            <CookieBanner />
+            <AppLink />
+            {children}
+          </LanguageContext>
+        </SiteContext>
         <ScrollRestoration />
         <Scripts />
       </body>

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { useCountry } from "~/i18n/SiteContext";
 import { radarTexts } from "~/i18n/texts/radar";
 import { decimalMark } from "~/lib/format";
 import { RAIN_BOUNDS, rainBoundLabel, rainColorVar } from "~/lib/rain-scale";
@@ -14,7 +15,7 @@ import type { MapScale } from "~/lib/radar-tiles";
 import { Icon } from "./icons";
 import type { RadarMapProps } from "./RadarMap.client";
 
-type Props = Omit<RadarMapProps, "onScale" | "onControls"> & {
+type Props = Omit<RadarMapProps, "onScale" | "onControls" | "country"> & {
   /** "strip" is the full legend bar, "note" a small credit in the corner. */
   legend: "strip" | "note" | "responsive";
   zoomButtons?: boolean;
@@ -28,6 +29,7 @@ export function MapFrame({
   ...map
 }: Props) {
   const lang = useLanguage();
+  const country = useCountry();
   const t = useTexts(radarTexts);
   const [RadarMap, setRadarMap] =
     useState<React.ComponentType<RadarMapProps> | null>(null);
@@ -54,7 +56,12 @@ export function MapFrame({
     <div className="flex size-full flex-col bg-sea">
       <div className="relative min-h-0 flex-1">
         {RadarMap ? (
-          <RadarMap {...map} onScale={setScale} onControls={setControls} />
+          <RadarMap
+            {...map}
+            country={country}
+            onScale={setScale}
+            onControls={setControls}
+          />
         ) : (
           <p role="status" className="sr-only">
             {t.mapLoading}

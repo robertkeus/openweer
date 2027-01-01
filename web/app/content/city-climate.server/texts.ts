@@ -9,7 +9,7 @@ const nl: CityTexts = {
   amsterdam:
     "Amsterdam ligt dicht bij zee en bij het IJsselmeer. Al dat water dempt de uitersten: warme dagen zijn er minder vaak dan in Brabant, en vorst minder vaak dan in Twente. Augustus is de natste maand, want dan is het zeewater warm en ontstaan er sneller buien langs de kust.",
   rotterdam:
-    "Rotterdam is van de twaalf steden op OpenWeer de natste: gemiddeld 882 millimeter per jaar. Vooral in de nazomer trekken buien vanaf de Noordzee het land in. In de haven zelf waait het bovendien harder dan in de wijken verder landinwaarts.",
+    "Rotterdam is van deze twaalf Nederlandse steden de natste: gemiddeld 882 millimeter per jaar. Vooral in de nazomer trekken buien vanaf de Noordzee het land in. In de haven zelf waait het bovendien harder dan in de wijken verder landinwaarts.",
   "den-haag":
     "Den Haag ligt aan zee, en dat scheelt. Het vriest er weinig, de zon schijnt er vaak en op warme middagen brengt zeewind verkoeling. Een paar kilometer landinwaarts, in Zoetermeer, kan het dan merkbaar warmer zijn. Het meetpunt staat in Hoek van Holland, ook aan de kust.",
   utrecht:
@@ -36,7 +36,7 @@ const en: CityTexts = {
   amsterdam:
     "Amsterdam is close to the sea and to the IJsselmeer lake. All that water softens the extremes: warm days are less common than in Brabant in the south, and frost is less common than in Twente in the east. August is the wettest month, because the sea is warm then and showers form more easily along the coast.",
   rotterdam:
-    "Rotterdam is the wettest of the twelve cities on OpenWeer, with an average of 882 millimetres a year. Showers move inland from the North Sea, especially in late summer. In the port itself the wind is also stronger than in the districts further inland.",
+    "Rotterdam is the wettest of these twelve Dutch cities, with an average of 882 millimetres a year. Showers move inland from the North Sea, especially in late summer. In the port itself the wind is also stronger than in the districts further inland.",
   "den-haag":
     "The Hague is by the sea, and that makes a difference. There is little frost, plenty of sunshine, and on warm afternoons the sea breeze cools things down. A few kilometres inland, in Zoetermeer, it can be noticeably warmer. The weather station is in Hoek van Holland, also on the coast.",
   utrecht:
@@ -63,7 +63,7 @@ const fr: CityTexts = {
   amsterdam:
     "Amsterdam se trouve près de la mer et du lac d’IJssel. Toute cette eau adoucit les extrêmes : les jours chauds sont moins fréquents que dans le Brabant, au sud, et le gel moins fréquent que dans la Twente, à l’est. Août est le mois le plus humide, car la mer est alors chaude et les averses se forment plus vite le long de la côte.",
   rotterdam:
-    "Rotterdam est la plus humide des douze villes sur OpenWeer, avec 882 millimètres par an en moyenne. Surtout à la fin de l’été, des averses arrivent de la mer du Nord. Dans le port, le vent souffle aussi plus fort que dans les quartiers situés plus à l’intérieur.",
+    "Rotterdam est la plus humide de ces douze villes néerlandaises, avec 882 millimètres par an en moyenne. Surtout à la fin de l’été, des averses arrivent de la mer du Nord. Dans le port, le vent souffle aussi plus fort que dans les quartiers situés plus à l’intérieur.",
   "den-haag":
     "La Haye est au bord de la mer, et cela se sent. Il y gèle peu, le soleil brille souvent et la brise de mer rafraîchit les après-midi chauds. À quelques kilomètres à l’intérieur des terres, à Zoetermeer, il peut alors faire nettement plus chaud. La station de mesure se trouve à Hoek van Holland, elle aussi sur la côte.",
   utrecht:
@@ -90,7 +90,7 @@ const de: CityTexts = {
   amsterdam:
     "Amsterdam liegt nah am Meer und am IJsselmeer. Das viele Wasser dämpft die Extreme: Warme Tage sind seltener als in Brabant im Süden und Frost ist seltener als in Twente im Osten. Der August ist der nasseste Monat, denn dann ist das Meer warm und an der Küste entstehen leichter Schauer.",
   rotterdam:
-    "Rotterdam ist die nasseste der zwölf Städte auf OpenWeer: im Schnitt 882 Millimeter pro Jahr. Vor allem im Spätsommer ziehen Schauer von der Nordsee ins Land. Im Hafen selbst weht der Wind außerdem stärker als in den Vierteln weiter im Landesinneren.",
+    "Rotterdam ist die nasseste dieser zwölf niederländischen Städte: im Schnitt 882 Millimeter pro Jahr. Vor allem im Spätsommer ziehen Schauer von der Nordsee ins Land. Im Hafen selbst weht der Wind außerdem stärker als in den Vierteln weiter im Landesinneren.",
   "den-haag":
     "Den Haag liegt am Meer, und das merkt man. Es friert selten, die Sonne scheint oft und an warmen Nachmittagen kühlt der Seewind. Ein paar Kilometer landeinwärts, in Zoetermeer, kann es dann spürbar wärmer sein. Die Messstation steht in Hoek van Holland, ebenfalls an der Küste.",
   utrecht:

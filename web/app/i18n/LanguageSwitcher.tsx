@@ -2,8 +2,10 @@
 
 import { Link, useLocation } from "react-router";
 import { useLanguage, useTexts } from "./LanguageContext";
-import { LANGUAGE } from "./languages";
-import { barePath, translationsOf } from "./paths";
+import { LANGUAGE, LANGUAGES } from "./languages";
+import { barePath } from "./paths";
+import { hrefOn } from "./site";
+import { useSite } from "./SiteContext";
 import { siteTexts } from "./texts/site";
 
 export function LanguageSwitcher({
@@ -14,15 +16,16 @@ export function LanguageSwitcher({
   linkClassName: string;
 }) {
   const current = useLanguage();
+  const site = useSite();
   const t = useTexts(siteTexts);
   const { pathname, search } = useLocation();
   return (
     <nav aria-label={t.language} className={className}>
       <ul className="flex flex-wrap gap-x-5">
-        {translationsOf(barePath(pathname)).map(({ lang, path }) => (
+        {LANGUAGES.map((lang) => (
           <li key={lang}>
             <Link
-              to={path + search}
+              to={hrefOn(site, lang, barePath(pathname) + search)}
               lang={lang}
               hrefLang={lang}
               aria-current={lang === current ? "true" : undefined}

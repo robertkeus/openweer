@@ -4,11 +4,11 @@
  * Paths come in without a language; `lang` adds it.
  */
 
-import { DEFAULT_LANG, type Lang, LANGUAGE } from "~/i18n/languages";
-import { localePath, translationsOf } from "~/i18n/paths";
+import { DEFAULT_LANG, type Lang, LANGUAGE, LANGUAGES } from "~/i18n/languages";
+import { ORIGIN, pageUrl, type Site } from "~/i18n/site";
 import { siteTexts } from "~/i18n/texts/site";
 
-export const SITE_URL = "https://openweer.nl";
+export const SITE_URL = ORIGIN.nl;
 export const SITE_NAME = "OpenWeer";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organisatie`;
@@ -29,39 +29,49 @@ interface PageSeo {
   path: string;
   lang: Lang;
   type?: "website" | "article";
+  /** Only for the radar page, which openweer.be has a version of its own of. */
+  site?: Site;
 }
 
-/** The full address of a page in a language. */
-export function pageUrl(lang: Lang, path: string): string {
-  return SITE_URL + localePath(lang, path);
+/** Dutch as it is spoken on this site: for schema.org and shared links. */
+function localeOf(lang: Lang, site?: Site): string {
+  return lang === "nl" && site === "be" ? "nl-BE" : LANGUAGE[lang].locale;
 }
 
-/** The page in every language; Dutch is for readers of any other one. */
-function alternates(path: string): MetaDescriptor[] {
-  const link = (hrefLang: string, href: string) => ({
-    tagName: "link",
-    rel: "alternate",
-    hrefLang,
-    href: SITE_URL + href,
-  });
+/**
+ * The page in every language, wherever it lives; Dutch is for readers of any
+ * other one. Every version has to name all of them, so this knows no site.
+ */
+export function alternatesOf(path: string): { lang: string; href: string }[] {
   return [
-    ...translationsOf(path).map((t) => link(t.lang, t.path)),
-    link("x-default", localePath(DEFAULT_LANG, path)),
+    ...LANGUAGES.map((lang) => ({ lang, href: pageUrl(lang, path) })),
+    ...(path === "/"
+      ? [{ lang: "nl-BE", href: pageUrl("nl", path, "be") }]
+      : []),
+    { lang: "x-default", href: pageUrl(DEFAULT_LANG, path) },
   ];
 }
 
 /** Title, description, addresses and the card for shared links. */
 export function pageMeta(page: PageSeo): MetaDescriptor[] {
   const { lang } = page;
-  const url = pageUrl(lang, page.path);
+  const url = pageUrl(lang, page.path, page.site);
   return [
     { title: page.title },
     { name: "description", content: page.description },
     { tagName: "link", rel: "canonical", href: url },
-    ...alternates(page.path),
+    ...alternatesOf(page.path).map(({ lang: hrefLang, href }) => ({
+      tagName: "link",
+      rel: "alternate",
+      hrefLang,
+      href,
+    })),
     { property: "og:type", content: page.type ?? "website" },
     { property: "og:site_name", content: SITE_NAME },
-    { property: "og:locale", content: LANGUAGE[lang].openGraph },
+    {
+      property: "og:locale",
+      content: localeOf(lang, page.site).replace("-", "_"),
+    },
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },
     { property: "og:url", content: url },
@@ -105,17 +115,17 @@ export function jsonLdGraph(nodes: readonly object[]): object {
 export const publisherRef = { "@id": ORGANIZATION_ID };
 
 /** The site in one language, as schema.org sees it. */
-export function websiteRef(lang: Lang): { "@id": string } {
-  return { "@id": `${homeUrl(lang)}#website` };
+export function websiteRef(lang: Lang, site?: Site): { "@id": string } {
+  return { "@id": `${homeUrl(lang, site)}#website` };
 }
 
 /** With a slash at the end: "https://openweer.nl/", "https://openweer.nl/de/". */
-function homeUrl(lang: Lang): string {
-  return `${pageUrl(lang, "/").replace(/\/$/, "")}/`;
+function homeUrl(lang: Lang, site?: Site): string {
+  return `${pageUrl(lang, "/", site).replace(/\/$/, "")}/`;
 }
 
 /** Who we are. Only what the site itself shows: no address, no phone. */
-export function siteNodes(lang: Lang): object[] {
+export function siteNodes(lang: Lang, site?: Site): object[] {
   return [
     {
       "@type": "Organization",
@@ -127,10 +137,10 @@ export function siteNodes(lang: Lang): object[] {
     },
     {
       "@type": "WebSite",
-      ...websiteRef(lang),
+      ...websiteRef(lang, site),
       name: SITE_NAME,
-      url: pageUrl(lang, "/"),
-      inLanguage: LANGUAGE[lang].locale,
+      url: pageUrl(lang, "/", site),
+      inLanguage: localeOf(lang, site),
       publisher: publisherRef,
     },
   ];

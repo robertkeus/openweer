@@ -15,4 +15,26 @@ describe("climateOf", () => {
   it("is null for a place without a page", () => {
     expect(climateOf("atlantis", "nl")).toBeNull();
   });
+
+  it("names the Belgian institute, and leaves out what it cannot know", () => {
+    const gent = climateOf("gent", "nl");
+    expect(gent?.source).toBe("KMI, Melle");
+    expect(gent?.basis).toContain("CC BY 4.0");
+    expect(gent?.figures).toContainEqual({
+      name: "Regen per jaar",
+      value: "864 mm",
+    });
+
+    const antwerpen = climateOf("antwerpen", "fr");
+    expect(antwerpen?.source).toBe("IRM, Deurne");
+    expect(antwerpen?.basis).toContain("La pluie n’y figure pas");
+    expect(antwerpen?.figures.map((f) => f.name)).toEqual([
+      "Moyenne annuelle",
+      "Jours à 25 °C ou plus",
+      "Jours à 30 °C ou plus",
+      "Jours de gel",
+      "Jour le plus chaud",
+      "Jour le plus froid",
+    ]);
+  });
 });

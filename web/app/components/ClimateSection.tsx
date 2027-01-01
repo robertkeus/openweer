@@ -21,30 +21,33 @@ export function ClimateSection({
         id="klimaat"
         index={index}
         title={t.title(placeName)}
-        aside={`KNMI, ${climate.station}`}
+        aside={climate.source}
       />
       <div className="grid gap-x-6 gap-y-8 pt-5 lg:grid-cols-[546px_1fr] lg:pt-12">
         <div className="grid content-start gap-4">
           <p className="max-w-[500px] lg:text-lg">{climate.text}</p>
           <p className="max-w-[460px] text-sm text-muted">
-            {t.basis}{" "}
-            <Link to="/kennis/klimaat-nederland" className="link">
-              {t.compare}
-            </Link>
+            {climate.basis}{" "}
+            {climate.country === "nl" ? (
+              <Link to="/kennis/klimaat-nederland" className="link">
+                {t.compare}
+              </Link>
+            ) : (
+              <a
+                href="https://opendata.meteo.be"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                opendata.meteo.be
+              </a>
+            )}
           </p>
         </div>
         <dl>
-          <Pair name={t.mean} value={climate.meanC} />
-          <Pair name={t.rain} value={climate.rainMm} />
-          <Pair name={t.sun} value={climate.sunHours} />
-          <Pair name={t.summerDays} value={climate.summerDays} />
-          <Pair name={t.tropicalDays} value={climate.tropicalDays} />
-          <Pair name={t.frostDays} value={climate.frostDays} />
-          <Pair name={t.wettest} value={climate.wettest} />
-          <Pair name={t.driest} value={climate.driest} />
-          <Pair name={t.hottest} value={climate.hottest} />
-          <Pair name={t.coldest} value={climate.coldest} />
-          <Pair name={t.wettestDay} value={climate.wettestDay} />
+          {climate.figures.map(({ name, value }) => (
+            <Pair key={name} name={name} value={value} />
+          ))}
         </dl>
       </div>
     </section>

@@ -5,6 +5,7 @@
  */
 
 import type { Lang } from "~/i18n/languages";
+import { pageUrl } from "~/i18n/site";
 import { eventsTexts } from "~/i18n/texts/events";
 import { siteTexts } from "~/i18n/texts/site";
 import type { WeatherEvent } from "~/lib/api";
@@ -16,7 +17,6 @@ import {
   faqNode,
   type MetaDescriptor,
   pageMeta,
-  pageUrl,
   type Question,
   SITE_NAME,
   siteNodes,
