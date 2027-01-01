@@ -26,17 +26,21 @@ export function siteOf(base) {
   return isBelgianSite(base) ? BE : NL;
 }
 
+/** The Dutch pages that openweer.nl and openweer.be both have. */
+export const hasBelgianVersion = (page) =>
+  page === "/" || page === "/evenementen";
+
 /**
  * The one address of a page, by the same rules as app/i18n/site.ts: French and
- * the Belgian cities in Dutch live on openweer.be, German on openregenradar.de, and
- * both openweer.nl and openweer.be have a Dutch radar page.
+ * the Belgian cities and events in Dutch live on openweer.be, German on
+ * openregenradar.de.
  */
-export function addressOf(lang, page, base, isBelgianCity) {
+export function addressOf(lang, page, base, isBelgianPage) {
   if (lang === "de") return DE + page;
   const path = lang === "nl" ? page : `/${lang}${page === "/" ? "" : page}`;
   if (lang === "fr") return BE + path;
   if (lang !== "nl") return NL + path;
-  const onBe = page === "/" ? isBelgianSite(base) : isBelgianCity;
+  const onBe = hasBelgianVersion(page) ? isBelgianSite(base) : isBelgianPage;
   return (onBe ? BE : NL) + path;
 }
 

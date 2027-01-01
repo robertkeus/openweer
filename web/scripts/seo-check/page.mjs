@@ -1,6 +1,12 @@
 /** Checks on one page. Each returns [severity, message] pairs. */
 
-import { addressOf, barePath, langOf, TRANSLATIONS } from "./language.mjs";
+import {
+  addressOf,
+  barePath,
+  hasBelgianVersion,
+  langOf,
+  TRANSLATIONS,
+} from "./language.mjs";
 
 export function checkPage(path, page, base) {
   const { document: doc, status, robots } = page;
@@ -27,9 +33,22 @@ function metaOf(doc, key, name) {
 export const canonicalOf = (doc) =>
   doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "";
 
-/** Which cities are Belgian is up to the site; the rest has to agree with it. */
-const isBelgianCity = (doc) =>
-  /^https:\/\/openweer\.be\/locatie\//.test(canonicalOf(doc));
+/**
+ * Which cities are Belgian is up to the site; the rest has to agree with it. An
+ * event names its country itself.
+ */
+function isBelgian(doc, page) {
+  if (page.startsWith("/evenement/"))
+    return /"addressCountry":"BE"/.test(
+      [...doc.querySelectorAll('script[type="application/ld+json"]')]
+        .map((block) => block.textContent)
+        .join(""),
+    );
+  return doc
+    .querySelector('link[rel="alternate"][hreflang="nl"]')
+    ?.getAttribute("href")
+    ?.startsWith("https://openweer.be/locatie/");
+}
 
 function checkHead(doc, path, robots, base) {
   const found = [];
@@ -46,7 +65,12 @@ function checkHead(doc, path, robots, base) {
     found.push(["high", `${canonicals.length} canonical addresses`]);
   else if (
     canonicalOf(doc) !==
-    addressOf(langOf(path, base), barePath(path), base, isBelgianCity(doc))
+    addressOf(
+      langOf(path, base),
+      barePath(path),
+      base,
+      isBelgian(doc, barePath(path)),
+    )
   )
     found.push(["high", `canonical is ${canonicalOf(doc)}`]);
   for (const name of ["title", "description", "url", "image", "type"])
@@ -62,16 +86,15 @@ function checkHead(doc, path, robots, base) {
 
 /** Every page names itself and its translations, and Dutch for all others. */
 function checkTranslations(doc, page) {
-  const belgian = doc
-    .querySelector('link[rel="alternate"][hreflang="nl"]')
-    ?.getAttribute("href")
-    ?.startsWith("https://openweer.be/locatie/");
+  const belgian = isBelgian(doc, page);
   const on = (lang, base = "https://openweer.nl") =>
     addressOf(lang, page, base, belgian);
   const wanted = {
     nl: on("nl"),
     ...Object.fromEntries(TRANSLATIONS.map((lang) => [lang, on(lang)])),
-    ...(page === "/" ? { "nl-BE": on("nl", "https://openweer.be") } : {}),
+    ...(hasBelgianVersion(page)
+      ? { "nl-BE": on("nl", "https://openweer.be") }
+      : {}),
     "x-default": on("nl"),
   };
   return Object.entries(wanted).flatMap(([lang, address]) => {

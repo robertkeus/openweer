@@ -111,7 +111,7 @@ const nl: EventsTexts = {
   withHistory:
     "live regenradar, de verwachting per dag en hoe het weer in eerdere jaren was.",
   withoutHistory:
-    "live regenradar, regen per vijf minuten en de verwachting per dag.",
+    "live regenradar met de regen per vijf minuten, en de verwachting per dag.",
   forecast: "Verwachting",
   tooEarly: {
     before: "De verwachting verschijnt hier zodra ",
