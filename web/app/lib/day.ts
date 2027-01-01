@@ -80,7 +80,8 @@ function parseIsoDate(isoDate: string): Date | null {
 
 export function fmtTemp(c: number | null | undefined): string {
   if (c === null || c === undefined) return "—";
-  return `${c.toFixed(0).replace("-", "−")}°`;
+  // Just below zero rounds to "-0".
+  return `${c.toFixed(0).replace(/^-0$/, "0").replace("-", "−")}°`;
 }
 
 export function wmoToCondition(code: number | null | undefined): ConditionKind {

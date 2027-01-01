@@ -3,8 +3,8 @@
  * "/de/kennis" the same page in German. Paths in the code are written without
  * a prefix; these functions add it and take it off.
  *
- * `own` is the language a site has no prefix for: German on openregenradar.de, Dutch
- * everywhere else. See site.ts.
+ * `own` is the language a site has no prefix for: German on openregenradar.de,
+ * English on openrainradar.com, Dutch everywhere else. See site.ts.
  */
 
 import { DEFAULT_LANG, type Lang, LANGUAGES } from "./languages";

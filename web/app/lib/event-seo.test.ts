@@ -123,7 +123,7 @@ describe("an event in Belgium", () => {
       expect(canonical?.href).toBe(eventUrl(belgian, lang));
     }
     expect(eventUrl(belgian, "en")).toBe(
-      "https://openweer.nl/en/evenement/pinkpop-2026",
+      "https://openrainradar.com/evenement/pinkpop-2026",
     );
   });
 

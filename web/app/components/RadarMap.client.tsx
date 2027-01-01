@@ -58,6 +58,7 @@ const COUNTRY_VIEW: Record<Country, [number, number, number, number]> = {
   nl: [3.3, 50.8, 7.2, 53.5],
   be: [2.5, 49.5, 6.4, 51.5],
   de: [5.9, 47.2, 15.1, 55.1],
+  gb: [-8.2, 49.9, 1.8, 58.7],
 };
 const REGION_ZOOM = 7.4;
 const NARROW_PX = 640;

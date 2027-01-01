@@ -82,7 +82,7 @@ const en: SiteTexts = {
     events: "Events",
     knowledge: "Guides",
     toRadar: ", go to the radar",
-    credit: "Weather data © KNMI, CC BY 4.0",
+    credit: "Weather data © Met Office, KNMI and DWD",
   },
   theme: {
     title: "Theme",
@@ -126,7 +126,7 @@ const en: SiteTexts = {
   contents: "Contents",
   lastUpdated: "Last updated:",
   description:
-    "Open weather platform for the Netherlands, Belgium, Germany and the UK: rain radar, rain forecast and current measurements. Open data from KNMI, DWD and the Met Office.",
+    "Open weather platform for the UK, the Netherlands, Belgium and Germany: rain radar, rain forecast and current measurements. Open data from the Met Office, KNMI and DWD.",
   title: "OpenWeer — open weather platform",
   imageAlt: "OpenWeer, weather based on open KNMI data",
   error: {

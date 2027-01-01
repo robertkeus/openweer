@@ -31,7 +31,7 @@ import {
   eventNodes,
   formatEventDates,
 } from "~/lib/event-seo";
-import { TimeZoneContext, timeZoneOf } from "~/lib/time-zone";
+import { TimeZoneContext, timeZoneOf, useTimeZone } from "~/lib/time-zone";
 
 export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
@@ -159,7 +159,8 @@ export default function Evenement({ loaderData }: Route.ComponentProps) {
 
 function EventDay({ day }: { day: DailyForecast }) {
   const kind = wmoToCondition(day.weather_code);
-  const today = day.date === todayIso();
+  const timeZone = useTimeZone();
+  const today = day.date === todayIso(timeZone);
   const lang = useLanguage();
   return (
     <li
@@ -168,7 +169,7 @@ function EventDay({ day }: { day: DailyForecast }) {
       <div className="flex-1 lg:flex lg:justify-between">
         <div>
           <h3 className="title text-xl lg:text-[28px]">
-            {today ? dayName(day, lang) : weekdayOf(day.date, lang)}
+            {today ? dayName(day, lang, timeZone) : weekdayOf(day.date, lang)}
           </h3>
           <p className="label text-muted">{monthDayOf(day.date, lang)}</p>
         </div>

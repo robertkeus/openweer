@@ -48,4 +48,16 @@ describe("climateOf", () => {
     expect(dortmund?.basis).not.toContain("Extremwerte");
     expect(dortmund?.figures).toHaveLength(5);
   });
+
+  it("names the Met Office and its licence, and counts the days with rain", () => {
+    const glasgow = climateOf("glasgow", "en");
+    expect(glasgow?.source).toBe("Met Office, Paisley");
+    expect(glasgow?.basis).toContain("Open Government Licence v3.0");
+    expect(glasgow?.figures).toContainEqual({
+      name: "Days with 1 mm of rain or more",
+      value: "174",
+    });
+    const names = climateOf("liverpool", "en")?.figures.map((f) => f.name);
+    expect(names).not.toContain("Sunshine per year");
+  });
 });

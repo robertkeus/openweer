@@ -103,7 +103,7 @@ export function MapFrame({
           <Legend />
           {scale ? (
             <>
-              <p className="hidden whitespace-nowrap xl:block">
+              <p className="hidden whitespace-nowrap 2xl:block">
                 {t.cellSize(formatKm(scale.cellKm, lang))}
               </p>
               <p className="hidden items-center gap-2 whitespace-nowrap xl:flex">

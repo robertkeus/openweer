@@ -116,9 +116,8 @@ function OutsideLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** In the event's own country; British cities have no page yet. */
+/** In the event's own country. */
 function findNearestCity({ country, lat, lon }: WeatherEvent): Location | null {
-  if (country === "gb") return null;
   let best = null;
   let bestD = Infinity;
   for (const city of LOCATIONS[country]) {

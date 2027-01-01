@@ -4,7 +4,14 @@ import { placeTexts } from "~/i18n/texts/place";
 import type { CityClimate } from "~/content/city-climate.server";
 import { Pair, SectionHead } from "./parts";
 
-const OPEN_DATA = { be: "opendata.meteo.be", de: "opendata.dwd.de" } as const;
+const OPEN_DATA = {
+  be: { name: "opendata.meteo.be", path: "" },
+  de: { name: "opendata.dwd.de", path: "" },
+  gb: {
+    name: "www.metoffice.gov.uk",
+    path: "/research/climate/maps-and-data/location-specific-long-term-averages",
+  },
+} as const;
 
 /** What is normal in a city, next to the weather of now. */
 export function ClimateSection({
@@ -35,14 +42,7 @@ export function ClimateSection({
                 {t.compare}
               </Link>
             ) : (
-              <a
-                href={`https://${OPEN_DATA[climate.country]}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link"
-              >
-                {OPEN_DATA[climate.country]}
-              </a>
+              <OpenData {...OPEN_DATA[climate.country]} />
             )}
           </p>
         </div>
@@ -53,5 +53,18 @@ export function ClimateSection({
         </dl>
       </div>
     </section>
+  );
+}
+
+function OpenData({ name, path }: { name: string; path: string }) {
+  return (
+    <a
+      href={`https://${name}${path}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="link"
+    >
+      {name}
+    </a>
   );
 }

@@ -85,12 +85,12 @@ it("finds places in the UK, and none between both areas", async () => {
     osm_id,
     lat,
     lon,
-    address: { city: "Leeds", state: "Engeland", country_code: "gb" },
+    address: { city: "Bath", state: "Engeland", country_code: "gb" },
   });
   vi.stubGlobal("fetch", async () =>
-    Response.json([place(1, "53.8", "-1.55"), place(2, "48.85", "2.35")]),
+    Response.json([place(1, "51.38", "-2.36"), place(2, "48.85", "2.35")]),
   );
-  const { result } = renderHook(() => usePlaceSuggestions("Leeds"));
+  const { result } = renderHook(() => usePlaceSuggestions("Bath"));
   await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
   expect(result.current.suggestions[0].detail).toBe(
     "Engeland, Verenigd Koninkrijk",

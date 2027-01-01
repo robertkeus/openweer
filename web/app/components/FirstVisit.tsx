@@ -10,6 +10,7 @@ import { placeTexts } from "~/i18n/texts/place";
 import type { PlacesResponse } from "~/lib/api";
 import { shortAnswer } from "~/lib/answer";
 import { type Country, localName } from "~/lib/locations";
+import { timeZoneOf } from "~/lib/time-zone";
 import { useGeolocation } from "~/lib/use-geolocation";
 import { HEADLINE } from "./AnswerBlock";
 import { Icon } from "./icons";
@@ -19,6 +20,7 @@ const EXAMPLES: Readonly<Record<Country, readonly string[]>> = {
   nl: ["Amsterdam", "Utrecht", "Rotterdam"],
   be: ["Brussel", "Gent", "Luik"],
   de: ["Berlijn", "Hamburg", "München"],
+  gb: ["Londen", "Manchester", "Glasgow"],
 };
 
 interface Props {
@@ -80,7 +82,7 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
               >
                 <span>{localName(p.name, lang)}</span>
                 <span className="font-medium">
-                  {shortAnswer(p.samples, lang)}
+                  {shortAnswer(p.samples, lang, timeZoneOf(p))}
                 </span>
               </button>
             </li>

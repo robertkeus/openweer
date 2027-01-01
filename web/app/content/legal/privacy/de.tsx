@@ -40,7 +40,10 @@ export const de: LegalText = {
       title: "Was wir verarbeiten",
       body: (
         <>
-          <h3>Website (openweer.nl, openweer.be und openregenradar.de)</h3>
+          <h3>
+            Website (openweer.nl, openweer.be, openregenradar.de und
+            openrainradar.com)
+          </h3>
           <ul>
             <li>
               <strong>Serverlogs:</strong> Unser Webserver (nginx) führt

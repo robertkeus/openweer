@@ -50,7 +50,7 @@ describe("the languages of a page", () => {
 
   it.each([
     ["nl", "https://openweer.nl/kennis", "nl_NL"],
-    ["en", "https://openweer.nl/en/kennis", "en_GB"],
+    ["en", "https://openrainradar.com/kennis", "en_GB"],
     ["fr", "https://openweer.be/fr/kennis", "fr_BE"],
     ["de", "https://openregenradar.de/kennis", "de_DE"],
   ] as const)("has its own canonical in %s", (lang, url, locale) => {
@@ -64,7 +64,7 @@ describe("the languages of a page", () => {
     const links = metaIn(lang, "/").filter((m) => m.rel === "alternate");
     expect(links.map((m) => [m.hrefLang, m.href])).toEqual([
       ["nl", "https://openweer.nl/"],
-      ["en", "https://openweer.nl/en"],
+      ["en", "https://openrainradar.com/"],
       ["fr", "https://openweer.be/fr"],
       ["de", "https://openregenradar.de/"],
       ["nl-BE", "https://openweer.be/"],

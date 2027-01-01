@@ -22,3 +22,4 @@ Allow: /
 Sitemap: https://openweer.nl/sitemap.xml
 Sitemap: https://openweer.be/sitemap.xml
 Sitemap: https://openregenradar.de/sitemap.xml
+Sitemap: https://openrainradar.com/sitemap.xml
