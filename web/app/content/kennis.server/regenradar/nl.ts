@@ -104,7 +104,7 @@ export const nl: Article = {
       url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/extreme-neerslag",
     },
   ],
-  related: ["onweer", "code-geel-oranje-rood", "klimaat-nederland"],
+  related: ["weer-app-zonder-reclame", "onweer", "code-geel-oranje-rood"],
   published: "2026-12-29",
   updated: "2026-12-29",
 };
