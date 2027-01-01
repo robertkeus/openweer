@@ -3084,13 +3084,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenWeer is open source under the MIT license. The full codebase — backend, web app and iOS app — is on GitHub at github.com/robertkeus/OpenWeather. Feedback and contributions are welcome."
+            "value" : "OpenWeer is open source under the MIT license. The full codebase — backend, web app and iOS app — is on GitHub at github.com/robertkeus/OpenRainRadar. Feedback and contributions are welcome."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenWeer is open source onder de MIT-licentie. De volledige broncode — backend, webapp en iOS-app — staat op GitHub op github.com/robertkeus/OpenWeather. Feedback en bijdragen zijn welkom."
+            "value" : "OpenWeer is open source onder de MIT-licentie. De volledige broncode — backend, webapp en iOS-app — staat op GitHub op github.com/robertkeus/OpenRainRadar. Feedback en bijdragen zijn welkom."
           }
         }
       }

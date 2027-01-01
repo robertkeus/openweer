@@ -137,7 +137,7 @@ export function siteNodes(lang: Lang, site?: Site): object[] {
       name: SITE_NAME,
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/icon-512.png`,
-      sameAs: ["https://github.com/robertkeus/OpenWeather"],
+      sameAs: ["https://github.com/robertkeus/OpenRainRadar"],
     },
     {
       "@type": "WebSite",

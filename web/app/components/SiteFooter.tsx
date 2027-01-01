@@ -6,7 +6,7 @@ import { siteTexts } from "~/i18n/texts/site";
 import { DEFAULT_LOCATION } from "~/lib/locations";
 import { CookieSettings } from "./CookieBanner";
 
-const REPO = "https://github.com/robertkeus/OpenWeather";
+const REPO = "https://github.com/robertkeus/OpenRainRadar";
 
 type FooterTexts = (typeof siteTexts)["nl"];
 

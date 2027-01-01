@@ -78,7 +78,7 @@ export const nl: Article = {
     },
     {
       label: "Zo berekent OpenWeer ‘Voelt als’ in de broncode",
-      url: "https://github.com/robertkeus/OpenWeather/blob/main/api/src/openweer/api/routes/weather.py",
+      url: "https://github.com/robertkeus/OpenRainRadar/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],
   related: ["windkracht", "code-geel-oranje-rood", "ijzel"],

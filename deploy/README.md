@@ -15,7 +15,7 @@ SSH in as root and run the setup script. It installs Docker + Compose, configure
 
 ```bash
 ssh root@<IP>
-curl -fsSL https://raw.githubusercontent.com/robertkeus/OpenWeather/main/deploy/setup-vm.sh | bash
+curl -fsSL https://raw.githubusercontent.com/robertkeus/OpenRainRadar/main/deploy/setup-vm.sh | bash
 ```
 
 ### 2. Upload the production `.env`

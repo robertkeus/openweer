@@ -1,6 +1,6 @@
 [Unit]
 Description=OpenWeer (docker compose stack)
-Documentation=https://github.com/robertkeus/OpenWeather
+Documentation=https://github.com/robertkeus/OpenRainRadar
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

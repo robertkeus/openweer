@@ -26,7 +26,7 @@ export const de: LegalText = {
           </a>{" "}
           auf{" "}
           <a
-            href="https://github.com/robertkeus/OpenWeather"
+            href="https://github.com/robertkeus/OpenRainRadar"
             target="_blank"
             rel="noopener noreferrer"
           >

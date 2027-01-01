@@ -11,7 +11,7 @@ import { Icon } from "./icons";
 import { Mark } from "./Mark";
 import { Sheet } from "./Sheet";
 
-const REPO = "https://github.com/robertkeus/OpenWeather";
+const REPO = "https://github.com/robertkeus/OpenRainRadar";
 const LINKS = [
   { id: "radar", to: "/" },
   { id: "evenementen", to: "/evenementen" },
