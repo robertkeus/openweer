@@ -53,6 +53,7 @@ const nl: KnowledgeTexts = {
     Klimaat: "Klimaat",
     "Gevaarlijk weer": "Gevaarlijk weer",
     Meten: "Meten",
+    Apps: "Apps",
   },
   words: "Woorden",
   glossary: {
@@ -93,6 +94,7 @@ const en: KnowledgeTexts = {
     Klimaat: "Climate",
     "Gevaarlijk weer": "Severe weather",
     Meten: "Measuring",
+    Apps: "Apps",
   },
   words: "Words",
   glossary: {
@@ -133,6 +135,7 @@ const fr: KnowledgeTexts = {
     Klimaat: "Climat",
     "Gevaarlijk weer": "Temps dangereux",
     Meten: "Mesurer",
+    Apps: "Applis",
   },
   words: "Mots",
   glossary: {
@@ -174,6 +177,7 @@ const de: KnowledgeTexts = {
     Klimaat: "Klima",
     "Gevaarlijk weer": "Unwetter",
     Meten: "Messen",
+    Apps: "Apps",
   },
   words: "Wörter",
   glossary: {

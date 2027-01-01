@@ -11,6 +11,7 @@ import { klimaatNederland } from "./klimaat-nederland";
 import { klimaatveranderingNederland } from "./klimaatverandering-nederland";
 import { onweer } from "./onweer";
 import { regenradar } from "./regenradar";
+import { weerAppZonderReclame } from "./weer-app-zonder-reclame";
 import { windkracht } from "./windkracht";
 import { zeespiegelstijgingNederland } from "./zeespiegelstijging-nederland";
 
@@ -26,6 +27,7 @@ const ARTICLES: readonly Texts<Article>[] = [
   windkracht,
   gevoelstemperatuur,
   regenradar,
+  weerAppZonderReclame,
 ];
 
 /** Changes when a term does; the sitemap and the page show it. */

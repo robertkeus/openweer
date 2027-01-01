@@ -28,7 +28,7 @@ export interface Source {
   url: string;
 }
 
-export const TOPICS = ["Klimaat", "Gevaarlijk weer", "Meten"] as const;
+export const TOPICS = ["Klimaat", "Gevaarlijk weer", "Meten", "Apps"] as const;
 
 export type Topic = (typeof TOPICS)[number];
 
