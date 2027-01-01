@@ -83,7 +83,7 @@ const nl: KnowledgeTexts = {
 
 const en: KnowledgeTexts = {
   name: "Guides",
-  title: "Weather and climate in the Netherlands | OpenWeer",
+  title: "Weather and climate in the Netherlands | OpenRainRadar",
   description:
     "The weather and climate of the Netherlands explained: heatwaves, thunderstorms, glaze ice, wind force, climate change and sea level, with sources.",
   heading: "Weather and climate explained.",
@@ -98,7 +98,7 @@ const en: KnowledgeTexts = {
   glossary: {
     name: "Glossary",
     count: (terms) => `${terms} weather words explained in a sentence or two`,
-    title: "Weather words explained, A to Z | OpenWeer",
+    title: "Weather words explained, A to Z | OpenRainRadar",
     description:
       "Weather words explained briefly: what is a nowcast, an ice day, a cloudburst, a rainfall deficit or a tropical day? Each one in a sentence or two.",
     heading: "Weather words",
@@ -108,15 +108,15 @@ const en: KnowledgeTexts = {
     more: (article) => `Read more: ${article}`,
   },
   updatedOn: "Last updated on",
-  byline: "By OpenWeer, last updated on",
+  byline: "By OpenRainRadar, last updated on",
   questions: "Frequently asked questions",
   sources: "Sources",
   readNext: "Read next",
-  missing: "Page not found | OpenWeer",
+  missing: "Page not found | OpenRainRadar",
   markdown: {
     address: "Address:",
     byline: (published, updated) =>
-      `By OpenWeer · Published on ${published} · Updated: ${updated}`,
+      `By OpenRainRadar · Published on ${published} · Updated: ${updated}`,
     updated: (date) => `Updated: ${date}`,
   },
 };
@@ -164,7 +164,7 @@ const fr: KnowledgeTexts = {
 
 const de: KnowledgeTexts = {
   name: "Wissen",
-  title: "Wetter und Klima in den Niederlanden | OpenWeer",
+  title: "Wetter und Klima in den Niederlanden | OpenRegenradar",
   description:
     "Wetter und Klima in den Niederlanden erklärt: Hitzewellen, Gewitter, Glatteis, Windstärke, Klimawandel und Meeresspiegel. Kurz, mit Zahlen und Quellen.",
   heading: "Wetter und Klima erklärt.",
@@ -179,7 +179,7 @@ const de: KnowledgeTexts = {
   glossary: {
     name: "Begriffe",
     count: (terms) => `${terms} Wetterwörter in ein oder zwei Sätzen erklärt`,
-    title: "Wetterbegriffe einfach erklärt | OpenWeer",
+    title: "Wetterbegriffe einfach erklärt | OpenRegenradar",
     description:
       "Wetterwörter kurz erklärt: Was ist ein Nowcast, ein Eistag, ein Wolkenbruch, ein Niederschlagsdefizit oder ein Tropentag? Jeweils in ein, zwei Sätzen.",
     heading: "Wetterbegriffe",
@@ -189,15 +189,15 @@ const de: KnowledgeTexts = {
     more: (article) => `Mehr dazu: ${article}`,
   },
   updatedOn: "Zuletzt aktualisiert am",
-  byline: "Von OpenWeer, zuletzt aktualisiert am",
+  byline: "Von OpenRegenradar, zuletzt aktualisiert am",
   questions: "Häufige Fragen",
   sources: "Quellen",
   readNext: "Lies auch",
-  missing: "Seite nicht gefunden | OpenWeer",
+  missing: "Seite nicht gefunden | OpenRegenradar",
   markdown: {
     address: "Adresse:",
     byline: (published, updated) =>
-      `Von OpenWeer · Veröffentlicht am ${published} · Aktualisiert: ${updated}`,
+      `Von OpenRegenradar · Veröffentlicht am ${published} · Aktualisiert: ${updated}`,
     updated: (date) => `Aktualisiert: ${date}`,
   },
 };

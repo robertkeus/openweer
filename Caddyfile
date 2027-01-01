@@ -37,6 +37,21 @@
 	@german host openweer.de www.openweer.de
 	redir @german https://openregenradar.de{uri} permanent
 
+	# One address per page for search engines. Only for reading, so an app that
+	# sends something to the old address keeps working.
+	@www {
+		method GET HEAD
+		header_regexp www Host ^www\.(.+)$
+	}
+	redir @www https://{re.www.1}{uri} permanent
+
+	# The share image now has a version per language.
+	redir /og.png /og-nl.png permanent
+
+	# Data is for apps, not for search results.
+	@data path /api/* /tiles/* /__manifest *.data
+	header @data X-Robots-Tag noindex
+
 	# Keep public mailto links usable without JavaScript. Apply this here so
 	# the web server can still compress the HTML before it reaches Cloudflare.
 	@contact path /privacy /terms /en/privacy /en/terms /fr/privacy /fr/terms /de/privacy /de/terms
@@ -107,9 +122,7 @@
 		# - worker-src must allow blob: — MapLibre instantiates its
 		#   tile-parser worker from URL.createObjectURL(new Blob([...])).
 		# - img-src allows blob: for MapLibre's canvas-to-image internals.
-		# - googletagmanager.com and google-analytics.com are for Google
-		#   Analytics, which only loads after consent (web/app/lib/analytics.ts).
-		header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-ancestors 'none'; base-uri 'self'"
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'"
 		reverse_proxy web:3000 {
 			header_up X-Forwarded-Proto {scheme}
 			header_up X-Forwarded-For {remote_host}

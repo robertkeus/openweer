@@ -2,10 +2,15 @@ import { RouterContextProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { articlesIn, GLOSSARY_UPDATED } from "~/content/kennis.server";
 import { termsIn } from "~/content/kennis.server/glossary";
-import { loader as fullText } from "~/routes/llms-full[.]txt";
+import { loader as llmsFull } from "~/routes/llms-full[.]txt";
 import { articleMeta } from "./kennis-seo";
 import { knowledgeMarkdown, prefersMarkdown } from "./kennis-response.server";
 import { SITE_URL } from "./seo";
+
+const fullText = () =>
+  llmsFull({
+    request: new Request(`${SITE_URL}/llms-full.txt`),
+  } as never).text();
 
 describe("prefersMarkdown", () => {
   it.each([
@@ -65,7 +70,7 @@ describe("knowledge base representations", () => {
       expect(alias.headers.get("Content-Type")).toMatch(/^text\/markdown/);
       const text = await alias.text();
       expect(await negotiated.text()).toBe(text);
-      expect(await fullText().text()).toContain(text);
+      expect(await fullText()).toContain(text);
       for (const part of [
         article.answer,
         "Door OpenWeer",
@@ -84,7 +89,7 @@ describe("knowledge base representations", () => {
     expect(await (await requestPage("begrippen", "text/markdown")).text()).toBe(
       text,
     );
-    expect(await fullText().text()).toContain(text);
+    expect(await fullText()).toContain(text);
     expect(text).toContain(GLOSSARY_UPDATED);
     for (const term of termsIn("nl")) {
       expect(text).toContain(term.text);

@@ -3,22 +3,22 @@ import type { LegalText } from "../legal-text";
 
 export const de: LegalText = {
   meta: {
-    title: "Datenschutz: welche Daten wir verarbeiten | OpenWeer",
+    title: "Datenschutz: welche Daten wir verarbeiten | OpenRegenradar",
     description:
-      "Die Datenschutzerklärung von OpenWeer: welche Daten wir verarbeiten und welche nicht, wie lange wir sie behalten und wie du deine Einwilligung widerrufst.",
+      "Die Datenschutzerklärung von OpenRegenradar: welche Daten wir verarbeiten und welche nicht, wie lange wir sie behalten und wie du deine Einwilligung widerrufst.",
   },
   title: <>Daten&shy;schutz.</>,
-  lead: "Keine Konten, keine Werbung. Gemessen wird nur, wenn du es erlaubst.",
+  lead: "Keine Konten, keine Werbung, kein Tracking.",
   clauses: [
     {
       title: "Kurz gesagt",
       body: (
         <p>
-          OpenWeer ist eine Open-Source-Wetterplattform ohne Konten und ohne
-          Werbung. Die Website misst mit Google Analytics, welche Seiten
-          aufgerufen werden, aber nur, wenn du damit einverstanden bist. Die
-          Apps messen nichts. Die Wetterdaten sind offene Daten von KNMI, DWD
-          und Met Office.
+          OpenRegenradar ist die deutsche Website von OpenWeer, einer
+          Open-Source-Wetterplattform ohne Konten und ohne Werbung. Die Website
+          und die Apps verfolgen dich nicht: Wir messen keine Besuche und setzen
+          keine Cookies. Die Wetterdaten sind offene Daten von KNMI, DWD und Met
+          Office.
         </p>
       ),
     },
@@ -29,8 +29,8 @@ export const de: LegalText = {
           <li>Keine Benutzerkonten, keine Anmeldung, keine E-Mail-Adressen.</li>
           <li>Keine Werbung und keine Werbenetzwerke.</li>
           <li>
-            Keine Analyse-Cookies oder Skripte von Google ohne deine
-            Einwilligung.
+            Keine Besucherstatistik, keine Cookies und keine Skripte von
+            Dritten, die dich verfolgen.
           </li>
           <li>Kein Verkauf von Daten und keine Nutzung für Werbung.</li>
         </ul>
@@ -59,29 +59,9 @@ export const de: LegalText = {
             </li>
             <li>
               <strong>Einstellungen:</strong> Design (hell/dunkel), gewählter
-              Ort, deine Cookie-Auswahl und ob du die App-Leiste geschlossen
-              hast, werden im <code>localStorage</code> deines Browsers
-              gespeichert. Diese Daten verlassen dein Gerät nicht.
-            </li>
-            <li>
-              <strong>Google Analytics (nur mit deiner Einwilligung):</strong>{" "}
-              Wählst du <em>Erlauben</em>, lädt die Website ein Skript von
-              Google, das zwei Cookies setzt: <code>_ga</code> und{" "}
-              <code>_ga_44XHTQJQE4</code>. Daran erkennt Google deinen Browser
-              bei einem späteren Besuch wieder. Google verarbeitet für uns,
-              welche Seiten du ansiehst, über welche Website du gekommen bist,
-              die Art deines Geräts und Browsers und deinen ungefähren Standort
-              anhand deiner IP-Adresse. Wir nutzen das nur, um OpenWeer zu
-              verbessern; die Werbefunktionen sind ausgeschaltet. Google kann
-              Daten auch außerhalb der EU verarbeiten.{" "}
-              <a
-                href="https://policies.google.com/technologies/partner-sites?hl=de"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                So geht Google mit den Daten um
-              </a>
-              .
+              Ort und ob du die App-Leiste geschlossen hast, werden im{" "}
+              <code>localStorage</code> deines Browsers gespeichert. Diese Daten
+              verlassen dein Gerät nicht.
             </li>
           </ul>
 
@@ -155,12 +135,6 @@ export const de: LegalText = {
         <ul>
           <li>Serverlogs: höchstens 14 Tage, danach automatisch gelöscht.</li>
           <li>
-            Google Analytics: Die Cookies laufen ein Jahr nach deinem letzten
-            Besuch ab. Google bewahrt aufgerufene Seiten zwei Monate und Daten
-            über deinen Browser vierzehn Monate auf; danach bleiben nur
-            Gesamtzahlen übrig.
-          </li>
-          <li>
             Gerätetokens für Push-Mitteilungen: solange du die Mitteilungen
             eingeschaltet hast und die App installiert ist. Löschst du die App
             oder schaltest du Push in der App aus, wird das Token aus unserer
@@ -177,11 +151,6 @@ export const de: LegalText = {
       title: "Einwilligung widerrufen",
       body: (
         <>
-          <p>
-            <strong>Google Analytics:</strong> Klick unten auf einer beliebigen
-            Seite auf <em>Cookies</em> und wähle <em>Ablehnen</em>. Die Cookies
-            werden dann gelöscht und das Messen hört auf.
-          </p>
           <p>
             <strong>Apps:</strong> Schalte Push-Mitteilungen in der App unter{" "}
             <em>Settings → Notifications → Rain notifications</em> aus oder

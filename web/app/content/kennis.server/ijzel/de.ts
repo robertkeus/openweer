@@ -43,7 +43,7 @@ export const de = translated(nl, {
       heading: "Warum ist Glatteis so schwer vorherzusagen?",
       body: [
         "Ein halbes Grad macht den Unterschied zwischen einer nassen Straße und einer Eisbahn. Außerdem muss genau bekannt sein, wie dick die kalte Luftschicht ist und wie kalt der Boden noch ist. Der niederländische Wetterdienst KNMI nennt Glatteis deshalb schwer vorhersagbar.",
-        "Auf einem Regenradar siehst du nur, dass Niederschlag fällt, nicht, ob er auf deinem Gehweg gefriert. Auch OpenWeer kann das nicht zeigen. Schau bei Frost also immer auf die Warnungen des KNMI, in Deutschland auf die des DWD.",
+        "Auf einem Regenradar siehst du nur, dass Niederschlag fällt, nicht, ob er auf deinem Gehweg gefriert. Auch OpenRegenradar kann das nicht zeigen. Schau bei Frost also immer auf die Warnungen des KNMI, in Deutschland auf die des DWD.",
       ],
     },
     {

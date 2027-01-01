@@ -17,7 +17,7 @@ export const en = translated(nl, {
         {
           table: {
             caption:
-              "Monthly averages in De Bilt, 1991-2020. Calculated by OpenWeer from KNMI’s daily values.",
+              "Monthly averages in De Bilt, 1991-2020. Calculated by OpenRainRadar from KNMI’s daily values.",
             head: ["Month", "Average", "Daytime", "Night", "Rain", "Sunshine"],
             rows: [
               ["January", "3.6 °C", "6.1 °C", "0.9 °C", "71 mm", "67 hours"],
@@ -53,7 +53,7 @@ export const en = translated(nl, {
         {
           table: {
             caption:
-              "Yearly averages, 1991-2020. Calculated by OpenWeer from KNMI’s daily values.",
+              "Yearly averages, 1991-2020. Calculated by OpenRainRadar from KNMI’s daily values.",
             head: [
               "Station",
               "Temperature",

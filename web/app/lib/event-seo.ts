@@ -4,7 +4,7 @@
  * one name on every page; its description is Dutch without a translation.
  */
 
-import type { Lang } from "~/i18n/languages";
+import { type Lang, SITE_NAME } from "~/i18n/languages";
 import { pageUrl, type Site } from "~/i18n/site";
 import { eventsTexts } from "~/i18n/texts/events";
 import { siteTexts } from "~/i18n/texts/site";
@@ -19,7 +19,6 @@ import {
   type MetaDescriptor,
   pageMeta,
   type Question,
-  SITE_NAME,
   siteNodes,
 } from "./seo";
 
@@ -107,8 +106,8 @@ const DESCRIPTION_MAX = 160;
 function eventTitle(name: string, lang: Lang): string {
   const t = eventsTexts[lang];
   const title = t.pageTitle(name);
-  if (title.length <= TITLE_MAX) return brandedTitle(title);
-  const short = `${t.shortTitle(name)} | ${SITE_NAME}`;
+  if (title.length <= TITLE_MAX) return brandedTitle(title, lang);
+  const short = `${t.shortTitle(name)} | ${SITE_NAME[lang]}`;
   return short.length <= TITLE_MAX ? short : t.shortTitle(name);
 }
 
@@ -190,6 +189,7 @@ function eventNode(event: WeatherEvent, lang: Lang): object[] {
       name: event.name,
       startDate: event.start_date,
       endDate: event.end_date,
+      eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: {
         "@type": "Place",

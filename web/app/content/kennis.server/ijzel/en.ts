@@ -43,7 +43,7 @@ export const en = translated(nl, {
       heading: "Why is glaze ice so hard to predict?",
       body: [
         "Half a degree makes the difference between a wet road and an ice rink. Forecasters also need to know exactly how thick the layer of cold air is and how cold the ground still is. That is why KNMI, the Dutch weather institute, calls glaze ice hard to forecast.",
-        "A rain radar only shows that something is falling, not whether it freezes on your pavement. OpenWeer can’t show that either. So when there is frost, always check the KNMI warnings.",
+        "A rain radar only shows that something is falling, not whether it freezes on your pavement. OpenRainRadar can’t show that either. So when there is frost, always check the KNMI warnings.",
       ],
     },
     {

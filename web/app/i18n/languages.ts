@@ -20,6 +20,17 @@ export const LANGUAGE: Record<Lang, Language> = {
   de: { name: "Deutsch", locale: "de-DE", openGraph: "de_DE" },
 };
 
+/**
+ * What the site calls itself: the name in its address. The app and the project
+ * are called OpenWeer in every language.
+ */
+export const SITE_NAME: Texts<string> = {
+  nl: "OpenWeer",
+  en: "OpenRainRadar",
+  fr: "OpenWeer",
+  de: "OpenRegenradar",
+};
+
 /** Marks text in another language than its page, such as an event's name. */
 export function markLang(page: Lang, text: Lang): { lang?: Lang } {
   return page === text ? {} : { lang: text };

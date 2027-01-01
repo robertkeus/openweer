@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTexts } from "~/i18n/LanguageContext";
+import { SITE_NAME } from "~/i18n/languages";
 import { askTexts } from "~/i18n/texts/ask";
 import type { ChatContext } from "~/lib/ai-chat";
 import type { useAiChat } from "~/lib/use-ai-chat";
@@ -109,6 +110,7 @@ function Conversation({
   roomy?: boolean;
 }) {
   const t = useTexts(askTexts);
+  const siteName = useTexts(SITE_NAME);
   const { messages, pending, error } = chat;
   const row = roomy
     ? "grid grid-cols-[90px_1fr] gap-6 py-[22px]"
@@ -118,7 +120,7 @@ function Conversation({
       {messages.map((m, i) => (
         <div key={i} className={`${row} border-b border-line`}>
           <p className="label pt-1 text-muted">
-            {m.role === "user" ? t.you : "OpenWeer"}
+            {m.role === "user" ? t.you : siteName}
           </p>
           {m.role === "user" ? (
             <p className={`title ${roomy ? "text-[28px]" : "text-xl"}`}>
@@ -135,7 +137,7 @@ function Conversation({
       ))}
       {pending !== null ? (
         <div className={row}>
-          <p className="label pt-1 text-muted">OpenWeer</p>
+          <p className="label pt-1 text-muted">{siteName}</p>
           <div
             className={`chat-answer max-w-[660px] ${roomy ? "text-lg" : ""}`}
           >

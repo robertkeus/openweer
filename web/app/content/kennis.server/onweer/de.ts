@@ -65,7 +65,7 @@ export const de = translated(nl, {
       heading: "Kann man Gewitter vorhersagen?",
       body: [
         "Teilweise. Ob Gewitter möglich sind, weiß man oft ein oder zwei Tage vorher. Ob dein Dorf eines abbekommt, zeigt sich erst kurz davor. Sommerschauer entstehen und verschwinden schnell, und deshalb sind sie auch [auf dem Radar schwer zu verfolgen](/kennis/regenradar).",
-        "OpenWeer zeigt Regen, keine Blitze. Ein dunkler Fleck auf dem Radar ist ein starker Schauer, aber du siehst ihm nicht an, ob es gewittert.",
+        "OpenRegenradar zeigt Regen, keine Blitze. Ein dunkler Fleck auf dem Radar ist ein starker Schauer, aber du siehst ihm nicht an, ob es gewittert.",
       ],
     },
   ],

@@ -5,7 +5,7 @@ export const de = translated(nl, {
   name: "Gefühlte Temperatur",
   title: "Gefühlte Temperatur bei Wind: Tabelle und Erklärung",
   description:
-    "Bei 0 °C und 20 km/h Wind fühlt es sich an wie −5. Sieh in der Tabelle nach, wie kalt es sich anfühlt, und lies, wie OpenWeer den Wert „Gefühlt“ berechnet.",
+    "Bei 0 °C und 20 km/h Wind fühlt es sich an wie −5. In der Tabelle steht, wie kalt es sich anfühlt. Lies auch, wie OpenRegenradar den Wert „Gefühlt“ berechnet.",
   heading: "Warum fühlen sich 0 °C manchmal wie −5 an?",
   answer:
     "Bei 0 °C und einem Wind von 20 Kilometern pro Stunde fühlt es sich draußen an wie −5 Grad. Der Wind trägt die dünne warme Luftschicht an deiner Haut weg. Dadurch verlierst du schneller Wärme. Die gefühlte Temperatur sagt dir, bei welcher Temperatur du ohne Wind genauso schnell auskühlen würdest.",
@@ -41,7 +41,7 @@ export const de = translated(nl, {
       heading: "Wo findest du „Gefühlt“?",
       body: [
         "[Such deinen Ort auf dem Radar](/?zoek). Bei den aktuellen Messwerten steht die Temperatur in großen Ziffern. Daneben siehst du bei **Gefühlt**, wie warm oder kalt es sich anfühlt.",
-        "Bei 10 °C oder weniger und mehr als 1,34 Metern pro Sekunde Wind nutzt OpenWeer die Winterformel. Ab 26 °C zählt auch die Luftfeuchtigkeit mit, wenn sie bekannt ist. Dazwischen zeigen beide Zahlen denselben Wert.",
+        "Bei 10 °C oder weniger und mehr als 1,34 Metern pro Sekunde Wind nutzt OpenRegenradar die Winterformel. Ab 26 °C zählt auch die Luftfeuchtigkeit mit, wenn sie bekannt ist. Dazwischen zeigen beide Zahlen denselben Wert.",
       ],
     },
   ],
@@ -76,7 +76,7 @@ export const de = translated(nl, {
       url: "https://www.knmi.nl/kennis-en-datacentrum/waarschuwingen/kou",
     },
     {
-      label: "So berechnet OpenWeer „Gefühlt“, im Quellcode",
+      label: "So berechnet OpenRegenradar „Gefühlt“, im Quellcode",
       url: "https://github.com/robertkeus/OpenRainRadar/blob/main/api/src/openweer/api/routes/weather.py",
     },
   ],

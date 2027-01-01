@@ -16,19 +16,18 @@ import "@fontsource-variable/geist-mono/wght.css";
 import "@fontsource-variable/inter/wght.css";
 import "./app.css";
 import { AppLink } from "./components/AppLink";
-import { CookieBanner } from "./components/CookieBanner";
 import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
 import { LanguageContext, useLanguage, useTexts } from "./i18n/LanguageContext";
-import { LANGUAGE } from "./i18n/languages";
+import { LANGUAGE, SITE_NAME } from "./i18n/languages";
 import { barePath } from "./i18n/paths";
 import { hrefOn, langOfPage, langOn, pageUrl, siteOf } from "./i18n/site";
 import { SiteContext, useSite } from "./i18n/SiteContext";
 import { siteTexts } from "./i18n/texts/site";
-import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
-import { SITE_NAME, withoutTrailingSlash } from "./lib/seo";
+import { withoutTrailingSlash } from "./lib/seo";
 import { ANTI_FOUC_SCRIPT } from "./lib/theme";
+import { FORGET_SCRIPT } from "./lib/forget-analytics";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -42,7 +41,7 @@ export const meta: Route.MetaFunction = ({ location, matches }) => {
   return [
     { title },
     { name: "description", content: description },
-    { property: "og:title", content: SITE_NAME },
+    { property: "og:title", content: SITE_NAME[lang] },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { property: "og:locale", content: LANGUAGE[lang].openGraph },
@@ -97,12 +96,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
             synchronously, ahead of hydration. */}
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: APP_LINK_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FORGET_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
         <SiteContext value={site}>
           <LanguageContext value={lang}>
-            <CookieBanner />
             <AppLink />
             {children}
           </LanguageContext>

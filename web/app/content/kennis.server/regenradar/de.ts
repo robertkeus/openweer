@@ -14,7 +14,7 @@ export const de = translated(nl, {
       heading: "Wie funktioniert ein Regenradar?",
       body: [
         "Ein Radar sendet Funkwellen aus. Regentropfen, Schnee und Hagel werfen einen Teil davon zurück. Aus der Zeit bis zum Echo ergibt sich die Entfernung, aus der Stärke, wie kräftig es regnet.",
-        "Der niederländische Wetterdienst KNMI hat zwei solche Radare, in Den Helder und in Herwijnen, und nutzt auch drei belgische und drei deutsche. Zusammen liefern sie alle fünf Minuten ein Bild der ganzen Niederlande, mit einem Wert pro Quadratkilometer. OpenWeer nutzt diese Bilder.",
+        "Der niederländische Wetterdienst KNMI hat zwei solche Radare, in Den Helder und in Herwijnen, und nutzt auch drei belgische und drei deutsche. Zusammen liefern sie alle fünf Minuten ein Bild der ganzen Niederlande, mit einem Wert pro Quadratkilometer. OpenRegenradar nutzt diese Bilder.",
       ],
     },
     {
@@ -40,7 +40,7 @@ export const de = translated(nl, {
             ],
           },
         },
-        "Im Winter waren die Fehler dreimal so klein wie bei Schauern im Sommer. In dieser Studie ging es nicht um die Vorhersage von OpenWeer selbst. Sie zeigt aber, was du von dieser Technik erwarten kannst.",
+        "Im Winter waren die Fehler dreimal so klein wie bei Schauern im Sommer. In dieser Studie ging es nicht um die Vorhersage von OpenRegenradar selbst. Sie zeigt aber, was du von dieser Technik erwarten kannst.",
       ],
     },
     {
@@ -57,9 +57,9 @@ export const de = translated(nl, {
       ],
     },
     {
-      heading: "Wann solltest du OpenWeer besser nicht nutzen?",
+      heading: "Wann solltest du OpenRegenradar besser nicht nutzen?",
       body: [
-        "OpenWeer ist für Fragen gemacht wie: Komme ich jetzt trocken nach Hause? Dafür ist es nicht geeignet:",
+        "OpenRegenradar ist für Fragen gemacht wie: Komme ich jetzt trocken nach Hause? Dafür ist es nicht geeignet:",
         {
           list: [
             "**Deine Sicherheit bei gefährlichem Wetter.** Folge den [Warnungen des KNMI](/kennis/code-geel-oranje-rood) und den Rettungsdiensten.",

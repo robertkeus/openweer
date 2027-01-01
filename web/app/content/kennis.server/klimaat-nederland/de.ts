@@ -17,7 +17,7 @@ export const de = translated(nl, {
         {
           table: {
             caption:
-              "Mittelwerte pro Monat in De Bilt, 1991-2020. Von OpenWeer aus den Tageswerten des KNMI berechnet.",
+              "Mittelwerte pro Monat in De Bilt, 1991-2020. Von OpenRegenradar aus den Tageswerten des KNMI berechnet.",
             head: ["Monat", "Mittel", "Tagsüber", "Nachts", "Regen", "Sonne"],
             rows: [
               ["Januar", "3,6 °C", "6,1 °C", "0,9 °C", "71 mm", "67 Stunden"],
@@ -67,7 +67,7 @@ export const de = translated(nl, {
         {
           table: {
             caption:
-              "Mittelwerte pro Jahr, 1991-2020. Von OpenWeer aus den Tageswerten des KNMI berechnet.",
+              "Mittelwerte pro Jahr, 1991-2020. Von OpenRegenradar aus den Tageswerten des KNMI berechnet.",
             head: [
               "Station",
               "Temperatur",

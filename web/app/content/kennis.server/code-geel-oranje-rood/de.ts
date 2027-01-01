@@ -81,7 +81,7 @@ export const de = translated(nl, {
     {
       heading: "Wo findest du die aktuellen Warnungen?",
       body: [
-        "Beim KNMI selbst, auf knmi.nl. OpenWeer zeigt das Regenradar und die Vorhersage, aber keine Warnungen. Nutze OpenWeer also nicht, um herauszufinden, ob ein Code gilt.",
+        "Beim KNMI selbst, auf knmi.nl. OpenRegenradar zeigt das Regenradar und die Vorhersage, aber keine Warnungen. Nutze OpenRegenradar also nicht, um herauszufinden, ob ein Code gilt.",
       ],
     },
   ],

@@ -2,9 +2,9 @@ import type { LegalText } from "../legal-text";
 
 export const de: LegalText = {
   meta: {
-    title: "Nutzungsbedingungen: gratis, ohne Gewähr | OpenWeer",
+    title: "Nutzungsbedingungen: gratis, ohne Gewähr | OpenRegenradar",
     description:
-      "Die Nutzungsbedingungen von OpenWeer: gratis, ohne Gewähr für das Wetter. Mit der Lizenz des Codes (MIT) und der Wetterdaten (CC BY 4.0 und CC BY-SA 4.0).",
+      "Die Nutzungsbedingungen von OpenRegenradar: gratis, ohne Gewähr für das Wetter. Mit der Lizenz des Codes (MIT) und der Wetterdaten (CC BY 4.0 und CC BY-SA 4.0).",
   },
   title: <>Bedin&shy;gungen.</>,
   lead: "Gratis und Open Source, ohne Gewähr.",
@@ -13,10 +13,11 @@ export const de: LegalText = {
       title: "Über OpenWeer",
       body: (
         <p>
-          OpenWeer ist eine kostenlose Open-Source-Wetterplattform für die
-          Niederlande, Belgien, Deutschland und Großbritannien. Sie ist ein
-          persönliches Projekt von Robert Keus und wird ohne Gewinnabsicht
-          angeboten. Der Quellcode steht unter der{" "}
+          OpenRegenradar ist die deutsche Website von OpenWeer. OpenWeer ist
+          eine kostenlose Open-Source-Wetterplattform für die Niederlande,
+          Belgien, Deutschland und Großbritannien. Sie ist ein persönliches
+          Projekt von Robert Keus und wird ohne Gewinnabsicht angeboten. Der
+          Quellcode steht unter der{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"

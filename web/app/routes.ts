@@ -30,6 +30,14 @@ export default [
     prefix(lang, pages(lang)),
   ),
   route("sitemap.xml", "routes/sitemap[.]xml.ts"),
-  route("llms.txt", "routes/llms[.]txt.ts"),
-  route("llms-full.txt", "routes/llms-full[.]txt.ts"),
+  route("manifest.webmanifest", "routes/manifest[.]webmanifest.ts"),
+  // French shares openweer.be with Dutch, so it has files of its own.
+  ...["", "fr/"].flatMap((prefix) => [
+    route(`${prefix}llms.txt`, "routes/llms[.]txt.ts", {
+      id: `${prefix}llms`,
+    }),
+    route(`${prefix}llms-full.txt`, "routes/llms-full[.]txt.ts", {
+      id: `${prefix}llms-full`,
+    }),
+  ]),
 ] satisfies RouteConfig;

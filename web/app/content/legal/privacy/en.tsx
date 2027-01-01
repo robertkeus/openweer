@@ -3,20 +3,20 @@ import type { LegalText } from "../legal-text";
 
 export const en: LegalText = {
   meta: {
-    title: "Privacy: what data we process | OpenWeer",
+    title: "Privacy: what data we process | OpenRainRadar",
     description:
-      "The privacy policy of OpenWeer: which data we do and don’t process, how long we keep it and how you can withdraw your consent at any time.",
+      "The privacy policy of OpenRainRadar: which data we do and don’t process, how long we keep it and how you can withdraw your consent at any time.",
   },
   title: "Privacy.",
-  lead: "No accounts, no ads. We only measure visits if you allow it.",
+  lead: "No accounts, no ads, no tracking.",
   clauses: [
     {
       title: "In short",
       body: (
         <p>
-          OpenWeer is an open-source weather platform without accounts and
-          without ads. The website uses Google Analytics to measure which pages
-          are viewed, but only if you agree to it. The apps measure nothing.
+          OpenRainRadar is the English website of OpenWeer, an open-source
+          weather platform without accounts and without ads. The website and the
+          apps don’t track you: we don’t measure visits and set no cookies.
           Weather data is open data from KNMI, DWD and the Met Office.
         </p>
       ),
@@ -28,7 +28,8 @@ export const en: LegalText = {
           <li>No user accounts, no login, no email addresses.</li>
           <li>No ads and no advertising networks.</li>
           <li>
-            No analytics cookies or scripts from Google without your consent.
+            No visitor statistics, no cookies and no third-party scripts that
+            follow you.
           </li>
           <li>No selling of data and no use of it for advertising.</li>
         </ul>
@@ -56,29 +57,9 @@ export const en: LegalText = {
               our server.
             </li>
             <li>
-              <strong>Preferences:</strong> theme (light/dark), chosen place,
-              your cookie choice and whether you closed the app bar are stored
-              in your browser’s <code>localStorage</code>. That data doesn’t
-              leave your device.
-            </li>
-            <li>
-              <strong>Google Analytics (only with your consent):</strong> if you
-              choose <em>Allow</em>, the site loads a script from Google, which
-              sets two cookies: <code>_ga</code> and <code>_ga_44XHTQJQE4</code>
-              . Google uses them to recognise your browser on a later visit. On
-              our behalf, Google processes which pages you view, which site you
-              came from, your type of device and browser, and your approximate
-              location based on your IP address. We only use this to improve
-              OpenWeer; the advertising features are switched off. Google may
-              also process data outside the EU.{" "}
-              <a
-                href="https://policies.google.com/technologies/partner-sites?hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                How Google handles the data
-              </a>
-              .
+              <strong>Preferences:</strong> theme (light/dark), chosen place and
+              whether you closed the app bar are stored in your browser’s{" "}
+              <code>localStorage</code>. That data doesn’t leave your device.
             </li>
           </ul>
 
@@ -150,11 +131,6 @@ export const en: LegalText = {
         <ul>
           <li>Server logs: at most 14 days, then deleted automatically.</li>
           <li>
-            Google Analytics: the cookies expire one year after your last visit.
-            Google keeps viewed pages for two months and data about your browser
-            for fourteen months; after that only totals remain.
-          </li>
-          <li>
             Push device tokens: for as long as you have notifications switched
             on and the app installed. If you delete the app or switch off push
             in the app, the token is removed from our database.
@@ -170,11 +146,6 @@ export const en: LegalText = {
       title: "Withdrawing your consent",
       body: (
         <>
-          <p>
-            <strong>Google Analytics:</strong> click <em>Cookies</em> at the
-            bottom of any page and choose <em>Refuse</em>. The cookies are then
-            deleted and measuring stops.
-          </p>
           <p>
             <strong>Apps:</strong> switch off push notifications in the app
             under <em>Settings → Notifications → Rain notifications</em>, or

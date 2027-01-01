@@ -164,7 +164,7 @@ const en: PlaceTexts = {
   others: "Other places",
   radarAt: (time) => `Radar ${time}`,
   page: {
-    missing: "Place not found | OpenWeer",
+    missing: "Place not found | OpenRainRadar",
     title: (place, eightDays) =>
       `${place} rain radar and ${eightDays ? "8-day weather forecast" : "weather forecast"}`,
     description: (place, knmi) =>
@@ -176,17 +176,17 @@ const en: PlaceTexts = {
   climate: {
     title: (place) => `The climate in ${place}`,
     basis:
-      "Averages for 1991-2020 and extremes since 1991, calculated by OpenWeer from KNMI’s daily values.",
+      "Averages for 1991-2020 and extremes since 1991, calculated by OpenRainRadar from KNMI’s daily values.",
     belgianInstitute: "RMI",
     basisBelgium:
-      "Averages for 2006-2025 and extremes since 2006, calculated by OpenWeer from open data of RMI, the Belgian weather institute (CC BY 4.0).",
+      "Averages for 2006-2025 and extremes since 2006, calculated by OpenRainRadar from open data of RMI, the Belgian weather institute (CC BY 4.0).",
     noRain: "Rain is left out, because this station misses too many readings.",
     basisGermany:
       "Averages for 1991-2020 from the German weather service DWD (CC BY 4.0).",
     germanRecords:
-      "Extremes since 1991, calculated by OpenWeer from DWD’s daily values.",
+      "Extremes since 1991, calculated by OpenRainRadar from DWD’s daily values.",
     basisBritain:
-      "Averages for 1991-2020 from the Met Office, the British weather service (© Crown copyright, Open Government Licence v3.0). OpenWeer calculated the average temperature from the average highs and lows.",
+      "Averages for 1991-2020 from the Met Office, the British weather service (© Crown copyright, Open Government Licence v3.0). OpenRainRadar calculated the average temperature from the average highs and lows.",
     compare: "Compare with the rest of the Netherlands",
     mean: "Average over the year",
     rain: "Rain per year",
@@ -313,7 +313,7 @@ const de: PlaceTexts = {
   others: "Andere Orte",
   radarAt: (time) => `Radar ${time}`,
   page: {
-    missing: "Ort nicht gefunden | OpenWeer",
+    missing: "Ort nicht gefunden | OpenRegenradar",
     title: (place, eightDays) =>
       `Regenradar ${place} und ${eightDays ? "Wetter für 8 Tage" : "Wettervorhersage"}`,
     description: (place, knmi) =>
@@ -325,18 +325,18 @@ const de: PlaceTexts = {
   climate: {
     title: (place) => `Das Klima in ${place}`,
     basis:
-      "Mittelwerte für 1991 bis 2020 und Extremwerte seit 1991, von OpenWeer aus den Tageswerten des KNMI berechnet.",
+      "Mittelwerte für 1991 bis 2020 und Extremwerte seit 1991, von OpenRegenradar aus den Tageswerten des KNMI berechnet.",
     belgianInstitute: "KMI",
     basisBelgium:
-      "Mittelwerte für 2006 bis 2025 und Extremwerte seit 2006, von OpenWeer aus offenen Daten des belgischen Wetterinstituts KMI berechnet (CC BY 4.0).",
+      "Mittelwerte für 2006 bis 2025 und Extremwerte seit 2006, von OpenRegenradar aus offenen Daten des belgischen Wetterinstituts KMI berechnet (CC BY 4.0).",
     noRain:
       "Regen steht nicht dabei, weil an dieser Station zu viele Messungen fehlen.",
     basisGermany:
       "Mittelwerte für 1991 bis 2020 vom Deutschen Wetterdienst DWD (CC BY 4.0).",
     germanRecords:
-      "Extremwerte seit 1991, von OpenWeer aus den Tageswerten des DWD berechnet.",
+      "Extremwerte seit 1991, von OpenRegenradar aus den Tageswerten des DWD berechnet.",
     basisBritain:
-      "Mittelwerte für 1991 bis 2020 vom britischen Wetterdienst Met Office (© Crown copyright, Open Government Licence v3.0). Die mittlere Temperatur hat OpenWeer aus den mittleren Höchst- und Tiefstwerten berechnet.",
+      "Mittelwerte für 1991 bis 2020 vom britischen Wetterdienst Met Office (© Crown copyright, Open Government Licence v3.0). Die mittlere Temperatur hat OpenRegenradar aus den mittleren Höchst- und Tiefstwerten berechnet.",
     compare: "Mit den übrigen Niederlanden vergleichen",
     mean: "Jahresmittel",
     rain: "Regen pro Jahr",

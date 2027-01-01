@@ -1,32 +1,54 @@
-/** Resource route: GET /llms.txt — what this site is, for AI assistants. In Dutch. */
+/**
+ * Resource route: GET /llms.txt — what this site is, for AI assistants, in the
+ * language of the site. The French one is /fr/llms.txt on openweer.be.
+ */
 
+import type { Route } from "./+types/llms[.]txt";
 import { articlesIn } from "~/content/kennis.server";
-import { articlePath } from "~/lib/kennis-seo";
+import { LANGUAGE, LANGUAGES, SITE_NAME } from "~/i18n/languages";
+import { langOfRequest, pageUrl, siteOf } from "~/i18n/site";
+import { knowledgeTexts } from "~/i18n/texts/knowledge";
+import { llmsTexts } from "~/i18n/texts/llms";
+import { siteTexts } from "~/i18n/texts/site";
+import { articlePath, GLOSSARY_PATH } from "~/lib/kennis-seo";
 import { SITE_URL } from "~/lib/seo";
 
-export function loader() {
+export function loader({ request }: Route.LoaderArgs) {
+  const lang = langOfRequest(request);
+  const site = siteOf(new URL(request.url).hostname);
+  const t = llmsTexts[lang];
+  const { menu, footer } = siteTexts[lang];
+  const url = (path: string) => pageUrl(lang, path, site);
+  const home = url("/").replace(/\/$/, "");
   const body = [
-    "# OpenWeer",
-    "> Gratis regenradar en weersverwachting voor Nederland, België, Duitsland en het Verenigd Koninkrijk. Zonder reclame en zonder account. Open source (MIT).",
-    "Radar en metingen van het KNMI en, voor Duitsland, de DWD (CC BY 4.0). Voor het Verenigd Koninkrijk van het Met Office (CC BY-SA 4.0). De verwachting per dag en per uur komt via Open-Meteo en gaat tot acht dagen vooruit. OpenWeer geeft zelf geen waarschuwingen; die staan op knmi.nl, voor België op meteo.be voor Duitsland op dwd.de en voor het Verenigd Koninkrijk op metoffice.gov.uk.",
-    "## Het weer van nu",
+    `# ${SITE_NAME[lang]}`,
+    `> ${t.summary}`,
+    t.sources,
+    `## ${t.now}`,
     [
-      `- [Radar](${SITE_URL}/): kies je plaats in Nederland, België, Duitsland of het Verenigd Koninkrijk en bekijk de regenintensiteit in mm/u per vijf minuten voor de komende twee uur`,
-      `- [Evenementen](${SITE_URL}/evenementen): het weer bij festivals, sport en feestdagen, met metingen van eerdere jaren`,
-      `- [API en MCP-server](${SITE_URL}/docs): actuele gegevens ophalen, zonder sleutel. MCP-adres: ${SITE_URL}/api/mcp`,
+      `- [${menu.radar}](${url("/")}): ${t.radar}`,
+      `- [${menu.events}](${url("/evenementen")}): ${t.events}`,
+      `- [${footer.api}](${url("/docs")}): ${t.api} ${SITE_URL}/api/mcp`,
     ].join("\n"),
-    "## Kennis",
-    articlesIn("nl")
+    `## ${t.knowledge}`,
+    articlesIn(lang)
       .map(
         (a) =>
-          `- [${a.heading}](${SITE_URL}${articlePath(a.slug)}): ${a.description}`,
+          `- [${a.heading}](${url(articlePath(a.slug))}): ${a.description}`,
       )
       .concat(
-        `- [Weerbegrippen](${SITE_URL}/kennis/begrippen): weerwoorden kort uitgelegd`,
+        `- [${knowledgeTexts[lang].glossary.heading}](${url(GLOSSARY_PATH)}): ${t.glossary}`,
       )
       .join("\n"),
-    "## Optioneel",
-    `- [Alle artikelen in één bestand](${SITE_URL}/llms-full.txt)`,
+    `## ${t.languages}`,
+    LANGUAGES.filter((other) => other !== lang)
+      .map(
+        (other) =>
+          `- [${LANGUAGE[other].name}: ${SITE_NAME[other]}](${pageUrl(other, "/")})`,
+      )
+      .join("\n"),
+    `## ${t.optional}`,
+    `- [${t.full}](${home}/llms-full.txt)`,
   ].join("\n\n");
   return new Response(`${body}\n`, {
     headers: {

@@ -8,9 +8,9 @@ const CLAUSES: Clause[] = [
       <>
         <p>
           OpenWeer is een open-source weerplatform zonder accounts en zonder
-          advertenties. De website meet met Google Analytics welke pagina&apos;s
-          worden bekeken, maar alleen als jij dat goedvindt. De apps meten
-          niets. Weerdata is open data van het KNMI, de DWD en het Met Office.
+          advertenties. De website en de apps volgen je niet: we meten geen
+          bezoek en plaatsen geen cookies. Weerdata is open data van het KNMI,
+          de DWD en het Met Office.
         </p>
       </>
     ),
@@ -23,7 +23,8 @@ const CLAUSES: Clause[] = [
           <li>Geen gebruikersaccounts, geen inlog, geen e-mailadressen.</li>
           <li>Geen advertenties en geen advertentienetwerken.</li>
           <li>
-            Geen analytics-cookies of scripts van Google zonder je toestemming.
+            Geen bezoekersstatistieken, geen cookies en geen scripts van derden
+            die je volgen.
           </li>
           <li>Geen verkoop van gegevens en geen gebruik voor advertenties.</li>
         </ul>
@@ -53,28 +54,9 @@ const CLAUSES: Clause[] = [
           </li>
           <li>
             <strong>Voorkeuren:</strong> thema (licht/donker), geselecteerde
-            locatie, je cookiekeuze en of je de app-balk hebt gesloten worden in{" "}
+            locatie en of je de app-balk hebt gesloten worden in{" "}
             <code>localStorage</code> van je browser opgeslagen — die data
             verlaat je apparaat niet.
-          </li>
-          <li>
-            <strong>Google Analytics (alleen met je toestemming):</strong> kies
-            je <em>Toestaan</em>, dan laadt de site een script van Google en
-            plaatst die twee cookies: <code>_ga</code> en{" "}
-            <code>_ga_44XHTQJQE4</code>. Daarmee herkent Google je browser bij
-            een volgend bezoek. Google verwerkt voor ons welke pagina&apos;s je
-            bekijkt, via welke site je kwam, je type apparaat en browser, en je
-            locatie bij benadering op basis van je IP-adres. We gebruiken dat
-            alleen om OpenWeer te verbeteren; de advertentiefuncties staan uit.
-            Google kan gegevens ook buiten de EU verwerken.{" "}
-            <a
-              href="https://policies.google.com/technologies/partner-sites?hl=nl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Zo gaat Google met de gegevens om
-            </a>
-            .
           </li>
         </ul>
 
@@ -147,11 +129,6 @@ const CLAUSES: Clause[] = [
         <ul>
           <li>Serverlogs: maximaal 14 dagen, daarna automatisch verwijderd.</li>
           <li>
-            Google Analytics: de cookies verlopen een jaar na je laatste bezoek.
-            Google bewaart bekeken pagina&apos;s twee maanden en gegevens over
-            je browser veertien maanden; daarna blijven alleen totalen over.
-          </li>
-          <li>
             Push device-tokens: zolang je notificaties hebt aanstaan en de app
             geïnstalleerd is. Verwijder je de app of zet je push uit in de app,
             dan wordt de token verwijderd uit onze database.
@@ -168,11 +145,6 @@ const CLAUSES: Clause[] = [
     title: "Toestemming intrekken",
     body: (
       <>
-        <p>
-          <strong>Google Analytics:</strong> klik onderaan elke pagina op{" "}
-          <em>Cookies</em> en kies <em>Weigeren</em>. De cookies worden dan
-          verwijderd en het meten stopt.
-        </p>
         <p>
           <strong>Apps:</strong> zet pushmeldingen uit via{" "}
           <em>Instellingen → Meldingen → Regennotificaties</em> in de app, of
@@ -241,11 +213,8 @@ const CLAUSES: Clause[] = [
       <>
         <p>
           OpenWeer is an open-source weather platform with no accounts and no
-          ads. The website uses Google Analytics to count page views{" "}
-          <em>only</em> if you allow it; until then nothing is loaded from
-          Google and no analytics cookies are set. Change your mind any time via{" "}
-          <em>Cookies</em> at the bottom of each page. The apps contain no
-          analytics. The website keeps short-lived nginx access logs only for
+          ads. The website and the apps contain no analytics and set no cookies.
+          The website keeps short-lived nginx access logs only for
           rate-limiting. The iOS app stores an anonymous APNs device token plus
           your favourite coordinates on our server <em>only</em> when you opt in
           to rain push notifications; turning push off or deleting the app
@@ -273,6 +242,6 @@ export const nl: LegalText = {
       "Het privacybeleid van OpenWeer: welke gegevens we wel en niet verwerken, hoe lang we die bewaren en hoe je je toestemming weer intrekt.",
   },
   title: "Privacy.",
-  lead: "Geen accounts, geen advertenties. Meten alleen als jij het goedvindt.",
+  lead: "Geen accounts, geen advertenties, geen tracking.",
   clauses: CLAUSES,
 };

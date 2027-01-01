@@ -4,19 +4,22 @@
  * Paths come in without a language; `lang` adds it.
  */
 
-import { DEFAULT_LANG, type Lang, LANGUAGE, LANGUAGES } from "~/i18n/languages";
+import {
+  DEFAULT_LANG,
+  type Lang,
+  LANGUAGE,
+  LANGUAGES,
+  SITE_NAME,
+} from "~/i18n/languages";
 import { hasBelgianVersion, ORIGIN, pageUrl, type Site } from "~/i18n/site";
 import { siteTexts } from "~/i18n/texts/site";
 
 export const SITE_URL = ORIGIN.nl;
-export const SITE_NAME = "OpenWeer";
+/** The project behind all four sites. */
+const PROJECT = "OpenWeer";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organisatie`;
-const IMAGE = {
-  url: `${SITE_URL}/og.png`,
-  width: "1200",
-  height: "630",
-};
+const IMAGE = { width: "1200", height: "630" };
 
 export interface MetaDescriptor {
   [key: string]: string;
@@ -31,6 +34,8 @@ interface PageSeo {
   type?: "website" | "article";
   /** For pages openweer.be has a version of its own of, and Belgian events. */
   site?: Site;
+  /** A state of a page, such as a chosen place: no result of its own. */
+  unlisted?: boolean;
 }
 
 /** Dutch as it is spoken on this site: for schema.org and shared links. */
@@ -56,13 +61,8 @@ export function alternatesOf(
   ];
 }
 
-/** Title, description, addresses and the card for shared links. */
-export function pageMeta(page: PageSeo): MetaDescriptor[] {
-  const { lang } = page;
-  const url = pageUrl(lang, page.path, page.site);
+function addressTags(page: PageSeo, url: string): MetaDescriptor[] {
   return [
-    { title: page.title },
-    { name: "description", content: page.description },
     { tagName: "link", rel: "canonical", href: url },
     ...alternatesOf(page.path, page.site).map(({ lang: hrefLang, href }) => ({
       tagName: "link",
@@ -70,8 +70,21 @@ export function pageMeta(page: PageSeo): MetaDescriptor[] {
       hrefLang,
       href,
     })),
+  ];
+}
+
+/** Title, description, addresses and the card for shared links. */
+export function pageMeta(page: PageSeo): MetaDescriptor[] {
+  const { lang } = page;
+  const url = pageUrl(lang, page.path, page.site);
+  return [
+    { title: page.title },
+    { name: "description", content: page.description },
+    ...(page.unlisted
+      ? [{ name: "robots", content: "noindex, follow" }]
+      : addressTags(page, url)),
     { property: "og:type", content: page.type ?? "website" },
-    { property: "og:site_name", content: SITE_NAME },
+    { property: "og:site_name", content: SITE_NAME[lang] },
     {
       property: "og:locale",
       content: localeOf(lang, page.site).replace("-", "_"),
@@ -79,7 +92,7 @@ export function pageMeta(page: PageSeo): MetaDescriptor[] {
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },
     { property: "og:url", content: url },
-    { property: "og:image", content: IMAGE.url },
+    { property: "og:image", content: `${SITE_URL}/og-${lang}.png` },
     { property: "og:image:width", content: IMAGE.width },
     { property: "og:image:height", content: IMAGE.height },
     { property: "og:image:alt", content: siteTexts[lang].imageAlt },
@@ -90,8 +103,8 @@ export function pageMeta(page: PageSeo): MetaDescriptor[] {
 const TITLE_MAX = 60;
 
 /** Adds the site name when the title still fits in a search result with it. */
-export function brandedTitle(title: string): string {
-  const branded = `${title} | ${SITE_NAME}`;
+export function brandedTitle(title: string, lang: Lang): string {
+  const branded = `${title} | ${SITE_NAME[lang]}`;
   return branded.length <= TITLE_MAX ? branded : title;
 }
 
@@ -134,15 +147,20 @@ export function siteNodes(lang: Lang, site?: Site): object[] {
     {
       "@type": "Organization",
       "@id": ORGANIZATION_ID,
-      name: SITE_NAME,
+      name: PROJECT,
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/icon-512.png`,
-      sameAs: ["https://github.com/robertkeus/OpenRainRadar"],
+      // Ties the four sites together as one publisher.
+      sameAs: [
+        "https://github.com/robertkeus/OpenRainRadar",
+        ...Object.values(ORIGIN).filter((origin) => origin !== SITE_URL),
+      ],
     },
     {
       "@type": "WebSite",
       ...websiteRef(lang, site),
-      name: SITE_NAME,
+      name: SITE_NAME[lang],
+      ...(SITE_NAME[lang] === PROJECT ? {} : { alternateName: PROJECT }),
       url: pageUrl(lang, "/", site),
       inLanguage: localeOf(lang, site),
       publisher: publisherRef,

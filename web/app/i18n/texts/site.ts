@@ -1,4 +1,4 @@
-/** What frames every page: header, footer, cookies, app link and error page. */
+/** What frames every page: header, footer, app link and error page. */
 
 import type { Texts } from "../languages";
 
@@ -41,12 +41,6 @@ const nl = {
     shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.nl",
     promise: ". Zonder advertenties, zonder account.",
   },
-  cookies: {
-    text: "Mogen we met Google Analytics meten welke pagina’s je bekijkt? Zo zien we wat er beter kan. Daar zijn cookies voor nodig.",
-    more: "Lees meer",
-    refuse: "Weigeren",
-    allow: "Toestaan",
-  },
   app: {
     label: "OpenWeer-app",
     ios: "Download de app in de App Store",
@@ -58,7 +52,7 @@ const nl = {
   description:
     "Open weerplatform voor Nederland: regenradar, neerslagverwachting en actuele waarnemingen. Open data van het KNMI.",
   title: "OpenWeer — open weerplatform voor Nederland",
-  imageAlt: "OpenWeer, weer voor Nederland op basis van KNMI-data",
+  imageAlt: "OpenWeer: tot hoe laat blijft het droog?",
   error: {
     wrong: "Er ging iets mis",
     unexpected: "Er deed zich een onverwachte fout voor.",
@@ -111,12 +105,6 @@ const en: SiteTexts = {
     shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
     promise: ". No ads, no account.",
   },
-  cookies: {
-    text: "May we use Google Analytics to see which pages you visit? It shows us what we can improve. It needs cookies.",
-    more: "Read more",
-    refuse: "Refuse",
-    allow: "Allow",
-  },
   app: {
     label: "OpenWeer app",
     ios: "Get the app on the App Store",
@@ -127,8 +115,8 @@ const en: SiteTexts = {
   lastUpdated: "Last updated:",
   description:
     "Open weather platform for the UK, the Netherlands, Belgium and Germany: rain radar, rain forecast and current measurements. Open data from the Met Office, KNMI and DWD.",
-  title: "OpenWeer — open weather platform",
-  imageAlt: "OpenWeer, weather based on open KNMI data",
+  title: "OpenRainRadar — open weather platform",
+  imageAlt: "OpenRainRadar: how long will it stay dry?",
   error: {
     wrong: "Something went wrong",
     unexpected: "An unexpected error occurred.",
@@ -179,12 +167,6 @@ const fr: SiteTexts = {
     shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
     promise: ". Sans publicité, sans compte.",
   },
-  cookies: {
-    text: "Pouvons-nous mesurer avec Google Analytics les pages que vous consultez ? Cela nous montre ce que nous pouvons améliorer. Des cookies sont nécessaires.",
-    more: "En savoir plus",
-    refuse: "Refuser",
-    allow: "Accepter",
-  },
   app: {
     label: "Application OpenWeer",
     ios: "Télécharger l’app dans l’App Store",
@@ -196,7 +178,7 @@ const fr: SiteTexts = {
   description:
     "Plateforme météo ouverte pour la Belgique, les Pays-Bas, l’Allemagne et le Royaume-Uni : radar de pluie, prévisions et mesures en direct. Données ouvertes du KNMI, du DWD et du Met Office.",
   title: "OpenWeer — plateforme météo ouverte",
-  imageAlt: "OpenWeer, la météo à partir des données ouvertes du KNMI",
+  imageAlt: "OpenWeer : jusqu’à quelle heure fera-t-il sec ?",
   error: {
     wrong: "Un problème est survenu",
     unexpected: "Une erreur inattendue s’est produite.",
@@ -247,12 +229,6 @@ const de: SiteTexts = {
     shareAlikeUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
     promise: ". Ohne Werbung, ohne Konto.",
   },
-  cookies: {
-    text: "Dürfen wir mit Google Analytics messen, welche Seiten du dir ansiehst? So sehen wir, was wir besser machen können. Dafür sind Cookies nötig.",
-    more: "Mehr erfahren",
-    refuse: "Ablehnen",
-    allow: "Erlauben",
-  },
   app: {
     label: "OpenWeer-App",
     ios: "App im App Store laden",
@@ -263,8 +239,8 @@ const de: SiteTexts = {
   lastUpdated: "Zuletzt aktualisiert:",
   description:
     "Offene Wetterplattform für Deutschland, die Niederlande, Belgien und Großbritannien: Regenradar, Regenvorhersage und aktuelle Messwerte. Offene Daten von KNMI, DWD und Met Office.",
-  title: "OpenWeer — offene Wetterplattform",
-  imageAlt: "OpenWeer, Wetter auf Basis offener KNMI-Daten",
+  title: "OpenRegenradar — offene Wetterplattform",
+  imageAlt: "OpenRegenradar: Bis wann bleibt es trocken?",
   error: {
     wrong: "Etwas ist schiefgelaufen",
     unexpected: "Ein unerwarteter Fehler ist aufgetreten.",

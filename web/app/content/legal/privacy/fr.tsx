@@ -8,17 +8,16 @@ export const fr: LegalText = {
       "La politique de confidentialité d’OpenWeer : quelles données nous traitons ou non, combien de temps nous les gardons et comment retirer votre accord.",
   },
   title: <>Confiden&shy;tialité.</>,
-  lead: "Pas de compte, pas de publicité. Des mesures seulement avec votre accord.",
+  lead: "Pas de compte, pas de publicité, pas de suivi.",
   clauses: [
     {
       title: "En bref",
       body: (
         <p>
           OpenWeer est une plateforme météo open source, sans compte et sans
-          publicité. Le site mesure avec Google Analytics quelles pages sont
-          vues, mais seulement si vous êtes d’accord. Les applications ne
-          mesurent rien. Les données météo sont des données ouvertes du KNMI, du
-          DWD et du Met Office.
+          publicité. Le site et les applications ne vous suivent pas : nous ne
+          mesurons pas les visites et ne plaçons pas de cookies. Les données
+          météo sont des données ouvertes du KNMI, du DWD et du Met Office.
         </p>
       ),
     },
@@ -32,7 +31,8 @@ export const fr: LegalText = {
           </li>
           <li>Pas de publicité et pas de réseaux publicitaires.</li>
           <li>
-            Pas de cookies d’analyse ni de scripts de Google sans votre accord.
+            Pas de statistiques de visite, pas de cookies et pas de scripts de
+            tiers qui vous suivent.
           </li>
           <li>
             Pas de vente de données et pas d’utilisation à des fins
@@ -64,29 +64,9 @@ export const fr: LegalText = {
             </li>
             <li>
               <strong>Préférences :</strong> le thème (clair/sombre), le lieu
-              choisi, votre choix sur les cookies et la fermeture de la barre de
-              l’application sont enregistrés dans le <code>localStorage</code>{" "}
-              de votre navigateur. Ces données ne quittent pas votre appareil.
-            </li>
-            <li>
-              <strong>Google Analytics (seulement avec votre accord) :</strong>{" "}
-              si vous choisissez <em>Accepter</em>, le site charge un script de
-              Google, qui place deux cookies : <code>_ga</code> et{" "}
-              <code>_ga_44XHTQJQE4</code>. Google reconnaît ainsi votre
-              navigateur lors d’une prochaine visite. Pour nous, Google traite
-              les pages que vous consultez, le site d’où vous venez, votre type
-              d’appareil et de navigateur, et votre position approximative
-              d’après votre adresse IP. Nous nous en servons uniquement pour
-              améliorer OpenWeer ; les fonctions publicitaires sont désactivées.
-              Google peut aussi traiter des données en dehors de l’UE.{" "}
-              <a
-                href="https://policies.google.com/technologies/partner-sites?hl=fr"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Comment Google utilise les données
-              </a>
-              .
+              choisi et la fermeture de la barre de l’application sont
+              enregistrés dans le <code>localStorage</code> de votre navigateur.
+              Ces données ne quittent pas votre appareil.
             </li>
           </ul>
 
@@ -165,12 +145,6 @@ export const fr: LegalText = {
             automatique.
           </li>
           <li>
-            Google Analytics : les cookies expirent un an après votre dernière
-            visite. Google garde les pages vues pendant deux mois et les données
-            sur votre navigateur pendant quatorze mois ; ensuite, il ne reste
-            que des totaux.
-          </li>
-          <li>
             Jetons d’appareil pour les notifications push : tant que les
             notifications sont activées et que l’application est installée. Si
             vous supprimez l’application ou désactivez les notifications push
@@ -187,11 +161,6 @@ export const fr: LegalText = {
       title: "Retirer votre accord",
       body: (
         <>
-          <p>
-            <strong>Google Analytics :</strong> cliquez sur <em>Cookies</em> en
-            bas de n’importe quelle page et choisissez <em>Refuser</em>. Les
-            cookies sont alors supprimés et les mesures s’arrêtent.
-          </p>
           <p>
             <strong>Applications :</strong> désactivez les notifications push
             dans l’application sous{" "}
