@@ -192,7 +192,7 @@ const en: EventsTexts = {
   withHistory:
     "live rain radar, the forecast by day and what the weather was like in earlier years.",
   withoutHistory:
-    "live rain radar, rain in five-minute steps and the forecast by day.",
+    "live rain radar with rain in five-minute steps, and the forecast for each day.",
   forecast: "Forecast",
   tooEarly: {
     before: "The forecast appears here once ",

@@ -35,19 +35,20 @@ export const canonicalOf = (doc) =>
 
 /**
  * Which cities are Belgian is up to the site; the rest has to agree with it. An
- * event names its country itself.
+ * event names its country itself, except a national day: that is no event to
+ * search engines.
  */
 function isBelgian(doc, page) {
-  if (page.startsWith("/evenement/"))
-    return /"addressCountry":"BE"/.test(
-      [...doc.querySelectorAll('script[type="application/ld+json"]')]
-        .map((block) => block.textContent)
-        .join(""),
-    );
-  return doc
-    .querySelector('link[rel="alternate"][hreflang="nl"]')
-    ?.getAttribute("href")
-    ?.startsWith("https://openweer.be/locatie/");
+  const country = [
+    ...doc.querySelectorAll('script[type="application/ld+json"]'),
+  ]
+    .map((block) => /"addressCountry":"(\w+)"/.exec(block.textContent)?.[1])
+    .find(Boolean);
+  if (page.startsWith("/evenement/") && country) return country === "BE";
+  const dutch = doc.querySelector('link[rel="alternate"][hreflang="nl"]');
+  return /^https:\/\/openweer\.be\/(locatie|evenement)\//.test(
+    dutch?.getAttribute("href") ?? "",
+  );
 }
 
 function checkHead(doc, path, robots, base) {
