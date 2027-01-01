@@ -1,1 +1,1 @@
-OpenWeer: Regenradar & Wetter
+OpenRegenradar: Wetterradar

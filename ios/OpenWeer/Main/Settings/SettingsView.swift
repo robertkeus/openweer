@@ -36,7 +36,7 @@ struct SettingsView: View {
             }
             Button(L("settings.push.cancel"), role: .cancel) {}
         } message: {
-            Text(L("settings.push.alert_denied_body"))
+            Text(L("settings.push.alert_denied_body \(appName)"))
         }
     }
 
@@ -87,7 +87,7 @@ struct SettingsView: View {
     }
 
     private var about: some View {
-        group(L("settings.section.about")) {
+        group(L("settings.section.about \(appName)")) {
             Button { showingAbout = true } label: { row(L("settings.about.how_built"), symbol: "chevron.right") }
             Rule.hairline
             Button { link = WebLink("https://www.linkedin.com/in/robertkeus/") } label: {
@@ -100,11 +100,11 @@ struct SettingsView: View {
 
     private var legal: some View {
         group(L("settings.section.legal")) {
-            Button { link = WebLink("https://openweer.nl/privacy") } label: {
+            Button { link = WebLink("\(AppLanguage.shared.current.website)/privacy") } label: {
                 row(L("settings.legal.privacy"), symbol: "arrow.up.right")
             }
             Rule.hairline
-            Button { link = WebLink("https://openweer.nl/terms") } label: {
+            Button { link = WebLink("\(AppLanguage.shared.current.website)/terms") } label: {
                 row(L("settings.legal.terms"), symbol: "arrow.up.right")
             }
         }

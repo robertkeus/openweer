@@ -15,9 +15,12 @@ export const fr: LegalText = {
       body: (
         <p>
           OpenWeer est une plateforme météo open source, sans compte et sans
-          publicité. Le site et les applications ne vous suivent pas : nous ne
-          mesurons pas les visites et ne plaçons pas de cookies. Les données
-          météo sont des données ouvertes du KNMI, du DWD et du Met Office.
+          publicité. Elle s’appelle OpenRainRadar en anglais et OpenRegenradar
+          en allemand. Cette politique vaut pour les sites et les applications
+          sous ces trois noms. Le site et les applications ne vous suivent pas :
+          nous ne mesurons pas les visites et ne plaçons pas de cookies. Les
+          données météo sont des données ouvertes du KNMI, du DWD et du Met
+          Office.
         </p>
       ),
     },
@@ -51,16 +54,17 @@ export const fr: LegalText = {
           </h3>
           <ul>
             <li>
-              <strong>Journaux du serveur :</strong> notre serveur web (nginx)
-              tient temporairement des journaux d’accès standard pour empêcher
-              les abus et limiter le nombre de requêtes. Les adresses IP servent
+              <strong>Journaux du serveur :</strong> notre serveur web tient
+              temporairement des journaux d’accès standard pour empêcher les
+              abus et limiter le nombre de requêtes. Les adresses IP servent
               uniquement à cela et ne sont pas liées à une personne.
             </li>
             <li>
               <strong>Position :</strong> si vous partagez votre position via le
-              navigateur, nous l’utilisons uniquement en local sur votre
-              appareil, pour centrer le radar de pluie sur vous. Nous
-              n’enregistrons pas vos coordonnées exactes sur notre serveur.
+              navigateur, elle est envoyée à notre serveur pour obtenir la pluie
+              et la météo, et à Nominatim pour trouver le nom de votre lieu. Sur
+              notre serveur, elle figure uniquement dans les journaux, pas plus
+              longtemps que nous ne les conservons.
             </li>
             <li>
               <strong>Préférences :</strong> le thème (clair/sombre), le lieu
@@ -88,10 +92,10 @@ export const fr: LegalText = {
               la retirer si le temps reste sec.
             </li>
             <li>
-              <strong>Position :</strong> votre position actuelle est traitée
-              uniquement sur votre appareil, pour afficher la météo et le radar
-              là où vous êtes. Les coordonnées envoyées à notre API pour des
-              demandes météo ne sont pas conservées en lien avec vous.
+              <strong>Position :</strong> pour une demande météo, l’application
+              envoie des coordonnées arrondies à environ un kilomètre. Elles
+              restent sur le serveur tout au plus aussi longtemps que nos
+              journaux. Le nom de votre lieu est demandé à Apple.
             </li>
             <li>
               <strong>Pas de SDK de suivi :</strong> l’application ne contient
@@ -115,14 +119,28 @@ export const fr: LegalText = {
               compte.
             </li>
             <li>
-              <strong>Recherche :</strong> ce que vous tapez pour chercher un
-              lieu est envoyé à Nominatim, le service de recherche
-              d’OpenStreetMap.
-            </li>
-            <li>
               <strong>Pas de SDK de suivi :</strong> cette application ne
               contient pas non plus de SDK tiers d’analyse, de rapport de
               plantage ou de publicité.
+            </li>
+          </ul>
+
+          <h3>Autres services</h3>
+          <ul>
+            <li>
+              <strong>Cloudflare :</strong> les sites et les applications
+              accèdent à notre serveur via Cloudflare, qui bloque les abus.
+              Cloudflare traite pour cela votre adresse IP.
+            </li>
+            <li>
+              <strong>Carte :</strong> la carte sous le radar vient
+              d’OpenFreeMap. Ce service voit votre adresse IP et la partie de la
+              carte que vous regardez.
+            </li>
+            <li>
+              <strong>Recherche :</strong> ce que vous tapez sur le site ou dans
+              une application pour chercher un lieu est envoyé à Nominatim, le
+              service de recherche d’OpenStreetMap.
             </li>
           </ul>
 

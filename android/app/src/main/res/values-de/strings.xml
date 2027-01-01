@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android itself shows: the app itself is in English on a phone in this language. -->
+<resources>
+    <string name="app_name">OpenRegenradar</string>
+    <string name="widget_rain">Regen, 2 Stunden</string>
+    <string name="widget_rain_about">Bleibt es trocken? Die Antwort und die nächsten zwei Stunden.</string>
+    <string name="widget_now">Wetter jetzt</string>
+    <string name="widget_now_about">Temperatur und Wetter für deinen Ort.</string>
+    <string name="widget_days">Nächste Tage</string>
+    <string name="widget_days_about">Die nächsten Tage auf einen Blick.</string>
+    <string name="widget_map">Regenkarte</string>
+    <string name="widget_map_about">Das Radar rund um deinen Ort.</string>
+</resources>

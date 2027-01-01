@@ -14,11 +14,12 @@ export const de: LegalText = {
       title: "Kurz gesagt",
       body: (
         <p>
-          OpenRegenradar ist die deutsche Website von OpenWeer, einer
-          Open-Source-Wetterplattform ohne Konten und ohne Werbung. Die Website
-          und die Apps verfolgen dich nicht: Wir messen keine Besuche und setzen
-          keine Cookies. Die Wetterdaten sind offene Daten von KNMI, DWD und Met
-          Office.
+          OpenRegenradar ist der deutsche Name von OpenWeer, einer
+          Open-Source-Wetterplattform ohne Konten und ohne Werbung. Auf Englisch
+          heißt sie OpenRainRadar. Diese Erklärung gilt für die Websites und die
+          Apps unter allen drei Namen. Die Website und die Apps verfolgen dich
+          nicht: Wir messen keine Besuche und setzen keine Cookies. Die
+          Wetterdaten sind offene Daten von KNMI, DWD und Met Office.
         </p>
       ),
     },
@@ -46,16 +47,17 @@ export const de: LegalText = {
           </h3>
           <ul>
             <li>
-              <strong>Serverlogs:</strong> Unser Webserver (nginx) führt
-              vorübergehend übliche Zugriffsprotokolle, um Missbrauch zu
-              verhindern und die Zahl der Anfragen zu begrenzen. IP-Adressen
-              werden nur dafür verwendet und keiner Person zugeordnet.
+              <strong>Serverlogs:</strong> Unser Webserver führt vorübergehend
+              übliche Zugriffsprotokolle, um Missbrauch zu verhindern und die
+              Zahl der Anfragen zu begrenzen. IP-Adressen werden nur dafür
+              verwendet und keiner Person zugeordnet.
             </li>
             <li>
               <strong>Standort:</strong> Wenn du deinen Standort über den
-              Browser teilst, nutzen wir ihn nur lokal auf deinem Gerät, um das
-              Regenradar auf deine Position zu zentrieren. Deine genauen
-              Koordinaten speichern wir nicht auf unserem Server.
+              Browser teilst, geht er an unseren Server, um Regen und Wetter
+              abzurufen, und an Nominatim, um den Namen deines Ortes zu finden.
+              Auf unserem Server steht er nur in den Serverlogs und nicht
+              länger, als wir diese aufbewahren.
             </li>
             <li>
               <strong>Einstellungen:</strong> Design (hell/dunkel), gewählter
@@ -84,10 +86,10 @@ export const de: LegalText = {
               und entfernen, wenn es trocken bleibt.
             </li>
             <li>
-              <strong>Standort:</strong> Dein aktueller Standort wird nur auf
-              deinem Gerät verarbeitet, um Wetter und Radar für deine Position
-              zu zeigen. Koordinaten, die für Wetterabfragen an unsere API
-              gesendet werden, speichern wir nicht mit Bezug zu dir.
+              <strong>Standort:</strong> Für eine Wetterabfrage sendet die App
+              Koordinaten, die auf etwa einen Kilometer gerundet sind. Sie
+              bleiben höchstens so lange auf dem Server wie unsere Serverlogs.
+              Der Name deines Ortes wird bei Apple abgefragt.
             </li>
             <li>
               <strong>Keine Tracking-SDKs:</strong> Die App enthält keine
@@ -110,12 +112,27 @@ export const de: LegalText = {
               nur auf deinem Handy; es gibt kein Token und kein Konto.
             </li>
             <li>
-              <strong>Suche:</strong> Was du eintippst, um einen Ort zu suchen,
-              geht an Nominatim, den Suchdienst von OpenStreetMap.
-            </li>
-            <li>
               <strong>Keine Tracking-SDKs:</strong> Auch diese App enthält keine
               Analyse-, Absturz- oder Werbe-SDKs von Dritten.
+            </li>
+          </ul>
+
+          <h3>Andere Dienste</h3>
+          <ul>
+            <li>
+              <strong>Cloudflare:</strong> Die Websites und die Apps erreichen
+              unseren Server über Cloudflare, das Missbrauch abwehrt. Cloudflare
+              verarbeitet dafür deine IP-Adresse.
+            </li>
+            <li>
+              <strong>Karte:</strong> Die Karte unter dem Radar kommt von
+              OpenFreeMap. Dieser Dienst sieht deine IP-Adresse und den
+              Kartenausschnitt, den du ansiehst.
+            </li>
+            <li>
+              <strong>Suche:</strong> Was du auf der Website oder in einer App
+              eintippst, um einen Ort zu suchen, geht an Nominatim, den
+              Suchdienst von OpenStreetMap.
             </li>
           </ul>
 

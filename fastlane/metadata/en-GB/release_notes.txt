@@ -1,4 +1,6 @@
-OpenWeer now works in the UK, and in Belgium and Germany.
+OpenWeer is now called OpenRainRadar in English, just like the website openrainradar.com. It is the same app: your places, widgets and alerts stay as they are.
+
+It now works in the UK, and in Belgium and Germany.
 
 • Rain radar up to two hours ahead, the weather now and eight days ahead, from Plymouth to Inverness.
 • In the UK, radar and measurements come from the Met Office.

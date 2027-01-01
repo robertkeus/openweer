@@ -1,1 +1,1 @@
-weather,KNMI,DWD,forecast,Netherlands,Dutch,Belgium,Germany,buienradar,widget,storm,thunderstorm
+KNMI,DWD,forecast,Netherlands,Dutch,Belgium,Germany,buienradar,widget,storm,thunderstorm,openweer

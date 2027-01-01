@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android itself shows: the app itself is in English on a phone in this language. -->
+<resources>
+    <string name="app_name">OpenWeer</string>
+    <string name="widget_rain">Pluie, 2 heures</string>
+    <string name="widget_rain_about">Va-t-il faire sec ? La réponse et les deux prochaines heures.</string>
+    <string name="widget_now">Météo du moment</string>
+    <string name="widget_now_about">Température et temps pour votre lieu.</string>
+    <string name="widget_days">Prochains jours</string>
+    <string name="widget_days_about">Les prochains jours en un coup d’œil.</string>
+    <string name="widget_map">Carte de pluie</string>
+    <string name="widget_map_about">Le radar autour de votre lieu.</string>
+</resources>

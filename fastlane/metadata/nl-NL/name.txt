@@ -1,1 +1,1 @@
-OpenWeer
+OpenWeer: regenradar

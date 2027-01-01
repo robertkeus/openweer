@@ -1,9 +1,9 @@
-Will I stay dry? OpenWeer answers in one sentence: "Dry until 14:45." The radar and the timeline show you why.
+Will I stay dry? OpenRainRadar answers in one sentence: "Dry until 14:45." The radar and the timeline show you why.
 
 No account, no ads, no tracking.
 
 THE RAIN, EVERY FIVE MINUTES
-Rain radar for the United Kingdom, the Netherlands, Belgium and Germany, up to two hours ahead. Slide along the timeline to see when the shower starts, how hard it will rain and when it is dry again. In the UK, a new radar image comes in every 15 minutes, and OpenWeer works out the steps in between. Rain is always blue: the darker, the heavier.
+Rain radar for the United Kingdom, the Netherlands, Belgium and Germany, up to two hours ahead. Slide along the timeline to see when the shower starts, how hard it will rain and when it is dry again. In the UK, a new radar image comes in every 15 minutes, and OpenRainRadar works out the steps in between. Rain is always blue: the darker, the heavier.
 
 EIGHT DAYS AHEAD
 Temperature and rain for the next eight days. Tap a day for temperature and rain by the hour.
@@ -27,4 +27,4 @@ PRIVACY
 • No ad networks and no analytics.
 
 OPEN SOURCE
-OpenWeer is an independent project from the Netherlands with open code (MIT). Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome on GitHub.
+OpenRainRadar, called OpenWeer in Dutch, is an independent project from the Netherlands with open code (MIT). Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome on GitHub.

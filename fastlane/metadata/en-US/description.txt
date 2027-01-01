@@ -1,4 +1,4 @@
-Will I stay dry? OpenWeer answers in one sentence: "Dry until 14:45." The radar and the timeline show you why.
+Will I stay dry? OpenRainRadar answers in one sentence: "Dry until 14:45." The radar and the timeline show you why.
 
 No account, no ads, no tracking.
 
@@ -27,4 +27,4 @@ PRIVACY
 • No ad networks and no analytics.
 
 OPEN SOURCE
-OpenWeer is an independent project from the Netherlands with open code (MIT). Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome on GitHub.
+OpenRainRadar, called OpenWeer in Dutch, is an independent project from the Netherlands with open code (MIT). Radar, measurements and forecasts come from the Dutch and German weather services, KNMI and DWD (CC BY 4.0), and from the Met Office in the UK (CC BY-SA 4.0). Ideas and reports are welcome on GitHub.

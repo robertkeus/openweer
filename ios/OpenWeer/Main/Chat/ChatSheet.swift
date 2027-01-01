@@ -168,7 +168,7 @@ struct ChatTurn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(message.role == .user ? L("Jij") : "OpenWeer").label().foregroundStyle(Color.owMuted)
+            Text(message.role == .user ? L("Jij") : appName).label().foregroundStyle(Color.owMuted)
             if message.role == .user {
                 Text(message.title ?? message.content).display(20).fixedSize(horizontal: false, vertical: true)
             } else if message.content.isEmpty {

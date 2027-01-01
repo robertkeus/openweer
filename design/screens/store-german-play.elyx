@@ -230,6 +230,10 @@ export playFeatureDe = frame : F.playFeature {
     overrides: [insert(shot, after = F.playFeature.map.world)]
   }
 
+  name {
+    contents: "OpenRegenradar"
+  }
+
   ask {
     contents: "Bleibe ich\ntrocken?",
     font-size: 88

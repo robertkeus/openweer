@@ -1,1 +1,1 @@
-regenradar,buien,regen,weer,KNMI,weersverwachting,weerbericht,weerradar,widget,onweer,België
+buien,regen,neerslag,weer,KNMI,weersverwachting,weerbericht,weerradar,widget,onweer,België

@@ -42,8 +42,8 @@ targets:
       path: OpenWeer/Info.plist
       properties:
         CFBundleDisplayName: OpenWeer
-        CFBundleShortVersionString: "2.3.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.3.1"
+        CFBundleVersion: "7"
         UILaunchScreen:
           UIColorName: BrandBackground
         UISupportedInterfaceOrientations:
@@ -72,9 +72,11 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
           NSAllowsLocalNetworking: true
+        # German has only the app's name and the location question; the app itself is in English there.
         CFBundleLocalizations:
           - nl
           - en
+          - de
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: nl.openweer.app
@@ -145,13 +147,15 @@ targets:
       path: OpenWeerWidgets/Info.plist
       properties:
         CFBundleDisplayName: OpenWeer
-        CFBundleShortVersionString: "2.3.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.3.1"
+        CFBundleVersion: "7"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # German has only the app's name and the location question; the app itself is in English there.
         CFBundleLocalizations:
           - nl
           - en
+          - de
         OPENWEER_API_BASE: $(OPENWEER_API_BASE)
         UIAppFonts:
           - Archivo-Variable.ttf

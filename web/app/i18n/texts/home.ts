@@ -141,7 +141,7 @@ const en: HomeTexts = {
   choosePlace: "Choose a place",
   guide: {
     title: "Rain radar without ads.",
-    app: (platform) => `OpenWeer for ${platform}`,
+    app: (platform) => `OpenRainRadar for ${platform}`,
     intro:
       "OpenRainRadar shows you for free where it is raining, without an account or an app. In the UK the radar images come from the Met Office, in the Netherlands and Belgium from the Dutch weather service KNMI, and in Germany mostly from the German one, DWD. Choose your place and see in five-minute steps how hard it may rain over the next two hours.",
     howTitle: "How do you read the chart?",
@@ -251,7 +251,7 @@ const de: HomeTexts = {
   choosePlace: "Ort wählen",
   guide: {
     title: "Regenradar ohne Werbung.",
-    app: (platform) => `OpenWeer für ${platform}`,
+    app: (platform) => `OpenRegenradar für ${platform}`,
     intro:
       "Mit OpenRegenradar siehst du kostenlos, wo es in Deutschland regnet, ohne Konto und ohne App. Die Radarbilder kommen vom Deutschen Wetterdienst (DWD) und ganz im Westen vom niederländischen Wetterdienst KNMI. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
     howTitle: "Wie liest du das Diagramm?",

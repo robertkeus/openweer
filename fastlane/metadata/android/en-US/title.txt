@@ -1,1 +1,1 @@
-OpenWeer: Dutch rain radar
+OpenRainRadar: weather radar

@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.openweer.app.R
 import nl.openweer.app.net.ChatContext
 import nl.openweer.app.settings.Prefs
+import nl.openweer.app.text.appName
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.main.MainModel
@@ -80,7 +81,7 @@ private fun ColumnScope.Conversation(model: AskModel) {
     Rule()
     model.turns.forEach { turn ->
         Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp), Arrangement.spacedBy(6.dp)) {
-            Label(if (turn.isQuestion) tr("Jij", "You") else "OpenWeer", color = palette.muted)
+            Label(if (turn.isQuestion) tr("Jij", "You") else appName(), color = palette.muted)
             when {
                 turn.isQuestion -> Display(turn.title ?: turn.text, 20, maxLines = Int.MAX_VALUE)
                 turn.text.isEmpty() -> Waiting()

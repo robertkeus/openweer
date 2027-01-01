@@ -1,4 +1,6 @@
-OpenWeer now works in the UK, Belgium and Germany too.
+OpenWeer is now called OpenRainRadar in English, just like the website openrainradar.com. It is the same app: your places, widgets and alerts stay as they are.
+
+It now works in the UK, Belgium and Germany too.
 
 • Radar up to two hours ahead, the weather now and eight days ahead, from Belfast to Berlin.
 • In the UK, radar and measurements come from the Met Office, in Germany from the weather service DWD.

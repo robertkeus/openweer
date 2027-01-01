@@ -1,4 +1,6 @@
-OpenWeer gibt es jetzt auch für Deutschland, Belgien und Großbritannien.
+OpenWeer heißt auf Deutsch jetzt OpenRegenradar, genau wie die Website openregenradar.de. Es ist dieselbe App: Deine Orte, Widgets und Meldungen bleiben, wie sie sind.
+
+Die App gibt es jetzt auch für Deutschland, Belgien und Großbritannien.
 
 • Regenradar bis zwei Stunden voraus, das Wetter jetzt und acht Tage voraus.
 • In Deutschland kommen Radar, Messungen und Vorhersage vom DWD.

@@ -57,7 +57,8 @@ android {
         }
     }
 
-    androidResources { localeFilters += listOf("nl", "en") }
+    // The app speaks Dutch and English; its name and widgets are in German and French too.
+    androidResources { localeFilters += listOf("nl", "en", "de", "fr") }
     testOptions { unitTests.isReturnDefaultValues = true }
     lint {
         warningsAsErrors = true

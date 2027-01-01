@@ -8,4 +8,4 @@ import { nl } from "./nl";
 export const termsTexts: Texts<LegalText> = { nl, en, fr, de };
 
 /** Changes when the Dutch text does, as yyyy-MM-dd. */
-export const TERMS_UPDATED = "2026-12-31";
+export const TERMS_UPDATED = "2027-01-01";
