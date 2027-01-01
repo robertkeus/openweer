@@ -1,7 +1,7 @@
 """Events we looked up and checked ourselves.
 
-Wikidata knows few Dutch festivals before they start, so the events people
-search for most live in ``curated.json``, next to this module. It ships with the
+Wikidata knows few festivals before they start, so the events people search for
+most live in ``curated.json``, next to this module. It ships with the
 code: a new or changed event goes live with a deploy. ``api/scripts/events.py``
 checks the file and adds the measured weather of earlier years.
 """
