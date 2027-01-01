@@ -9,11 +9,11 @@ struct AboutBuildView: View {
             SheetHeader(title: L("about_build.title"), action: L("Sluit")) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(L("about_build.intro")).copy(16)
-                    section(L("about_build.data_heading"), L("about_build.data_body"))
+                    Text(L("about_build.intro \(appName)")).copy(16)
+                    section(L("about_build.data_heading"), L("about_build.data_body \(appName)"))
                     section(L("Kaart en letters"), L("about_build.credits_body"))
                     section(L("about_build.stack_heading"), L("about_build.stack_body"))
-                    section(L("about_build.opensource_heading"), L("about_build.opensource_body"))
+                    section(L("about_build.opensource_heading"), L("about_build.opensource_body \(appName)"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)

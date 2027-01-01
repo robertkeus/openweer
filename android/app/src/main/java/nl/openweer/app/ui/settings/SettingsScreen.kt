@@ -21,6 +21,7 @@ import nl.openweer.app.R
 import nl.openweer.app.settings.Prefs
 import nl.openweer.app.settings.ThemeChoice
 import nl.openweer.app.text.Language
+import nl.openweer.app.text.appName
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.parts.ChoiceMenu
@@ -56,7 +57,7 @@ fun SettingsScreen(alertsOn: Boolean, onAlerts: (Boolean) -> Unit, onFavorites: 
                     Prefs.language = it
                 }
             }
-            Group(tr("Over OpenWeer", "About OpenWeer")) {
+            Group(tr("Over", "About") + " " + appName()) {
                 ValueRow(tr("Hoe is dit gebouwd", "How it's built"), Modifier.button(onAbout), icon = R.drawable.ic_chevron_right)
                 Rule(soft = true)
                 ValueRow(
@@ -67,9 +68,9 @@ fun SettingsScreen(alertsOn: Boolean, onAlerts: (Boolean) -> Unit, onFavorites: 
                 ValueRow(tr("Versie", "Version"), Modifier.semantics(mergeDescendants = true) {}, value = BuildConfig.VERSION_NAME)
             }
             Group(tr("Juridisch", "Legal")) {
-                ValueRow(tr("Privacy", "Privacy"), Modifier.button { browser.openUri("https://openweer.nl/privacy") }, icon = R.drawable.ic_arrow_up_right)
+                ValueRow(tr("Privacy", "Privacy"), Modifier.button { browser.openUri("${Prefs.language.website}/privacy") }, icon = R.drawable.ic_arrow_up_right)
                 Rule(soft = true)
-                ValueRow(tr("Voorwaarden", "Terms"), Modifier.button { browser.openUri("https://openweer.nl/terms") }, icon = R.drawable.ic_arrow_up_right)
+                ValueRow(tr("Voorwaarden", "Terms"), Modifier.button { browser.openUri("${Prefs.language.website}/terms") }, icon = R.drawable.ic_arrow_up_right)
             }
         }
     }

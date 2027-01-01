@@ -1,4 +1,4 @@
-Bleibe ich trocken? OpenWeer antwortet mit einem Satz: „Trocken bis 14:45.“ Regenradar und Zeitleiste zeigen dir, warum.
+Bleibe ich trocken? OpenRegenradar antwortet mit einem Satz: „Trocken bis 14:45.“ Regenradar und Zeitleiste zeigen dir, warum.
 
 Kostenlos. Kein Konto, keine Werbung, kein Tracking.
 
@@ -28,4 +28,4 @@ DATENSCHUTZ
 • Keine Werbenetzwerke und keine Analytics.
 
 OPEN SOURCE
-OpenWeer ist ein unabhängiges Projekt aus den Niederlanden mit offenem Code (MIT) und gehört zu keinem Wetterdienst. Radar, Messungen und Vorhersagen kommen vom DWD, vom niederländischen Wetterdienst KNMI (beide CC BY 4.0) und vom britischen Met Office (CC BY-SA 4.0). Ideen und Hinweise sind auf GitHub willkommen.
+OpenRegenradar, auf Niederländisch OpenWeer, ist ein unabhängiges Projekt aus den Niederlanden mit offenem Code (MIT) und gehört zu keinem Wetterdienst. Radar, Messungen und Vorhersagen kommen vom DWD, vom niederländischen Wetterdienst KNMI (beide CC BY 4.0) und vom britischen Met Office (CC BY-SA 4.0). Ideen und Hinweise sind auf GitHub willkommen.

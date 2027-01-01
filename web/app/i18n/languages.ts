@@ -21,8 +21,7 @@ export const LANGUAGE: Record<Lang, Language> = {
 };
 
 /**
- * What the site calls itself: the name in its address. The app and the project
- * are called OpenWeer in every language.
+ * What the site and the apps are called: the name in the address. The project * behind them is called OpenWeer in every language.
  */
 export const SITE_NAME: Texts<string> = {
   nl: "OpenWeer",

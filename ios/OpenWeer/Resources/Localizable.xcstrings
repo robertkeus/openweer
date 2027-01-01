@@ -3027,19 +3027,19 @@
         }
       }
     },
-    "about_build.data_body" : {
+    "about_build.data_body %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In and around the Netherlands, rain comes from KNMI's open radar data (HDF5, refreshed every 5 minutes). Longer forecasts use the HARMONIE-AROME hourly model. Beyond KNMI's reach, in most of Germany, we use the radar and the ICON-D2 model of the Deutscher Wetterdienst (DWD), adapted for the map. In the United Kingdom, the radar and the rain forecast are the Met Office's, also adapted for the map. KNMI and DWD publish their data under the CC BY 4.0 license. UK radar and rain forecast: © Met Office, CC BY-SA 4.0 (Crown copyright). OpenWeer is not part of KNMI, DWD or the Met Office."
+            "value" : "In and around the Netherlands, rain comes from KNMI's open radar data (HDF5, refreshed every 5 minutes). Longer forecasts use the HARMONIE-AROME hourly model. Beyond KNMI's reach, in most of Germany, we use the radar and the ICON-D2 model of the Deutscher Wetterdienst (DWD), adapted for the map. In the United Kingdom, the radar and the rain forecast are the Met Office's, also adapted for the map. KNMI and DWD publish their data under the CC BY 4.0 license. UK radar and rain forecast: © Met Office, CC BY-SA 4.0 (Crown copyright). %@ is not part of KNMI, DWD or the Met Office."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In en rond Nederland komt de regen uit KNMI's open radardata (HDF5, elke 5 minuten ververst). Voor langere voorspellingen gebruiken we het HARMONIE-AROME uurmodel. Buiten het bereik van het KNMI, in het grootste deel van Duitsland, gebruiken we de radar en het model ICON-D2 van de Deutscher Wetterdienst (DWD), die we voor de kaart bewerken. In het Verenigd Koninkrijk komen de radar en de regenverwachting van het Britse Met Office, ook bewerkt voor de kaart. Het KNMI en de DWD publiceren hun data onder de CC BY 4.0-licentie. Radar en regenverwachting voor het Verenigd Koninkrijk: © Met Office, CC BY-SA 4.0 (Crown copyright). OpenWeer is geen onderdeel van het KNMI, de DWD of het Met Office."
+            "value" : "In en rond Nederland komt de regen uit KNMI's open radardata (HDF5, elke 5 minuten ververst). Voor langere voorspellingen gebruiken we het HARMONIE-AROME uurmodel. Buiten het bereik van het KNMI, in het grootste deel van Duitsland, gebruiken we de radar en het model ICON-D2 van de Deutscher Wetterdienst (DWD), die we voor de kaart bewerken. In het Verenigd Koninkrijk komen de radar en de regenverwachting van het Britse Met Office, ook bewerkt voor de kaart. Het KNMI en de DWD publiceren hun data onder de CC BY 4.0-licentie. Radar en regenverwachting voor het Verenigd Koninkrijk: © Met Office, CC BY-SA 4.0 (Crown copyright). %@ is geen onderdeel van het KNMI, de DWD of het Met Office."
           }
         }
       }
@@ -3061,36 +3061,36 @@
         }
       }
     },
-    "about_build.intro" : {
+    "about_build.intro %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A short look behind the scenes of OpenWeer."
+            "value" : "A short look behind the scenes of %@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een korte blik achter de schermen van OpenWeer."
+            "value" : "Een korte blik achter de schermen van %@."
           }
         }
       }
     },
-    "about_build.opensource_body" : {
+    "about_build.opensource_body %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenWeer is open source under the MIT license. The full codebase — backend, web app and iOS app — is on GitHub at github.com/robertkeus/OpenRainRadar. Feedback and contributions are welcome."
+            "value" : "%@ is open source under the MIT license. The full codebase — backend, web app and iOS app — is on GitHub at github.com/robertkeus/OpenRainRadar. Feedback and contributions are welcome."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenWeer is open source onder de MIT-licentie. De volledige broncode — backend, webapp en iOS-app — staat op GitHub op github.com/robertkeus/OpenRainRadar. Feedback en bijdragen zijn welkom."
+            "value" : "%@ is open source onder de MIT-licentie. De volledige broncode — backend, webapp en iOS-app — staat op GitHub op github.com/robertkeus/OpenRainRadar. Feedback en bijdragen zijn welkom."
           }
         }
       }
@@ -3707,19 +3707,19 @@
         }
       }
     },
-    "settings.push.alert_denied_body" : {
+    "settings.push.alert_denied_body %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are disabled for OpenWeer in iOS settings. Open Settings to re-enable them."
+            "value" : "Notifications are disabled for %@ in iOS settings. Open Settings to re-enable them."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meldingen zijn voor OpenWeer uitgeschakeld in iOS-instellingen. Open Instellingen om ze weer aan te zetten."
+            "value" : "Meldingen zijn voor %@ uitgeschakeld in iOS-instellingen. Open Instellingen om ze weer aan te zetten."
           }
         }
       }
@@ -3809,19 +3809,19 @@
         }
       }
     },
-    "settings.section.about" : {
+    "settings.section.about %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About OpenWeer"
+            "value" : "About %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over OpenWeer"
+            "value" : "Over %@"
           }
         }
       }

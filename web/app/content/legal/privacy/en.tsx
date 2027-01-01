@@ -14,10 +14,12 @@ export const en: LegalText = {
       title: "In short",
       body: (
         <p>
-          OpenRainRadar is the English website of OpenWeer, an open-source
-          weather platform without accounts and without ads. The website and the
-          apps don’t track you: we don’t measure visits and set no cookies.
-          Weather data is open data from KNMI, DWD and the Met Office.
+          OpenRainRadar is the English name of OpenWeer, an open-source weather
+          platform without accounts and without ads. In German it is called
+          OpenRegenradar. This policy covers the websites and the apps under all
+          three names. The website and the apps don’t track you: we don’t
+          measure visits and set no cookies. Weather data is open data from
+          KNMI, DWD and the Met Office.
         </p>
       ),
     },
@@ -45,16 +47,16 @@ export const en: LegalText = {
           </h3>
           <ul>
             <li>
-              <strong>Server logs:</strong> our web server (nginx) temporarily
-              keeps standard access logs to prevent abuse and enforce rate
-              limits. IP addresses are used only for that purpose and are not
-              linked to a person.
+              <strong>Server logs:</strong> our web server temporarily keeps
+              standard access logs to prevent abuse and enforce rate limits. IP
+              addresses are used only for that purpose and are not linked to a
+              person.
             </li>
             <li>
               <strong>Location:</strong> if you share your location through the
-              browser, we only use it locally on your device to centre the rain
-              radar on your position. We don’t store your exact coordinates on
-              our server.
+              browser, it goes to our server to fetch the rain and the weather,
+              and to Nominatim to find the name of your place. On our server it
+              is only in the server logs, for no longer than we keep those.
             </li>
             <li>
               <strong>Preferences:</strong> theme (light/dark), chosen place and
@@ -80,10 +82,10 @@ export const en: LegalText = {
               us update the Live Activity and remove it if it stays dry.
             </li>
             <li>
-              <strong>Location:</strong> your current location is only processed
-              on your device, to show the weather and radar for your position.
-              Coordinates sent to our API for weather requests are not stored in
-              a way that is linked to you.
+              <strong>Location:</strong> for a weather request the app sends
+              coordinates rounded to about a kilometre. They stay on the server
+              for no longer than our server logs. The name of your place is
+              looked up with Apple.
             </li>
             <li>
               <strong>No tracking SDKs:</strong> the app contains no analytics,
@@ -106,12 +108,27 @@ export const en: LegalText = {
               on your phone; there is no token and no account.
             </li>
             <li>
-              <strong>Search:</strong> what you type to find a place goes to
-              Nominatim, the search service of OpenStreetMap.
-            </li>
-            <li>
               <strong>No tracking SDKs:</strong> this app doesn’t contain any
               analytics, crash or advertising SDKs from third parties either.
+            </li>
+          </ul>
+
+          <h3>Other services</h3>
+          <ul>
+            <li>
+              <strong>Cloudflare:</strong> the websites and the apps reach our
+              server through Cloudflare, which keeps abuse out. Cloudflare
+              processes your IP address for that.
+            </li>
+            <li>
+              <strong>Map:</strong> the map under the radar comes from
+              OpenFreeMap. That service sees your IP address and the part of the
+              map you look at.
+            </li>
+            <li>
+              <strong>Search:</strong> what you type on the website or in an app
+              to find a place goes to Nominatim, the search service of
+              OpenStreetMap.
             </li>
           </ul>
 

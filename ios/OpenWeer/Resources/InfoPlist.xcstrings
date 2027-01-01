@@ -1,0 +1,52 @@
+{
+  "sourceLanguage" : "nl",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRegenradar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRainRadar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenWeer"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRegenradar nutzt deinen Standort, um Regen und Wetter für den Ort zu zeigen, an dem du bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRainRadar uses your location to show the rain and the weather for the place where you are."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenWeer gebruikt je locatie om de regen en het weer voor de plek waar je bent te tonen."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

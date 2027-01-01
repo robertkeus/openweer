@@ -1,1 +1,1 @@
-OpenWeer
+OpenRainRadar: weather radar

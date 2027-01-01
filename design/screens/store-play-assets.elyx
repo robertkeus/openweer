@@ -95,6 +95,10 @@ export playFeatureEn = frame : playFeature {
   left: 640px,
   top: 600px,
 
+  name {
+    contents: "OpenRainRadar"
+  }
+
   ask {
     contents: "Will I\nstay dry?"
   }

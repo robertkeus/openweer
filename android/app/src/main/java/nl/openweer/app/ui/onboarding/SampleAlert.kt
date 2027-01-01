@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import nl.openweer.app.R
+import nl.openweer.app.text.appName
 import nl.openweer.app.text.tr
 import nl.openweer.app.theme.palette
 import nl.openweer.app.ui.parts.Copy
@@ -42,7 +43,7 @@ private fun Alert() = Row(
 ) {
     Box(Modifier.size(24.dp).background(palette.ink, CircleShape), Alignment.Center) { Glyph(R.drawable.ic_mark, 12.dp, color = palette.onInk) }
     Column(Modifier.weight(1f)) {
-        Copy("OpenWeer  •  " + tr("nu", "now"), size = 13, color = palette.muted)
+        Copy("${appName()}  •  " + tr("nu", "now"), size = 13, color = palette.muted)
         Copy(tr("Regen in aantocht", "Rain on the way"), Modifier.padding(top = 6.dp), size = 14, medium = true)
         Copy(tr("Bij Amsterdam start over 25 min zware regen.", "At Amsterdam, heavy rain starts in 25 min."), size = 14)
         RainColumns(shower, Modifier.padding(top = 20.dp).fillMaxWidth().height(100.dp))

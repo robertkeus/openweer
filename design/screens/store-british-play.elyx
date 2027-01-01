@@ -163,6 +163,8 @@ export playFeatureGb = frame : F.playFeature {
 
   map { overrides: [insert(shot, after = F.playFeature.map.world)] },
 
+  name { contents: "OpenRainRadar" },
+
   ask { contents: "Will I\nstay dry?", font-size: 124 }
 }
 

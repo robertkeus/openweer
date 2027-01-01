@@ -13,11 +13,12 @@ export const de: LegalText = {
       title: "Über OpenWeer",
       body: (
         <p>
-          OpenRegenradar ist die deutsche Website von OpenWeer. OpenWeer ist
-          eine kostenlose Open-Source-Wetterplattform für die Niederlande,
-          Belgien, Deutschland und Großbritannien. Sie ist ein persönliches
-          Projekt von Robert Keus und wird ohne Gewinnabsicht angeboten. Der
-          Quellcode steht unter der{" "}
+          OpenRegenradar ist der deutsche Name von OpenWeer, OpenRainRadar der
+          englische. Diese Bedingungen gelten für die Websites und die Apps
+          unter allen drei Namen. OpenWeer ist eine kostenlose
+          Open-Source-Wetterplattform für die Niederlande, Belgien, Deutschland
+          und Großbritannien. Sie ist ein persönliches Projekt von Robert Keus
+          und wird ohne Gewinnabsicht angeboten. Der Quellcode steht unter der{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"

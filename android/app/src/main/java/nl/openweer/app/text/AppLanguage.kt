@@ -5,11 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Locale
 
-enum class Language(val tag: String, val locale: Locale) {
-    NL("nl", Locale.forLanguageTag("nl-NL")),
+enum class Language(val tag: String, val locale: Locale, /** For the pages the app links to. */ val website: String) {
+    NL("nl", Locale.forLanguageTag("nl-NL"), "https://openweer.nl"),
 
     /** British English: 24-hour clock and day before month, as in Dutch. */
-    EN("en", Locale.UK);
+    EN("en", Locale.UK, "https://openrainradar.com");
 
     companion object {
         /** The language with this tag, or else the one the phone speaks. */

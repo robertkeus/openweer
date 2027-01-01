@@ -8,9 +8,11 @@ const CLAUSES: Clause[] = [
       <>
         <p>
           OpenWeer is een gratis, open-source weerplatform voor Nederland,
-          België, Duitsland en het Verenigd Koninkrijk. Het is een persoonlijk
-          project van Robert Keus en wordt zonder winstoogmerk aangeboden. De
-          broncode staat onder de{" "}
+          België, Duitsland en het Verenigd Koninkrijk. In het Engels heten de
+          website en de app OpenRainRadar, in het Duits OpenRegenradar. Deze
+          voorwaarden gelden voor alle drie. Het is een persoonlijk project van
+          Robert Keus en wordt zonder winstoogmerk aangeboden. De broncode staat
+          onder de{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
@@ -173,7 +175,8 @@ const CLAUSES: Clause[] = [
     body: (
       <>
         <p>
-          OpenWeer is a free, open-source (MIT) personal project by Robert Keus.
+          OpenWeer, called OpenRainRadar in English and OpenRegenradar in
+          German, is a free, open-source (MIT) personal project by Robert Keus.
           The service is provided &ldquo;as is&rdquo;, without warranties or any
           SLA, and you must rely on official KNMI warnings for safety-critical
           decisions. To the extent permitted by law, no liability is accepted

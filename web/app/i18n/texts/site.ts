@@ -106,7 +106,7 @@ const en: SiteTexts = {
     promise: ". No ads, no account.",
   },
   app: {
-    label: "OpenWeer app",
+    label: "OpenRainRadar app",
     ios: "Get the app on the App Store",
     android: "Get the app on Google Play",
   },
@@ -230,7 +230,7 @@ const de: SiteTexts = {
     promise: ". Ohne Werbung, ohne Konto.",
   },
   app: {
-    label: "OpenWeer-App",
+    label: "OpenRegenradar-App",
     ios: "App im App Store laden",
     android: "App bei Google Play laden",
   },

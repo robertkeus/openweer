@@ -14,9 +14,11 @@ export const fr: LegalText = {
       body: (
         <p>
           OpenWeer est une plateforme météo gratuite et open source pour les
-          Pays-Bas, la Belgique, l’Allemagne et le Royaume-Uni. C’est un projet
-          personnel de Robert Keus, proposé sans but lucratif. Le code source
-          est publié sous{" "}
+          Pays-Bas, la Belgique, l’Allemagne et le Royaume-Uni. Elle s’appelle
+          OpenRainRadar en anglais et OpenRegenradar en allemand. Ces conditions
+          valent pour les sites et les applications sous ces trois noms. C’est
+          un projet personnel de Robert Keus, proposé sans but lucratif. Le code
+          source est publié sous{" "}
           <a
             href="https://opensource.org/license/mit"
             target="_blank"
