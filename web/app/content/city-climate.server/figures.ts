@@ -1,5 +1,5 @@
 /**
- * What is normal weather in each city we have a page for.
+ * What is normal weather in each Dutch city we have a page for.
  *
  * Averages are over 1991-2020 and records over 1991 up to 28 December 2026,
  * both worked out from KNMI's daily values of the station named here:
@@ -21,16 +21,17 @@ interface Extreme {
 export interface CityFigures {
   station: string;
   meanC: number;
-  rainMm: number;
-  sunHours: number;
+  /** Left out when a station misses too many readings. */
+  rainMm?: number;
+  sunHours?: number;
   summerDays: number;
   tropicalDays: number;
   frostDays: number;
-  wettest: Month;
-  driest: Month;
+  wettest?: Month;
+  driest?: Month;
   hottest: Extreme;
   coldest: Extreme;
-  wettestDay: Extreme;
+  wettestDay?: Extreme;
 }
 
 export const FIGURES = {

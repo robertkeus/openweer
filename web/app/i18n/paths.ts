@@ -32,8 +32,3 @@ export function localePath(lang: Lang, path: string): string {
   // "/", "/?zoek" and "/#radar" belong right behind the prefix.
   return `/${lang}${path.replace(/^\/(?=$|[?#])/, "")}`;
 }
-
-/** The same page in every language, for the switcher, hreflang and sitemap. */
-export function translationsOf(path: string): { lang: Lang; path: string }[] {
-  return LANGUAGES.map((lang) => ({ lang, path: localePath(lang, path) }));
-}

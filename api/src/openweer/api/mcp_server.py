@@ -114,7 +114,7 @@ def build_mcp(state: Callable[[], AppState]) -> MCPServer:
 
     @mcp.tool(title="Rain in the big cities", annotations=read_only)
     async def get_rain_in_cities() -> CitiesRain:
-        """Rain over the next 2 hours in 12 cities across the Netherlands: the peak in
+        """Rain over the next 2 hours in 24 cities in the Netherlands and Belgium: the peak in
         mm per hour and the total in mm. Use it to compare places or to find out where
         it stays dry."""
         with _tool_errors():

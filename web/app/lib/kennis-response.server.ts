@@ -2,9 +2,9 @@ import type { MiddlewareFunction } from "react-router";
 import { findArticle } from "~/content/kennis.server";
 import { termsIn } from "~/content/kennis.server/glossary";
 import { langOf } from "~/i18n/paths";
+import { pageUrl } from "~/i18n/site";
 import { articleToMarkdown, termsToMarkdown } from "./kennis-markdown";
 import { articlePath } from "./kennis-seo";
-import { pageUrl } from "./seo";
 
 /** Only an explicit preference for Markdown overrides the usual HTML response. */
 export function prefersMarkdown(accept: string | null): boolean {

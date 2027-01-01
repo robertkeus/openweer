@@ -1,0 +1,151 @@
+/**
+ * What is normal weather in each Belgian city we have a page for.
+ *
+ * Averages are over 2006-2025 and records over 2006 up to 30 December 2026,
+ * both worked out from the open data of the Belgian institute (KMI/IRM,
+ * CC BY 4.0): https://opendata.meteo.be
+ *
+ * Ukkel, Melle, Beitem, Ernage and Diepenbeek have daily values. For the other
+ * stations we took the highest and lowest of the day from the hourly ones. A
+ * fifth of their rain readings are missing and they report no sunshine, so
+ * those figures are left out. Ukkel lacks most of the sunshine too.
+ */
+
+import type { CityFigures } from "./figures";
+
+export const BELGIAN_FIGURES = {
+  brussel: {
+    station: "Ukkel",
+    meanC: 11.3,
+    rainMm: 804,
+    summerDays: 32,
+    tropicalDays: 6,
+    frostDays: 35,
+    wettest: { month: 12, mm: 84 },
+    driest: { month: 4, mm: 39 },
+    hottest: { value: 39.7, date: "2019-07-25" },
+    coldest: { value: -12.8, date: "2012-02-04" },
+    wettestDay: { value: 63.3, date: "2010-08-16" },
+  },
+  antwerpen: {
+    station: "Deurne",
+    meanC: 11.5,
+    summerDays: 37,
+    tropicalDays: 7,
+    frostDays: 40,
+    hottest: { value: 40.4, date: "2019-07-25" },
+    coldest: { value: -15.2, date: "2012-02-04" },
+  },
+  gent: {
+    station: "Melle",
+    meanC: 11.3,
+    rainMm: 864,
+    sunHours: 2024,
+    summerDays: 32,
+    tropicalDays: 6,
+    frostDays: 40,
+    wettest: { month: 8, mm: 94 },
+    driest: { month: 4, mm: 38 },
+    hottest: { value: 39.7, date: "2019-07-25" },
+    coldest: { value: -14.6, date: "2012-02-04" },
+    wettestDay: { value: 98.2, date: "2010-08-16" },
+  },
+  brugge: {
+    station: "Middelkerke",
+    meanC: 10.7,
+    summerDays: 15,
+    tropicalDays: 3,
+    frostDays: 36,
+    hottest: { value: 39.3, date: "2019-07-25" },
+    coldest: { value: -13.3, date: "2010-12-03" },
+  },
+  leuven: {
+    station: "Zaventem",
+    meanC: 11.1,
+    summerDays: 35,
+    tropicalDays: 7,
+    frostDays: 39,
+    hottest: { value: 40.2, date: "2019-07-25" },
+    coldest: { value: -14.1, date: "2009-01-07" },
+  },
+  hasselt: {
+    station: "Diepenbeek",
+    meanC: 11.1,
+    rainMm: 739,
+    sunHours: 1692,
+    summerDays: 39,
+    tropicalDays: 8,
+    frostDays: 57,
+    wettest: { month: 8, mm: 83 },
+    driest: { month: 4, mm: 34 },
+    hottest: { value: 40.4, date: "2019-07-25" },
+    coldest: { value: -20.2, date: "2009-01-06" },
+    wettestDay: { value: 64.3, date: "2018-09-05" },
+  },
+  kortrijk: {
+    station: "Beitem",
+    meanC: 11.2,
+    rainMm: 781,
+    sunHours: 1939,
+    summerDays: 30,
+    tropicalDays: 6,
+    frostDays: 35,
+    wettest: { month: 11, mm: 92 },
+    driest: { month: 4, mm: 35 },
+    hottest: { value: 40.7, date: "2019-07-25" },
+    coldest: { value: -14.6, date: "2012-02-04" },
+    wettestDay: { value: 87.9, date: "2016-05-30" },
+  },
+  oostende: {
+    station: "Middelkerke",
+    meanC: 10.7,
+    summerDays: 15,
+    tropicalDays: 3,
+    frostDays: 36,
+    hottest: { value: 39.3, date: "2019-07-25" },
+    coldest: { value: -13.3, date: "2010-12-03" },
+  },
+  luik: {
+    station: "Bierset",
+    meanC: 10.9,
+    summerDays: 35,
+    tropicalDays: 7,
+    frostDays: 42,
+    hottest: { value: 39.5, date: "2019-07-25" },
+    coldest: { value: -15.5, date: "2009-01-07" },
+  },
+  charleroi: {
+    station: "Gosselies",
+    meanC: 10.7,
+    summerDays: 35,
+    tropicalDays: 7,
+    frostDays: 42,
+    hottest: { value: 40.4, date: "2019-07-25" },
+    coldest: { value: -16.7, date: "2012-02-04" },
+  },
+  namen: {
+    station: "Ernage",
+    meanC: 10.6,
+    rainMm: 799,
+    sunHours: 1676,
+    summerDays: 30,
+    tropicalDays: 6,
+    frostDays: 46,
+    wettest: { month: 12, mm: 83 },
+    driest: { month: 4, mm: 42 },
+    hottest: { value: 39.2, date: "2019-07-25" },
+    coldest: { value: -21.8, date: "2009-01-07" },
+    wettestDay: { value: 54.5, date: "2021-07-15" },
+  },
+  bergen: {
+    station: "Chièvres",
+    meanC: 11.0,
+    summerDays: 37,
+    tropicalDays: 7,
+    frostDays: 43,
+    hottest: { value: 40.4, date: "2019-07-25" },
+    coldest: { value: -14.8, date: "2009-01-07" },
+  },
+} satisfies Record<string, CityFigures>;
+
+export type BelgianCity = keyof typeof BELGIAN_FIGURES;

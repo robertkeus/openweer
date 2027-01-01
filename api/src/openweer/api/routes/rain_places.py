@@ -1,4 +1,4 @@
-"""GET /api/rain/places — the 2 h nowcast for the known Dutch cities in one call.
+"""GET /api/rain/places — the 2 h nowcast for the known cities in one call.
 
 Lets a page show "Droog tot 14:45" next to every city without a request per
 city. The radar file is parsed once; the result is reused until a new radar or
@@ -19,6 +19,7 @@ from openweer._logging import get_logger
 from openweer.api.dependencies import AppState, get_state, latest_radar_forecast_path
 from openweer.api.routes._chat_prompt import MAJOR_CITIES
 from openweer.api.routes.rain import RainSampleOut
+from openweer.api.routes.weather import MAX_STATION_KM
 from openweer.forecast.observations import latest_observation_path, nearest_station_observation
 from openweer.forecast.rain_2h import sample_rain_nowcasts
 from openweer.knmi.datasets import get_dataset
@@ -95,7 +96,8 @@ def _temperature(obs_path: Path | None, lat: float, lon: float) -> float | None:
     if obs_path is None:
         return None
     try:
-        return nearest_station_observation(obs_path, lat, lon).temperature_c
+        station = nearest_station_observation(obs_path, lat, lon)
     except Exception:
         log.exception("rain_places.temperature_failed")
         return None
+    return station.temperature_c if station.distance_km <= MAX_STATION_KM else None

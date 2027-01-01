@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barePath, langOf, localePath, translationsOf } from "./paths";
+import { LANGUAGES } from "./languages";
+import { barePath, langOf, localePath } from "./paths";
 
 describe("langOf", () => {
   it.each([
@@ -36,9 +37,9 @@ describe("localePath and barePath", () => {
 
   it("goes back to the Dutch address", () => {
     for (const path of ["/", "/kennis", "/locatie/muenchen"]) {
-      for (const t of translationsOf(path)) {
-        expect(langOf(t.path)).toBe(t.lang);
-        expect(barePath(t.path)).toBe(path);
+      for (const lang of LANGUAGES) {
+        expect(langOf(localePath(lang, path))).toBe(lang);
+        expect(barePath(localePath(lang, path))).toBe(path);
       }
     }
   });

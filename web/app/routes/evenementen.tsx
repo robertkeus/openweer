@@ -9,11 +9,12 @@ import { type Lang, markDutch } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
 import { langOf } from "~/i18n/paths";
+import { pageUrl } from "~/i18n/site";
 import { eventsTexts } from "~/i18n/texts/events";
 import { api, type ForecastResponse, type WeatherEvent } from "~/lib/api";
 import { formatEventRange } from "~/lib/event-seo";
 import { formatDate } from "~/lib/format";
-import { pageMeta, pageUrl, siteNodes } from "~/lib/seo";
+import { pageMeta, siteNodes } from "~/lib/seo";
 import { todayIso } from "~/lib/day";
 
 export function meta({ location }: Route.MetaArgs) {

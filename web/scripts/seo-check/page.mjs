@@ -1,15 +1,13 @@
 /** Checks on one page. Each returns [severity, message] pairs. */
 
-import { barePath, langOf, TRANSLATIONS } from "./language.mjs";
+import { barePath, homeOf, langOf, TRANSLATIONS } from "./language.mjs";
 
-const SITE = "https://openweer.nl";
-
-export function checkPage(path, page) {
+export function checkPage(path, page, base) {
   const { document: doc, status, robots } = page;
   if (status !== 200) return [["high", `answers with status ${status}`]];
   const text = visibleText(doc);
   return [
-    ...checkHead(doc, path, robots),
+    ...checkHead(doc, path, robots, base),
     ...checkHeadings(doc),
     ...checkImages(doc),
     ...checkJsonLd(doc, text),
@@ -26,7 +24,14 @@ function metaOf(doc, key, name) {
   return doc.querySelector(`meta[${key}="${name}"]`)?.content ?? "";
 }
 
-function checkHead(doc, path, robots) {
+export const canonicalOf = (doc) =>
+  doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "";
+
+/** Which cities are Belgian is up to the site; the rest has to agree with it. */
+const isBelgianCity = (doc) =>
+  /^https:\/\/openweer\.be\/locatie\//.test(canonicalOf(doc));
+
+function checkHead(doc, path, robots, base) {
   const found = [];
   const title = titleOf(doc);
   const description = descriptionOf(doc);
@@ -39,8 +44,8 @@ function checkHead(doc, path, robots) {
   const canonicals = [...doc.querySelectorAll('link[rel="canonical"]')];
   if (canonicals.length !== 1)
     found.push(["high", `${canonicals.length} canonical addresses`]);
-  else if (canonicals[0].getAttribute("href") !== SITE + path)
-    found.push(["high", `canonical is ${canonicals[0].getAttribute("href")}`]);
+  else if (canonicalOf(doc) !== homeOf(path, base, isBelgianCity(doc)) + path)
+    found.push(["high", `canonical is ${canonicalOf(doc)}`]);
   for (const name of ["title", "description", "url", "image", "type"])
     if (!metaOf(doc, "property", `og:${name}`))
       found.push(["medium", `no og:${name}`]);
@@ -54,6 +59,10 @@ function checkHead(doc, path, robots) {
 /** Every page names itself and its translations, and Dutch for all others. */
 function checkTranslations(doc, path) {
   const dutch = barePath(path);
+  const belgian = doc
+    .querySelector('link[rel="alternate"][hreflang="nl"]')
+    ?.getAttribute("href")
+    ?.startsWith("https://openweer.be/locatie/");
   const wanted = {
     nl: dutch,
     ...Object.fromEntries(
@@ -62,11 +71,16 @@ function checkTranslations(doc, path) {
         `/${lang}${dutch === "/" ? "" : dutch}`,
       ]),
     ),
+    ...(dutch === "/" ? { "nl-BE": dutch } : {}),
     "x-default": dutch,
   };
   return Object.entries(wanted).flatMap(([lang, address]) => {
     const link = doc.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
-    return link?.getAttribute("href") === SITE + address
+    const home =
+      lang === "nl-BE"
+        ? "https://openweer.be"
+        : homeOf(address, "https://openweer.nl", belgian);
+    return link?.getAttribute("href") === home + address
       ? []
       : [["high", `hreflang ${lang} is ${link?.getAttribute("href")}`]];
   });

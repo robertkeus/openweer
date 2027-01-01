@@ -40,7 +40,7 @@ def _local_hm(moment: datetime, zone: ZoneInfo = _AMSTERDAM_TZ) -> str:
 
 @dataclass(frozen=True, slots=True)
 class City:
-    """A named (lat, lon) used for the national rain snapshot."""
+    """A named (lat, lon) used for the rain snapshot of both countries."""
 
     name: str
     lat: float
@@ -61,6 +61,18 @@ MAJOR_CITIES: tuple[City, ...] = (
     City("Leeuwarden", 53.20, 5.79),
     City("Middelburg", 51.50, 3.61),
     City("Enschede", 52.22, 6.89),
+    City("Brussel", 50.85, 4.35),
+    City("Antwerpen", 51.22, 4.40),
+    City("Gent", 51.05, 3.72),
+    City("Brugge", 51.21, 3.22),
+    City("Leuven", 50.88, 4.70),
+    City("Hasselt", 50.93, 5.34),
+    City("Kortrijk", 50.83, 3.26),
+    City("Oostende", 51.23, 2.92),
+    City("Luik", 50.63, 5.57),
+    City("Charleroi", 50.41, 4.44),
+    City("Namen", 50.47, 4.87),
+    City("Bergen", 50.45, 3.95),
 )
 
 
@@ -233,7 +245,8 @@ def build_system_prompt(
         cursor_line = "De tijdslider staat op 'nu'."
     if ctx.language != "nl":
         cities_section = (
-            f"\nOther major Dutch cities (next 2h, driest first):\n{cities_block}\n"
+            "\nOther major cities in the Netherlands and Belgium (next 2h, driest first):\n"
+            f"{cities_block}\n"
             if cities_block
             else ""
         )
@@ -259,7 +272,8 @@ def build_system_prompt(
             f"{cities_section}"
         )
     cities_section_nl = (
-        f"\nAndere grote steden in Nederland (komende 2 uur, droogste eerst):\n{cities_block}\n"
+        "\nAndere grote steden in Nederland en België (komende 2 uur, droogste eerst):\n"
+        f"{cities_block}\n"
         if cities_block
         else ""
     )

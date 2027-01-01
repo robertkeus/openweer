@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -84,3 +86,21 @@ async def test_leaves_out_cities_without_radar_data(
     r = await client.get("/api/rain/places")
     assert r.status_code == 200
     assert r.json()["places"] == []
+
+
+@pytest.mark.parametrize(("distance_km", "expected"), [(60.0, 6.4), (90.0, None)])
+def test_leaves_out_the_temperature_of_a_station_too_far_away(
+    monkeypatch: pytest.MonkeyPatch, distance_km: float, expected: float | None
+) -> None:
+    """KNMI has no stations in Belgium, so the nearest can be a long way off."""
+    station = SimpleNamespace(temperature_c=6.4, distance_km=distance_km)
+    monkeypatch.setattr(rain_places, "nearest_station_observation", lambda *_: station)
+    assert rain_places._temperature(Path("obs.nc"), 50.47, 4.87) == expected
+
+
+def test_knows_the_same_cities_as_the_website() -> None:
+    source = Path(__file__).parents[2] / "web/app/lib/locations.ts"
+    web = re.findall(r'name: "([^"]+)",\s+lat: ([\d.]+),\s+lon: ([\d.]+)', source.read_text())
+    assert sorted((n, float(a), float(o)) for n, a, o in web) == sorted(
+        (c.name, c.lat, c.lon) for c in MAJOR_CITIES
+    )

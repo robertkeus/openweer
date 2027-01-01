@@ -4,7 +4,7 @@ This file is loaded automatically by Claude Code in every session for this repo.
 
 ## Identity
 - Product name: **OpenWeer** (not "buienradar"; local dir is named for legacy reasons).
-- Domain: **openweer.nl**.
+- Domains: **openweer.nl**, and **openweer.be** for Belgium.
 - Open-source weather platform for the Netherlands, powered by KNMI open data (CC-BY-4.0). Belgium, Germany and the United Kingdom are covered too; beyond KNMI's reach the radar, the forecast model (ICON-D2) and the weather stations are DWD's, and in the UK the Met Office's (forecast model: UKV).
 - Code license: MIT. Weather data: © KNMI and © Deutscher Wetterdienst (DWD), CC-BY-4.0, and © Met Office, CC-BY-SA-4.0 (attribution required in README and web app footer).
 
@@ -43,7 +43,7 @@ This file is loaded automatically by Claude Code in every session for this repo.
 - Performance budget: LCP < 1.5 s on 4G; TTI < 2.5 s. Lighthouse ≥ 95 across all categories.
 - A11y: WCAG 2.2 AA — all interactive elements keyboard-reachable, focus rings visible, ARIA labels on the map controls, prefers-reduced-motion disables animation.
 - Visual: clean Dutch design language (think NS, Rijksmuseum) — generous whitespace, restrained palette, one strong accent, system fonts or Inter.
-- The website is in Dutch, English, French and German; the language is in the address (`/en`, `/fr`, `/de`; Dutch has no prefix). Every text needs all four, see `web/app/i18n`. The apps are in Dutch and English.
+- The website is in Dutch, English, French and German; the language is in the address (`/en`, `/fr`, `/de`; Dutch has no prefix). openweer.be is the Belgian site on the same server: Dutch and French live there, English and German on openweer.nl (`web/app/i18n/site.ts`). Every text needs all four, see `web/app/i18n`. The apps are in Dutch and English.
 - Loading states are designed (skeletons, not spinners on the map; subtle progress on tile prefetch).
 - The radar slider is the hero element — must feel buttery (60 fps, snap to ticks, haptic on mobile).
 

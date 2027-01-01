@@ -1,6 +1,7 @@
 /** The radar page: what the answer's spot says, the guide and the AI app block. */
 
-import type { Texts } from "../languages";
+import type { Lang, Texts } from "../languages";
+import type { Site } from "../site";
 
 type Lines = readonly [string, string];
 
@@ -160,9 +161,9 @@ const en: HomeTexts = {
 };
 
 const fr: HomeTexts = {
-  title: "Radar de pluie gratuit et sans publicité | OpenWeer",
+  title: "Radar pluie Belgique, gratuit et sans pub | OpenWeer",
   description:
-    "Consultez le radar de pluie sans publicité ni compte, pour la Belgique et ses voisins. Voyez par cinq minutes s’il va pleuvoir dans les deux heures.",
+    "Consultez le radar de pluie en Belgique, sans publicité ni compte. Choisissez votre commune et voyez par cinq minutes s’il va pleuvoir dans les deux heures.",
   nowAt: (day, time) => `Maintenant, ${day} ${time}`,
   unknown: {
     headline: ["Pas encore", "connu ici."],
@@ -270,3 +271,21 @@ const de: HomeTexts = {
 };
 
 export const homeTexts: Texts<HomeTexts> = { nl, en, fr, de };
+
+type Intro = Pick<HomeTexts, "title" | "description"> & { intro: string };
+
+/** What the radar page of openweer.be says differently in Dutch. */
+const belgium: Intro = {
+  title: "Gratis regenradar zonder reclame voor België | OpenWeer",
+  description:
+    "Bekijk de regenradar voor België zonder reclame of account. Kies je gemeente en zie per vijf minuten hoe hard het er de komende twee uur kan regenen.",
+  intro:
+    "Met OpenWeer zie je gratis waar het regent in België, zonder account of app. De radarbeelden komen van het KNMI, het Nederlandse weerinstituut. Kies je gemeente en je ziet per vijf minuten hoe hard het er de komende twee uur kan regenen.",
+};
+
+/** How the radar page introduces itself, on this site and in this language. */
+export function introOf(lang: Lang, site: Site = "nl"): Intro {
+  if (lang === "nl" && site === "be") return belgium;
+  const { title, description, guide } = homeTexts[lang];
+  return { title, description, intro: guide.intro };
+}

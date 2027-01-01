@@ -45,8 +45,9 @@ beforeEach(reset);
 afterEach(reset);
 
 describe("CookieBanner", () => {
-  it("asks on openweer.nl and nowhere else", () => {
+  it("asks on our own sites and nowhere else", () => {
     expect(visit("localhost")).toBeUndefined();
+    expect(visit("openweer.be")).toBe("ask");
     expect(visit()).toBe("ask");
   });
 

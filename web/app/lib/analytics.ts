@@ -3,14 +3,14 @@
  * requested from Google and no cookie is set.
  *
  * The inline script in root.tsx sets `<html data-consent="ask|yes|no">` before
- * first paint, and only on openweer.nl: a local or self-hosted copy asks
+ * first paint, and only on our own sites: a local or self-hosted copy asks
  * nothing and measures nothing.
  */
 
 export type Consent = "yes" | "no";
 
 export const STORAGE_KEY = "openweer-analytics";
-const HOST = "openweer.nl";
+const HOSTS = ["openweer.nl", "openweer.be"];
 const MEASUREMENT_ID = "G-44XHTQJQE4";
 const COOKIES = ["_ga", `_ga_${MEASUREMENT_ID.slice(2)}`];
 const ONE_YEAR_S = 365 * 24 * 60 * 60;
@@ -22,14 +22,14 @@ declare global {
   }
 }
 
-export const CONSENT_SCRIPT = `(function(){if(location.hostname!=='${HOST}')return;var c;try{c=localStorage.getItem('${STORAGE_KEY}');}catch(e){}document.documentElement.dataset.consent=c==='yes'||c==='no'?c:'ask';})();`;
+export const CONSENT_SCRIPT = `(function(){if(${JSON.stringify(HOSTS)}.indexOf(location.hostname)<0)return;var c;try{c=localStorage.getItem('${STORAGE_KEY}');}catch(e){}document.documentElement.dataset.consent=c==='yes'||c==='no'?c:'ask';})();`;
 
 export function setConsent(choice: Consent): void {
   document.documentElement.dataset.consent = choice;
   window[`ga-disable-${MEASUREMENT_ID}`] = choice === "no";
   if (choice === "no") {
     for (const name of COOKIES)
-      document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${HOST}`;
+      document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${window.location.hostname}`;
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, choice);

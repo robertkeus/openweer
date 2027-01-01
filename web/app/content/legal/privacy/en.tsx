@@ -38,7 +38,7 @@ export const en: LegalText = {
       title: "What we do process",
       body: (
         <>
-          <h3>Website (openweer.nl)</h3>
+          <h3>Website (openweer.nl and openweer.be)</h3>
           <ul>
             <li>
               <strong>Server logs:</strong> our web server (nginx) temporarily

@@ -3,6 +3,7 @@
 import type { Article } from "~/content/kennis.server/article";
 import type { Term } from "~/content/kennis.server/glossary";
 import { type Lang, LANGUAGE } from "~/i18n/languages";
+import { pageUrl } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { siteTexts } from "~/i18n/texts/site";
 import {
@@ -12,7 +13,6 @@ import {
   faqNode,
   type MetaDescriptor,
   pageMeta,
-  pageUrl,
   publisherRef,
   SITE_URL,
   siteNodes,

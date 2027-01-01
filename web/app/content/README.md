@@ -9,7 +9,7 @@ What still has to be written is in [PLANNING.md](PLANNING.md).
 | ---------------------------- | ----------------------------------------------------------- |
 | Articles in `/kennis`        | `kennis.server/<slug>/`, listed in `kennis.server/index.ts` |
 | Words in `/kennis/begrippen` | `kennis.server/glossary/`                                   |
-| Climate of the twelve cities | `city-climate.server/`                                      |
+| Climate of the cities        | `city-climate.server/`                                      |
 | Privacy, terms, docs         | `legal/privacy/`, `legal/terms/`, `docs/`                   |
 | Events we checked ourselves  | `api/src/openweer/events/curated.json`                      |
 
@@ -34,7 +34,8 @@ The short texts of the site itself (buttons, labels, answers) are in `../i18n/te
 
 - Every number comes from a page you opened yourself, and that page is in `sources`. KNMI first,
   then other institutes (RIVM, Rijkswaterstaat, WMO, IPCC). No blogs, no other weather sites.
-- Do we calculate it ourselves from KNMI's daily values? Then the text says so.
+- Do we calculate it ourselves from the data of KNMI, or of KMI for Belgium? Then the text says so.
+  KMI wants its name right next to the figures.
 - Say what is uncertain, and what a figure does not show.
 - No made-up quotes, experts, reviews or experience. The author is OpenWeer.
 - Never copy sentences. KNMI's texts are its own; only its data is CC BY 4.0.

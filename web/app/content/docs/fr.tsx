@@ -7,7 +7,7 @@ const TOOLS = [
     "get_rain",
     "la pluie à un endroit : toutes les cinq minutes pour les deux prochaines heures, puis par heure",
   ],
-  ["get_rain_in_cities", "la pluie dans douze villes, pour comparer"],
+  ["get_rain_in_cities", "la pluie dans 24 villes, pour comparer"],
   ["get_current_weather", "les dernières mesures de la station la plus proche"],
   ["get_daily_forecast", "la prévision par jour, sur huit jours"],
   ["get_hourly_forecast", "la prévision par heure, jusqu’à huit jours"],
@@ -15,7 +15,7 @@ const TOOLS = [
 
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "la pluie à un endroit"],
-  ["/api/rain/places", "la pluie dans douze villes"],
+  ["/api/rain/places", "la pluie dans 24 villes"],
   ["/api/weather/52.37/4.89", "les dernières mesures"],
   ["/api/forecast/52.37/4.89", "la prévision par jour"],
   ["/api/forecast/52.37/4.89/hourly", "la prévision par heure"],

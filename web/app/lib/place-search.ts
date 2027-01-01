@@ -5,7 +5,7 @@ import type { Lang } from "~/i18n/languages";
 import { useLanguage } from "~/i18n/LanguageContext";
 import { placeTexts } from "~/i18n/texts/place";
 import { COVERAGE, isCovered } from "./geolocation";
-import { KNOWN_LOCATIONS, localName } from "./locations";
+import { KNOWN_LOCATIONS, localName, LOCATIONS } from "./locations";
 
 export interface PlaceSuggestion {
   key: string;
@@ -142,6 +142,9 @@ export function usePlaceSuggestions(query: string): {
     ).map((l) => ({
       key: l.slug,
       name: localName(l.name, lang),
+      detail: LOCATIONS.be.includes(l)
+        ? placeTexts[lang].country.be
+        : undefined,
       lat: l.lat,
       lon: l.lon,
     }));

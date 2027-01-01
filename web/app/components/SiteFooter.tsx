@@ -1,7 +1,9 @@
 import { useTexts } from "~/i18n/LanguageContext";
 import { Link } from "~/i18n/Link";
 import { LanguageSwitcher } from "~/i18n/LanguageSwitcher";
+import { useCountry } from "~/i18n/SiteContext";
 import { siteTexts } from "~/i18n/texts/site";
+import { DEFAULT_LOCATION } from "~/lib/locations";
 import { CookieSettings } from "./CookieBanner";
 
 const REPO = "https://github.com/robertkeus/OpenWeather";
@@ -15,14 +17,14 @@ interface Column {
   cookies?: true;
 }
 
-const columnsIn = ({ footer, menu }: FooterTexts): Column[] => [
+const columnsIn = ({ footer, menu }: FooterTexts, city: string): Column[] => [
   {
     title: footer.weather,
     links: [
       { label: menu.radar, to: "/" },
       { label: menu.events, to: "/evenementen" },
       { label: menu.knowledge, to: "/kennis" },
-      { label: footer.allPlaces, to: "/locatie/amsterdam#plaatsen" },
+      { label: footer.allPlaces, to: `/locatie/${city}#plaatsen` },
     ],
   },
   {
@@ -51,6 +53,7 @@ const LINK =
 export function SiteFooter() {
   const texts = useTexts(siteTexts);
   const t = texts.footer;
+  const city = DEFAULT_LOCATION[useCountry()].slug;
   return (
     <footer className="mt-auto overflow-hidden bg-deep text-on-deep">
       <div className="wrap grid gap-x-6 gap-y-10 pb-10 pt-8 lg:grid-cols-[1fr_204px_204px_204px] lg:pb-16 lg:pt-14">
@@ -121,7 +124,7 @@ export function SiteFooter() {
           aria-label={t.label}
           className="grid grid-cols-2 gap-x-4 gap-y-8 lg:col-span-3 lg:grid-cols-3 lg:gap-x-6"
         >
-          {columnsIn(texts).map((c) => (
+          {columnsIn(texts, city).map((c) => (
             <div key={c.title}>
               <h2 className="label pb-1 text-deep-muted lg:pb-2.5">
                 {c.title}

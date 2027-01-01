@@ -4,6 +4,7 @@
  *
  *   npm run seo-check                          the build on http://localhost:3000
  *   npm run seo-check -- https://openweer.nl   the live site
+ *   npm run seo-check -- http://be.localhost:3000   the Belgian site
  *   npm run seo-check -- --buiten              also open the links to other sites
  *
  * Exit code 1 when something of high or medium weight is wrong. It doesn't
@@ -29,7 +30,7 @@ const pages = await crawl(base.replace(/\/$/, ""));
 const { found: copies, shares } = checkUnique(pages);
 const found = [
   ...[...pages].flatMap(([path, page]) =>
-    checkPage(path, page).map(([weight, text]) => [weight, path, text]),
+    checkPage(path, page, base).map(([weight, text]) => [weight, path, text]),
   ),
   ...checkLinks(pages),
   ...checkDoubles(pages),

@@ -20,3 +20,4 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://openweer.nl/sitemap.xml
+Sitemap: https://openweer.be/sitemap.xml

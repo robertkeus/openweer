@@ -4,16 +4,21 @@
  */
 
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
+import { useCountry } from "~/i18n/SiteContext";
 import { homeTexts } from "~/i18n/texts/home";
 import { placeTexts } from "~/i18n/texts/place";
 import type { PlacesResponse } from "~/lib/api";
 import { shortAnswer } from "~/lib/answer";
+import { type Country, localName } from "~/lib/locations";
 import { useGeolocation } from "~/lib/use-geolocation";
 import { HEADLINE } from "./AnswerBlock";
 import { Icon } from "./icons";
 import type { SelectedPlace } from "./PlaceSearch";
 
-const EXAMPLES = ["Amsterdam", "Utrecht", "Rotterdam"];
+const EXAMPLES: Readonly<Record<Country, readonly string[]>> = {
+  nl: ["Amsterdam", "Utrecht", "Rotterdam"],
+  be: ["Brussel", "Gent", "Luik"],
+};
 
 interface Props {
   places: PlacesResponse | null;
@@ -25,7 +30,7 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
   const lang = useLanguage();
   const t = useTexts(homeTexts).first;
   const { resolving, error, resolve } = useGeolocation(onSelect);
-  const examples = EXAMPLES.flatMap(
+  const examples = EXAMPLES[useCountry()].flatMap(
     (name) => places?.places.find((p) => p.name === name) ?? [],
   );
   return (
@@ -64,11 +69,15 @@ export function FirstVisit({ places, onSelect, onSearch }: Props) {
               <button
                 type="button"
                 onClick={() =>
-                  onSelect({ name: p.name, lat: p.lat, lon: p.lon })
+                  onSelect({
+                    name: localName(p.name, lang),
+                    lat: p.lat,
+                    lon: p.lon,
+                  })
                 }
                 className="flex h-[43px] w-full cursor-pointer items-center justify-between hover:underline"
               >
-                <span>{p.name}</span>
+                <span>{localName(p.name, lang)}</span>
                 <span className="font-medium">
                   {shortAnswer(p.samples, lang)}
                 </span>
