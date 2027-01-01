@@ -324,5 +324,5 @@ def test_build_system_prompt_omits_cities_section_when_block_missing() -> None:
 def test_build_system_prompt_english_includes_cities_block() -> None:
     block = "- Amsterdam: dry\n- Rotterdam: peak 2.4 mm/h, total 1.2 mm"
     p = build_system_prompt(_ctx(language="en"), cities_block=block)
-    assert "Other major cities in the Netherlands, Belgium and Germany" in p
+    assert "Other major cities in the Netherlands, Belgium, Germany and the UK" in p
     assert "Rotterdam" in p
