@@ -21,9 +21,9 @@ import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
 import { LanguageContext, useLanguage, useTexts } from "./i18n/LanguageContext";
 import { LANGUAGE } from "./i18n/languages";
-import { barePath, langOf, localePath } from "./i18n/paths";
-import { isServedOn, pageUrl, siteOf } from "./i18n/site";
-import { SiteContext } from "./i18n/SiteContext";
+import { barePath } from "./i18n/paths";
+import { hrefOn, langOfPage, langOn, pageUrl, siteOf } from "./i18n/site";
+import { SiteContext, useSite } from "./i18n/SiteContext";
 import { siteTexts } from "./i18n/texts/site";
 import { CONSENT_SCRIPT } from "./lib/analytics";
 import { APP_LINK_SCRIPT } from "./lib/app-link";
@@ -36,8 +36,8 @@ export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: "/manifest.webmanifest" },
 ];
 
-export const meta: Route.MetaFunction = ({ location }) => {
-  const lang = langOf(location.pathname);
+export const meta: Route.MetaFunction = ({ location, matches }) => {
+  const lang = langOfPage({ location, matches });
   const { title, description } = siteTexts[lang];
   return [
     { title },
@@ -50,17 +50,17 @@ export const meta: Route.MetaFunction = ({ location }) => {
 };
 
 /**
- * One address per page: /kennis/ goes to /kennis for good, and openweer.nl/fr
- * to openweer.be/fr.
+ * One address per page: /kennis/ goes to /kennis for good, openweer.nl/fr to
+ * openweer.be/fr, and openregenradar.de/de to openregenradar.de.
  */
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const path = withoutTrailingSlash(url.pathname);
   const site = siteOf(url.hostname);
-  const lang = langOf(path);
+  const lang = langOn(site, path);
   const page = barePath(path);
   // A data request comes from a page that is already open; it has no address.
-  if (!path.endsWith(".data") && !isServedOn(site, lang, page))
+  if (!path.endsWith(".data") && hrefOn(site, lang, page) !== path)
     throw redirect(pageUrl(lang, page, site) + url.search, 301);
   if (path !== url.pathname) throw redirect(`${path}${url.search}`, 301);
   return { site };
@@ -70,8 +70,8 @@ export function loader({ request }: Route.LoaderArgs) {
 export const shouldRevalidate = () => false;
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const lang = langOf(useLocation().pathname);
   const site = useRouteLoaderData<typeof loader>("root")?.site ?? "copy";
+  const lang = langOn(site, useLocation().pathname);
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
@@ -120,6 +120,7 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const lang = useLanguage();
+  const site = useSite();
   const t = useTexts(siteTexts).error;
   let title = t.wrong;
   let detail = t.unexpected;
@@ -158,7 +159,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           </p>
           <div className="grid gap-6">
             <p>{detail}</p>
-            <a href={localePath(lang, "/")} className="btn">
+            <a href={hrefOn(site, lang, "/")} className="btn">
               {t.toRadar}
               <Icon name="ArrowRight" className="size-[18px]" />
             </a>

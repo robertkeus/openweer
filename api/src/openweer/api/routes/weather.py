@@ -85,7 +85,7 @@ async def weather(
     lat: LatPath,
     lon: LonPath,
 ) -> WeatherResponse:
-    found = await asyncio.to_thread(_nearest, state.settings.data_dir, lat, lon)
+    found = await asyncio.to_thread(nearest_stations, state.settings.data_dir, lat, lon)
     if not found:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -117,7 +117,7 @@ async def _expected_clouds(lat: float, lon: float) -> float | None:
     return None
 
 
-def _nearest(data_dir: Path, lat: float, lon: float) -> dict[Network, StationObservation]:
+def nearest_stations(data_dir: Path, lat: float, lon: float) -> dict[Network, StationObservation]:
     """The nearest station of each network that has measurements."""
     found: dict[Network, StationObservation] = {}
     nc_path = latest_observation_path(

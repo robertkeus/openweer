@@ -18,6 +18,7 @@ import type { SelectedPlace } from "./PlaceSearch";
 const EXAMPLES: Readonly<Record<Country, readonly string[]>> = {
   nl: ["Amsterdam", "Utrecht", "Rotterdam"],
   be: ["Brussel", "Gent", "Luik"],
+  de: ["Berlijn", "Hamburg", "München"],
 };
 
 interface Props {

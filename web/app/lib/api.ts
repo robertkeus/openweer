@@ -6,6 +6,7 @@
  */
 
 import { z } from "zod";
+import { LANGUAGES } from "~/i18n/languages";
 
 // Zod compiles schemas with `new Function`, which our CSP blocks.
 z.config({ jitless: true });
@@ -230,8 +231,14 @@ const FaqItemSchema = z.object({
   answer: z.string(),
 });
 
+const EventTextSchema = z.object({
+  description: z.string(),
+  faq: z.array(FaqItemSchema),
+});
+
 const EventHistorySchema = z.object({
   station: z.string(),
+  source: z.enum(["KNMI", "DWD", "RMI"]).default("KNMI"),
   basis: z.enum(["date", "easter"]),
   avg_max_c: z.number(),
   dry_days_pct: z.number(),
@@ -242,6 +249,9 @@ const EventHistorySchema = z.object({
 export const EventSchema = z.object({
   slug: z.string(),
   name: z.string(),
+  // The API sent neither of these before 2027; those events are all Dutch.
+  name_lang: z.enum(LANGUAGES).default("nl"),
+  country: z.enum(["nl", "be", "de", "gb"]).default("nl"),
   kind: EventKindSchema,
   start_date: z.string(),
   end_date: z.string(),
@@ -258,6 +268,15 @@ export const EventSchema = z.object({
   // working next to an API that doesn't send them yet.
   source_url: z.string().nullish(),
   checked_at: z.string().nullish(),
+  // The description and questions in the other languages.
+  translations: z
+    .object({
+      nl: EventTextSchema.optional(),
+      en: EventTextSchema.optional(),
+      fr: EventTextSchema.optional(),
+      de: EventTextSchema.optional(),
+    })
+    .default({}),
   history: EventHistorySchema.nullish(),
 });
 
@@ -268,6 +287,7 @@ export const EventsResponseSchema = z.object({
 export type EventKind = z.infer<typeof EventKindSchema>;
 export type FaqItem = z.infer<typeof FaqItemSchema>;
 export type WeatherEvent = z.infer<typeof EventSchema>;
+export type EventCountry = WeatherEvent["country"];
 export type EventHistory = z.infer<typeof EventHistorySchema>;
 export type EventsResponse = z.infer<typeof EventsResponseSchema>;
 

@@ -52,7 +52,7 @@ describe("the languages of a page", () => {
     ["nl", "https://openweer.nl/kennis", "nl_NL"],
     ["en", "https://openweer.nl/en/kennis", "en_GB"],
     ["fr", "https://openweer.be/fr/kennis", "fr_BE"],
-    ["de", "https://openweer.nl/de/kennis", "de_DE"],
+    ["de", "https://openregenradar.de/kennis", "de_DE"],
   ] as const)("has its own canonical in %s", (lang, url, locale) => {
     const meta = metaIn(lang, "/kennis");
     expect(meta.find((m) => m.rel === "canonical")?.href).toBe(url);
@@ -66,7 +66,7 @@ describe("the languages of a page", () => {
       ["nl", "https://openweer.nl/"],
       ["en", "https://openweer.nl/en"],
       ["fr", "https://openweer.be/fr"],
-      ["de", "https://openweer.nl/de"],
+      ["de", "https://openregenradar.de/"],
       ["nl-BE", "https://openweer.be/"],
       ["x-default", "https://openweer.nl/"],
     ]);

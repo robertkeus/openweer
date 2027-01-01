@@ -7,7 +7,7 @@ const TOOLS = [
     "get_rain",
     "regen op een plek: per vijf minuten voor de komende twee uur, daarna per uur",
   ],
-  ["get_rain_in_cities", "regen in 24 steden, om plaatsen te vergelijken"],
+  ["get_rain_in_cities", "regen in 40 steden, om plaatsen te vergelijken"],
   [
     "get_current_weather",
     "de laatste metingen van het dichtstbijzijnde station",
@@ -18,7 +18,7 @@ const TOOLS = [
 
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "regen op een plek"],
-  ["/api/rain/places", "regen in 24 steden"],
+  ["/api/rain/places", "regen in 40 steden"],
   ["/api/weather/52.37/4.89", "de laatste metingen"],
   ["/api/forecast/52.37/4.89", "de verwachting per dag"],
   ["/api/forecast/52.37/4.89/hourly", "de verwachting per uur"],

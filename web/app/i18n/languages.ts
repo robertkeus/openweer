@@ -20,9 +20,9 @@ export const LANGUAGE: Record<Lang, Language> = {
   de: { name: "Deutsch", locale: "de-DE", openGraph: "de_DE" },
 };
 
-/** Marks text that stays Dutch, such as an event's name, on a page that isn't. */
-export function markDutch(page: Lang): { lang?: "nl" } {
-  return page === "nl" ? {} : { lang: "nl" };
+/** Marks text in another language than its page, such as an event's name. */
+export function markLang(page: Lang, text: Lang): { lang?: Lang } {
+  return page === text ? {} : { lang: text };
 }
 
 /** One set of texts per language; a missing language or key is a type error. */

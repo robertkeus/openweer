@@ -1,32 +1,45 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { Route } from "./+types/evenementen";
-import { EventWeather } from "~/components/EventWeather";
+import { daysUntil, EventList } from "~/components/EventList";
 import { Icon } from "~/components/icons";
 import { JsonLd } from "~/components/JsonLd";
 import { SiteFooter } from "~/components/SiteFooter";
 import { SiteHeader } from "~/components/SiteHeader";
-import { type Lang, markDutch } from "~/i18n/languages";
+import type { Lang } from "~/i18n/languages";
 import { useLanguage, useTexts } from "~/i18n/LanguageContext";
-import { Link } from "~/i18n/Link";
-import { langOf } from "~/i18n/paths";
-import { pageUrl } from "~/i18n/site";
+import { countryOf, langOfPage, siteOf } from "~/i18n/site";
+import { useCountry } from "~/i18n/SiteContext";
 import { eventsTexts } from "~/i18n/texts/events";
-import { api, type ForecastResponse, type WeatherEvent } from "~/lib/api";
-import { formatEventRange } from "~/lib/event-seo";
-import { formatDate } from "~/lib/format";
+import { placeTexts } from "~/i18n/texts/place";
+import {
+  api,
+  type EventCountry,
+  type ForecastResponse,
+  type WeatherEvent,
+} from "~/lib/api";
+import { eventUrl } from "~/lib/event-seo";
 import { pageMeta, siteNodes } from "~/lib/seo";
 import { todayIso } from "~/lib/day";
 
-export function meta({ location }: Route.MetaArgs) {
-  const lang = langOf(location.pathname);
-  const { title, description } = eventsTexts[lang];
-  return pageMeta({ title, description, path: "/evenementen", lang });
+export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+  const lang = langOfPage({ location, matches });
+  const site = loaderData?.site ?? "copy";
+  const country = countryOf(site, lang);
+  return pageMeta({
+    title: eventsTexts[lang].title(country),
+    description: eventsTexts[lang].description(country),
+    path: "/evenementen",
+    lang,
+    site,
+  });
 }
 
 /** The forecast reaches this far; later events show how long it still takes. */
 const FORECAST_DAYS = 8;
 
-export async function loader() {
+const COUNTRIES: readonly EventCountry[] = ["nl", "gb", "be", "de"];
+
+export async function loader({ request }: Route.LoaderArgs) {
   const { events } = await api.events().catch(() => ({ events: [] }));
   const today = todayIso();
   const soon = events.filter((e) => daysUntil(e, today) < FORECAST_DAYS);
@@ -38,7 +51,19 @@ export async function loader() {
       ],
     ),
   );
-  return { events, today, forecasts: Object.fromEntries(forecasts) };
+  return {
+    site: siteOf(new URL(request.url).hostname),
+    // The texts are for the event's own page; here they would only weigh.
+    events: events.map((e) => ({
+      ...e,
+      description_nl: null,
+      faq: [],
+      translations: {},
+      history: null,
+    })),
+    today,
+    forecasts: Object.fromEntries(forecasts),
+  };
 }
 
 const FILTERS = [
@@ -58,20 +83,25 @@ const FILTERS = [
 ] as const;
 
 export default function Evenementen({ loaderData }: Route.ComponentProps) {
-  const { events, today, forecasts } = loaderData;
+  const { site, events, today, forecasts } = loaderData;
   const lang = useLanguage();
   const t = useTexts(eventsTexts);
+  const countries = useTexts(placeTexts).country;
+  const home = useCountry();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
-  const months = useMemo(() => {
-    const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
-    return groupByMonth(events.filter(active.match), lang);
-  }, [events, filter, lang]);
+  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
+  const shown = events.filter(active.match);
+  const inCountry = (country: EventCountry) =>
+    shown.filter((e) => e.country === country);
+  const abroad = COUNTRIES.filter(
+    (country) => country !== home && inCountry(country).length > 0,
+  );
 
   return (
     <>
       <SiteHeader active="evenementen" />
       <main className="wrap pb-12 lg:pb-[120px]">
-        <JsonLd nodes={[...siteNodes(lang), itemList(events, lang)]} />
+        <JsonLd nodes={[...siteNodes(lang, site), itemList(events, lang)]} />
         <div className="grid gap-[18px] pb-9 pt-6 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_432px] lg:items-end lg:gap-6 lg:pb-20 lg:pt-[72px]">
           <h1 className="display text-[min(56px,14vw)] lg:text-[min(132px,9.2vw)] lg:leading-[0.96]">
             {t.heading[0]}
@@ -79,7 +109,7 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
             {t.heading[1]}
           </h1>
           <div className="grid justify-items-start gap-[18px] lg:gap-6 lg:pb-3.5">
-            <p>{t.intro}</p>
+            <p>{t.intro(home)}</p>
             <fieldset className="flex border border-ink">
               <legend className="sr-only">{t.show}</legend>
               {FILTERS.map((f) => (
@@ -101,93 +131,38 @@ export default function Evenementen({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
 
-        {months.length === 0 ? (
+        {inCountry(home).length === 0 ? (
           <p className="border-t border-ink pt-6 text-muted">{t.empty}</p>
         ) : null}
-        <div className="grid gap-7 lg:gap-14">
-          {months.map(([month, monthEvents]) => (
-            <section
-              key={month}
-              aria-label={month}
-              className="lg:grid lg:grid-cols-[90px_minmax(0,1fr)] lg:gap-6"
-            >
-              <h2 className="label pb-2 first-letter:uppercase lg:border-t lg:border-ink lg:pt-3.5">
-                {month}
-              </h2>
-              <ul className="border-t border-ink">
-                {monthEvents.map((event) => (
-                  <li
-                    key={event.slug}
-                    className="border-t border-line first:border-0"
-                  >
-                    <Link
-                      to={`/evenement/${event.slug}`}
-                      className="group grid gap-1 py-3.5 lg:min-h-[75px] lg:grid-cols-[minmax(0,1fr)_130px_130px_130px_20px] xl:grid-cols-[432px_204px_204px_1fr_20px] lg:items-center lg:gap-6 lg:py-2"
-                    >
-                      <span
-                        {...markDutch(lang)}
-                        className="title text-[22px] group-hover:underline xl:text-[28px]"
-                      >
-                        {event.name}
-                      </span>
-                      <span className="text-sm text-muted tabular-nums lg:text-ink">
-                        {formatEventRange(
-                          event.start_date,
-                          event.end_date,
-                          lang,
-                        )}
-                        <span className="lg:hidden">
-                          {event.municipality ? `, ${event.municipality}` : ""}
-                        </span>
-                      </span>
-                      <span className="hidden text-sm lg:block">
-                        {event.municipality}
-                      </span>
-                      <EventWeather
-                        event={event}
-                        forecast={forecasts[event.slug] ?? null}
-                        daysUntil={daysUntil(event, today)}
-                      />
-                      <Icon
-                        name="ArrowRight"
-                        className="hidden size-5 transition-transform duration-150 group-hover:translate-x-1 lg:block"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <EventList
+          events={inCountry(home)}
+          forecasts={forecasts}
+          today={today}
+        />
+        {abroad.map((country) => (
+          <details
+            key={country}
+            className="group/country mt-7 border-t border-ink lg:mt-14"
+          >
+            <summary className="title flex h-[68px] cursor-pointer list-none items-center justify-between text-[22px] hover:underline lg:h-[84px] xl:text-[28px] [&::-webkit-details-marker]:hidden">
+              {countries[country]}
+              <Icon
+                name="ChevronDown"
+                className="size-5 group-open/country:rotate-180"
+              />
+            </summary>
+            <EventList
+              events={inCountry(country)}
+              forecasts={forecasts}
+              today={today}
+            />
+          </details>
+        ))}
         <p className="label pt-10 text-muted lg:pt-14">{t.credit}</p>
       </main>
       <SiteFooter />
     </>
   );
-}
-
-function daysUntil(event: WeatherEvent, today: string): number {
-  return Math.round(
-    (Date.parse(event.start_date) - Date.parse(today)) / 86_400_000,
-  );
-}
-
-/** [["juli 2026", [...]], ...] in chronological order. */
-function groupByMonth(
-  events: WeatherEvent[],
-  lang: Lang,
-): [string, WeatherEvent[]][] {
-  const groups = new Map<string, WeatherEvent[]>();
-  for (const event of events) {
-    const label = formatDate(new Date(`${event.start_date}T12:00:00`), lang, {
-      month: "long",
-      year: "numeric",
-    });
-    const list = groups.get(label) ?? [];
-    list.push(event);
-    groups.set(label, list);
-  }
-  return [...groups.entries()];
 }
 
 function itemList(events: WeatherEvent[], lang: Lang): object {
@@ -197,7 +172,7 @@ function itemList(events: WeatherEvent[], lang: Lang): object {
       "@type": "ListItem",
       position: i + 1,
       name: event.name,
-      url: pageUrl(lang, `/evenement/${event.slug}`),
+      url: eventUrl(event, lang),
     })),
   };
 }

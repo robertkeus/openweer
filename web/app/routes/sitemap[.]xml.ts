@@ -21,6 +21,8 @@ interface Entry {
   path: string;
   /** Only for pages whose text has a real date; live weather has none. */
   modified?: string;
+  /** The site of an event's country; the path doesn't tell. */
+  home?: Site;
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -60,16 +62,17 @@ function eventEntry(event: WeatherEvent): Entry {
   return {
     path: `/evenement/${event.slug}`,
     modified: event.source_url ? event.updated_at.slice(0, 10) : undefined,
+    home: event.country === "be" ? "be" : "nl",
   };
 }
 
 /** One <url> per language, each naming all of them, as Google asks. */
-function toXml({ path, modified }: Entry, site: Site): string[] {
+function toXml({ path, modified, home }: Entry, site: Site): string[] {
   const lastmod = modified ? `<lastmod>${modified}</lastmod>` : "";
-  const links = alternatesOf(path)
+  const links = alternatesOf(path, home)
     .map(({ lang, href }) => alternate(lang, escapeXml(href)))
     .join("");
-  return LANGUAGES.map((lang) => pageUrl(lang, path, site))
+  return LANGUAGES.map((lang) => pageUrl(lang, path, home ?? site))
     .filter((url) => site === "copy" || url.startsWith(ORIGIN[site]))
     .map(
       (url) => `  <url><loc>${escapeXml(url)}</loc>${lastmod}${links}</url>`,

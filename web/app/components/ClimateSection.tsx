@@ -4,6 +4,8 @@ import { placeTexts } from "~/i18n/texts/place";
 import type { CityClimate } from "~/content/city-climate.server";
 import { Pair, SectionHead } from "./parts";
 
+const OPEN_DATA = { be: "opendata.meteo.be", de: "opendata.dwd.de" } as const;
+
 /** What is normal in a city, next to the weather of now. */
 export function ClimateSection({
   climate,
@@ -34,12 +36,12 @@ export function ClimateSection({
               </Link>
             ) : (
               <a
-                href="https://opendata.meteo.be"
+                href={`https://${OPEN_DATA[climate.country]}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="link"
               >
-                opendata.meteo.be
+                {OPEN_DATA[climate.country]}
               </a>
             )}
           </p>

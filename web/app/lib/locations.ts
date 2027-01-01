@@ -1,7 +1,7 @@
 /**
- * The cities with a page of their own, in the Netherlands and Belgium. The API
- * knows the same list (api/routes/_chat_prompt.py); any other place is found
- * through Nominatim.
+ * The cities with a page of their own, in the Netherlands, Belgium and Germany.
+ * Names are Dutch; localName has the others. The API knows the same list
+ * (api/routes/_chat_prompt.py); any other place is found through Nominatim.
  */
 
 import type { Lang } from "~/i18n/languages";
@@ -13,7 +13,8 @@ export interface Location {
   lon: number;
 }
 
-export type Country = "nl" | "be";
+/** Each has a site of its own, see i18n/site.ts. */
+export type Country = "nl" | "be" | "de";
 
 const AMSTERDAM: Location = {
   slug: "amsterdam",
@@ -29,10 +30,18 @@ const BRUSSELS: Location = {
   lon: 4.35,
 };
 
+const BERLIN: Location = {
+  slug: "berlin",
+  name: "Berlijn",
+  lat: 52.52,
+  lon: 13.4,
+};
+
 /** Where the radar looks until someone chooses a place. */
 export const DEFAULT_LOCATION: Readonly<Record<Country, Location>> = {
   nl: AMSTERDAM,
   be: BRUSSELS,
+  de: BERLIN,
 };
 
 export const LOCATIONS: Readonly<Record<Country, readonly Location[]>> = {
@@ -64,23 +73,38 @@ export const LOCATIONS: Readonly<Record<Country, readonly Location[]>> = {
     { slug: "namen", name: "Namen", lat: 50.47, lon: 4.87 },
     { slug: "bergen", name: "Bergen", lat: 50.45, lon: 3.95 },
   ],
+  de: [
+    BERLIN,
+    { slug: "hamburg", name: "Hamburg", lat: 53.55, lon: 9.99 },
+    { slug: "muenchen", name: "München", lat: 48.14, lon: 11.58 },
+    { slug: "koeln", name: "Keulen", lat: 50.94, lon: 6.96 },
+    { slug: "frankfurt", name: "Frankfurt", lat: 50.11, lon: 8.68 },
+    { slug: "stuttgart", name: "Stuttgart", lat: 48.78, lon: 9.18 },
+    { slug: "duesseldorf", name: "Düsseldorf", lat: 51.23, lon: 6.78 },
+    { slug: "leipzig", name: "Leipzig", lat: 51.34, lon: 12.37 },
+    { slug: "dortmund", name: "Dortmund", lat: 51.51, lon: 7.47 },
+    { slug: "essen", name: "Essen", lat: 51.46, lon: 7.01 },
+    { slug: "bremen", name: "Bremen", lat: 53.08, lon: 8.81 },
+    { slug: "dresden", name: "Dresden", lat: 51.05, lon: 13.74 },
+    { slug: "hannover", name: "Hannover", lat: 52.37, lon: 9.73 },
+    { slug: "nuernberg", name: "Neurenberg", lat: 49.45, lon: 11.08 },
+    { slug: "muenster", name: "Münster", lat: 51.96, lon: 7.63 },
+    { slug: "freiburg", name: "Freiburg", lat: 48, lon: 7.85 },
+  ],
 };
 
 export const KNOWN_LOCATIONS: readonly Location[] = [
   ...LOCATIONS.nl,
   ...LOCATIONS.be,
+  ...LOCATIONS.de,
 ];
-
-const BELGIAN_PATHS: ReadonlySet<string> = new Set(
-  LOCATIONS.be.map((l) => `/locatie/${l.slug}`),
-);
 
 /** Whether this is the address of a Belgian city: "/locatie/gent". */
 export function isBelgianPlace(path: string): boolean {
-  return BELGIAN_PATHS.has(path);
+  return countryOfPlace(path.replace(/^\/locatie\//, "")) === "be";
 }
 
-/** Cities with a name of their own in another language. */
+/** Cities and stations with a name of their own in another language. */
 const LOCAL_NAMES: Readonly<Record<string, Partial<Record<Lang, string>>>> = {
   "Den Haag": { en: "The Hague", fr: "La Haye" },
   Groningen: { fr: "Groningue" },
@@ -95,11 +119,35 @@ const LOCAL_NAMES: Readonly<Record<string, Partial<Record<Lang, string>>>> = {
   Luik: { en: "Liège", fr: "Liège", de: "Lüttich" },
   Namen: { en: "Namur", fr: "Namur", de: "Namur" },
   Bergen: { en: "Mons", fr: "Mons", de: "Mons" },
+  Berlijn: { en: "Berlin", fr: "Berlin", de: "Berlin" },
+  Hamburg: { fr: "Hambourg" },
+  München: { en: "Munich", fr: "Munich" },
+  Keulen: { en: "Cologne", fr: "Cologne", de: "Köln" },
+  Frankfurt: { fr: "Francfort" },
+  Bremen: { fr: "Brême" },
+  Dresden: { fr: "Dresde" },
+  Hannover: { en: "Hanover", fr: "Hanovre" },
+  Neurenberg: { en: "Nuremberg", fr: "Nuremberg", de: "Nürnberg" },
+  Freiburg: { fr: "Fribourg-en-Brisgau" },
+  // Weather stations, next to events.
+  Ukkel: { en: "Uccle", fr: "Uccle", de: "Uccle" },
+  Zeebrugge: { fr: "Zeebruges" },
 };
 
 /** What a language calls a place; the Dutch name when it has no other. */
 export function localName(name: string, lang: Lang): string {
   return LOCAL_NAMES[name]?.[lang] ?? name;
+}
+
+const COUNTRY_OF: ReadonlyMap<string, Country> = new Map(
+  (["nl", "be", "de"] as const).flatMap((country) =>
+    LOCATIONS[country].map((l) => [l.slug, country] as const),
+  ),
+);
+
+/** The country of a city with a page of its own. */
+export function countryOfPlace(slug: string): Country | undefined {
+  return COUNTRY_OF.get(slug);
 }
 
 const BY_SLUG: ReadonlyMap<string, Location> = new Map(

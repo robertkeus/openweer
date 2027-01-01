@@ -5,7 +5,7 @@
  */
 
 import { DEFAULT_LANG, type Lang, LANGUAGE, LANGUAGES } from "~/i18n/languages";
-import { ORIGIN, pageUrl, type Site } from "~/i18n/site";
+import { hasBelgianVersion, ORIGIN, pageUrl, type Site } from "~/i18n/site";
 import { siteTexts } from "~/i18n/texts/site";
 
 export const SITE_URL = ORIGIN.nl;
@@ -29,7 +29,7 @@ interface PageSeo {
   path: string;
   lang: Lang;
   type?: "website" | "article";
-  /** Only for the radar page, which openweer.be has a version of its own of. */
+  /** For pages openweer.be has a version of its own of, and Belgian events. */
   site?: Site;
 }
 
@@ -40,15 +40,19 @@ function localeOf(lang: Lang, site?: Site): string {
 
 /**
  * The page in every language, wherever it lives; Dutch is for readers of any
- * other one. Every version has to name all of them, so this knows no site.
+ * other one. Every version has to name all of them, whatever site it is on, so
+ * `site` only counts for a page that lives on a single one: an event's.
  */
-export function alternatesOf(path: string): { lang: string; href: string }[] {
+export function alternatesOf(
+  path: string,
+  site?: Site,
+): { lang: string; href: string }[] {
+  const onBoth = hasBelgianVersion(path);
+  const home = onBoth ? "nl" : site;
   return [
-    ...LANGUAGES.map((lang) => ({ lang, href: pageUrl(lang, path) })),
-    ...(path === "/"
-      ? [{ lang: "nl-BE", href: pageUrl("nl", path, "be") }]
-      : []),
-    { lang: "x-default", href: pageUrl(DEFAULT_LANG, path) },
+    ...LANGUAGES.map((lang) => ({ lang, href: pageUrl(lang, path, home) })),
+    ...(onBoth ? [{ lang: "nl-BE", href: pageUrl("nl", path, "be") }] : []),
+    { lang: "x-default", href: pageUrl(DEFAULT_LANG, path, home) },
   ];
 }
 
@@ -60,7 +64,7 @@ export function pageMeta(page: PageSeo): MetaDescriptor[] {
     { title: page.title },
     { name: "description", content: page.description },
     { tagName: "link", rel: "canonical", href: url },
-    ...alternatesOf(page.path).map(({ lang: hrefLang, href }) => ({
+    ...alternatesOf(page.path, page.site).map(({ lang: hrefLang, href }) => ({
       tagName: "link",
       rel: "alternate",
       hrefLang,
@@ -152,14 +156,18 @@ export interface Crumb {
   path: string;
 }
 
-export function breadcrumbNode(crumbs: readonly Crumb[], lang: Lang): object {
+export function breadcrumbNode(
+  crumbs: readonly Crumb[],
+  lang: Lang,
+  site?: Site,
+): object {
   return {
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((crumb, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: crumb.name,
-      item: pageUrl(lang, crumb.path),
+      item: pageUrl(lang, crumb.path, site),
     })),
   };
 }

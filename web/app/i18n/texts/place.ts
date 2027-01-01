@@ -1,6 +1,7 @@
 /** Finding a place, and the page of one city. */
 
 import type { GeolocationProblem } from "~/lib/geolocation";
+import type { Country } from "~/lib/locations";
 import type { Texts } from "../languages";
 
 interface PlaceTexts {
@@ -11,19 +12,19 @@ interface PlaceTexts {
   searching: string;
   notFound: string;
   unknown: string;
-  /** Places at home need no country. */
-  country: { be: string; de: string; gb: string };
+  /** In search results only for places abroad. */
+  country: Readonly<Record<Country | "gb", string>>;
   yourLocation: string;
   coordinates: (lat: string, lon: string) => string;
   problem: Record<GeolocationProblem, string>;
   outside: string;
   others: string;
-  countries: { nl: string; be: string };
   radarAt: (time: string) => string;
   page: {
     missing: string;
     title: (place: string, eightDays: boolean) => string;
-    description: (place: string) => string;
+    /** `knmi`: whether the radar images of this place are KNMI's. */
+    description: (place: string, knmi: boolean) => string;
     openRadar: string;
     toDays: string;
     nextHours: string;
@@ -34,6 +35,9 @@ interface PlaceTexts {
     belgianInstitute: string;
     basisBelgium: string;
     noRain: string;
+    basisGermany: string;
+    /** Follows basisGermany at a station that has daily values for all years. */
+    germanRecords: string;
     compare: string;
     mean: string;
     rain: string;
@@ -60,7 +64,12 @@ const nl: PlaceTexts = {
   notFound:
     "Geen plaats gevonden in Nederland, België, Duitsland of het Verenigd Koninkrijk.",
   unknown: "Onbekend",
-  country: { be: "België", de: "Duitsland", gb: "Verenigd Koninkrijk" },
+  country: {
+    nl: "Nederland",
+    be: "België",
+    de: "Duitsland",
+    gb: "Verenigd Koninkrijk",
+  },
   yourLocation: "Jouw locatie",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
   problem: {
@@ -77,14 +86,13 @@ const nl: PlaceTexts = {
   outside:
     "Je locatie ligt buiten Nederland, België, Duitsland en het Verenigd Koninkrijk. Daar hebben we geen radar.",
   others: "Andere plaatsen",
-  countries: { nl: "Nederland", be: "België" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Plaats niet gevonden | OpenWeer",
     title: (place, eightDays) =>
       `Weer ${place}: regenradar en ${eightDays ? "8 dagen vooruit" : "verwachting"}`,
-    description: (place) =>
-      `Hoe laat regent het in ${place}? Bekijk de KNMI-regenradar per vijf minuten en de verwachting per dag en per uur via Open-Meteo.`,
+    description: (place, knmi) =>
+      `Hoe laat regent het in ${place}? Bekijk de ${knmi ? "KNMI-regenradar" : "regenradar"} per vijf minuten en de verwachting per dag en per uur via Open-Meteo.`,
     openRadar: "Open op de radar",
     toDays: "Naar het weer per dag en uur",
     nextHours: "Regen komende 2 uur, mm/u",
@@ -98,6 +106,10 @@ const nl: PlaceTexts = {
       "Gemiddelden over 2006-2025 en uitersten sinds 2006, door OpenWeer berekend uit open data van het KMI, het Belgische weerinstituut (CC BY 4.0).",
     noRain:
       "Regen staat er niet bij, omdat bij dit station te veel metingen ontbreken.",
+    basisGermany:
+      "Gemiddelden over 1991-2020 van de Duitse weerdienst DWD (CC BY 4.0).",
+    germanRecords:
+      "Uitersten sinds 1991, door OpenWeer berekend uit de dagwaarden van de DWD.",
     compare: "Vergelijk met de rest van Nederland",
     mean: "Gemiddeld per jaar",
     rain: "Regen per jaar",
@@ -123,7 +135,12 @@ const en: PlaceTexts = {
   searching: "Searching",
   notFound: "No place found in the Netherlands, Belgium, Germany or the UK.",
   unknown: "Unknown",
-  country: { be: "Belgium", de: "Germany", gb: "United Kingdom" },
+  country: {
+    nl: "The Netherlands",
+    be: "Belgium",
+    de: "Germany",
+    gb: "United Kingdom",
+  },
   yourLocation: "Your location",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
   problem: {
@@ -140,14 +157,13 @@ const en: PlaceTexts = {
   outside:
     "Your location is outside the Netherlands, Belgium, Germany and the UK. We have no radar there.",
   others: "Other places",
-  countries: { nl: "The Netherlands", be: "Belgium" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Place not found | OpenWeer",
     title: (place, eightDays) =>
       `Weather ${place}: rain radar and ${eightDays ? "8-day forecast" : "forecast"}`,
-    description: (place) =>
-      `When will it rain in ${place}? See the KNMI rain radar in five-minute steps and the forecast by day and by hour from Open-Meteo.`,
+    description: (place, knmi) =>
+      `When will it rain in ${place}? See the ${knmi ? "KNMI rain radar" : "rain radar"} in five-minute steps and the forecast by day and by hour from Open-Meteo.`,
     openRadar: "Open on the radar",
     toDays: "Weather by day and hour",
     nextHours: "Rain in the next 2 hours, mm/h",
@@ -160,6 +176,10 @@ const en: PlaceTexts = {
     basisBelgium:
       "Averages for 2006-2025 and extremes since 2006, calculated by OpenWeer from open data of RMI, the Belgian weather institute (CC BY 4.0).",
     noRain: "Rain is left out, because this station misses too many readings.",
+    basisGermany:
+      "Averages for 1991-2020 from the German weather service DWD (CC BY 4.0).",
+    germanRecords:
+      "Extremes since 1991, calculated by OpenWeer from DWD’s daily values.",
     compare: "Compare with the rest of the Netherlands",
     mean: "Average over the year",
     rain: "Rain per year",
@@ -186,7 +206,12 @@ const fr: PlaceTexts = {
   notFound:
     "Aucun lieu trouvé en Belgique, aux Pays-Bas, en Allemagne ou au Royaume-Uni.",
   unknown: "Inconnu",
-  country: { be: "Belgique", de: "Allemagne", gb: "Royaume-Uni" },
+  country: {
+    nl: "Pays-Bas",
+    be: "Belgique",
+    de: "Allemagne",
+    gb: "Royaume-Uni",
+  },
   yourLocation: "Votre position",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° E`,
   problem: {
@@ -203,14 +228,13 @@ const fr: PlaceTexts = {
   outside:
     "Votre position se trouve hors de la Belgique, des Pays-Bas, de l’Allemagne et du Royaume-Uni. Nous n’y avons pas de radar.",
   others: "Autres villes",
-  countries: { nl: "Pays-Bas", be: "Belgique" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Lieu introuvable | OpenWeer",
     title: (place, eightDays) =>
       `Météo ${place} : radar et ${eightDays ? "prévisions à 8 jours" : "prévisions"}`,
-    description: (place) =>
-      `Quand va-t-il pleuvoir à ${place} ? Suivez le radar de pluie du KNMI par cinq minutes et les prévisions par jour et par heure d’Open-Meteo.`,
+    description: (place, knmi) =>
+      `Quand va-t-il pleuvoir à ${place} ? Suivez le radar de pluie${knmi ? " du KNMI" : ""} par cinq minutes et les prévisions par jour et par heure d’Open-Meteo.`,
     openRadar: "Ouvrir sur le radar",
     toDays: "Voir la météo par jour et par heure",
     nextHours: "Pluie, 2 prochaines heures, mm/h",
@@ -224,6 +248,10 @@ const fr: PlaceTexts = {
       "Moyennes de 2006 à 2025 et extrêmes depuis 2006, calculés par OpenWeer à partir des données ouvertes de l’IRM, l’institut météorologique belge (CC BY 4.0).",
     noRain:
       "La pluie n’y figure pas, car il manque trop de mesures à cette station.",
+    basisGermany:
+      "Moyennes de 1991 à 2020 du service météorologique allemand DWD (CC BY 4.0).",
+    germanRecords:
+      "Extrêmes depuis 1991, calculés par OpenWeer à partir des valeurs quotidiennes du DWD.",
     compare: "Comparer avec le reste des Pays-Bas",
     mean: "Moyenne annuelle",
     rain: "Pluie par an",
@@ -250,7 +278,12 @@ const de: PlaceTexts = {
   notFound:
     "Kein Ort in Deutschland, den Niederlanden, Belgien oder Großbritannien gefunden.",
   unknown: "Unbekannt",
-  country: { be: "Belgien", de: "Deutschland", gb: "Großbritannien" },
+  country: {
+    nl: "Niederlande",
+    be: "Belgien",
+    de: "Deutschland",
+    gb: "Großbritannien",
+  },
   yourLocation: "Dein Standort",
   coordinates: (lat, lon) => `${lat}° N, ${lon}° O`,
   problem: {
@@ -267,14 +300,13 @@ const de: PlaceTexts = {
   outside:
     "Dein Standort liegt außerhalb von Deutschland, den Niederlanden, Belgien und Großbritannien. Dort haben wir kein Radar.",
   others: "Andere Orte",
-  countries: { nl: "Niederlande", be: "Belgien" },
   radarAt: (time) => `Radar ${time}`,
   page: {
     missing: "Ort nicht gefunden | OpenWeer",
     title: (place, eightDays) =>
-      `Wetter ${place}: Regenradar und ${eightDays ? "8-Tage-Vorhersage" : "Vorhersage"}`,
-    description: (place) =>
-      `Wann regnet es in ${place}? Sieh dir das KNMI-Regenradar in Schritten von fünf Minuten und die Vorhersage pro Tag und Stunde von Open-Meteo an.`,
+      `Regenradar ${place} und ${eightDays ? "Wetter für 8 Tage" : "Wettervorhersage"}`,
+    description: (place, knmi) =>
+      `Wann regnet es in ${place}? Sieh dir das ${knmi ? "KNMI-Regenradar" : "Regenradar"} in Schritten von fünf Minuten und die Vorhersage pro Tag und Stunde von Open-Meteo an.`,
     openRadar: "Auf dem Radar öffnen",
     toDays: "Zum Wetter pro Tag und Stunde",
     nextHours: "Regen, nächste 2 Stunden, mm/h",
@@ -288,6 +320,10 @@ const de: PlaceTexts = {
       "Mittelwerte für 2006 bis 2025 und Extremwerte seit 2006, von OpenWeer aus offenen Daten des belgischen Wetterinstituts KMI berechnet (CC BY 4.0).",
     noRain:
       "Regen steht nicht dabei, weil an dieser Station zu viele Messungen fehlen.",
+    basisGermany:
+      "Mittelwerte für 1991 bis 2020 vom Deutschen Wetterdienst DWD (CC BY 4.0).",
+    germanRecords:
+      "Extremwerte seit 1991, von OpenWeer aus den Tageswerten des DWD berechnet.",
     compare: "Mit den übrigen Niederlanden vergleichen",
     mean: "Jahresmittel",
     rain: "Regen pro Jahr",

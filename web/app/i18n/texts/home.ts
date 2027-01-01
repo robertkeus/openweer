@@ -216,9 +216,9 @@ const fr: HomeTexts = {
 };
 
 const de: HomeTexts = {
-  title: "Kostenloses Regenradar ohne Werbung | OpenWeer",
+  title: "Regenradar Deutschland, gratis und ohne Werbung | OpenWeer",
   description:
-    "Regenradar ohne Werbung und ohne Konto für Deutschland, die Niederlande, Belgien und Großbritannien. Sieh in Schritten von fünf Minuten, wie stark es gleich regnet.",
+    "Regenradar für Deutschland, ohne Werbung und Konto. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es in den nächsten zwei Stunden regnet.",
   nowAt: (day, time) => `Jetzt, ${day} ${time}`,
   unknown: {
     headline: ["Hier noch", "unbekannt."],
@@ -253,7 +253,7 @@ const de: HomeTexts = {
     title: "Regenradar ohne Werbung.",
     app: (platform) => `OpenWeer für ${platform}`,
     intro:
-      "Mit OpenWeer siehst du das Regenradar kostenlos, ohne Konto und ohne App. Die Daten kommen vom niederländischen Wetterdienst KNMI, vom DWD und vom britischen Met Office. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
+      "Mit OpenWeer siehst du kostenlos, wo es in Deutschland regnet, ohne Konto und ohne App. Die Radarbilder kommen vom Deutschen Wetterdienst (DWD) und ganz im Westen vom niederländischen Wetterdienst KNMI. Wähle deinen Ort und sieh in Schritten von fünf Minuten, wie stark es dort in den nächsten zwei Stunden regnen kann.",
     howTitle: "Wie liest du das Diagramm?",
     how: "Links von „Jetzt“ siehst du, was das Radar gemessen hat. Rechts steht die Vorhersage. Je weiter du vorausschaust, desto unsicherer wird sie.",
     bars: "Die Höhe eines Balkens zeigt, wie stark es regnet, in Millimetern pro Stunde. Regnet es fünf Minuten lang mit 6 mm/h, fallen in dieser Zeit 0,5 mm.",

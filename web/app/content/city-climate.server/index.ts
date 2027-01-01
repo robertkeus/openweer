@@ -3,13 +3,16 @@
 import { type Lang, LANGUAGE } from "~/i18n/languages";
 import { placeTexts } from "~/i18n/texts/place";
 import { formatFixed, formatFullDate } from "~/lib/format";
+import type { Country } from "~/lib/locations";
 import { type CityFigures, FIGURES } from "./figures";
 import { BELGIAN_FIGURES } from "./figures-belgium";
+import { GERMAN_FIGURES } from "./figures-germany";
 import { CITY_TEXTS } from "./texts";
 import { BELGIAN_TEXTS } from "./texts-belgium";
+import { GERMAN_TEXTS } from "./texts-germany";
 
 export interface CityClimate {
-  country: "nl" | "be";
+  country: Country;
   /** Who measures, and where: "KNMI, Schiphol". */
   source: string;
   text: string;
@@ -45,6 +48,18 @@ export function climateOf(slug: string, lang: Lang): CityClimate | null {
       figures: figuresIn(figures, lang),
     };
   }
+  if (has(GERMAN_FIGURES, slug)) {
+    const figures: CityFigures = GERMAN_FIGURES[slug];
+    return {
+      country: "de",
+      source: `DWD, ${figures.station}`,
+      text: GERMAN_TEXTS[lang][slug],
+      basis: figures.hottest
+        ? `${t.basisGermany} ${t.germanRecords}`
+        : t.basisGermany,
+      figures: figuresIn(figures, lang),
+    };
+  }
   return null;
 }
 
@@ -64,9 +79,9 @@ function figuresIn(c: CityFigures, lang: Lang): CityClimate["figures"] {
     [t.mean, degrees(c.meanC)],
     [t.rain, c.rainMm === undefined ? undefined : `${c.rainMm} mm`],
     [t.sun, c.sunHours === undefined ? undefined : t.hours(c.sunHours)],
-    [t.summerDays, `${c.summerDays}`],
-    [t.tropicalDays, `${c.tropicalDays}`],
-    [t.frostDays, `${c.frostDays}`],
+    [t.summerDays, c.summerDays?.toString()],
+    [t.tropicalDays, c.tropicalDays?.toString()],
+    [t.frostDays, c.frostDays?.toString()],
     [t.wettest, month(c.wettest)],
     [t.driest, month(c.driest)],
     [t.hottest, day(c.hottest, degrees)],

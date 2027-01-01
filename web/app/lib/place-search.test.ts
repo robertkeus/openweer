@@ -2,6 +2,8 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { LanguageContext } from "~/i18n/LanguageContext";
+import type { Site } from "~/i18n/site";
+import { SiteContext } from "~/i18n/SiteContext";
 import { usePlaceSuggestions } from "./place-search";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -45,18 +47,37 @@ it("finds places in Germany and says so", async () => {
     Response.json([
       {
         osm_id: 9,
-        lat: "48.1371",
-        lon: "11.5754",
-        address: { city: "München", state: "Beieren", country_code: "de" },
+        lat: "47.5708",
+        lon: "10.7004",
+        address: { town: "Füssen", state: "Beieren", country_code: "de" },
       },
     ]),
   );
-  const { result } = renderHook(() => usePlaceSuggestions("München"));
+  const { result } = renderHook(() => usePlaceSuggestions("Füssen"));
   await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
   expect(result.current.suggestions[0]).toMatchObject({
-    name: "München",
+    name: "Füssen",
     detail: "Beieren, Duitsland",
   });
+});
+
+it("says the country of a German city, except to a German", () => {
+  vi.stubGlobal("fetch", async () => Response.json([]));
+  const detail = (site: Site) =>
+    renderHook(() => usePlaceSuggestions("Hamburg"), {
+      wrapper: ({ children }) =>
+        createElement(
+          SiteContext,
+          { value: site },
+          createElement(
+            LanguageContext,
+            { value: site === "de" ? "de" : "nl" },
+            children,
+          ),
+        ),
+    }).result.current.suggestions[0].detail;
+  expect(detail("nl")).toBe("Duitsland");
+  expect(detail("de")).toBeUndefined();
 });
 
 it("finds places in the UK, and none between both areas", async () => {

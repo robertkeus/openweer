@@ -3,9 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Lang } from "~/i18n/languages";
 import { useLanguage } from "~/i18n/LanguageContext";
+import { useCountry } from "~/i18n/SiteContext";
 import { placeTexts } from "~/i18n/texts/place";
 import { COVERAGE, isCovered } from "./geolocation";
-import { KNOWN_LOCATIONS, localName, LOCATIONS } from "./locations";
+import {
+  type Country,
+  countryOfPlace,
+  KNOWN_LOCATIONS,
+  localName,
+} from "./locations";
 
 export interface PlaceSuggestion {
   key: string;
@@ -56,9 +62,20 @@ function isSamePlace(a: PlaceSuggestion, b: PlaceSuggestion): boolean {
   );
 }
 
+/** The name of a country, unless the reader is at home there. */
+function abroad(
+  code: string | undefined,
+  home: Country,
+  lang: Lang,
+): string | undefined {
+  const names: Record<string, string> = placeTexts[lang].country;
+  return code && code !== home ? names[code] : undefined;
+}
+
 async function searchNominatim(
   q: string,
   lang: Lang,
+  home: Country,
   signal: AbortSignal,
 ): Promise<PlaceSuggestion[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
@@ -78,10 +95,9 @@ async function searchNominatim(
   if (!res.ok) return [];
   const data = (await res.json()) as NominatimResult[];
   const t = placeTexts[lang];
-  const abroad: Record<string, string> = t.country;
   const places = data.map((r) => {
     const a = r.address ?? {};
-    const country = abroad[a.country_code ?? ""];
+    const country = abroad(a.country_code, home, lang);
     return {
       key: `osm-${r.osm_id ?? r.place_id ?? `${r.lat}-${r.lon}`}`,
       name:
@@ -108,6 +124,7 @@ export function usePlaceSuggestions(query: string): {
   searching: boolean;
 } {
   const lang = useLanguage();
+  const home = useCountry();
   const q = query.trim();
   const [remote, setRemote] = useState<{
     q: string;
@@ -121,7 +138,7 @@ export function usePlaceSuggestions(query: string): {
     if (q.length < 2) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
-      searchNominatim(q, lang, ctrl.signal)
+      searchNominatim(q, lang, home, ctrl.signal)
         .catch(() => [])
         .then((results) => {
           if (!ctrl.signal.aborted) setRemote({ q, results });
@@ -131,7 +148,7 @@ export function usePlaceSuggestions(query: string): {
       ctrl.abort();
       window.clearTimeout(timer);
     };
-  }, [q, lang]);
+  }, [q, lang, home]);
 
   const suggestions = useMemo(() => {
     const needle = q.toLowerCase();
@@ -142,16 +159,14 @@ export function usePlaceSuggestions(query: string): {
     ).map((l) => ({
       key: l.slug,
       name: localName(l.name, lang),
-      detail: LOCATIONS.be.includes(l)
-        ? placeTexts[lang].country.be
-        : undefined,
+      detail: abroad(countryOfPlace(l.slug), home, lang),
       lat: l.lat,
       lon: l.lon,
     }));
     return [...known, ...(remote.q === q ? remote.results : [])]
       .filter((s, i, all) => !all.slice(0, i).some((t) => isSamePlace(s, t)))
       .slice(0, MAX_RESULTS);
-  }, [q, remote, lang]);
+  }, [q, remote, lang, home]);
 
   return { suggestions, searching: q.length >= 2 && remote.q !== q };
 }

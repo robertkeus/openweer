@@ -61,7 +61,25 @@ describe("LanguageSwitcher", () => {
       "/kennis",
       "https://openweer.nl/en/kennis",
       "/fr/kennis",
-      "https://openweer.nl/de/kennis",
+      "https://openregenradar.de/kennis",
+    ]);
+  });
+});
+
+describe("on openregenradar.de", () => {
+  it("gives German links no prefix", () => {
+    show(<Link to="/kennis">x</Link>, "de", "/", "de");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/kennis");
+  });
+
+  it("leads to the other languages from a page without one", () => {
+    show(<LanguageSwitcher linkClassName="" />, "de", "/kennis", "de");
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "https://openweer.nl/kennis",
+      "https://openweer.nl/en/kennis",
+      "https://openweer.be/fr/kennis",
+      "/kennis",
     ]);
   });
 });
