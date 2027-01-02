@@ -11,7 +11,7 @@ Assumes:
 
 ### 1. Bootstrap the VM
 
-SSH in as root and run the setup script. It installs Docker + Compose, configures `ufw` (only 22/80/443), creates the `openweer` service user, clones the repo, and installs the systemd unit.
+SSH in as root and run the setup script. It installs Docker + Compose, configures `ufw` (only 22/80/443), adds 2 GB of swap (a deploy builds on the same 4 GB that the site runs on), creates the `openweer` service user, clones the repo, and installs the systemd unit.
 
 ```bash
 ssh root@<IP>
