@@ -20,7 +20,7 @@ from claude import Claude
 from measure import deploying, measure
 from rules import find_problems
 from shared_folder import SharedFolder
-from state import State, load, save
+from state import load, save
 
 
 def main(arguments: list[str]) -> int:
@@ -37,7 +37,7 @@ def main(arguments: list[str]) -> int:
     now = datetime.now(UTC)
     if arguments == ["--look"]:
         snapshot = measure(site_host, data_dir)
-        print(json.dumps(status(State(), snapshot, now, deploying=deploying()), indent=2))
+        print(json.dumps(status(load(state_file), snapshot, now, deploying=deploying()), indent=2))
         for problem in find_problems(snapshot, {}):
             print(f"{problem.text} -> {problem.remedy or 'report only'}")
         return 0
