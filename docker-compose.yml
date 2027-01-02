@@ -38,28 +38,35 @@ x-python-base: &python-base
     - ./secrets:/secrets:ro
   restart: unless-stopped
 
-# For the services that keep weather files in memory. Every new file replaces an old
-# one; without this, Linux's malloc holds on to the space of the old grids and the API
-# grows past 1 GB in half a day. Blocks from 512 KB now go back to the system at once.
+# Linux's malloc holds on to the space of large arrays that are gone. Blocks from 512 KB
+# now go back to the system at once. This was needed when the API kept the weather files
+# in memory. It now reads them from disk (openweer.grids), so this can go once a full day
+# on the server shows that memory stays flat without it.
 x-grids-env: &grids-env
   <<: *python-env
   MALLOC_MMAP_THRESHOLD_: "524288"
 
+# Every service has a memory limit, so that one that keeps growing stops and starts again
+# by itself instead of taking the others down. They are about twice the normal use.
+# deploy/watchdog restarts a service that stays above 80 % of it.
 services:
   ingest:
     <<: *python-base
     environment: *grids-env
     command: ["python", "-m", "openweer.ingest"]
+    mem_limit: 1000m
 
   tiler:
     <<: *python-base
     command: ["python", "-m", "openweer.tiler"]
+    mem_limit: 1600m
     depends_on:
       - ingest
 
   api:
     <<: *python-base
     environment: *grids-env
+    mem_limit: 800m
     expose: ["8000"]
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).status==200 else 1)\""]
@@ -74,6 +81,7 @@ services:
       context: ./web
       dockerfile: Dockerfile
     expose: ["3000"]
+    mem_limit: 500m
     environment:
       OPENWEER_INTERNAL_API_URL: http://api:8000
       PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost}
@@ -88,6 +96,7 @@ services:
     build:
       context: ./caddy
       dockerfile: Dockerfile
+    mem_limit: 400m
     ports:
       - "80:80"
       - "443:443"

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
-import threading
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -13,7 +11,6 @@ import pytest
 from asgi_lifespan import LifespanManager
 
 from openweer.api.app import create_app
-from openweer.api.routes import rain
 from openweer.dwd.icon import icon_folder
 from openweer.dwd.radar import rv_folder
 from openweer.ingest.storage import IngestStorage, ManifestEntry
@@ -174,17 +171,6 @@ async def test_a_german_place_without_german_radar_is_not_dry(
     _ingest_radar(tmp_path, 1, 0, pv=0)
     r = await client.get("/api/rain/52.52/13.4")
     assert r.status_code == 503
-
-
-async def test_reads_files_before_anyone_asks(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    read = threading.Event()
-    monkeypatch.setattr(rain, "_answer", lambda *_: read.set())
-    _ingest_radar(tmp_path, 1, 0, pv=100)
-    settings = Settings(_env_file=None, OPENWEER_DATA_DIR=tmp_path)  # type: ignore[call-arg]
-    async with LifespanManager(create_app(settings=settings)):
-        assert await asyncio.to_thread(read.wait, 5)
 
 
 @pytest.mark.parametrize("lat, lon", [(50.85, 4.35), (49.68, 5.81), (51.09, 2.59)])

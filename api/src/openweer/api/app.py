@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -23,6 +22,7 @@ from openweer.api.routes import (
     frames,
     health,
     live_activities,
+    ops,
     rain,
     rain_places,
     weather,
@@ -39,12 +39,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         state = AppState.build(cfg)
         app.state.openweer = state
-        warm = asyncio.create_task(rain.keep_warm(state))
         try:
             async with mcp.session_manager.run():
                 yield
         finally:
-            warm.cancel()
             state.devices.close()
             state.events.close()
             state.live_activities.close()
@@ -89,6 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(devices.router)
     app.include_router(live_activities.router)
     app.include_router(events.router)
+    app.include_router(ops.router)
 
     mcp = build_mcp(lambda: app.state.openweer)
     app.router.routes.extend(mcp_routes(mcp))

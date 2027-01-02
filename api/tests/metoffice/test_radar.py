@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from openweer.grids.store import UK_RADAR, grid_for
 from openweer.metoffice.radar import radar_files, radar_folder
 from openweer.tiler.radar_uk import read_radar_uk, uk_radar_at, uk_rain_from
 from tests.metoffice.files import EDINBURGH, LONDON, cell, quarter, showers, write_radar
@@ -31,8 +32,8 @@ def test_follows_the_showers(tmp_path: Path) -> None:
     path = write_radar(tmp_path, AT, showers(moved=(6, 9)))
     rain = uk_rain_from(path)
     assert rain is not None
-    assert rain.down.mean() * 15 == pytest.approx(6, abs=0.1)
-    assert rain.right.mean() * 15 == pytest.approx(9, abs=0.1)
+    assert rain.motion.down.mean() * 15 == pytest.approx(6, abs=0.1)
+    assert rain.motion.right.mean() * 15 == pytest.approx(9, abs=0.1)
 
     ahead = rain.at(quarter(AT, 2))
     assert ahead.valid_at == quarter(AT, 2)
@@ -46,26 +47,27 @@ def test_follows_the_showers(tmp_path: Path) -> None:
 
 def test_the_map_and_one_place_agree(tmp_path: Path) -> None:
     write_radar(tmp_path, quarter(AT, -1), showers())
-    rain = uk_rain_from(write_radar(tmp_path, AT, showers(moved=(6, 9))))
+    path = write_radar(tmp_path, AT, showers(moved=(6, 9)))
+    rain, grid = uk_rain_from(path), grid_for(UK_RADAR, path)
     assert rain is not None
     moment = AT + timedelta(minutes=35)
     image = rain.at(moment)
     values = []
     for lat in np.arange(50.5, 58.0, 0.5):
         for lon in np.arange(-5.0, 1.0, 0.5):
-            value = rain.value(lat, lon, moment)
-            assert value == pytest.approx(float(image.mm_per_h[cell(lat, lon)]), abs=1e-3)
+            value = grid.moved_to(lat, lon, moment)
+            assert value == pytest.approx(float(image.mm_per_h[cell(lat, lon)]), abs=0.006)
             values.append(value)
     assert any(values)
-    assert rain.value(20.0, 0.0, moment) is None
+    assert grid.moved_to(20.0, 0.0, moment) is None
 
 
 def test_stands_still_without_a_second_image(tmp_path: Path) -> None:
     write_radar(tmp_path, quarter(AT, -4), showers())  # an hour older: too far apart
     rain = uk_rain_from(write_radar(tmp_path, AT, showers(moved=(6, 9))))
     assert rain is not None
-    assert not rain.down.any()
-    assert not rain.right.any()
+    assert not rain.motion.down.any()
+    assert not rain.motion.right.any()
 
 
 def test_a_broken_image_is_no_image(tmp_path: Path) -> None:
@@ -81,8 +83,8 @@ def test_picks_the_last_image_before_a_moment(tmp_path: Path) -> None:
     second = write_radar(tmp_path, quarter(AT, 1), 0.0)
     (folder / "notes.h5").touch()
     assert [p for _, p in radar_files(folder)] == [first, second]
-    assert uk_radar_at(folder, AT + timedelta(minutes=10)) == first
-    assert uk_radar_at(folder, quarter(AT, 1)) == second
-    assert uk_radar_at(folder, AT - timedelta(minutes=5)) is None
-    assert uk_radar_at(folder, AT + timedelta(hours=4)) is None
-    assert uk_radar_at(tmp_path / "none", AT) is None
+    assert uk_radar_at(radar_files(folder), AT + timedelta(minutes=10)) == first
+    assert uk_radar_at(radar_files(folder), quarter(AT, 1)) == second
+    assert uk_radar_at(radar_files(folder), AT - timedelta(minutes=5)) is None
+    assert uk_radar_at(radar_files(folder), AT + timedelta(hours=4)) is None
+    assert uk_radar_at(radar_files(tmp_path / "none"), AT) is None

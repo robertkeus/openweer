@@ -14,7 +14,6 @@ from fastapi import Request
 from openweer.devices.repository import DeviceRepository
 from openweer.events.repository import EventRepository
 from openweer.ingest.storage import IngestStorage
-from openweer.knmi.datasets import get_dataset
 from openweer.live_activity.repository import LiveActivityRepository
 from openweer.settings import Settings, get_settings
 from openweer.tiler.manifest import ManifestStore
@@ -55,23 +54,3 @@ def get_state(request: Request) -> AppState:
 
 def get_settings_dep() -> Settings:
     return get_settings()
-
-
-def latest_radar_forecast_path(state: AppState) -> Path | None:
-    """Return the path to the newest ingested radar_forecast HDF5, if any."""
-    dataset = get_dataset("radar_forecast")
-    manifest = state.ingest.read_manifest(dataset)
-    if manifest is None:
-        return None
-    path = state.ingest.raw_path(dataset, manifest.filename)
-    return path if path.exists() else None
-
-
-def latest_harmonie_tar_path(state: AppState) -> Path | None:
-    """Return the path to the newest ingested HARMONIE tar, if any."""
-    dataset = get_dataset("harmonie")
-    manifest = state.ingest.read_manifest(dataset)
-    if manifest is None:
-        return None
-    path = state.ingest.raw_path(dataset, manifest.filename)
-    return path if path.exists() else None

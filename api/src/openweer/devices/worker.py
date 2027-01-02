@@ -10,14 +10,13 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 from openweer._logging import get_logger
 from openweer.devices.apns import APNsClient
 from openweer.devices.evaluator import Alert, evaluate, stale_dedupe_cutoff
 from openweer.devices.repository import DeviceRepository
+from openweer.grids.latest import latest_nowcast
 from openweer.ingest.storage import IngestStorage
-from openweer.knmi.datasets import get_dataset
 
 log = get_logger(__name__)
 
@@ -54,7 +53,7 @@ class PusherLoop:
             await asyncio.sleep(self.interval_seconds)
 
     async def _tick(self) -> None:
-        hdf5_path = self._latest_nowcast_path()
+        hdf5_path = latest_nowcast(self.storage)
         if hdf5_path is None:
             log.debug("devices.pusher.skip_no_nowcast")
             return
@@ -99,14 +98,6 @@ class PusherLoop:
                 dedupe_key=alert.dedupe_key,
             )
         return ok
-
-    def _latest_nowcast_path(self) -> Path | None:
-        dataset = get_dataset("radar_forecast")
-        manifest = self.storage.read_manifest(dataset)
-        if manifest is None:
-            return None
-        path = self.storage.raw_path(dataset, manifest.filename)
-        return path if path.exists() else None
 
 
 __all__ = ["PusherLoop"]

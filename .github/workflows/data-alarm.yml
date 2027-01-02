@@ -1,6 +1,7 @@
 name: data-alarm
 
-# Fails, and so mails the owner, when a KNMI feed on the live site goes stale.
+# Fails, and so mails the owner, when a KNMI feed on the live site goes stale, or when
+# the server has a problem that its watchdog could not solve.
 on:
   schedule:
     - cron: "17,47 * * * *"
@@ -15,3 +16,7 @@ jobs:
     steps:
       - name: Every KNMI dataset is fresh
         run: curl --silent --show-error --fail-with-body --retry 3 --retry-all-errors --retry-delay 20 --max-time 20 https://openweer.nl/api/health/data
+
+      - name: The server has no lasting problem
+        if: always()
+        run: curl --silent --show-error --fail-with-body --retry 3 --retry-all-errors --retry-delay 20 --max-time 20 https://openweer.nl/api/health/server

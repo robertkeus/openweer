@@ -1,12 +1,14 @@
-"""GET /api/health (liveness + freshness) and GET /api/health/data (alarm).
+"""GET /api/health (liveness + freshness), and two alarms: /api/health/data and /server.
 
 `/api/health` stays 200 while the process is up, so Docker and deploys can rely
 on it. `/api/health/data` answers 503 as soon as a dataset goes stale, so any
-uptime monitor can watch the thing visitors actually notice.
+uptime monitor can watch the thing visitors actually notice. `/api/health/server` does
+the same for a problem on the server that its watchdog could not solve.
 """
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -16,6 +18,7 @@ from pydantic import BaseModel
 from openweer import __version__
 from openweer.api.dependencies import AppState, get_state
 from openweer.knmi.datasets import DATASETS, Dataset
+from openweer.ops import read_status, server_is_fine
 
 router = APIRouter(prefix="/api", tags=["health"])
 
@@ -77,3 +80,18 @@ async def health_data(
     if not summary.data_fresh:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return summary
+
+
+class ServerHealth(BaseModel):
+    ok: bool
+
+
+@router.get("/health/server", response_model=ServerHealth)
+async def health_server(
+    state: Annotated[AppState, Depends(get_state)], response: Response
+) -> ServerHealth:
+    """Only yes or no: what is wrong is not for everyone to see."""
+    ok = server_is_fine(await asyncio.to_thread(read_status, state.settings.data_dir))
+    if not ok:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return ServerHealth(ok=ok)

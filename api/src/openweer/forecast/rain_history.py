@@ -7,29 +7,18 @@ once per quarter of an hour; in between, its image moves on as it does on the ma
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from openweer.dwd.radar import rv_files, rv_folder
-from openweer.forecast.file_cache import Grids, once_per_file
-from openweer.forecast.rain_2h import RainSample, sample_grids, uk_samples
+from openweer.forecast.rain_2h import RainSample, sample_grid, uk_samples
+from openweer.grids.store import DWD_OBSERVED, KNMI_OBSERVED, Kind, grid_for, usable
+from openweer.knmi.radar_files import knmi_radar_files
 from openweer.metoffice.radar import radar_folder
 from openweer.tiler.radar_choice import is_knmi_area, is_uk_area
-from openweer.tiler.radar_dwd import read_radar_dwd
-from openweer.tiler.radar_hdf5 import read_radar_hdf5
 
 HISTORY = timedelta(hours=2)
 _STEP = timedelta(minutes=5)
-
-# One file per five minutes, and room for a new one before the oldest goes.
-_read_observation = once_per_file(
-    lambda path: read_radar_hdf5(path, first_only=True), keep=HISTORY // _STEP + 1
-)
-
-_read_dwd_observation = once_per_file(
-    lambda path: read_radar_dwd(path, first_only=True), keep=HISTORY // _STEP + 1
-)
 
 
 def sample_rain_history(
@@ -46,33 +35,17 @@ def sample_rain_history(
         moments = (analysis_at - step * _STEP for step in steps)
         return uk_samples(radar_folder(data_dir), moments, lat, lon, analysis_at)
     if data_dir is not None and not is_knmi_area(lat, lon):
-        german = _from_files(
-            rv_files(rv_folder(data_dir)), _read_dwd_observation, lat, lon, analysis_at
-        )
+        german = _from_files(DWD_OBSERVED, rv_files(rv_folder(data_dir)), lat, lon, analysis_at)
         if german:
             return german
-    found = ((_moment_in_name(path), path) for path in sorted(radar_dir.glob("*.h5")))
-    files = [(moment, path) for moment, path in found if moment is not None]
-    return _from_files(files, _read_observation, lat, lon, analysis_at)
+    return _from_files(KNMI_OBSERVED, knmi_radar_files(radar_dir), lat, lon, analysis_at)
 
 
 def _from_files(
-    files: Iterable[tuple[datetime, Path]],
-    read: Callable[[Path], Grids],
-    lat: float,
-    lon: float,
-    analysis_at: datetime,
+    kind: Kind, files: list[tuple[datetime, Path]], lat: float, lon: float, analysis_at: datetime
 ) -> list[RainSample]:
+    past = [(at, path) for at, path in files if analysis_at - HISTORY <= at < analysis_at]
     samples: list[RainSample] = []
-    for measured_at, path in files:
-        if analysis_at - HISTORY <= measured_at < analysis_at:
-            samples.extend(sample_grids(read(path), lat, lon, analysis_at))
+    for _, path in usable(kind, past):
+        samples += sample_grid(grid_for(kind, path), lat, lon, analysis_at)
     return samples
-
-
-def _moment_in_name(path: Path) -> datetime | None:
-    """KNMI ends the name with the analysis time: `RAD_NL25_RAC_FM_202612241720.h5`."""
-    try:
-        return datetime.strptime(path.stem[-12:], "%Y%m%d%H%M").replace(tzinfo=UTC)
-    except ValueError:
-        return None

@@ -15,7 +15,6 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
 import numpy as np
-from rasterio.warp import transform as warp_transform
 
 from openweer.tiler.radar_hdf5 import RadarSubImage
 
@@ -32,47 +31,48 @@ _COARSE = 8  # the motion changes slowly, so one value per 8 by 8 cells will do
 
 
 @dataclass(frozen=True, slots=True)
-class MovingRain:
-    """An image, and per block of 8 by 8 cells how many it moves per minute."""
+class Motion:
+    """Per block of 8 by 8 cells how many cells the rain moves per minute."""
 
-    image: RadarSubImage
     down: np.ndarray
     right: np.ndarray
 
+
+def came_from(motion: Motion, row: int, col: int, minutes: float) -> tuple[int, int]:
+    """Where the rain in this cell was `minutes` ago. That can be outside the image."""
+    block = row // _COARSE, col // _COARSE
+    return (
+        round(row - float(motion.down[block]) * minutes),
+        round(col - float(motion.right[block]) * minutes),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class MovingRain:
+    """An image and how it moves."""
+
+    image: RadarSubImage
+    motion: Motion
+
     def at(self, moment: datetime) -> RadarSubImage:
-        """The whole image as it is expected to be at `moment`."""
+        """The whole image as it is expected to be at `moment`.
+
+        `grids.file.Grid.moved_to` gives the same for one place.
+        """
         minutes = self._minutes(moment)
         if minutes == 0:
             return self.image
         height, width = self.image.mm_per_h.shape
         rows, cols = np.arange(height), np.arange(width)
         blocks = np.ix_(rows // _COARSE, cols // _COARSE)
-        from_row = np.rint(rows[:, None] - self.down[blocks] * minutes).astype(np.int32)
-        from_col = np.rint(cols[None, :] - self.right[blocks] * minutes).astype(np.int32)
+        from_row = np.rint(rows[:, None] - self.motion.down[blocks] * minutes).astype(np.int32)
+        from_col = np.rint(cols[None, :] - self.motion.right[blocks] * minutes).astype(np.int32)
         seen = (from_row >= 0) & (from_row < height) & (from_col >= 0) & (from_col < width)
         moved = self.image.mm_per_h[
             from_row.clip(0, height - 1), from_col.clip(0, width - 1)
         ].astype(np.float32)
         moved[~seen] = np.nan
         return replace(self.image, valid_at=moment, mm_per_h=moved)
-
-    def value(self, lat: float, lon: float, moment: datetime) -> float | None:
-        """mm/h at one place, the same as in `at`. None where the radar has no data."""
-        image = self.image
-        xs, ys = warp_transform("EPSG:4326", image.crs, [lon], [lat])
-        col = round((xs[0] - image.transform.c) / image.transform.a)
-        row = round((ys[0] - image.transform.f) / image.transform.e)
-        height, width = image.mm_per_h.shape
-        if not (0 <= row < height and 0 <= col < width):
-            return None
-        minutes = self._minutes(moment)
-        block = row // _COARSE, col // _COARSE
-        row = round(row - float(self.down[block]) * minutes)
-        col = round(col - float(self.right[block]) * minutes)
-        if not (0 <= row < height and 0 <= col < width):
-            return None
-        value = float(image.mm_per_h[row, col])
-        return None if np.isnan(value) else value
 
     def _minutes(self, moment: datetime) -> float:
         return (moment - self.image.valid_at) / timedelta(minutes=1)
@@ -84,7 +84,7 @@ def moving_rain(previous: RadarSubImage | None, latest: RadarSubImage) -> Moving
     coarse = (-(-height // _COARSE), -(-width // _COARSE))
     shifts = _shifts(previous.mm_per_h, latest.mm_per_h) if previous is not None else []
     if previous is None or len(shifts) < _FEWEST_BLOCKS:
-        return MovingRain(latest, np.zeros(coarse), np.zeros(coarse))
+        return MovingRain(latest, Motion(np.zeros(coarse), np.zeros(coarse)))
 
     found = np.array(shifts, dtype=np.float64)
     middle = np.median(found[:, 2:], axis=0)
@@ -98,7 +98,7 @@ def moving_rain(previous: RadarSubImage | None, latest: RadarSubImage) -> Moving
         down += weight * d_row
         right += weight * d_col
     minutes = (latest.valid_at - previous.valid_at) / timedelta(minutes=1)
-    return MovingRain(latest, down / (total * minutes), right / (total * minutes))
+    return MovingRain(latest, Motion(down / (total * minutes), right / (total * minutes)))
 
 
 def _shifts(first: np.ndarray, second: np.ndarray) -> list[tuple[float, float, int, int]]:
@@ -134,4 +134,4 @@ def _shift(a: np.ndarray, b: np.ndarray) -> tuple[int, int]:
     return int(row) - _FASTEST, int(col) - _FASTEST
 
 
-__all__ = ["MovingRain", "moving_rain"]
+__all__ = ["Motion", "MovingRain", "came_from", "moving_rain"]

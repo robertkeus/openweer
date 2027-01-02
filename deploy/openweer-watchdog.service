@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenWeer: check the server, help where possible and tell Claude
+Requires=docker.service
+After=docker.service openweer.service
+
+[Service]
+Type=oneshot
+# CLAUDE_ALARM_URL and CLAUDE_ALARM_TOKEN; without them it only helps by itself.
+EnvironmentFile=-/etc/openweer-watchdog.env
+ExecStart=/usr/bin/python3 -E -s /usr/local/lib/openweer-watchdog
+StateDirectory=openweer-watchdog
+StateDirectoryMode=0700
+TimeoutStartSec=5min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
