@@ -13,6 +13,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_SHORTEST_OPS_KEY = 32
+
 
 class Settings(BaseSettings):
     """Runtime configuration for the OpenWeer Python services."""
@@ -92,6 +94,20 @@ class Settings(BaseSettings):
     events_research_interval_hours: int = Field(
         default=168, ge=1, validation_alias="EVENTS_RESEARCH_INTERVAL_HOURS"
     )
+
+    # ---- server checks (deploy/watchdog) ----
+    ops_key: SecretStr = Field(
+        # Lets Claude read the server's status and ask for a restart. Empty means off.
+        default=SecretStr(""),
+        validation_alias="OPENWEER_OPS_KEY",
+    )
+
+    @field_validator("ops_key")
+    @classmethod
+    def _long_enough(cls, key: SecretStr) -> SecretStr:
+        if 0 < len(key.get_secret_value()) < _SHORTEST_OPS_KEY:
+            raise ValueError(f"OPENWEER_OPS_KEY needs at least {_SHORTEST_OPS_KEY} characters")
+        return key
 
     # ---- accessors that surface the raw key only at the I/O boundary ----
 

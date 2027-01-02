@@ -29,6 +29,9 @@ jobs:
       - name: Test cleanup
         run: bash deploy/cleanup.test.sh
 
+      - name: Test watchdog
+        run: python3 -m unittest discover -s deploy -t deploy
+
   api:
     name: api · ruff + mypy + pytest
     runs-on: ubuntu-latest
@@ -52,10 +55,10 @@ jobs:
         run: uv sync --all-extras --frozen
 
       - name: Lint (ruff)
-        run: uv run ruff check .
+        run: uv run ruff check . ../deploy
 
       - name: Type-check (mypy)
-        run: uv run mypy src/
+        run: uv run mypy src/ && uv run mypy ../deploy/watchdog
 
       - name: Run tests (pytest)
         run: uv run pytest

@@ -9,13 +9,12 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 from openweer._logging import get_logger
 from openweer.devices.apns import APNsClient, Delivery
 from openweer.forecast.rain_2h import RainNowcast, sample_rain_nowcasts
+from openweer.grids.latest import latest_nowcast
 from openweer.ingest.storage import IngestStorage
-from openweer.knmi.datasets import get_dataset
 from openweer.live_activity.content import RainCard, rain_card
 from openweer.live_activity.payload import end_payload, update_payload
 from openweer.live_activity.repository import LiveActivity, LiveActivityRepository
@@ -100,7 +99,7 @@ class LiveActivityLoop:
     async def _nowcasts(
         self, activities: list[LiveActivity]
     ) -> dict[tuple[float, float], RainNowcast]:
-        path = self._latest_nowcast_path()
+        path = latest_nowcast(self.storage)
         points = sorted({(a.latitude, a.longitude) for a in activities})
         if path is None or not points:
             return {}
@@ -112,14 +111,6 @@ class LiveActivityLoop:
             log.exception("live_activity.sample_failed", file=path.name)
             return {}
         return {(n.lat, n.lon): n for n in nowcasts}
-
-    def _latest_nowcast_path(self) -> Path | None:
-        dataset = get_dataset("radar_forecast")
-        manifest = self.storage.read_manifest(dataset)
-        if manifest is None:
-            return None
-        path = self.storage.raw_path(dataset, manifest.filename)
-        return path if path.exists() else None
 
 
 __all__ = ["MAX_AGE", "LiveActivityLoop"]

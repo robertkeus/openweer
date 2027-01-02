@@ -17,30 +17,21 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 
-from openweer._logging import get_logger
 from openweer.api._bbox import LatPath, LonPath, require_covered
 from openweer.api.dependencies import (
     AppState,
     get_state,
-    latest_harmonie_tar_path,
-    latest_radar_forecast_path,
 )
-from openweer.dwd.icon import icon_folder, latest_icon_run
 from openweer.forecast.rain_2h import sample_rain_nowcast
 from openweer.forecast.rain_history import sample_rain_history
 from openweer.forecast.rain_models import sample_models_at_point
+from openweer.grids.latest import latest_harmonie, latest_icon, latest_nowcast, latest_ukv
 from openweer.knmi.datasets import get_dataset
-from openweer.metoffice.ukv import latest_ukv_run, ukv_folder
-
-log = get_logger(__name__)
 
 router = APIRouter(prefix="/api", tags=["rain"])
 
 # How far the timeline looks ahead. DWD's and the Met Office's models go on for longer.
 _OUTLOOK_MINUTES = 24 * 60
-_WARM_EVERY_S = 20.0
-# De Bilt, Berlin and London: one per radar. Any place will do, the files are what counts.
-_WARM_PLACES = ((52.1, 5.18), (52.52, 13.4), (51.51, -0.13))
 
 
 class RainSampleOut(BaseModel):
@@ -65,7 +56,7 @@ async def rain(
     lat: LatPath,
     lon: LonPath,
 ) -> RainResponse:
-    hdf5_path = latest_radar_forecast_path(state)
+    hdf5_path = latest_nowcast(state.ingest)
     if hdf5_path is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -98,9 +89,9 @@ def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainRes
     samples += nowcast.samples
     end = max(s.minutes_ahead for s in nowcast.samples)
     hourly = sample_models_at_point(
-        latest_harmonie_tar_path(state),
-        latest_icon_run(icon_folder(state.ingest.root)),
-        latest_ukv_run(ukv_folder(state.ingest.root)),
+        latest_harmonie(state.ingest),
+        latest_icon(state.ingest.root),
+        latest_ukv(state.ingest.root),
         lat=lat,
         lon=lon,
         analysis_at=analysis_at,
@@ -115,16 +106,3 @@ def _answer(state: AppState, hdf5_path: Path, lat: float, lon: float) -> RainRes
             for s in sorted(samples, key=lambda s: s.minutes_ahead)
         ],
     )
-
-
-async def keep_warm(state: AppState) -> None:
-    """Forever: read new radar files as they come in, so that no visitor waits for them."""
-    while True:
-        try:
-            hdf5_path = latest_radar_forecast_path(state)
-            if hdf5_path is not None:
-                for lat, lon in _WARM_PLACES:
-                    await asyncio.to_thread(_answer, state, hdf5_path, lat, lon)
-        except Exception:
-            log.exception("rain.warm_failed")
-        await asyncio.sleep(_WARM_EVERY_S)

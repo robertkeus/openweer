@@ -18,7 +18,7 @@ import numpy as np
 from affine import Affine
 from rasterio.warp import transform_bounds
 
-from openweer.dwd.radar import rv_file_for
+from openweer.dwd.radar import rv_file_for, rv_files
 from openweer.tiler.radar_hdf5 import RadarSubImage
 
 # (lon_min, lat_min, lon_max, lat_max)
@@ -53,15 +53,21 @@ def dwd_steps(
 
     A moment without a usable image is left out.
     """
-    path = rv_file_for(dwd_dir, moments[0]) if dwd_dir is not None and moments else None
+    path = rv_file_for(rv_files(dwd_dir), moments[0]) if dwd_dir is not None and moments else None
     if path is None:
         return {}
     steps = list(read(path))
-    found: dict[datetime, RadarSubImage] = {}
+    chosen = dwd_step_for([step.valid_at for step in steps], moments)
+    return {moment: replace(steps[step], valid_at=moment) for moment, step in chosen.items()}
+
+
+def dwd_step_for(times: Sequence[datetime], moments: Iterable[datetime]) -> dict[datetime, int]:
+    """Which of `times`, oldest first, to use for each of `moments`."""
+    found: dict[datetime, int] = {}
     for moment in moments:
-        usable = [s for s in steps if moment - _LARGEST_GAP <= s.valid_at <= moment]
-        if usable:
-            found[moment] = replace(max(usable, key=lambda s: s.valid_at), valid_at=moment)
+        recent = [i for i, at in enumerate(times) if moment - _LARGEST_GAP <= at <= moment]
+        if recent:
+            found[moment] = recent[-1]
     return found
 
 
@@ -88,6 +94,7 @@ __all__ = [
     "KNMI_AREA",
     "UK_AREA",
     "combine_warped",
+    "dwd_step_for",
     "dwd_steps",
     "is_knmi_area",
     "is_uk_area",

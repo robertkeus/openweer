@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -40,10 +41,10 @@ def rv_files(folder: Path) -> list[tuple[datetime, Path]]:
     return sorted((moment, path) for moment, path in found if moment is not None)
 
 
-def rv_file_for(folder: Path, analysis_at: datetime) -> Path | None:
-    """The newest file up to `analysis_at`. DWD publishes a few minutes after KNMI."""
-    usable = [p for m, p in rv_files(folder) if analysis_at - _LARGEST_LAG <= m <= analysis_at]
-    return usable[-1] if usable else None
+def rv_file_for(files: Iterable[tuple[datetime, Path]], analysis_at: datetime) -> Path | None:
+    """The newest of `files` up to `analysis_at`. DWD publishes a few minutes after KNMI."""
+    recent = [path for at, path in files if analysis_at - _LARGEST_LAG <= at <= analysis_at]
+    return recent[-1] if recent else None
 
 
 __all__ = [

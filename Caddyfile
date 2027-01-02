@@ -113,6 +113,9 @@
 			# renders "De AI-assistent kon je vraag niet beantwoorden."
 			# Negative values flush after every write.
 			flush_interval -1
+			# While the API restarts, a request waits for it instead of failing.
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			header_up X-Forwarded-Proto {scheme}
 			header_up X-Forwarded-For {remote_host}
 		}

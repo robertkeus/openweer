@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 from openweer._logging import get_logger
-from openweer.metoffice.radar import radar_folder
+from openweer.metoffice.radar import radar_files, radar_folder
 from openweer.metoffice.ukv import UKV_HOURS, latest_ukv_run, ukv_folder, ukv_started_at
 from openweer.tiler.colormap import apply_rain_colormap
 from openweer.tiler.manifest import Frame
@@ -75,7 +75,7 @@ class UkLayer:
     def _source(self, frame: Frame) -> Path | None:
         """The radar image or the model run that this frame should show."""
         if frame.kind != "hourly":
-            return uk_radar_at(radar_folder(self.data_dir), frame.ts)
+            return uk_radar_at(radar_files(radar_folder(self.data_dir)), frame.ts)
         run = latest_ukv_run(ukv_folder(self.data_dir))
         return run if run is not None and _hour(run, frame.ts) in UKV_HOURS else None
 

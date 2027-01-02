@@ -21,6 +21,7 @@ from openweer.dwd.station_worker import DwdStationLoop
 from openweer.dwd.worker import DwdRadarLoop
 from openweer.events.repository import EventRepository
 from openweer.events.worker import EventsResearchLoop
+from openweer.ingest.grid_loop import GridLoop
 from openweer.ingest.storage import IngestStorage
 from openweer.ingest.worker import IngestWorker, build_subscriber
 from openweer.knmi.client import KnmiClient
@@ -77,6 +78,7 @@ async def amain() -> None:
             token_check=TokenCheckLoop(repository=repository, apns=apns),
             events_research=events_research,
             open_data_loops={
+                "grids": GridLoop(data_dir=storage.root),
                 "dwd_radar": DwdRadarLoop(data_dir=storage.root, http=open_data_http),
                 "dwd_icon": DwdIconLoop(data_dir=storage.root, http=open_data_http),
                 "dwd_stations": DwdStationLoop(data_dir=storage.root, http=open_data_http),

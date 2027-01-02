@@ -2,7 +2,7 @@
 
 Lets a page show "Droog tot 14:45" next to every city without a request per
 city. The radar files are parsed once; the result is reused until a new radar or
-observation file arrives.
+observation file is in use.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 
 from openweer._logging import get_logger
-from openweer.api.dependencies import AppState, get_state, latest_radar_forecast_path
+from openweer.api.dependencies import AppState, get_state
 from openweer.api.routes._chat_prompt import MAJOR_CITIES
 from openweer.api.routes.rain import RainSampleOut
 from openweer.api.routes.weather import MAX_STATION_KM, nearest_stations
@@ -24,6 +24,8 @@ from openweer.dwd.radar import rv_files, rv_folder
 from openweer.dwd.stations import stations_file
 from openweer.forecast.observations import latest_observation_path
 from openweer.forecast.rain_2h import sample_rain_nowcasts
+from openweer.grids.latest import latest_nowcast
+from openweer.grids.store import DWD_NOWCAST, UK_RADAR, usable
 from openweer.knmi.datasets import get_dataset
 from openweer.metoffice.radar import radar_files, radar_folder
 from openweer.metoffice.stations import uk_stations_file
@@ -54,7 +56,7 @@ _cache: dict[_CacheKey, PlacesResponse] = {}
 async def rain_places(
     state: Annotated[AppState, Depends(get_state)], response: Response
 ) -> PlacesResponse:
-    radar_path = latest_radar_forecast_path(state)
+    radar_path = latest_nowcast(state.ingest)
     if radar_path is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -72,8 +74,8 @@ async def rain_places(
 def _sources(state: AppState, radar_path: Path) -> _CacheKey:
     """The newest file of each weather service, for the radar and for the stations."""
     root = state.ingest.root
-    german_radar = rv_files(rv_folder(root))
-    british_radar = radar_files(radar_folder(root))
+    german_radar = usable(DWD_NOWCAST, rv_files(rv_folder(root)))
+    british_radar = usable(UK_RADAR, radar_files(radar_folder(root)))
     return (
         radar_path,
         latest_observation_path(state.ingest.raw_dir(get_dataset("obs_10min"))),

@@ -89,7 +89,7 @@ sudo -u openweer git -C /opt/openweer update-ref -d refs/deploy/failed
 systemctl start openweer-autodeploy
 ```
 
-Changes to the systemd files in this folder are the exception: copy those to `/etc/systemd/system/` by hand and run `systemctl daemon-reload`. So is `cleanup.sh`, which runs as root from its own copy:
+The watchdog has its own copy too, see [Watchdog](#watchdog). Changes to the systemd files in this folder are the exception: copy those to `/etc/systemd/system/` by hand and run `systemctl daemon-reload`. So is `cleanup.sh`, which runs as root from its own copy:
 
 ```bash
 install -m 0755 /opt/openweer/deploy/cleanup.sh /usr/local/sbin/openweer-cleanup && systemctl start openweer-cleanup
@@ -112,6 +112,49 @@ Each deploy also removes the images it replaced. Images you tag yourself as a wa
 ### Data alarm
 
 `https://openweer.nl/api/health/data` answers 503 as soon as one KNMI dataset goes stale (`/api/health` stays 200 while the API process is up). The `data-alarm` workflow checks it every half hour; GitHub mails the repository owner when it fails.
+
+The same workflow checks `https://openweer.nl/api/health/server`. That answers 503 when the watchdog has seen a problem for half an hour without solving it, or has not been heard from for 15 minutes.
+
+### Watchdog
+
+`openweer-watchdog.timer` runs [`watchdog/`](watchdog/) every minute. It checks the memory of each service, the memory, swap and disk of the server, and whether the site answers. What is wrong for three checks in a row it tries to solve itself:
+
+| Problem | What it does |
+|---|---|
+| A service uses more than 80 % of its memory limit | restarts that service |
+| Less than 8 % of the server's memory is available | restarts the largest service |
+| A service stopped, or does not answer | restarts it |
+| The disk is more than 90 % full | runs `cleanup.sh` |
+| Swap is more than 80 % full, or a service crashed | only reports it |
+
+The same action runs at most once per half hour, and nothing happens during a deploy. While the API restarts, Caddy lets visitors wait for it.
+
+Install it, or a new version after a change in `watchdog/`:
+
+```bash
+bash /opt/openweer/deploy/install-watchdog.sh
+python3 /usr/local/lib/openweer-watchdog --look     # measures, changes nothing
+systemctl enable --now openweer-watchdog.timer
+journalctl -u openweer-watchdog -n 50               # what it did
+```
+
+**Waking Claude.** The watchdog can start a [cloud task](https://code.claude.com/docs/en/routines) in which Claude looks for the cause. It sends one message for all news, and not about the same problem again within six hours. This only adds to the above: without Claude the server still helps itself.
+
+1. Make the key with which Claude may look and act, and restart the API to use it:
+   ```bash
+   echo "OPENWEER_OPS_KEY=$(openssl rand -hex 32)" >> /opt/openweer/.env
+   cd /opt/openweer && docker compose up -d api
+   ```
+2. On claude.ai/code, make an environment with network access "Limited", `openweer.nl` as allowed domain, and that key as a network secret (Bearer) for `openweer.nl`. Not as an environment variable: those can be read in a session.
+3. Make a task in that environment for this repository, with the prompt from [`claude-alarm.md`](claude-alarm.md) and an API trigger. That gives an address and a token, which is shown once.
+4. Put both on the server, and send a test message:
+   ```bash
+   install -m 0600 /dev/null /etc/openweer-watchdog.env
+   nano /etc/openweer-watchdog.env     # CLAUDE_ALARM_URL=... and CLAUDE_ALARM_TOKEN=...
+   set -a; . /etc/openweer-watchdog.env; set +a; python3 /usr/local/lib/openweer-watchdog --test
+   ```
+
+With the key, `/api/ops` shows the measurements and takes one of five actions: restart the API, ingest, tiler or web, or clean up. The API does not carry them out. It leaves an empty file with the name of the action, and the watchdog does it at its next check, at most six a day. To close it, empty `OPENWEER_OPS_KEY`.
 
 ### Updating the OS
 

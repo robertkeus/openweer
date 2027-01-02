@@ -13,7 +13,7 @@ This file is loaded automatically by Claude Code in every session for this repo.
 ## Engineering rules
 
 ### Security — OWASP Top 10
-- **A01 Access Control**: public read-only API; rate-limit at nginx (`limit_req`). Never expose internal file paths in errors.
+- **A01 Access Control**: public read-only API; rate-limit at nginx (`limit_req`). Never expose internal file paths in errors. One exception is not public: `/api/ops`, with which Claude can see how the server is doing and ask for an action from a fixed list (`deploy/watchdog`). It needs `OPENWEER_OPS_KEY` and answers 404 without it.
 - **A02 Crypto**: HTTPS-only in production; HSTS header; no PII storage.
 - **A03 Injection**: validate every input at the API boundary with Pydantic. Reject path-traversal in filenames (`..`, `/`, `\`). Coordinates must be float in the coverage bbox (one for the Netherlands, Belgium and Germany, one for the UK; `api/_bbox.py`).
 - **A04 Insecure Design**: design for known threats; coordinate-rounding for cache; deny-by-default in URL allowlist for SSRF.

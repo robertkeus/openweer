@@ -22,7 +22,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from openweer.api._errors import upstream_url_guard
-from openweer.api.dependencies import AppState, get_state, latest_radar_forecast_path
+from openweer.api.dependencies import AppState, get_state
 from openweer.api.routes._chat_prompt import (
     MAJOR_CITIES,
     ChatContext,
@@ -32,6 +32,7 @@ from openweer.api.routes._chat_prompt import (
     summarise_city_samples,
 )
 from openweer.forecast.rain_2h import RainNowcast, sample_rain_nowcasts
+from openweer.grids.latest import latest_nowcast
 from openweer.knmi._security import assert_greenpt_url
 
 router = APIRouter(prefix="/api", tags=["chat"])
@@ -156,7 +157,7 @@ async def _build_cities_block(state: AppState, language: str) -> str | None:
     corrupt file, sampling raises) is logged and swallowed — the chat must keep
     working without the national snapshot.
     """
-    hdf5_path = latest_radar_forecast_path(state)
+    hdf5_path = latest_nowcast(state.ingest)
     if hdf5_path is None:
         return None
     try:

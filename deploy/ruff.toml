@@ -1,0 +1,6 @@
+# The watchdog follows the same rules as the API.
+extend = "../api/pyproject.toml"
+src = ["watchdog"]
+
+[lint.per-file-ignores]
+"watchdog_tests/**" = ["S"]  # test values are not secrets
