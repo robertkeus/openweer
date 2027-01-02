@@ -2,9 +2,11 @@
 # Puts main live once its CI run is green. openweer-autodeploy.timer runs this
 # every 5 minutes as the openweer user; most of the time there is nothing to do.
 #
-# Images are built before the running site is touched, and only for the services
-# that changed. If the new version does not come up healthy, the previous one is
-# put back and the failed commit is skipped until main moves on.
+# GitHub builds the images (the publish job of the ci workflow). They are
+# downloaded before the running site is touched, and only for the services that
+# changed. If one can't be downloaded, nothing changes and the next run tries
+# again. If the new version does not come up healthy, the previous one is put
+# back and the failed commit is skipped until main moves on.
 #
 # HEAD is what is live. Two git refs hold the rest:
 #   refs/deploy/previous  set during a deploy: where to go back to
@@ -13,8 +15,8 @@ set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/openweer}"
 REPO="${REPO:-robertkeus/OpenRainRadar}"
+IMAGES="${IMAGES:-ghcr.io/robertkeus/openrainradar}"
 SITE_HOST="${SITE_HOST:-openweer.nl}"
-RETRY_SECONDS="${RETRY_SECONDS:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-20}"
 
 ref() { git rev-parse -q --verify "$1" || true; }
@@ -35,7 +37,7 @@ changed_services() {
         echo "api ingest tiler web caddy"
         return
     fi
-    # ingest and tiler run the same code as the api, each from its own image.
+    # ingest and tiler run the same image as the api, see published_image.
     if changed api ':!api/tests'; then echo "api ingest tiler"; fi
     if changed web; then echo "web"; fi
     if changed caddy; then echo "caddy"; fi
@@ -49,11 +51,25 @@ keep_image() {
     docker tag "openweer-$1:latest" "openweer-$1:rollback"
 }
 
-build() {
-    docker compose build --pull "$1" && return
-    echo "building $1 failed, trying once more in ${RETRY_SECONDS}s"
-    sleep "$RETRY_SECONDS"
-    docker compose build --pull "$1"
+published_image() {
+    case "$1" in
+        ingest | tiler) echo "$IMAGES/api:$target" ;;
+        *) echo "$IMAGES/$1:$target" ;;
+    esac
+}
+
+download() {
+    local service
+    for service in "$@"; do
+        docker pull -q "$(published_image "$service")" >/dev/null || return 1
+    done
+}
+
+# Takes the names of the registry off, also those a failed deploy left behind, so
+# that an image goes away once no service uses it.
+tidy_images() {
+    docker images --format '{{.Repository}}:{{.Tag}}' "$IMAGES/*" | xargs -r docker rmi >/dev/null || true
+    docker image prune -f --filter label=com.docker.compose.project=openweer >/dev/null || true
 }
 
 containers() {
@@ -83,7 +99,7 @@ check_site() {
     done
 }
 
-start() { docker compose up -d --remove-orphans --wait --wait-timeout 180; }
+start() { docker compose up -d --no-build --remove-orphans --wait --wait-timeout 180; }
 
 roll_back() {
     set +e
@@ -137,7 +153,12 @@ main() {
     saved=""
     caddy_restarted=""
     stopped=""
-    echo "deploying ${target:0:7} (was ${live:0:7}), to build: ${services:-nothing}"
+    # shellcheck disable=SC2086  # one argument per service
+    if ! download $services; then
+        echo "can't download the images of ${target:0:7}, trying again at the next run" >&2
+        return 1
+    fi
+    echo "deploying ${target:0:7} (was ${live:0:7}), to replace: ${services:-nothing}"
 
     trap roll_back EXIT
     trap 'stopped=1; exit 143' INT TERM
@@ -151,8 +172,9 @@ main() {
             saved="$saved $service"
         fi
     done
-    # One at a time: this server has too little memory to build them all at once.
-    for service in $services; do build "$service"; done
+    for service in $services; do
+        docker tag "$(published_image "$service")" "openweer-$service:latest"
+    done
     if changed Caddyfile caddy; then
         docker compose run --rm --no-deps -T caddy \
             caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
@@ -173,11 +195,7 @@ main() {
     git update-ref -d refs/deploy/previous
     echo "${target:0:7} is live"
 
-    # Every build leaves an old image and layers behind.
-    if [[ -n "$services" ]]; then
-        docker image prune -f --filter label=com.docker.compose.project=openweer >/dev/null || true
-        docker builder prune -f --max-used-space 10GB >/dev/null || true
-    fi
+    if [[ -n "$services" ]]; then tidy_images; fi
 }
 
 main "$@"

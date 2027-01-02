@@ -113,3 +113,63 @@ jobs:
       # Unsigned: the upload key never comes near CI.
       - name: Lint, test and build
         run: ./gradlew --no-daemon lintRelease testDebugUnitTest assembleRelease
+
+  # Only to see that they can be built: nothing is published from a pull request.
+  images:
+    name: images · build ${{ matrix.image }}
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, web, caddy]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build --pull "${{ matrix.image }}"
+
+  # The images the server runs, see deploy/auto-deploy.sh. This is the only job that may
+  # publish, and only for a commit on main that passed all the jobs above. It uses no build
+  # cache and no actions of others, so that nothing from a pull request can end up in them.
+  publish:
+    name: images · publish ${{ matrix.image }}
+    needs: [deploy, api, web, android]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && github.repository == 'robertkeus/OpenRainRadar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, web, caddy]
+    env:
+      IMAGE: ${{ matrix.image }}
+      TARGET: ghcr.io/robertkeus/openrainradar/${{ matrix.image }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The compose label is how the server finds the images it no longer uses.
+      - name: Build
+        run: >-
+          docker build --pull --no-cache --tag "$TARGET"
+          --label com.docker.compose.project=openweer
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --label org.opencontainers.image.licenses=MIT
+          "$IMAGE"
+
+      # Signing in comes after the build, so the code being built never sees the token.
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+          docker push "$TARGET"
