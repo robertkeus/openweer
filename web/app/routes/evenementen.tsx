@@ -21,7 +21,7 @@ import { eventUrl } from "~/lib/event-seo";
 import { pageMeta, siteNodes } from "~/lib/seo";
 import { todayIso } from "~/lib/day";
 
-export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+export function meta({ loaderData, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
   const site = loaderData?.site ?? "copy";
   const country = countryOf(site, lang);

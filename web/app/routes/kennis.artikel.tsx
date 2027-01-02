@@ -25,7 +25,7 @@ import {
 
 export const middleware = [knowledgeMarkdown];
 
-export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+export function meta({ loaderData, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
   return loaderData
     ? articleMeta(loaderData.article, lang)

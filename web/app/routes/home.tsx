@@ -58,9 +58,9 @@ export const headers: Route.HeadersFunction = () => ({
   Link: '</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"',
 });
 
-export function meta({ data, location, matches }: Route.MetaArgs) {
+export function meta({ loaderData, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
-  const site = data?.site;
+  const site = loaderData?.site;
   const { title, description } = introOf(lang, site);
   // A chosen place has a page of its own: /locatie/utrecht.
   const query = new URLSearchParams(location.search);
