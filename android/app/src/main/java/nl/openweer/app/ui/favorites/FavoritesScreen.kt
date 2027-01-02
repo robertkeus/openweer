@@ -67,7 +67,7 @@ fun FavoritesScreen(onAdd: () -> Unit, onEdit: (Favorite) -> Unit, onBack: () ->
 private fun period(favorites: List<Favorite>): String =
     favorites.takeIf { all -> all.distinctBy { it.place.at.zone }.size == 1 }
         ?.firstNotNullOfOrNull { PlaceAnswers[it.place.at]?.answer }
-        ?.let { tr("Regen, nu tot %s", "Rain, now to %s", Fmt.time(it.horizon, it.zone)) }
+        ?.let { tr("Regen, nu tot %s", "Rain, now until %s", Fmt.time(it.horizon, it.zone)) }
         ?: tr("Regen, komende twee uur", "Rain, next two hours")
 
 @Composable
