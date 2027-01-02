@@ -22,6 +22,11 @@ mkdir "$old_tile" "$new_tile"
 touch "$data"/{devices.db,events.db,manifests/frames.json,raw/radar/new.h5}
 touch -d '-30 hours' "$data"/{devices.db,events.db,manifests/frames.json,raw/radar/old.h5,incoming/old.part}
 truncate -s 201M "$logs/c1/c1-json.log"
+line() { printf '{"log":"a \\"time\\":\\"2001-01-01T00:00:00 b\\n","stream":"stdout","time":"%s"}\n' "$(date -u -d "$1" +%Y-%m-%dT%H:%M:%S.123456789Z)"; }
+mkdir "$logs/c2"
+{ line '-7 days'; line '-1 minute'; } > "$logs/c2/c2-json.log"
+line '-8 days' > "$logs/c2/c2-json.log.1"
+{ line '-5 days'; line '-1 minute'; } > "$logs/c2/fresh-json.log"
 for tool in docker journalctl apt-get; do stub "$tool" 0; done
 
 run
@@ -30,6 +35,9 @@ check "removes old radar data"            '[[ ! -e $old_tile && ! -e $data/raw/r
 check "keeps recent radar data"           '[[ -d $new_tile && -e $data/raw/radar/new.h5 ]]'
 check "keeps databases and manifests"     '[[ -e $data/devices.db && -e $data/events.db && -e $data/manifests/frames.json ]]'
 check "empties a container log over 200 MB" '[[ ! -s $logs/c1/c1-json.log ]]'
+check "empties a log older than 6 days"   '[[ ! -s $logs/c2/c2-json.log && ! -s $logs/c2/c2-json.log.1 ]]'
+check "keeps a more recent log"           '[[ $(wc -l < "$logs/c2/fresh-json.log") == 2 ]]'
+check "says how many logs it emptied"     'grep -q "emptied 2 logs" "$work/out"'
 check "caps the build layers"             'grep -qx "docker builder prune --force --max-used-space 10GB" "$calls"'
 check "touches nothing else in Docker"    '[[ $(grep -c "^docker" "$calls") == 1 ]]'
 check "caps the journal"                  'grep -qx "journalctl --quiet --vacuum-size=500M" "$calls"'
