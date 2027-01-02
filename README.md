@@ -40,7 +40,7 @@ A single VPS, four Docker services, no database. See the [implementation plan](h
 
 ## MCP server
 
-OpenWeer has a free, public MCP server, so AI assistants can read the Dutch weather themselves. It is read-only and needs no account or key. More at [openweer.nl/docs](https://openweer.nl/docs).
+OpenWeer has a free, public MCP server, so AI assistants can read the weather in the Netherlands, Belgium, Germany and the UK themselves. It is read-only and needs no account or key. More at [openweer.nl/docs](https://openweer.nl/docs).
 
 ```
 https://openweer.nl/api/mcp
@@ -53,10 +53,12 @@ https://openweer.nl/api/mcp
 | Tool | Gives |
 |---|---|
 | `get_rain` | rain at a place: every 5 minutes for 2 hours, then per hour for about a day |
-| `get_rain_in_cities` | rain in 40 cities for the next 2 hours |
+| `get_rain_in_cities` | rain in 56 cities for the next 2 hours |
 | `get_current_weather` | the latest measurements from the nearest KNMI, DWD or Met Office station |
 | `get_daily_forecast` | the forecast per day, 8 days |
 | `get_hourly_forecast` | the forecast per hour, up to 8 days |
+
+The website offers the same tools to AI agents in the browser through [WebMCP](https://webmachinelearning.github.io/webmcp), plus `find_place` and `show_place_on_radar`. The code is in [web/app/lib/webmcp](./web/app/lib/webmcp). It works in browsers that support WebMCP, which is still a draft.
 
 Meant for personal, non-commercial use. Credit KNMI and DWD (CC-BY-4.0), and for the UK the Met Office (CC-BY-SA-4.0), when you share the data.
 

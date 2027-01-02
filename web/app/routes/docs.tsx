@@ -1,9 +1,10 @@
 import type { Route } from "./+types/docs";
+import { JsonLd } from "~/components/JsonLd";
 import { LegalPage } from "~/components/LegalPage";
 import { docsTexts, DOCS_UPDATED } from "~/content/docs";
-import { useTexts } from "~/i18n/LanguageContext";
+import { useLanguage, useTexts } from "~/i18n/LanguageContext";
 import { langOfPage } from "~/i18n/site";
-import { pageMeta } from "~/lib/seo";
+import { apiNode, pageMeta, siteNodes } from "~/lib/seo";
 
 export function meta({ location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
@@ -11,5 +12,13 @@ export function meta({ location, matches }: Route.MetaArgs) {
 }
 
 export default function Docs() {
-  return <LegalPage text={useTexts(docsTexts)} updated={DOCS_UPDATED} />;
+  const lang = useLanguage();
+  const text = useTexts(docsTexts);
+  const api = apiNode({ ...text.meta, path: "/docs", lang });
+  return (
+    <>
+      <JsonLd nodes={[...siteNodes(lang), api]} />
+      <LegalPage text={text} updated={DOCS_UPDATED} />
+    </>
+  );
 }

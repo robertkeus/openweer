@@ -7,15 +7,23 @@ const TOOLS = [
     "get_rain",
     "Regen an einem Ort: alle fünf Minuten für die nächsten zwei Stunden, danach pro Stunde",
   ],
-  ["get_rain_in_cities", "Regen in 40 Städten, um Orte zu vergleichen"],
+  ["get_rain_in_cities", "Regen in 56 Städten, um Orte zu vergleichen"],
   ["get_current_weather", "die letzten Messwerte der nächsten Station"],
   ["get_daily_forecast", "die Vorhersage pro Tag, acht Tage voraus"],
   ["get_hourly_forecast", "die Vorhersage pro Stunde, bis zu acht Tage voraus"],
 ] as const;
 
+const PAGE_TOOLS = [
+  ["find_place", "die Koordinaten eines Ortes über seinen Namen finden"],
+  [
+    "show_place_on_radar",
+    "einen Ort auf dem Regenradar zeigen, auf der Radarseite",
+  ],
+] as const;
+
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "Regen an einem Ort"],
-  ["/api/rain/places", "Regen in 40 Städten"],
+  ["/api/rain/places", "Regen in 56 Städten"],
   ["/api/weather/52.37/4.89", "die letzten Messwerte"],
   ["/api/forecast/52.37/4.89", "die Vorhersage pro Tag"],
   ["/api/forecast/52.37/4.89/hourly", "die Vorhersage pro Stunde"],
@@ -25,7 +33,7 @@ export const de: LegalText = {
   meta: {
     title: "Wetter-API und MCP-Server für dein Projekt | OpenRegenradar",
     description:
-      "Verbinde das Wetter mit deiner KI-App über den kostenlosen MCP-Server von OpenRegenradar oder nutze die offene API. Ohne Konto und ohne Schlüssel.",
+      "Das Wetter in Deutschland, Belgien, den Niederlanden und Großbritannien in deiner KI-App: kostenloser MCP-Server oder offene API. Ohne Konto und Schlüssel.",
   },
   title: "Docs.",
   lead: "Das Wetter in deiner KI-App oder deinem eigenen Projekt. Gratis, ohne Konto.",
@@ -84,6 +92,29 @@ export const de: LegalText = {
             </li>
           ))}
         </ul>
+      ),
+    },
+    {
+      title: "WebMCP",
+      body: (
+        <>
+          <p>
+            Nutzt du einen KI-Agenten in deinem Browser? Dann musst du nichts
+            verbinden. Mit WebMCP bietet diese Website dem Agenten dieselben
+            Tools an, und zwei weitere:
+          </p>
+          <ul>
+            {PAGE_TOOLS.map(([name, what]) => (
+              <li key={name}>
+                <code>{name}</code>: {what}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            WebMCP ist neu und noch in Entwicklung. Es funktioniert nur in
+            Browsern, die es unterstützen.
+          </p>
+        </>
       ),
     },
     {

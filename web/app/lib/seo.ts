@@ -13,6 +13,7 @@ import {
 } from "~/i18n/languages";
 import { hasBelgianVersion, ORIGIN, pageUrl, type Site } from "~/i18n/site";
 import { siteTexts } from "~/i18n/texts/site";
+import { STORES } from "./app-link";
 
 export const SITE_URL = ORIGIN.nl;
 /** The project behind all four sites. */
@@ -166,6 +167,36 @@ export function siteNodes(lang: Lang, site?: Site): object[] {
       publisher: publisherRef,
     },
   ];
+}
+
+/** The phone app, with the two pages where assistants look for apps. */
+export function appNode(lang: Lang): object {
+  return {
+    "@type": "MobileApplication",
+    "@id": `${SITE_URL}/#app`,
+    name: SITE_NAME[lang],
+    ...(SITE_NAME[lang] === PROJECT ? {} : { alternateName: PROJECT }),
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "iOS, iPadOS, Android",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    sameAs: STORES.map(({ href }) => href),
+    publisher: publisherRef,
+  };
+}
+
+/** The open API and its MCP server, for the page that explains them. */
+export function apiNode(page: Omit<PageSeo, "type">): object {
+  return {
+    "@type": "WebAPI",
+    "@id": `${SITE_URL}/#api`,
+    name: page.title,
+    description: page.description,
+    url: `${SITE_URL}/api/mcp`,
+    documentation: pageUrl(page.lang, page.path),
+    termsOfService: pageUrl(page.lang, "/terms"),
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    provider: publisherRef,
+  };
 }
 
 export interface Crumb {

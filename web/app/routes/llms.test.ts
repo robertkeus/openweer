@@ -39,6 +39,23 @@ describe("llms.txt", () => {
   });
 });
 
+describe("llms.txt, for what people ask assistants", () => {
+  it("names the app in both stores", async () => {
+    const text = await read(llms, "https://openrainradar.com/llms.txt");
+    expect(text).toContain("https://apps.apple.com/app/id6769989014");
+    expect(text).toContain("id=nl.openweer.app");
+  });
+
+  it.each([
+    ["https://openweer.nl/llms.txt", "https://openweer.nl/locatie/utrecht"],
+    ["https://openweer.be/llms.txt", "https://openweer.be/locatie/gent"],
+    ["https://openweer.be/fr/llms.txt", "https://openweer.be/fr/locatie/gent"],
+    ["https://openrainradar.com/llms.txt", "[London](https://openrainradar"],
+  ])("%s lists the cities of its own country", async (url, city) => {
+    expect(await read(llms, url)).toContain(city);
+  });
+});
+
 describe("llms-full.txt", () => {
   it("holds the articles in the language of the site", async () => {
     const text = await read(full, "https://openregenradar.de/llms-full.txt");

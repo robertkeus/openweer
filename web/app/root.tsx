@@ -18,6 +18,7 @@ import "./app.css";
 import { AppLink } from "./components/AppLink";
 import { Icon } from "./components/icons";
 import { SiteHeader } from "./components/SiteHeader";
+import { WebMcp } from "./components/WebMcp";
 import { LanguageContext, useLanguage, useTexts } from "./i18n/LanguageContext";
 import { LANGUAGE, SITE_NAME } from "./i18n/languages";
 import { barePath } from "./i18n/paths";
@@ -102,6 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <SiteContext value={site}>
           <LanguageContext value={lang}>
             <AppLink />
+            <WebMcp />
             {children}
           </LanguageContext>
         </SiteContext>

@@ -52,7 +52,8 @@ import { formatHm } from "~/lib/format";
 import { useLiveFrames } from "~/lib/use-live-frames";
 import { usePlaceWeather } from "~/lib/use-place-weather";
 import { useRadarTimeline } from "~/lib/use-radar-timeline";
-import { pageMeta, siteNodes } from "~/lib/seo";
+import { useRadarTool } from "~/lib/webmcp/use-webmcp";
+import { appNode, pageMeta, siteNodes } from "~/lib/seo";
 
 export const headers: Route.HeadersFunction = () => ({
   Link: '</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"',
@@ -148,6 +149,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     searchSheet.current?.close();
     if (slug) setParams({}, { replace: true });
   };
+  useRadarTool(choose);
 
   const samples = useMemo(() => rain?.samples ?? [], [rain]);
   const scrubbing = timeline.currentIndex !== timeline.nowIndex;
@@ -189,7 +191,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         onSearch={openSearch}
       />
       <main>
-        <JsonLd nodes={siteNodes(lang, site)} />
+        <JsonLd nodes={[...siteNodes(lang, site), appNode(lang)]} />
         <div
           id="radar"
           className="flex h-[calc(100dvh-var(--header)-var(--app-bar))] min-h-[600px] flex-col lg:grid lg:max-h-[1200px] lg:min-h-[800px] lg:grid-cols-[calc(var(--gutter)+480px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]"
