@@ -49,7 +49,7 @@ class RainAnswer private constructor(
     val headline: String
         get() = when (val o = outlook) {
             Outlook.Dry -> tr("Droog.", "Dry.")
-            Outlook.Raining -> tr("Regen tot\nna %s.", "Rain past\n%s.", clock(horizon))
+            Outlook.Raining -> tr("Regen tot\nna %s.", "Rain until after\n%s.", clock(horizon))
             is Outlook.Starts -> tr("Droog tot\n%s.", "Dry until\n%s.", clock(o.at))
             is Outlook.Stops -> tr("Regen tot\n%s.", "Rain until\n%s.", clock(o.at))
         }
@@ -117,7 +117,7 @@ class RainAnswer private constructor(
         }
         val next = samples.firstOrNull { it.validAt > sample.validAt && it.isWet }?.validAt
             // Without the hourly model nothing is known past the radar.
-            ?: return if (samples.last().validAt > horizon) tr("Daarna blijft het droog.", "It stays dry after that.")
+            ?: return if (samples.last().validAt > horizon) tr("Daarna blijft het droog.", "It will stay dry after that.")
             else tr("Zeker tot %s droog.", "Dry until at least %s.", clock(horizon))
         return if (next > now) tr("Om %s begint het te regenen.", "Rain starts at %s.", clock(next))
         else tr("Om %s begon het te regenen.", "Rain started at %s.", clock(next))
