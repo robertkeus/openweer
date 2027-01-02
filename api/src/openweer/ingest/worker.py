@@ -54,6 +54,7 @@ class IngestWorker:
     retention_sweep_interval_s: float = DEFAULT_RETENTION_SWEEP_INTERVAL_S
     pusher: PusherLoop | None = None
     live_activities: LiveActivityLoop | None = None
+    token_check: Loop | None = None
     events_research: EventsResearchLoop | None = None
     open_data_loops: Mapping[str, Loop] = field(default_factory=dict)
 
@@ -75,6 +76,8 @@ class IngestWorker:
                 tg.create_task(self.pusher.run(), name="ingest.pusher")
             if self.live_activities is not None:
                 tg.create_task(self.live_activities.run(), name="ingest.live_activities")
+            if self.token_check is not None:
+                tg.create_task(self.token_check.run(), name="ingest.token_check")
             if self.events_research is not None:
                 tg.create_task(self.events_research.run(), name="ingest.events")
             for name, loop in self.open_data_loops.items():

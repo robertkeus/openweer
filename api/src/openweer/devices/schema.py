@@ -57,6 +57,12 @@ _DDL = (
     """
     CREATE INDEX IF NOT EXISTS push_log_sent_at_idx ON push_log(sent_at);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS token_checks (
+        device_id   TEXT PRIMARY KEY REFERENCES devices(device_id) ON DELETE CASCADE,
+        checked_at  TEXT NOT NULL
+    );
+    """,
 )
 
 
