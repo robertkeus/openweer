@@ -63,8 +63,9 @@ export const fr: LegalText = {
               <strong>Position :</strong> si vous partagez votre position via le
               navigateur, elle est envoyée à notre serveur pour obtenir la pluie
               et la météo, et à Nominatim pour trouver le nom de votre lieu. Sur
-              notre serveur, elle figure uniquement dans les journaux, pas plus
-              longtemps que nous ne les conservons.
+              notre serveur, elle figure uniquement dans les journaux, réduite à
+              environ un kilomètre, pas plus longtemps que nous ne les
+              conservons.
             </li>
             <li>
               <strong>Préférences :</strong> le thème (clair/sombre), le lieu
@@ -79,10 +80,13 @@ export const fr: LegalText = {
             <li>
               <strong>Notifications de pluie (facultatif) :</strong> si vous
               activez les notifications push, notre serveur enregistre votre
-              jeton d’appareil APNs anonyme avec les coordonnées de vos lieux
-              favoris. Nous pouvons ainsi vous prévenir quand la pluie approche.
-              Nous ne lions pas ce jeton à un nom, une adresse e-mail ou un
-              identifiant Apple : c’est un identifiant opaque d’Apple.
+              jeton d’appareil APNs avec vos lieux favoris : le nom que vous
+              leur donnez, les coordonnées, arrondies à environ un kilomètre, et
+              vos réglages d’alerte. Nous gardons aussi la langue et la version
+              de l’application et la date de sa dernière ouverture. Nous pouvons
+              ainsi vous prévenir quand la pluie approche. Nous ne lions pas ce
+              jeton à un nom, une adresse e-mail ou un identifiant Apple : c’est
+              un identifiant opaque d’Apple.
             </li>
             <li>
               <strong>Live Activity :</strong> tant qu’une averse est affichée
@@ -93,9 +97,11 @@ export const fr: LegalText = {
             </li>
             <li>
               <strong>Position :</strong> pour une demande météo, l’application
-              envoie des coordonnées arrondies à environ un kilomètre. Elles
-              restent sur le serveur tout au plus aussi longtemps que nos
-              journaux. Le nom de votre lieu est demandé à Apple.
+              envoie des coordonnées arrondies à environ un kilomètre. La
+              version 2.0.0 et les précédentes les envoient à une dizaine de
+              mètres près ; nous les réduisons dans nos journaux. Elles restent
+              sur le serveur tout au plus aussi longtemps que ces journaux. Le
+              nom de votre lieu est demandé à Apple.
             </li>
             <li>
               <strong>Pas de SDK de suivi :</strong> l’application ne contient
@@ -163,10 +169,14 @@ export const fr: LegalText = {
             automatique.
           </li>
           <li>
-            Jetons d’appareil pour les notifications push : tant que les
-            notifications sont activées et que l’application est installée. Si
-            vous supprimez l’application ou désactivez les notifications push
-            dans l’application, le jeton est supprimé de notre base de données.
+            Jetons d’appareil pour les notifications push et données associées :
+            tant que les notifications de pluie sont activées dans l’application
+            et que celle-ci est installée. Si vous les désactivez dans
+            l’application, nous supprimons tout immédiatement. Si vous supprimez
+            l’application, seul Apple peut nous le dire. C’est pourquoi nous
+            envoyons un message invisible à un appareil dont nous n’avons pas eu
+            de nouvelles depuis une semaine, au plus une fois par semaine. Quand
+            Apple signale que l’application n’est plus là, nous supprimons tout.
           </li>
           <li>
             Live Activity : jusqu’à ce qu’elle disparaisse de votre écran
@@ -183,9 +193,12 @@ export const fr: LegalText = {
             <strong>Applications :</strong> désactivez les notifications push
             dans l’application sous{" "}
             <em>Settings → Notifications → Rain notifications</em>, ou supprimez
-            l’application. Dans les deux cas, votre jeton d’appareil est
-            supprimé chez nous. Vous retirez l’accès à votre position dans les
-            réglages de votre téléphone.
+            l’application. Si vous les désactivez, nous supprimons immédiatement
+            votre jeton d’appareil et vos favoris de notre serveur ; après la
+            suppression de l’application, nous le faisons dès qu’Apple nous en
+            informe. Si vous désactivez les notifications seulement dans les
+            réglages de votre iPhone, le jeton est conservé. Vous retirez
+            l’accès à votre position dans les réglages de votre téléphone.
           </p>
           <p>
             Vous voulez consulter vos données ou les faire supprimer ?

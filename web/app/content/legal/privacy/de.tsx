@@ -56,8 +56,8 @@ export const de: LegalText = {
               <strong>Standort:</strong> Wenn du deinen Standort über den
               Browser teilst, geht er an unseren Server, um Regen und Wetter
               abzurufen, und an Nominatim, um den Namen deines Ortes zu finden.
-              Auf unserem Server steht er nur in den Serverlogs und nicht
-              länger, als wir diese aufbewahren.
+              Auf unserem Server steht er nur in den Serverlogs, gekürzt auf
+              etwa einen Kilometer, und nicht länger, als wir diese aufbewahren.
             </li>
             <li>
               <strong>Einstellungen:</strong> Design (hell/dunkel), gewählter
@@ -72,9 +72,12 @@ export const de: LegalText = {
             <li>
               <strong>Regenmitteilungen (optional):</strong> Wenn du
               Push-Mitteilungen einschaltest, speichert unser Server dein
-              anonymes APNs-Gerätetoken zusammen mit den Koordinaten deiner
-              Lieblingsorte. So können wir dich vor nahendem Regen warnen. Wir
-              verknüpfen dieses Token nicht mit einem Namen, einer
+              APNs-Gerätetoken zusammen mit deinen Lieblingsorten: den Namen,
+              den du ihnen gibst, die Koordinaten, gerundet auf etwa einen
+              Kilometer, und deine Einstellungen für die Mitteilungen. Wir
+              speichern auch die Sprache und die Version der App und wann du sie
+              zuletzt geöffnet hast. So können wir dich vor nahendem Regen
+              warnen. Wir verknüpfen dieses Token nicht mit einem Namen, einer
               E-Mail-Adresse oder einer Apple-ID: Es ist eine undurchsichtige
               Kennung von Apple.
             </li>
@@ -87,9 +90,11 @@ export const de: LegalText = {
             </li>
             <li>
               <strong>Standort:</strong> Für eine Wetterabfrage sendet die App
-              Koordinaten, die auf etwa einen Kilometer gerundet sind. Sie
-              bleiben höchstens so lange auf dem Server wie unsere Serverlogs.
-              Der Name deines Ortes wird bei Apple abgefragt.
+              Koordinaten, die auf etwa einen Kilometer gerundet sind. Version
+              2.0.0 und ältere senden sie auf etwa zehn Meter genau; in unseren
+              Serverlogs kürzen wir sie. Sie bleiben höchstens so lange auf dem
+              Server wie diese Logs. Der Name deines Ortes wird bei Apple
+              abgefragt.
             </li>
             <li>
               <strong>Keine Tracking-SDKs:</strong> Die App enthält keine
@@ -152,10 +157,13 @@ export const de: LegalText = {
         <ul>
           <li>Serverlogs: höchstens 14 Tage, danach automatisch gelöscht.</li>
           <li>
-            Gerätetokens für Push-Mitteilungen: solange du die Mitteilungen
-            eingeschaltet hast und die App installiert ist. Löschst du die App
-            oder schaltest du Push in der App aus, wird das Token aus unserer
-            Datenbank gelöscht.
+            Gerätetokens für Push-Mitteilungen und was dazugehört: solange die
+            Regenmitteilungen in der App eingeschaltet sind und die App
+            installiert ist. Schaltest du sie in der App aus, löschen wir alles
+            sofort. Löschst du die App, erfahren wir das nur von Apple. Darum
+            senden wir einem Gerät, von dem wir eine Woche nichts gehört haben,
+            eine unsichtbare Nachricht, höchstens einmal pro Woche. Meldet
+            Apple, dass die App weg ist, löschen wir alles.
           </li>
           <li>
             Live-Aktivität: bis sie von deinem Sperrbildschirm verschwindet, und
@@ -171,9 +179,12 @@ export const de: LegalText = {
           <p>
             <strong>Apps:</strong> Schalte Push-Mitteilungen in der App unter{" "}
             <em>Settings → Notifications → Rain notifications</em> aus oder
-            lösche die App. In beiden Fällen wird dein Gerätetoken bei uns
-            gelöscht. Den Zugriff auf deinen Standort entziehst du in den
-            Einstellungen deines Handys.
+            lösche die App. Schaltest du sie aus, löschen wir dein Gerätetoken
+            und deine Favoriten sofort von unserem Server; nach dem Löschen der
+            App tun wir das, sobald Apple es uns mitteilt. Schaltest du
+            Mitteilungen nur in den Einstellungen deines iPhones aus, bleibt das
+            Token gespeichert. Den Zugriff auf deinen Standort entziehst du in
+            den Einstellungen deines Handys.
           </p>
           <p>
             Möchtest du Daten einsehen oder löschen lassen? Schreib uns eine
