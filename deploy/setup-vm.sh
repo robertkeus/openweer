@@ -54,7 +54,7 @@ ufw allow 443/tcp comment 'https'
 ufw allow 443/udp comment 'http3'
 ufw --force enable
 
-log "Adding 2 GB swap, so that a build cannot use up all memory and stop the site"
+log "Adding 2 GB swap, so that the first build and a busy moment fit in memory"
 if [[ ! -e /swapfile ]]; then
     fallocate -l 2G /swapfile
     chmod 600 /swapfile

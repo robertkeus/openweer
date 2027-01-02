@@ -11,7 +11,7 @@ Assumes:
 
 ### 1. Bootstrap the VM
 
-SSH in as root and run the setup script. It installs Docker + Compose, configures `ufw` (only 22/80/443), adds 2 GB of swap (a deploy builds on the same 4 GB that the site runs on), creates the `openweer` service user, clones the repo, and installs the systemd unit.
+SSH in as root and run the setup script. It installs Docker + Compose, configures `ufw` (only 22/80/443), adds 2 GB of swap (only the first start builds the images, on the same 4 GB that the site runs on), creates the `openweer` service user, clones the repo, and installs the systemd unit.
 
 ```bash
 ssh root@<IP>
@@ -73,7 +73,17 @@ docker compose logs -f tiler            # PNG tile renders
 
 ### Deploying
 
-Merge to `main`. `openweer-autodeploy.timer` looks every 5 minutes and, once the `ci` workflow is green on the newest commit, runs [`auto-deploy.sh`](auto-deploy.sh). That builds only the services that changed, swaps them, and checks the site. If the new version does not come up healthy it puts the previous one back and skips that commit. The server asks GitHub, so GitHub needs no key to the server.
+Merge to `main`. `openweer-autodeploy.timer` looks every 5 minutes and, once the `ci` workflow is green on the newest commit, runs [`auto-deploy.sh`](auto-deploy.sh). That downloads the images of the services that changed, swaps them, and checks the site. If the new version does not come up healthy it puts the previous one back and skips that commit. The server asks GitHub, so GitHub needs no key to the server.
+
+The server builds nothing. The last job of `ci`, `publish`, builds the images and puts them on GitHub as `ghcr.io/robertkeus/openrainradar/{api,web,caddy}`, with the commit as their tag. `ci` is only green once they are there. If one still can't be downloaded, the live site stays as it is and the next run tries again; `journalctl` then says "can't download the images". A pull request builds the images too, without publishing them, so one that can't be built shows up as a red check.
+
+#### Who can reach the images
+
+- **Reading:** everyone, once the packages are public. They hold the public code and its dependencies, nothing else. Secrets are only in `/opt/openweer/.env` and `/opt/openweer/secrets` on the server, which are never part of an image. Keep it that way: no secret in a Dockerfile, a build argument or the repository. Public also means that the server needs no key to download them.
+- **Publishing:** only the `publish` job, with a token that GitHub makes for that one run. It only runs on `main`, after all tests. A pull request from a fork gets a token that can't publish. Don't give anyone else write access to the packages, and no other workflow `packages: write`: what is published there runs on the server.
+- **Changing `main`:** only the owner, through a pull request. So the owner's GitHub account is the key to the server: keep two-factor login on.
+
+A new package can start out private, and then deploys wait. Make it public once per package, on GitHub under Packages → the package → Package settings → Change visibility. This can't be undone.
 
 ```bash
 systemctl start openweer-autodeploy          # look now instead of within 5 minutes
@@ -82,7 +92,7 @@ git -C /opt/openweer log -1 --oneline        # what is live
 systemctl disable --now openweer-autodeploy.timer   # pause
 ```
 
-To try a skipped commit again, for example after a network problem during the build:
+To try a skipped commit again, for example after a problem on the server itself:
 
 ```bash
 sudo -u openweer git -C /opt/openweer update-ref -d refs/deploy/failed
@@ -176,10 +186,16 @@ A version that does not start is rolled back by itself. If something else turns 
 systemctl disable --now openweer-autodeploy.timer   # or it deploys main again
 cd /opt/openweer
 git log --oneline -10                               # find the last good commit
-sudo -u openweer git reset --hard <sha>
-sudo -u openweer docker compose up -d --build
+sudo -u openweer git reset --hard <sha>             # the full 40 characters
+for s in api:api api:ingest api:tiler web:web caddy:caddy; do
+    image="ghcr.io/robertkeus/openrainradar/${s%:*}:$(sudo -u openweer git rev-parse HEAD)"
+    docker pull "$image" && docker tag "$image" "openweer-${s#*:}:latest" && docker rmi "$image"
+done
+sudo -u openweer docker compose up -d
 docker compose restart caddy                        # only if Caddyfile changed
 ```
+
+Commits from before January 2027 have no image on GitHub. For those, use `sudo -u openweer docker compose up -d --build` instead of the loop, which builds on the server.
 
 Switch the timer back on once `main` is fixed.
 

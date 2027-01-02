@@ -10,7 +10,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-export CALLS="$WORK/calls" APP_DIR="$WORK/app" RETRY_SECONDS=0 SETTLE_SECONDS=0
+export CALLS="$WORK/calls" APP_DIR="$WORK/app" IMAGES=registry/repo SETTLE_SECONDS=0
 
 mkdir "$WORK/bin"
 cat > "$WORK/bin/docker" <<'STUB'
@@ -23,6 +23,7 @@ case "$*" in
     "compose ps -aq") echo id-all ;;
     "inspect -f {{.Image}}"*) echo "sha-${*: -1}" ;;
     "inspect -f {{.Name}}"*) echo "/web ${CONTAINER_STATE:-running} then" ;;
+    "images --format"*) echo "registry/repo/web:old" ;;
 esac
 STUB
 cat > "$WORK/bin/curl" <<'STUB'
@@ -62,7 +63,8 @@ check() {
 }
 live() { git -C "$APP_DIR" rev-parse HEAD; }
 deploy_ref() { git -C "$APP_DIR" rev-parse -q --verify "refs/deploy/$1" || echo none; }
-built() { sed -n 's/^docker compose build --pull //p' "$CALLS" | xargs; }
+# The services that got the image GitHub made of the newest commit.
+replaced() { sed -n "s|^docker tag registry/repo/[a-z]*:$latest openweer-\\(.*\\):latest|\\1|p" "$CALLS" | xargs; }
 called() { grep -q -- "$1" "$CALLS"; }
 
 start_case "nothing new"
@@ -82,23 +84,25 @@ check '[[ $status == 0 && ! -s "$CALLS" && $(live) == "$latest" ]]'
 start_case "website"
 push web/a
 run
-check '[[ $status == 0 && $(built) == web && $(live) == "$latest" ]]'
+check '[[ $status == 0 && $(replaced) == web && $(live) == "$latest" ]]'
+check 'called "docker pull -q registry/repo/web:$latest" && called "docker rmi registry/repo/web:old"'
 check '! called "restart caddy" && [[ $(deploy_ref previous) == none ]]'
 
 start_case "api"
 push api/a
 run
-check '[[ $(built) == "api ingest tiler" && $(live) == "$latest" ]]'
+check '[[ $(replaced) == "api ingest tiler" && $(live) == "$latest" ]]'
+check 'called "docker tag registry/repo/api:$latest openweer-tiler:latest"'
 
 start_case "compose file"
 push docker-compose.yml
 run
-check '[[ $(built) == "api ingest tiler web caddy" ]]'
+check '[[ $(replaced) == "api ingest tiler web caddy" ]]'
 
 start_case "Caddyfile"
 push Caddyfile
 run
-check '[[ $status == 0 && -z $(built) && $(live) == "$latest" ]]'
+check '[[ $status == 0 && -z $(replaced) && $(live) == "$latest" ]]'
 check 'called "caddy validate" && called "restart caddy"'
 
 start_case "wrong Caddyfile never reaches the site"
@@ -106,11 +110,23 @@ push Caddyfile
 run FAIL_ON="caddy validate"
 check '[[ $status == 1 && $(live) == "$first" ]] && ! called "restart caddy"'
 
-start_case "build fails"
+start_case "one of the images is not there yet"
+push web/a caddy/a
+run FAIL_ON="pull -q registry/repo/caddy"
+check '[[ $status == 1 && $(live) == "$first" && $(deploy_ref failed) == none && $(deploy_ref previous) == none ]]'
+check '! called "docker tag" && ! called "docker compose" && grep -q "trying again" "$WORK/out"'
+run
+check '[[ $status == 0 && $(replaced) == "web caddy" && $(live) == "$latest" ]]'
+
+start_case "stopped while downloading"
 push web/a
-run FAIL_ON="compose build"
-check '[[ $status == 1 && $(built) == "web web" && $(live) == "$first" ]]'
-check '[[ $(deploy_ref failed) == "$latest" && $(deploy_ref previous) == none ]]'
+run STOP_ON="pull -q"
+check '[[ $status != 0 && $(live) == "$first" && $(deploy_ref failed) == none ]] && ! called "docker tag"'
+
+start_case "a failed commit is skipped until main moves on"
+push web/a Caddyfile
+run FAIL_ON="caddy validate"
+check '[[ $status == 1 && $(deploy_ref failed) == "$latest" && $(deploy_ref previous) == none ]]'
 run
 check '[[ $status == 0 && ! -s "$CALLS" ]]'
 push web/a
@@ -140,11 +156,11 @@ check 'called "tag openweer-web:rollback openweer-web:latest"'
 start_case "no image to go back to"
 push web/a
 run FAIL_ON="openweer-web:rollback"
-check '[[ $status == 1 && -z $(built) && $(live) == "$first" ]]'
+check '[[ $status == 1 && -z $(replaced) && $(live) == "$first" ]]'
 
 start_case "stopped halfway"
 push web/a
-run STOP_ON="compose build"
+run STOP_ON="tag registry/repo"
 check '[[ $status != 0 && $(live) == "$first" && $(deploy_ref failed) == none ]]'
 run
 check '[[ $status == 0 && $(live) == "$latest" ]]'
@@ -154,7 +170,7 @@ push web/a
 git -C "$APP_DIR" update-ref refs/deploy/previous "$first"
 git -C "$APP_DIR" pull -q
 run
-check '[[ $status == 0 && $(built) == web && $(live) == "$latest" && $(deploy_ref previous) == none ]]'
+check '[[ $status == 0 && $(replaced) == web && $(live) == "$latest" && $(deploy_ref previous) == none ]]'
 
 start_case "files changed by hand"
 push web/a
