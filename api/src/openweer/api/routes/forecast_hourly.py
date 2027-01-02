@@ -14,7 +14,6 @@ prevents redundant upstream calls. The merge strategy mirrors
 
 from __future__ import annotations
 
-import time
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -24,12 +23,14 @@ from openweer.api._bbox import LatPath, LonPath, require_covered, time_zone
 from openweer.api._errors import upstream_url_guard
 from openweer.api.routes._near_range import NearRange, fetch_forecast
 from openweer.api.routes._open_meteo import (
+    CACHE_PLACES,
     CACHE_TTL_S,
     OPEN_METEO_URL,
     Series,
     at,
     at_bool,
 )
+from openweer.api.routes._place_cache import PlaceCache
 from openweer.knmi._security import assert_open_meteo_url
 
 router = APIRouter(prefix="/api", tags=["forecast"])
@@ -77,7 +78,7 @@ class HourlyForecastResponse(BaseModel):
     hours: list[HourlySlot] = Field(default_factory=list)
 
 
-_cache: dict[tuple[float, float], tuple[float, HourlyForecastResponse]] = {}
+_cache: PlaceCache[HourlyForecastResponse] = PlaceCache(ttl_s=CACHE_TTL_S, keep=CACHE_PLACES)
 
 
 @router.get(
@@ -92,11 +93,10 @@ async def forecast_hourly(
     rlat = round(lat, 2)
     rlon = round(lon, 2)
     cache_key = (rlat, rlon)
-    now = time.monotonic()
 
     cached = _cache.get(cache_key)
-    if cached and cached[0] > now:
-        return cached[1]
+    if cached is not None:
+        return cached
 
     with upstream_url_guard("De voorspellingsbron is niet toegestaan."):
         url = assert_open_meteo_url(OPEN_METEO_URL)
@@ -110,7 +110,7 @@ async def forecast_hourly(
         )
 
     response = _merge(rlat, rlon, near, ecmwf)
-    _cache[cache_key] = (now + CACHE_TTL_S, response)
+    _cache.put(cache_key, response)
     return response
 
 
