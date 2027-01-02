@@ -66,7 +66,7 @@ systemctl enable --now openweer-autodeploy.timer
 cd /opt/openweer
 docker compose logs -f                  # everything
 docker compose logs -f caddy            # TLS / requests / rate-limit hits
-docker compose logs -f api              # FastAPI access log
+docker compose logs -f api              # FastAPI events; requests are in the caddy log
 docker compose logs -f ingest           # KNMI MQTT subscriber
 docker compose logs -f tiler            # PNG tile renders
 ```
@@ -89,7 +89,11 @@ sudo -u openweer git -C /opt/openweer update-ref -d refs/deploy/failed
 systemctl start openweer-autodeploy
 ```
 
-Changes to the systemd files in this folder are the exception: copy those to `/etc/systemd/system/` by hand and run `systemctl daemon-reload`.
+Changes to the systemd files in this folder are the exception: copy those to `/etc/systemd/system/` by hand and run `systemctl daemon-reload`. So is `cleanup.sh`, which runs as root from its own copy:
+
+```bash
+install -m 0755 /opt/openweer/deploy/cleanup.sh /usr/local/sbin/openweer-cleanup && systemctl start openweer-cleanup
+```
 
 ### Disk pressure
 
@@ -101,7 +105,7 @@ docker system df
 du -sh /var/lib/docker/volumes/*openweer-data/_data/*
 ```
 
-As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, container logs over 200 MB are emptied, Docker's build layers are kept under 10 GB and the system journal under 500 MB. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
+As a safety net, `openweer-cleanup.timer` runs `cleanup.sh` every hour: radar data older than 24 hours goes, container logs over 200 MB or with lines older than 6 days are emptied (the privacy policy promises 14 days at most, and a snapshot can hold them for 7 more), Docker's build layers are kept under 10 GB and the system journal under 500 MB. It works even when the disk is full and the services can't clean up themselves. See what it did with `journalctl -u openweer-cleanup`.
 
 Each deploy also removes the images it replaced. Images you tag yourself as a way back (`before-...`) are never removed automatically: `docker image rm <name>` once you no longer need them.
 

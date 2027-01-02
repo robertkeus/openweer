@@ -56,7 +56,8 @@ export const en: LegalText = {
               <strong>Location:</strong> if you share your location through the
               browser, it goes to our server to fetch the rain and the weather,
               and to Nominatim to find the name of your place. On our server it
-              is only in the server logs, for no longer than we keep those.
+              is only in the server logs, cut down to about a kilometre, for no
+              longer than we keep those.
             </li>
             <li>
               <strong>Preferences:</strong> theme (light/dark), chosen place and
@@ -69,11 +70,13 @@ export const en: LegalText = {
           <ul>
             <li>
               <strong>Rain notifications (optional):</strong> if you switch on
-              push notifications, our server stores your anonymous APNs device
-              token together with the coordinates of your favourite places. That
-              lets us warn you of approaching rain. We don’t link that token to
-              a name, email address or Apple ID: it is an opaque identifier from
-              Apple.
+              push notifications, our server stores your APNs device token
+              together with your favourite places: the name you give them, the
+              coordinates, rounded to about a kilometre, and your alert
+              settings. We also keep the language and version of the app and
+              when you last opened it. That lets us warn you of approaching
+              rain. We don’t link that token to a name, email address or Apple
+              ID: it is an opaque identifier from Apple.
             </li>
             <li>
               <strong>Live Activity:</strong> while a shower is on your Lock
@@ -83,9 +86,10 @@ export const en: LegalText = {
             </li>
             <li>
               <strong>Location:</strong> for a weather request the app sends
-              coordinates rounded to about a kilometre. They stay on the server
-              for no longer than our server logs. The name of your place is
-              looked up with Apple.
+              coordinates rounded to about a kilometre. Version 2.0.0 and older
+              send them to within about ten metres; we cut them down in our
+              server logs. They stay on the server for no longer than those
+              logs. The name of your place is looked up with Apple.
             </li>
             <li>
               <strong>No tracking SDKs:</strong> the app contains no analytics,
@@ -148,9 +152,13 @@ export const en: LegalText = {
         <ul>
           <li>Server logs: at most 14 days, then deleted automatically.</li>
           <li>
-            Push device tokens: for as long as you have notifications switched
-            on and the app installed. If you delete the app or switch off push
-            in the app, the token is removed from our database.
+            Push device tokens and what belongs to them: for as long as rain
+            notifications are switched on in the app and the app is installed.
+            If you switch them off in the app, we delete everything at once. If
+            you delete the app, only Apple can tell us. That is why we send a
+            device we haven’t heard from in a week an invisible message, at most
+            once a week. When Apple reports that the app is gone, we delete
+            everything.
           </li>
           <li>
             Live Activity: until it disappears from your Lock Screen, and
@@ -166,9 +174,11 @@ export const en: LegalText = {
           <p>
             <strong>Apps:</strong> switch off push notifications in the app
             under <em>Settings → Notifications → Rain notifications</em>, or
-            delete the app. In both cases your device token is removed from our
-            server. You can withdraw access to your location in the settings of
-            your phone.
+            delete the app. If you switch them off, we delete your device token
+            and your favourites from our server at once; after you delete the
+            app, we do so as soon as Apple tells us. If you only switch off
+            notifications in the settings of your iPhone, the token stays. You
+            can withdraw access to your location in the settings of your phone.
           </p>
           <p>
             Do you want to see your data or have it deleted? Send us an email.

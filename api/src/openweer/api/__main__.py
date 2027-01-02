@@ -17,6 +17,8 @@ def main() -> None:
         host="0.0.0.0",  # noqa: S104 — bound by Docker/Caddy in prod, local-only in dev.
         port=8000,
         log_config=None,
+        # Caddy logs every request already, without push tokens and exact places.
+        access_log=False,
         proxy_headers=True,
         forwarded_allow_ips="*",
         # Suppress the `server: uvicorn` banner — minor info-leak avoidance.

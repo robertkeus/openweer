@@ -34,6 +34,10 @@ TERMINAL_REASONS: frozenset[str] = frozenset(
 )
 
 
+# What Apple answers once the app is off the phone. The other reasons can also
+# mean that our own settings are wrong.
+_APP_GONE_REASONS: frozenset[str] = frozenset({"Unregistered", "ExpiredToken"})
+
 # How long APNs keeps trying a phone that is off. The next radar image replaces
 # an update; a removal stays right until iOS would have cleared it away itself.
 _UPDATE_TTL_S = 10 * 60
@@ -41,7 +45,7 @@ _END_TTL_S = 12 * 60 * 60
 
 
 class Delivery(Enum):
-    """What became of one Live Activity push."""
+    """What became of a push to a Live Activity, or of a silent one."""
 
     SENT = "sent"
     GONE = "gone"  # the token will never work again
@@ -153,6 +157,30 @@ class APNsClient:
         gone = reason in TERMINAL_REASONS
         log.info("live_activity.apns.refused", token=_redact(token), reason=reason, gone=gone)
         return Delivery.GONE if gone else Delivery.FAILED
+
+    async def probe(self, token: str) -> Delivery:
+        """Send a push that shows nothing, to hear whether the app is still there."""
+        if self._client is None:
+            return Delivery.FAILED
+        from aioapns import NotificationRequest, PushType
+
+        request = NotificationRequest(
+            device_token=token,
+            message={"aps": {"content-available": 1}},
+            time_to_live=0,
+            priority=5,
+            push_type=PushType.BACKGROUND,
+        )
+        try:
+            response = await self._request(request)
+        except Exception:
+            log.exception("devices.apns.probe_failed", device_id=_redact(token))
+            return Delivery.FAILED
+        if getattr(response, "is_successful", False):
+            return Delivery.SENT
+        reason = str(getattr(response, "description", "") or "")
+        log.info("devices.apns.probe_refused", device_id=_redact(token), reason=reason)
+        return Delivery.GONE if reason in _APP_GONE_REASONS else Delivery.FAILED
 
     async def _send_with_aioapns(self, token: str, payload: dict[str, object]) -> object:
         from aioapns import NotificationRequest

@@ -14,6 +14,7 @@ import httpx
 from openweer._logging import configure_logging, get_logger
 from openweer.devices.apns import APNsClient, APNsConfig
 from openweer.devices.repository import DeviceRepository
+from openweer.devices.token_check import TokenCheckLoop
 from openweer.devices.worker import PusherLoop
 from openweer.dwd.icon_worker import DwdIconLoop
 from openweer.dwd.station_worker import DwdStationLoop
@@ -73,6 +74,7 @@ async def amain() -> None:
             datasets=datasets,
             pusher=pusher,
             live_activities=live_activities,
+            token_check=TokenCheckLoop(repository=repository, apns=apns),
             events_research=events_research,
             open_data_loops={
                 "dwd_radar": DwdRadarLoop(data_dir=storage.root, http=open_data_http),

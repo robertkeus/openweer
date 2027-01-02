@@ -52,8 +52,8 @@ const CLAUSES: Clause[] = [
             <strong>Locatie:</strong> als je je locatie deelt via de browser,
             gaat die naar onze server om de regen en het weer op te halen, en
             naar Nominatim om de naam van je plek te vinden. Op onze server
-            staat je locatie alleen in de serverlogs, en niet langer dan we die
-            bewaren.
+            staat je locatie alleen in de serverlogs, ingekort tot ongeveer een
+            kilometer, en niet langer dan we die bewaren.
           </li>
           <li>
             <strong>Voorkeuren:</strong> thema (licht/donker), geselecteerde
@@ -67,11 +67,14 @@ const CLAUSES: Clause[] = [
         <ul>
           <li>
             <strong>Regenmeldingen (optioneel):</strong> als je pushmeldingen
-            aanzet, slaat onze server je anonieme APNs device-token op samen met
-            de coördinaten van je favoriete locaties. Daarmee kunnen we je
-            waarschuwen voor naderende regen. We koppelen die token niet aan een
-            naam, e-mailadres of Apple-ID — het is een ondoorzichtige identifier
-            van Apple.
+            aanzet, slaat onze server je APNs device-token op samen met je
+            favoriete locaties: de naam die jij ze geeft, de coördinaten,
+            afgerond op ongeveer een kilometer, en je instellingen voor de
+            meldingen. We bewaren ook de taal en de versie van de app en wanneer
+            je die voor het laatst opende. Daarmee kunnen we je waarschuwen voor
+            naderende regen. We koppelen die token niet aan een naam,
+            e-mailadres of Apple-ID — het is een ondoorzichtige identifier van
+            Apple.
           </li>
           <li>
             <strong>Live Activity:</strong> staat er een bui op je
@@ -82,9 +85,10 @@ const CLAUSES: Clause[] = [
           </li>
           <li>
             <strong>Locatie:</strong> voor een weerverzoek stuurt de app
-            coördinaten mee die zijn afgerond op ongeveer een kilometer. Die
-            staan hooguit zo lang als onze serverlogs op de server. De naam van
-            je plek wordt opgezocht bij Apple.
+            coördinaten mee die zijn afgerond op ongeveer een kilometer. Versie
+            2.0.0 en ouder sturen ze op ongeveer tien meter nauwkeurig; in onze
+            serverlogs korten we ze in. Ze staan hooguit zo lang als die logs op
+            de server. De naam van je plek wordt opgezocht bij Apple.
           </li>
           <li>
             <strong>Geen tracking-SDK&apos;s:</strong> de app bevat geen
@@ -147,9 +151,12 @@ const CLAUSES: Clause[] = [
         <ul>
           <li>Serverlogs: maximaal 14 dagen, daarna automatisch verwijderd.</li>
           <li>
-            Push device-tokens: zolang je notificaties hebt aanstaan en de app
-            geïnstalleerd is. Verwijder je de app of zet je push uit in de app,
-            dan wordt de token verwijderd uit onze database.
+            Push device-tokens en wat daarbij hoort: zolang regenmeldingen in de
+            app aanstaan en de app geïnstalleerd is. Zet je ze uit in de app,
+            dan verwijderen we alles meteen. Verwijder je de app, dan horen we
+            dat alleen van Apple. Daarom sturen we een toestel waar we een week
+            niets van hoorden een onzichtbaar bericht, hooguit één keer per
+            week. Meldt Apple dat de app weg is, dan verwijderen we alles.
           </li>
           <li>
             Live Activity: tot die van je toegangsscherm verdwijnt, en normaal
@@ -166,9 +173,11 @@ const CLAUSES: Clause[] = [
         <p>
           <strong>Apps:</strong> zet pushmeldingen uit via{" "}
           <em>Instellingen → Meldingen → Regenmeldingen</em> in de app, of
-          verwijder de app. In beide gevallen wordt je device-token bij ons
-          verwijderd. De toegang tot je locatie trek je in via de instellingen
-          van je toestel.
+          verwijder de app. Zet je ze uit, dan verwijderen we je device-token en
+          je favorieten meteen van onze server; na het verwijderen van de app
+          doen we dat zodra Apple het ons laat weten. Zet je meldingen alleen
+          uit in de instellingen van je iPhone, dan blijft de token staan. De
+          toegang tot je locatie trek je in via de instellingen van je toestel.
         </p>
         <p>
           Wil je gegevens inzien of laten verwijderen? Mail ons. Je kunt ook een
@@ -237,20 +246,22 @@ const CLAUSES: Clause[] = [
           logs, only against abuse and for rate-limiting. All traffic reaches it
           through Cloudflare, and the map comes from OpenFreeMap; both see your
           IP address. If you share your location on the website, it goes to our
-          server and to Nominatim. The iOS app stores an anonymous APNs device
-          token plus your favourite coordinates on our server <em>only</em> when
-          you opt in to rain push notifications; turning push off or deleting
-          the app removes the token. While a shower is on your Lock Screen as a
-          Live Activity, our server also keeps a separate anonymous code for it
-          with the place, rounded to about a kilometre, so we can update and
-          remove it; normally for no more than eight hours. The Android app asks
-          for your approximate location only and sends it rounded to about a
-          kilometre; your phone checks for rain itself, so favourites and
-          settings never leave it. Place searches go to OpenStreetMap&apos;s
-          Nominatim, and questions to the AI assistant go through our server to
-          GreenPT; we do not keep them. Weather data is © KNMI and DWD,
-          CC&nbsp;BY&nbsp;4.0, and © Met Office, CC&nbsp;BY-SA&nbsp;4.0.
-          Questions: privacy@openweer.nl.
+          server and to Nominatim. Only when you opt in to rain push
+          notifications does the iOS app store an APNs device token on our
+          server, with the names, rounded coordinates and alert settings of your
+          favourites, the language and version of the app and when you last
+          opened it. Turning push off in the app removes all of it at once;
+          after you delete the app we remove it as soon as Apple tells us. While
+          a shower is on your Lock Screen as a Live Activity, our server also
+          keeps a separate anonymous code for it with the place, rounded to
+          about a kilometre, so we can update and remove it; normally for no
+          more than eight hours. The Android app asks for your approximate
+          location only and sends it rounded to about a kilometre; your phone
+          checks for rain itself, so favourites and settings never leave it.
+          Place searches go to OpenStreetMap&apos;s Nominatim, and questions to
+          the AI assistant go through our server to GreenPT; we do not keep
+          them. Weather data is © KNMI and DWD, CC&nbsp;BY&nbsp;4.0, and © Met
+          Office, CC&nbsp;BY-SA&nbsp;4.0. Questions: privacy@openweer.nl.
         </p>
       </>
     ),

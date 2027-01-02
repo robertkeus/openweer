@@ -108,6 +108,32 @@ class DeviceRepository:
                 cur = conn.execute("DELETE FROM devices WHERE device_id = ?", (device_id,))
                 return cur.rowcount > 0
 
+    # ---- token checks ----
+
+    async def quiet_since(self, before_iso: str) -> list[str]:
+        """Phones that neither opened the app nor answered a check since then."""
+        async with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT device_id FROM devices LEFT JOIN token_checks USING (device_id)
+                WHERE last_seen_at < ? AND coalesce(checked_at, '') < ?
+                """,
+                (before_iso, before_iso),
+            ).fetchall()
+        return [row["device_id"] for row in rows]
+
+    async def record_token_check(self, device_id: str, *, checked_at: datetime) -> None:
+        """Nothing to record when the phone signed off while we were asking."""
+        async with self._lock:
+            with self._tx() as conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO token_checks(device_id, checked_at)
+                    SELECT device_id, ? FROM devices WHERE device_id = ?
+                    """,
+                    (checked_at.isoformat(), device_id),
+                )
+
     # ---- favorites ----
 
     async def replace_favorites(
