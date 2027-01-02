@@ -381,7 +381,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It stays dry after that."
+            "value" : "It will stay dry after that."
           }
         },
         "nl" : {
@@ -976,7 +976,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It keeps raining"
+            "value" : "It's still raining"
           }
         },
         "nl" : {
@@ -1639,7 +1639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now to %@"
+            "value" : "Now until %@"
           }
         },
         "nl" : {
@@ -2098,7 +2098,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain past\n%@."
+            "value" : "Rain until after\n%@."
           }
         },
         "nl" : {
@@ -2166,7 +2166,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain, now to %@"
+            "value" : "Rain, now until %@"
           }
         },
         "nl" : {
