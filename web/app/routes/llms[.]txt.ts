@@ -6,11 +6,13 @@
 import type { Route } from "./+types/llms[.]txt";
 import { articlesIn } from "~/content/kennis.server";
 import { LANGUAGE, LANGUAGES, SITE_NAME } from "~/i18n/languages";
-import { langOfRequest, pageUrl, siteOf } from "~/i18n/site";
+import { countryOf, langOfRequest, pageUrl, siteOf } from "~/i18n/site";
 import { knowledgeTexts } from "~/i18n/texts/knowledge";
 import { llmsTexts } from "~/i18n/texts/llms";
 import { siteTexts } from "~/i18n/texts/site";
+import { STORES } from "~/lib/app-link";
 import { articlePath, GLOSSARY_PATH } from "~/lib/kennis-seo";
+import { LOCATIONS, localName } from "~/lib/locations";
 import { SITE_URL } from "~/lib/seo";
 
 export function loader({ request }: Route.LoaderArgs) {
@@ -29,7 +31,17 @@ export function loader({ request }: Route.LoaderArgs) {
       `- [${menu.radar}](${url("/")}): ${t.radar}`,
       `- [${menu.events}](${url("/evenementen")}): ${t.events}`,
       `- [${footer.api}](${url("/docs")}): ${t.api} ${SITE_URL}/api/mcp`,
+      `- ${t.webmcp}`,
     ].join("\n"),
+    `## ${t.apps}`,
+    STORES.map(({ name, href }) => `- [${name}](${href}): ${t.app}`).join("\n"),
+    `## ${t.cities}`,
+    LOCATIONS[countryOf(site, lang)]
+      .map(
+        ({ slug, name }) =>
+          `- [${localName(name, lang)}](${url(`/locatie/${slug}`)})`,
+      )
+      .join("\n"),
     `## ${t.knowledge}`,
     articlesIn(lang)
       .map(

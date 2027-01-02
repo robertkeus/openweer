@@ -76,7 +76,7 @@ async function searchNominatim(
   q: string,
   lang: Lang,
   home: Country,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<PlaceSuggestion[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
@@ -119,6 +119,41 @@ async function searchNominatim(
   return places.filter(isCovered);
 }
 
+/** The known cities with this name, then what OpenStreetMap found. */
+function suggestionsFor(
+  q: string,
+  remote: readonly PlaceSuggestion[],
+  lang: Lang,
+  home: Country,
+): PlaceSuggestion[] {
+  const needle = q.toLowerCase();
+  const known = KNOWN_LOCATIONS.filter((l) =>
+    [l.name, localName(l.name, lang)].some((name) =>
+      name.toLowerCase().includes(needle),
+    ),
+  ).map((l) => ({
+    key: l.slug,
+    name: localName(l.name, lang),
+    detail: abroad(countryOfPlace(l.slug), home, lang),
+    lat: l.lat,
+    lon: l.lon,
+  }));
+  return [...known, ...remote]
+    .filter((s, i, all) => !all.slice(0, i).some((t) => isSamePlace(s, t)))
+    .slice(0, MAX_RESULTS);
+}
+
+/** One search, without the pause for someone who is still typing. */
+export async function searchPlaces(
+  q: string,
+  lang: Lang,
+  home: Country,
+  signal?: AbortSignal,
+): Promise<PlaceSuggestion[]> {
+  const remote = await searchNominatim(q, lang, home, signal);
+  return suggestionsFor(q, remote, lang, home);
+}
+
 export function usePlaceSuggestions(query: string): {
   suggestions: PlaceSuggestion[];
   searching: boolean;
@@ -150,23 +185,10 @@ export function usePlaceSuggestions(query: string): {
     };
   }, [q, lang, home]);
 
-  const suggestions = useMemo(() => {
-    const needle = q.toLowerCase();
-    const known = KNOWN_LOCATIONS.filter((l) =>
-      [l.name, localName(l.name, lang)].some((name) =>
-        name.toLowerCase().includes(needle),
-      ),
-    ).map((l) => ({
-      key: l.slug,
-      name: localName(l.name, lang),
-      detail: abroad(countryOfPlace(l.slug), home, lang),
-      lat: l.lat,
-      lon: l.lon,
-    }));
-    return [...known, ...(remote.q === q ? remote.results : [])]
-      .filter((s, i, all) => !all.slice(0, i).some((t) => isSamePlace(s, t)))
-      .slice(0, MAX_RESULTS);
-  }, [q, remote, lang, home]);
+  const suggestions = useMemo(
+    () => suggestionsFor(q, remote.q === q ? remote.results : [], lang, home),
+    [q, remote, lang, home],
+  );
 
   return { suggestions, searching: q.length >= 2 && remote.q !== q };
 }

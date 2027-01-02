@@ -7,15 +7,23 @@ const TOOLS = [
     "get_rain",
     "la pluie à un endroit : toutes les cinq minutes pour les deux prochaines heures, puis par heure",
   ],
-  ["get_rain_in_cities", "la pluie dans 40 villes, pour comparer"],
+  ["get_rain_in_cities", "la pluie dans 56 villes, pour comparer"],
   ["get_current_weather", "les dernières mesures de la station la plus proche"],
   ["get_daily_forecast", "la prévision par jour, sur huit jours"],
   ["get_hourly_forecast", "la prévision par heure, jusqu’à huit jours"],
 ] as const;
 
+const PAGE_TOOLS = [
+  ["find_place", "trouver les coordonnées d’un lieu par son nom"],
+  [
+    "show_place_on_radar",
+    "montrer un lieu sur le radar de pluie, sur la page du radar",
+  ],
+] as const;
+
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "la pluie à un endroit"],
-  ["/api/rain/places", "la pluie dans 40 villes"],
+  ["/api/rain/places", "la pluie dans 56 villes"],
   ["/api/weather/52.37/4.89", "les dernières mesures"],
   ["/api/forecast/52.37/4.89", "la prévision par jour"],
   ["/api/forecast/52.37/4.89/hourly", "la prévision par heure"],
@@ -23,9 +31,9 @@ const ENDPOINTS = [
 
 export const fr: LegalText = {
   meta: {
-    title: "API météo et serveur MCP pour les Pays-Bas | OpenWeer",
+    title: "API météo et serveur MCP gratuits | OpenWeer",
     description:
-      "Reliez la météo à votre application d’IA avec le serveur MCP gratuit d’OpenWeer, ou utilisez l’API ouverte. Sans compte et sans clé.",
+      "La météo en Belgique, aux Pays-Bas, en Allemagne et au Royaume-Uni dans votre application d’IA : serveur MCP gratuit ou API ouverte. Sans compte ni clé.",
   },
   title: "Docs.",
   lead: "La météo dans votre application d’IA ou votre propre projet. Gratuit, sans compte.",
@@ -84,6 +92,29 @@ export const fr: LegalText = {
             </li>
           ))}
         </ul>
+      ),
+    },
+    {
+      title: "WebMCP",
+      body: (
+        <>
+          <p>
+            Vous utilisez un agent d’IA dans votre navigateur ? Alors il n’y a
+            rien à relier. Avec WebMCP, ce site propose les mêmes outils à
+            l’agent, et deux de plus :
+          </p>
+          <ul>
+            {PAGE_TOOLS.map(([name, what]) => (
+              <li key={name}>
+                <code>{name}</code> : {what}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            WebMCP est nouveau et encore en développement. Il ne fonctionne que
+            dans les navigateurs compatibles.
+          </p>
+        </>
       ),
     },
     {

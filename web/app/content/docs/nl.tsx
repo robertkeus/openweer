@@ -7,7 +7,7 @@ const TOOLS = [
     "get_rain",
     "regen op een plek: per vijf minuten voor de komende twee uur, daarna per uur",
   ],
-  ["get_rain_in_cities", "regen in 40 steden, om plaatsen te vergelijken"],
+  ["get_rain_in_cities", "regen in 56 steden, om plaatsen te vergelijken"],
   [
     "get_current_weather",
     "de laatste metingen van het dichtstbijzijnde station",
@@ -16,9 +16,17 @@ const TOOLS = [
   ["get_hourly_forecast", "de verwachting per uur, tot acht dagen vooruit"],
 ] as const;
 
+const PAGE_TOOLS = [
+  ["find_place", "de coördinaten van een plaats zoeken op naam"],
+  [
+    "show_place_on_radar",
+    "een plaats op de regenradar tonen, op de radarpagina",
+  ],
+] as const;
+
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "regen op een plek"],
-  ["/api/rain/places", "regen in 40 steden"],
+  ["/api/rain/places", "regen in 56 steden"],
   ["/api/weather/52.37/4.89", "de laatste metingen"],
   ["/api/forecast/52.37/4.89", "de verwachting per dag"],
   ["/api/forecast/52.37/4.89/hourly", "de verwachting per uur"],
@@ -78,6 +86,29 @@ const CLAUSES: Clause[] = [
           </li>
         ))}
       </ul>
+    ),
+  },
+  {
+    title: "WebMCP",
+    body: (
+      <>
+        <p>
+          Gebruik je een AI-agent in je browser? Dan hoef je niets te koppelen.
+          Met WebMCP biedt deze website de agent dezelfde tools aan, en nog
+          twee:
+        </p>
+        <ul>
+          {PAGE_TOOLS.map(([name, what]) => (
+            <li key={name}>
+              <code>{name}</code>: {what}.
+            </li>
+          ))}
+        </ul>
+        <p>
+          WebMCP is nieuw en nog in ontwikkeling. Het werkt alleen in browsers
+          die het ondersteunen.
+        </p>
+      </>
     ),
   },
   {

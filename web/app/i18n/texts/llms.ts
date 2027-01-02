@@ -9,6 +9,10 @@ interface LlmsTexts {
   radar: string;
   events: string;
   api: string;
+  webmcp: string;
+  apps: string;
+  app: string;
+  cities: string;
   knowledge: string;
   glossary: string;
   languages: string;
@@ -28,6 +32,11 @@ export const llmsTexts: Texts<LlmsTexts> = {
     events:
       "het weer bij festivals, sport en feestdagen, met metingen van eerdere jaren",
     api: "actuele gegevens ophalen, zonder sleutel. MCP-adres:",
+    webmcp:
+      "WebMCP: een AI-agent in de browser vindt deze tools ook op de website zelf, zonder iets te koppelen.",
+    apps: "De app",
+    app: "gratis en zonder reclame, met een melding voordat het gaat regenen en widgets",
+    cities: "Het weer per stad",
     knowledge: "Kennis",
     glossary: "weerwoorden kort uitgelegd",
     languages: "Andere talen",
@@ -44,6 +53,11 @@ export const llmsTexts: Texts<LlmsTexts> = {
       "choose your place in the UK, the Netherlands, Belgium or Germany and see the rain intensity in mm/h, every five minutes for the next two hours",
     events: "the weather at festivals, sports events and public holidays",
     api: "get live data, without a key. MCP address:",
+    webmcp:
+      "WebMCP: an AI agent in the browser finds the same tools on the website itself, with nothing to connect.",
+    apps: "The app",
+    app: "free and without ads, with an alert before it rains and widgets",
+    cities: "The weather per city",
     knowledge: "Knowledge",
     glossary: "weather words explained in short",
     languages: "Other languages",
@@ -60,6 +74,11 @@ export const llmsTexts: Texts<LlmsTexts> = {
       "choisissez votre lieu en Belgique, aux Pays-Bas, en Allemagne ou au Royaume-Uni et voyez l’intensité de la pluie en mm/h, toutes les cinq minutes pour les deux prochaines heures",
     events: "la météo des festivals, du sport et des jours fériés",
     api: "obtenir des données actuelles, sans clé. Adresse MCP :",
+    webmcp:
+      "WebMCP : un agent d’IA dans le navigateur trouve les mêmes outils sur le site même, sans rien relier.",
+    apps: "L’application",
+    app: "gratuite et sans publicité, avec une alerte avant la pluie et des widgets",
+    cities: "La météo par ville",
     knowledge: "Connaissances",
     glossary: "les mots de la météo expliqués en bref",
     languages: "Autres langues",
@@ -76,6 +95,11 @@ export const llmsTexts: Texts<LlmsTexts> = {
       "wähle deinen Ort in Deutschland, den Niederlanden, Belgien oder Großbritannien und sieh die Regenintensität in mm/h, alle fünf Minuten für die nächsten zwei Stunden",
     events: "das Wetter bei Festivals, Sport und an Feiertagen",
     api: "aktuelle Daten abrufen, ohne Schlüssel. MCP-Adresse:",
+    webmcp:
+      "WebMCP: Ein KI-Agent im Browser findet dieselben Tools auf der Website selbst, ohne etwas zu verbinden.",
+    apps: "Die App",
+    app: "kostenlos und ohne Werbung, mit einer Meldung vor dem Regen und Widgets",
+    cities: "Das Wetter pro Stadt",
     knowledge: "Wissen",
     glossary: "Wetterbegriffe kurz erklärt",
     languages: "Andere Sprachen",

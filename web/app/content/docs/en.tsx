@@ -7,15 +7,20 @@ const TOOLS = [
     "get_rain",
     "rain in a place: every five minutes for the next two hours, then per hour",
   ],
-  ["get_rain_in_cities", "rain in 40 cities, to compare places"],
+  ["get_rain_in_cities", "rain in 56 cities, to compare places"],
   ["get_current_weather", "the latest measurements from the nearest station"],
   ["get_daily_forecast", "the forecast per day, eight days ahead"],
   ["get_hourly_forecast", "the forecast per hour, up to eight days ahead"],
 ] as const;
 
+const PAGE_TOOLS = [
+  ["find_place", "find the coordinates of a place by its name"],
+  ["show_place_on_radar", "show a place on the rain radar, on the radar page"],
+] as const;
+
 const ENDPOINTS = [
   ["/api/rain/52.37/4.89", "rain in a place"],
-  ["/api/rain/places", "rain in 40 cities"],
+  ["/api/rain/places", "rain in 56 cities"],
   ["/api/weather/52.37/4.89", "the latest measurements"],
   ["/api/forecast/52.37/4.89", "the forecast per day"],
   ["/api/forecast/52.37/4.89/hourly", "the forecast per hour"],
@@ -23,9 +28,9 @@ const ENDPOINTS = [
 
 export const en: LegalText = {
   meta: {
-    title: "Free weather API and MCP server | OpenRainRadar",
+    title: "Free UK weather API and MCP server | OpenRainRadar",
     description:
-      "Connect the weather in the Netherlands to your AI app with OpenRainRadar’s free MCP server, or use the open API. No account and no key needed.",
+      "Live weather for the UK, the Netherlands, Belgium and Germany in your AI app, with a free MCP server. Or use the open API. No account and no key.",
   },
   title: "Docs.",
   lead: "The weather in your AI app or your own project. Free, no account.",
@@ -82,6 +87,29 @@ export const en: LegalText = {
             </li>
           ))}
         </ul>
+      ),
+    },
+    {
+      title: "WebMCP",
+      body: (
+        <>
+          <p>
+            Do you use an AI agent in your browser? Then there is nothing to
+            connect. With WebMCP this website offers the agent the same tools,
+            and two more:
+          </p>
+          <ul>
+            {PAGE_TOOLS.map(([name, what]) => (
+              <li key={name}>
+                <code>{name}</code>: {what}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            WebMCP is new and still being developed. It only works in browsers
+            that support it.
+          </p>
+        </>
       ),
     },
     {

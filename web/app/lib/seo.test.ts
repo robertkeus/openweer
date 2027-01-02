@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGES, type Lang } from "~/i18n/languages";
 import {
+  apiNode,
+  appNode,
   brandedTitle,
   breadcrumbNode,
   pageMeta,
@@ -118,6 +120,30 @@ describe("the languages of a page", () => {
     expect(siteNodes("nl", "be")[1]).toMatchObject({
       "@id": "https://openweer.be/#website",
       inLanguage: "nl-BE",
+    });
+  });
+});
+
+describe("what assistants can cite", () => {
+  it("names the app after the site and points at both stores", () => {
+    expect(appNode("de")).toMatchObject({
+      "@type": "MobileApplication",
+      name: "OpenRegenradar",
+      alternateName: "OpenWeer",
+      sameAs: [
+        "https://apps.apple.com/app/id6769989014",
+        "https://play.google.com/store/apps/details?id=nl.openweer.app",
+      ],
+    });
+    expect(appNode("nl")).not.toHaveProperty("alternateName");
+  });
+
+  it("says where the API and its explanation are", () => {
+    const page = { title: "T", description: "D", path: "/docs" };
+    expect(apiNode({ ...page, lang: "en" })).toMatchObject({
+      url: "https://openweer.nl/api/mcp",
+      documentation: "https://openrainradar.com/docs",
+      termsOfService: "https://openrainradar.com/terms",
     });
   });
 });
