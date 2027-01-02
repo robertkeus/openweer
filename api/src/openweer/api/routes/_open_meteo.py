@@ -27,6 +27,7 @@ HARMONIE_DAYS = 3
 ICON_DAYS = 3
 UKMO_DAYS = 3
 CACHE_TTL_S = 15 * 60
+CACHE_PLACES = 200  # at most about 55 MB of hourly forecasts
 
 _HTTP_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
 

@@ -25,7 +25,7 @@ x-python-base: &python-base
     context: ./api
     dockerfile: Dockerfile
   env_file: ./.env
-  environment:
+  environment: &python-env
     OPENWEER_DATA_DIR: /data
     OPENWEER_LOG_LEVEL: ${OPENWEER_LOG_LEVEL:-INFO}
   volumes:
@@ -38,9 +38,17 @@ x-python-base: &python-base
     - ./secrets:/secrets:ro
   restart: unless-stopped
 
+# For the services that keep weather files in memory. Every new file replaces an old
+# one; without this, Linux's malloc holds on to the space of the old grids and the API
+# grows past 1 GB in half a day. Blocks from 512 KB now go back to the system at once.
+x-grids-env: &grids-env
+  <<: *python-env
+  MALLOC_MMAP_THRESHOLD_: "524288"
+
 services:
   ingest:
     <<: *python-base
+    environment: *grids-env
     command: ["python", "-m", "openweer.ingest"]
 
   tiler:
@@ -51,6 +59,7 @@ services:
 
   api:
     <<: *python-base
+    environment: *grids-env
     expose: ["8000"]
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).status==200 else 1)\""]

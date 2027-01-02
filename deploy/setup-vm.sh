@@ -54,6 +54,17 @@ ufw allow 443/tcp comment 'https'
 ufw allow 443/udp comment 'http3'
 ufw --force enable
 
+log "Adding 2 GB swap, so that a build cannot use up all memory and stop the site"
+if [[ ! -e /swapfile ]]; then
+    fallocate -l 2G /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile
+    swapon /swapfile
+    echo "/swapfile none swap sw 0 0" >> /etc/fstab
+fi
+echo "vm.swappiness=10" > /etc/sysctl.d/60-openweer-swap.conf
+sysctl -q -p /etc/sysctl.d/60-openweer-swap.conf
+
 log "Creating $APP_USER service account"
 if ! id -u "$APP_USER" >/dev/null 2>&1; then
     useradd -r -m -d "/var/lib/$APP_USER" -s /usr/sbin/nologin "$APP_USER"
