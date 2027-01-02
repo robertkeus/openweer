@@ -115,10 +115,10 @@ describe("what a site serves", () => {
 describe("the language of an address", () => {
   it("is the site's own without a prefix", () => {
     expect(langOn("de", "/kennis")).toBe("de");
-    expect(langOn("de", "/_root.data")).toBe("de");
+    expect(langOn("de", "/_.data")).toBe("de");
     expect(langOn("de", "/en/kennis")).toBe("en");
     expect(langOn("gb", "/kennis")).toBe("en");
-    expect(langOn("gb", "/_root.data")).toBe("en");
+    expect(langOn("gb", "/_.data")).toBe("en");
     expect(langOn("gb", "/fr/kennis")).toBe("fr");
     expect(langOn("nl", "/kennis")).toBe("nl");
     expect(langOn("copy", "/de/kennis")).toBe("de");

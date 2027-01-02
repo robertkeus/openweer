@@ -37,11 +37,7 @@ import { useRadarTimeline } from "~/lib/use-radar-timeline";
 /** Where the radar images are KNMI's. */
 const KNMI_COUNTRIES: ReadonlySet<Country | undefined> = new Set(["nl", "be"]);
 
-export function meta({
-  data: loaderData,
-  location: url,
-  matches,
-}: Route.MetaArgs) {
+export function meta({ loaderData, location: url, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location: url, matches });
   const t = placeTexts[lang].page;
   const location = loaderData?.location;

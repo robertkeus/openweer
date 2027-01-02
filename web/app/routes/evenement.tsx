@@ -33,7 +33,7 @@ import {
 } from "~/lib/event-seo";
 import { TimeZoneContext, timeZoneOf, useTimeZone } from "~/lib/time-zone";
 
-export function meta({ data: loaderData, location, matches }: Route.MetaArgs) {
+export function meta({ loaderData, location, matches }: Route.MetaArgs) {
   const lang = langOfPage({ location, matches });
   if (!loaderData) return [{ title: eventsTexts[lang].missing }];
   return eventMeta(loaderData.event, lang);
